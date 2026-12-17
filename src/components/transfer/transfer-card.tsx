@@ -1,0 +1,42 @@
+import { LockKey, MapPin } from '@phosphor-icons/react/dist/ssr';
+import Image from 'next/image';
+import Link from 'next/link';
+import { formatPrice } from '@/lib/format';
+import { SHORT_TX } from '@/lib/transfer/labels';
+import type { TransferCard as Card } from '@/lib/transfer/types';
+
+/** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
+export function TransferCard({ listing, practiceTypes, priority = false }: { listing: Card; practiceTypes: Record<string, string>; priority?: boolean }) {
+  return (
+    <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
+      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
+        {listing.photo ? (
+          <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-subtle-2">Photo non communiquée</div>
+        )}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col gap-2 py-1 sm:pr-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{SHORT_TX[listing.transaction] ?? listing.transaction}</span>
+          <span className="text-xs text-subtle-2">·</span>
+          <span className="text-xs font-medium text-subtle">{practiceTypes[listing.category] ?? listing.category}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-subtle">
+            <LockKey size={13} weight="bold" aria-hidden /> Confidentielle
+          </span>
+        </div>
+        <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+          <Link href={`/transfer/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+            {listing.title}
+          </Link>
+        </h3>
+        <p className="flex items-center gap-1 text-sm text-subtle">
+          <MapPin size={16} aria-hidden />
+          {listing.district ? `${listing.district}, ` : ''}
+          {listing.city}
+        </p>
+        <p className="mt-auto pt-2 font-display text-xl font-bold text-ink">{listing.price === null ? 'Prix communiqué sur dossier' : formatPrice(listing.price, listing.priceUnit)}</p>
+      </div>
+    </article>
+  );
+}

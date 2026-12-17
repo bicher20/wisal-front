@@ -1,0 +1,50 @@
+import type { ListingCard } from '../immo/types';
+
+/** Fiche de cession : mêmes champs publics qu'une annonce, toujours anonyme (pas de structure, pas de position). */
+export type TransferCard = ListingCard;
+
+export type TransferDetails = {
+  revenueRange?: string;
+  profitRange?: string;
+  chairs?: number;
+  staffCount?: number;
+  yearsActive?: number;
+  premises?: 'lease' | 'owned';
+  activePatientsRange?: string;
+  equipmentSummary?: string;
+  reason?: string;
+  timeline?: string;
+  accompanimentMonths?: number;
+  priceVisible?: boolean;
+  budgetMax?: number;
+};
+
+export type TransferDetail = TransferCard & {
+  description: string;
+  details: TransferDetails;
+  photos: { id: string; large: string; small: string; width: number; height: number }[];
+};
+
+export type TransferSearch = { items: TransferCard[]; total: number; page: number; perPage: number; pages: number };
+
+export type TransferMeta = {
+  transactions: Record<string, string>;
+  practiceTypes: Record<string, string>;
+  revenueRanges: Record<string, string>;
+};
+
+export type Nda = { version: string; text: string };
+
+export type Valuation = {
+  goodwill: { low: number; high: number };
+  equipment: number;
+  total: { low: number; high: number };
+  premisesNote: string | null;
+  disclaimer: string;
+};
+
+export type DataRoom = {
+  role: 'editor' | 'viewer';
+  items: { id: string; filename: string; sizeBytes: number; mime: string; createdAt: string }[];
+  accessLog?: unknown[];
+};
