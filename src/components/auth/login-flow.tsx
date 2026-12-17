@@ -15,7 +15,8 @@ type Step = { kind: 'credentials' } | { kind: 'email_otp' } | { kind: 'totp' } |
 
 export function LoginFlow() {
   const router = useRouter();
-  const next = safeNext(useSearchParams().get('suite'));
+  const suite = useSearchParams().get('suite');
+  const next = safeNext(suite);
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
   const [email, setEmail] = useState('');
@@ -27,7 +28,13 @@ export function LoginFlow() {
 
   const done = async () => {
     await qc.invalidateQueries({ queryKey: ['me'] });
-    router.replace(next);
+    let target = next;
+    if (!suite) {
+      // Parcours dédié : les chercheurs d'emploi et étudiants arrivent dans leur espace emploi
+      const me = await clientFetch<{ accountType?: string }>('/api/auth/me').catch(() => null);
+      if (me?.accountType === 'candidate' || me?.accountType === 'student') target = '/espace/career';
+    }
+    router.replace(target);
     router.refresh();
   };
 

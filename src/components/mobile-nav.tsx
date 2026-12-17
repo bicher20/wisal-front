@@ -33,6 +33,7 @@ export function MobileNav() {
           </ul>
           <div className="mt-6 grid gap-2">
             <Link href="/immo/publier" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">Publier une annonce</Link>
+            <Link href="/candidats" className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-brand-ink">Emploi &amp; stages</Link>
             <Link href="/connexion" className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink">Se connecter</Link>
           </div>
         </nav>

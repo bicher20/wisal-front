@@ -23,13 +23,13 @@ export function errorMessage(e: unknown): string {
 
 export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: string }[] = [
   { value: 'practitioner', label: 'Chirurgien-dentiste', hint: 'Je cherche un local, un cabinet, du matériel ou un financement', org: 'Nom du cabinet' },
-  { value: 'student', label: 'Étudiant ou jeune diplômé', hint: 'Je prépare mon installation' },
+  { value: 'student', label: 'Étudiant ou jeune diplômé', hint: 'Je cherche un stage, un premier emploi ou je prépare mon installation' },
   { value: 'owner', label: 'Propriétaire', hint: 'Je loue ou vends un local' },
   { value: 'agency', label: 'Agence immobilière', hint: 'Je publie des annonces pour mes clients', org: 'Nom de l’agence' },
   { value: 'supplier', label: 'Fournisseur', hint: 'Je vends du matériel ou des consommables', org: 'Nom de la société' },
   { value: 'lab', label: 'Laboratoire de prothèse', hint: 'Je propose mes services aux cabinets', org: 'Nom du laboratoire' },
   { value: 'training_org', label: 'Organisme de formation', hint: 'Je propose des formations', org: 'Nom de l’organisme' },
-  { value: 'candidate', label: 'Assistant(e) ou candidat', hint: 'Je cherche un poste en cabinet' },
+  { value: 'candidate', label: 'Candidat à un emploi', hint: 'Assistant(e), secrétaire, prothésiste, hygiéniste… je cherche un poste' },
   { value: 'buyer', label: 'Repreneur', hint: 'Je veux reprendre un cabinet' },
   { value: 'advertiser', label: 'Annonceur', hint: 'Je veux communiquer auprès des dentistes', org: 'Nom de la société' },
 ];

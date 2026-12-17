@@ -97,7 +97,7 @@ async function Results({ searchParams }: Props) {
               <li className="flex gap-2"><Handshake size={18} className="mt-px shrink-0 text-ok" aria-hidden />Suivi de chaque candidature, étape par étape</li>
               <li className="flex gap-2"><GraduationCap size={18} className="mt-px shrink-0 text-ok" aria-hidden /><span>Étudiant ? Stages et premiers emplois sur <Link href="/campus" className="font-semibold text-brand-ink hover:underline">Wisal Campus</Link></span></li>
             </ul>
-            <Link href="/espace/career/profil" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
+            <Link href="/candidats" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
               Créer mon profil candidat
             </Link>
           </div>

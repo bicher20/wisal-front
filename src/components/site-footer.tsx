@@ -8,7 +8,7 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_2fr] lg:px-8">
         <div className="flex flex-col gap-3">
           <Logo />
-          <p className="max-w-sm text-sm text-subtle">Tout le dentaire, connecté. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.</p>
+          <p className="max-w-sm text-sm text-subtle">L’écosystème dentaire au Maroc. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.</p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
           <div>
@@ -42,7 +42,7 @@ export function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">© Wisal — Tous droits réservés</p>
+        <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">© Wisal.ma — Tous droits réservés</p>
       </div>
     </footer>
   );

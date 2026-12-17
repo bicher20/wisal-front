@@ -32,7 +32,7 @@ export default function CampusPage() {
             <p className="mt-4 max-w-xl text-lg text-subtle">Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.</p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link href="/career?transaction=internship" className="inline-flex h-12 items-center rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-ink">Trouver un stage</Link>
-              <Link href="/espace/career/profil" className="inline-flex h-12 items-center gap-2 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-page">
+              <Link href="/candidats" className="inline-flex h-12 items-center gap-2 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-page">
                 <UserCircle size={20} aria-hidden /> Créer mon profil étudiant
               </Link>
             </div>

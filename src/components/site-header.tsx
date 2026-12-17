@@ -30,6 +30,9 @@ export function SiteHeader() {
           </details>
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
+          <Link href="/candidats" className="rounded-xl px-3 py-2 text-sm font-semibold text-brand-ink hover:bg-page">
+            Emploi &amp; stages
+          </Link>
           <AccountButton />
           <Link href="/immo/publier" className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-ink">
             Publier une annonce

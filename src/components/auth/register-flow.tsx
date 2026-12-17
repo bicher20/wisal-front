@@ -60,10 +60,11 @@ type Step = { kind: 'form' } | { kind: 'verify'; email: string } | { kind: 'goog
 export function RegisterFlow() {
   const router = useRouter();
   const sp = useSearchParams();
-  const next = safeNext(sp.get('suite'));
+  const next = safeNext(sp.get('suite'), ['candidate', 'student'].includes(sp.get('profil') ?? '') ? '/espace/career/profil' : '/espace');
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>({ kind: 'form' });
-  const [type, setType] = useState('practitioner');
+  const preset = sp.get('profil');
+  const [type, setType] = useState(ACCOUNT_TYPES.some((t) => t.value === preset) ? preset! : 'practitioner');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
