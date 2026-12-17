@@ -22,8 +22,8 @@ export function SiteFooter() {
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Ressources</h2>
             <ul className="grid gap-2 text-sm text-subtle">
-              <li><Link href="/guides" className="hover:text-ink">Guides</Link></li>
-              <li><Link href="/blog" className="hover:text-ink">Blog</Link></li>
+              <li><Link href="/media/guides" className="hover:text-ink">Guides</Link></li>
+              <li><Link href="/media" className="hover:text-ink">Wisal Media</Link></li>
               <li><Link href="/immo/barometre" className="hover:text-ink">Baromètre des prix</Link></li>
               <li><Link href="/faq" className="hover:text-ink">Questions fréquentes</Link></li>
             </ul>
