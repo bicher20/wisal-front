@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { env } from '@/lib/env';
 
 type GoogleId = {
@@ -36,6 +36,8 @@ function loadGis(): Promise<void> {
 export function GoogleButton({ onCredential, text = 'continue_with' }: { onCredential: (credential: string) => void; text?: 'continue_with' | 'signup_with' | 'signin_with' }) {
   const ref = useRef<HTMLDivElement>(null);
   const cb = useRef(onCredential);
+  // Rien n'est affiché tant que le bouton Google n'est pas réellement rendu (script bloqué, hors ligne…)
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     cb.current = onCredential;
   }, [onCredential]);
@@ -48,7 +50,8 @@ export function GoogleButton({ onCredential, text = 'continue_with' }: { onCrede
         const g = (window as unknown as { google?: GoogleId }).google;
         if (cancelled || !g || !ref.current) return;
         g.accounts.id.initialize({ client_id: clientId, callback: (r) => cb.current(r.credential), ux_mode: 'popup', context: 'signin', use_fedcm_for_button: true });
-        g.accounts.id.renderButton(ref.current, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text, logo_alignment: 'center', locale: 'fr', width: Math.min(ref.current.offsetWidth || 400, 400) });
+        g.accounts.id.renderButton(ref.current, { type: 'standard', theme: 'outline', size: 'large', shape: 'pill', text, logo_alignment: 'center', locale: 'fr', width: Math.min(ref.current.parentElement?.offsetWidth || 400, 400) });
+        setReady(true);
       })
       .catch(() => undefined);
     return () => {
@@ -58,8 +61,8 @@ export function GoogleButton({ onCredential, text = 'continue_with' }: { onCrede
   if (!env.NEXT_PUBLIC_GOOGLE_CLIENT_ID) return null;
   return (
     <>
-      <div ref={ref} className="flex min-h-11 w-full justify-center" />
-      <div className="my-6 flex items-center gap-3 text-xs text-subtle-2">
+      <div ref={ref} className={ready ? 'flex min-h-11 w-full justify-center' : 'h-0 overflow-hidden'} />
+      <div className={ready ? 'my-6 flex items-center gap-3 text-xs text-subtle-2' : 'hidden'}>
         <span className="h-px flex-1 bg-line" /> ou avec votre email <span className="h-px flex-1 bg-line" />
       </div>
     </>

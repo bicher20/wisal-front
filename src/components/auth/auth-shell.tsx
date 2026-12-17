@@ -12,7 +12,7 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <aside className="hidden rounded-[var(--radius)] border border-line bg-card p-6 lg:block lg:self-start">
         <p className="font-display text-lg font-bold text-ink">Un compte, toutes les rubriques</p>
         <ul className="mt-4 grid gap-3 text-sm text-subtle">
-          {['Suivez vos demandes et échangez avec l’équipe Wisal', 'Sauvegardez des annonces et recevez des alertes', 'Publiez vos annonces gratuitement', 'Vos données restent au Maroc et ne sont jamais revendues'].map((t) => (
+          {['Suivez vos demandes et échangez avec l’équipe Wisal', 'Sauvegardez des annonces et recevez des alertes', 'Publiez vos annonces gratuitement', 'Vos données sont protégées et ne sont jamais revendues'].map((t) => (
             <li key={t} className="flex gap-2">
               <ShieldCheck size={18} className="mt-px shrink-0 text-ok" aria-hidden />
               {t}

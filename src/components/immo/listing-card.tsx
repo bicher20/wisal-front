@@ -7,7 +7,8 @@ import type { ListingCard as Card } from '@/lib/immo/types';
 const TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 
 /** Carte d'annonce horizontale (ordinateur) qui passe en vertical sur mobile. */
-export function ListingCard({ listing, priority = false }: { listing: Card; priority?: boolean }) {
+export function ListingCard({ listing, priority = false, headingLevel = 3 }: { listing: Card; priority?: boolean; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-56">
@@ -29,11 +30,11 @@ export function ListingCard({ listing, priority = false }: { listing: Card; prio
             </span>
           )}
         </div>
-        <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <Heading className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/immo/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}
           </Link>
-        </h3>
+        </Heading>
         <p className="flex items-center gap-1 text-sm text-subtle">
           <MapPin size={16} aria-hidden />
           {listing.district ? `${listing.district}, ` : ''}

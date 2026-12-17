@@ -23,7 +23,7 @@
   --surface-secondary: #f8fafc;
   --surface-tertiary: #f1f5f9;
   --muted: #475569;
-  --muted-2: #64748b;
+  --muted-2: #5b6b80; /* ≥ 4,9:1 sur tous les fonds (WCAG AA) */
   --border: #e2e8f0;
   --separator: #e2e8f0;
   --focus: #0b5fa5;

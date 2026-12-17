@@ -19,7 +19,7 @@ export default function Favorites() {
           {q.data.items.map((l) => (
             <div key={l.id} className={l.available ? '' : 'opacity-60'}>
               {!l.available && <p className="mb-1 text-xs font-semibold text-subtle">Annonce plus disponible</p>}
-              <ListingCard listing={l} />
+              <ListingCard listing={l} headingLevel={2} />
             </div>
           ))}
         </div>

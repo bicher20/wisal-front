@@ -7,7 +7,7 @@ export function Gallery({ photos, title }: { photos: ListingDetail['photos']; ti
   const [first, ...rest] = photos;
   return (
     <>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:hidden" aria-label="Photos">
+      <div role="region" tabIndex={0} className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 focus-visible:outline-offset-[-2px] sm:hidden" aria-label={`Photos (${photos.length}), faire défiler horizontalement`}>
         {photos.map((p, i) => (
           <div key={p.id} className="relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page">
             <Image src={p.large} alt={`${title} — photo ${i + 1}`} fill sizes="88vw" className="object-cover" priority={i === 0} />

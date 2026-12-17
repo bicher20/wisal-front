@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { ArrowRight, Buildings, ChartLineUp, Handshake, MagnifyingGlass, ShieldCheck, Tooth } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -7,6 +8,8 @@ import { RUBRICS } from '@/lib/rubrics';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
+
+export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 const LIVE = new Set(['immo', 'transfer', 'finance', 'equip']);
 const ICONS = { immo: Buildings, transfer: Handshake, finance: ChartLineUp, equip: Tooth } as const;

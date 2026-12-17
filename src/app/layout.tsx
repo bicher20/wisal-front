@@ -42,7 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         </a>
         <Providers>
           <SiteHeader />
-          <main id="contenu" className="flex-1">
+          <main id="contenu" className="min-h-[calc(100dvh-4rem)] flex-1">
             {children}
           </main>
           <SiteFooter />

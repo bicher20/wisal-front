@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
+import { FeaturedBlock, type FeaturedCard } from '@/components/immo/featured-block';
 import { ListingCard } from '@/components/immo/listing-card';
 import { MapPanel } from '@/components/immo/map-panel';
 import { formatNumber } from '@/lib/format';
@@ -23,11 +24,20 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
   return out;
 }
 
-export const metadata: Metadata = {
-  title: 'Locaux pour cabinet dentaire à louer ou à vendre',
-  description: 'Plateaux médicaux, locaux nus et cabinets équipés pour dentistes partout au Maroc. Annonces vérifiées, position approximative, contact accompagné par l’équipe Wisal.',
-  alternates: { canonical: '/immo' },
-};
+/**
+ * Titre et URL canonique par ville (« Locaux pour cabinet dentaire à Casablanca ») : une page indexable par ville,
+ * les autres filtres (budget, tri, page…) pointent vers la page de la ville pour éviter le contenu dupliqué.
+ */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const sp = await searchParams;
+  const city = typeof sp.city === 'string' && /^[\p{L} '-]{2,60}$/u.test(sp.city) ? sp.city : null;
+  const where = city ? `à ${city}` : 'au Maroc';
+  return {
+    title: city ? `Locaux pour cabinet dentaire à ${city}` : 'Locaux pour cabinet dentaire à louer ou à vendre',
+    description: `Plateaux médicaux, locaux nus et cabinets équipés pour dentistes ${city ? where : 'partout au Maroc'}. Annonces vérifiées, position approximative, contact accompagné par l’équipe Wisal.`,
+    alternates: { canonical: city ? `/immo?city=${encodeURIComponent(city)}` : '/immo' },
+  };
+}
 
 export default function ImmoPage({ searchParams }: Props) {
   return (
@@ -59,13 +69,15 @@ async function Results({ searchParams }: Props) {
       <ImmoFilters meta={meta} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <section aria-label="Résultats" className="flex flex-col gap-3">
+          {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
+          <FeaturedBlock items={(result as { featured?: FeaturedCard[] }).featured ?? []} />
           {result.items.length === 0 ? (
             <div className="rounded-[var(--radius)] border border-dashed border-line bg-card p-10 text-center">
               <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
               <p className="mt-1 text-sm text-subtle">Élargissez la zone ou le budget, ou créez une alerte pour être prévenu des nouvelles annonces.</p>
             </div>
           ) : (
-            result.items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} />)
+            result.items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} headingLevel={2} />)
           )}
           {result.pages > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
