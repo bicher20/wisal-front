@@ -31,9 +31,11 @@ export function SiteFooter() {
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Wisal</h2>
             <ul className="grid gap-2 text-sm text-subtle">
-              <li><Link href="/legal/mentions-legales" className="hover:text-ink">Mentions légales</Link></li>
-              <li><Link href="/legal/confidentialite" className="hover:text-ink">Confidentialité</Link></li>
-              <li><Link href="/legal/conditions" className="hover:text-ink">Conditions d’utilisation</Link></li>
+              <li><Link href="/mentions-legales" className="hover:text-ink">Mentions légales</Link></li>
+              <li><Link href="/confidentialite" className="hover:text-ink">Confidentialité</Link></li>
+              <li><Link href="/conditions" className="hover:text-ink">Conditions d’utilisation</Link></li>
+              <li><Link href="/cookies" className="hover:text-ink">Cookies</Link></li>
+              <li><Link href="/cgv" className="hover:text-ink">Conditions de vente</Link></li>
               <li><Link href="/contact" className="hover:text-ink">Contact</Link></li>
             </ul>
           </div>
