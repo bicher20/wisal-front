@@ -7,34 +7,34 @@
  * Pas de mode sombre.
  */
 :root {
-  /* Marque : terre cuite ; accent secondaire : vert (vérifié, succès) */
-  --accent: #c2410c;
+  /* Marque : bleu clinique (confiance, univers santé) ; secondaire : vert d'eau (vérifié, succès). Benchmark 17/12/2026 */
+  --accent: #0b5fa5;
   --accent-foreground: #ffffff;
-  --accent-soft: #fff1e8;
-  --brand-ink: #9a3412;
+  --accent-soft: #e8f1fa;
+  --brand-ink: #0a4a82;
   --success: #0f766e;
   --success-foreground: #ffffff;
   --success-soft: #e6f6f4;
 
-  /* Neutres zinc */
-  --background: #f4f4f5;
-  --foreground: #18181b;
+  /* Neutres ardoise légèrement bleutés */
+  --background: #f5f8fb;
+  --foreground: #0f1e2e;
   --surface: #ffffff;
-  --surface-secondary: #fafafa;
-  --surface-tertiary: #f4f4f5;
-  --muted: #52525b;
-  --muted-2: #71717a;
-  --border: #e4e4e7;
-  --separator: #e4e4e7;
-  --focus: #c2410c;
-  --link: #9a3412;
+  --surface-secondary: #f8fafc;
+  --surface-tertiary: #f1f5f9;
+  --muted: #475569;
+  --muted-2: #64748b;
+  --border: #e2e8f0;
+  --separator: #e2e8f0;
+  --focus: #0b5fa5;
+  --link: #0a4a82;
 
   /* Formes */
   --radius: 0.875rem;
   --field-radius: 0.75rem;
-  --field-border: #e4e4e7;
+  --field-border: #d5dee8;
   --field-border-width: 1px;
-  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 14px rgba(24, 24, 27, 0.05);
+  --shadow-card: 0 1px 2px rgba(15, 30, 46, 0.04), 0 4px 14px rgba(15, 30, 46, 0.06);
 }
 
 @theme inline {
@@ -49,6 +49,7 @@
   --color-line: var(--border);
   --color-page: var(--background);
   --color-card: var(--surface);
+  --color-line-strong: var(--field-border);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
   --shadow-card: var(--shadow-card);

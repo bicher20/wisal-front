@@ -5,6 +5,9 @@ import { ListingCard } from '@/components/immo/listing-card';
 import { searchImmo } from '@/lib/immo/data';
 import { RUBRICS } from '@/lib/rubrics';
 
+/** Navigation instantanée vérifiée par Next en développement. */
+export const instant = true;
+
 const LIVE = new Set(['immo', 'transfer', 'finance', 'equip']);
 const ICONS = { immo: Buildings, transfer: Handshake, finance: ChartLineUp, equip: Tooth } as const;
 
@@ -64,7 +67,7 @@ export default function Home() {
         <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {RUBRICS.map((r) => (
             <li key={r.key}>
-              <Link href={r.href} className="flex h-full flex-col rounded-[var(--radius)] border border-line bg-card p-4 transition-colors hover:border-zinc-300">
+              <Link href={r.href} className="flex h-full flex-col rounded-[var(--radius)] border border-line bg-card p-4 transition-colors hover:border-line-strong">
                 <span className="flex items-center justify-between gap-2">
                   <span className="font-semibold text-ink">{r.label}</span>
                   {!LIVE.has(r.key) && <span className="rounded-full bg-page px-2 py-0.5 text-[11px] font-medium text-subtle-2">Bientôt</span>}

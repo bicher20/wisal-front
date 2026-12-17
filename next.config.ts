@@ -4,6 +4,8 @@ const mediaUrl = new URL(process.env.NEXT_PUBLIC_MEDIA_URL ?? 'http://localhost:
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // Navigation instantanée vérifiée sur les pages publiques (export `instant = true`) ; l'espace connecté est rendu côté navigateur
+  experimental: { instantInsights: { validationLevel: 'manual-warning' } },
   partialPrefetching: true,
   // Image Docker légère (serveur Node autonome)
   output: 'standalone',

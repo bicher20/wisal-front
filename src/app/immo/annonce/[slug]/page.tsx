@@ -6,10 +6,14 @@ import { Suspense } from 'react';
 import type { RealEstateListing, WithContext } from 'schema-dts';
 import { ContactPanel, FavoriteButton } from '@/components/immo/contact-panel';
 import { Gallery } from '@/components/immo/gallery';
+import { MobileContactBar } from '@/components/immo/mobile-contact-bar';
 import { ReportButton } from '@/components/immo/report-button';
 import { env } from '@/lib/env';
 import { formatDate, formatPrice } from '@/lib/format';
 import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
+
+/** Navigation instantanée vérifiée par Next en développement. */
+export const instant = true;
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -64,7 +68,7 @@ async function Listing({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
@@ -129,7 +133,7 @@ async function Listing({ params }: Props) {
           </div>
         </article>
 
-        <aside className="lg:sticky lg:top-24 lg:self-start">
+        <aside id="contact" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
             <ContactPanel listingId={l.id} slug={l.slug} title={l.title} contactMode={l.contactMode} />
           </div>
@@ -139,6 +143,7 @@ async function Listing({ params }: Props) {
           </p>
         </aside>
       </div>
+      <MobileContactBar price={formatPrice(l.price, l.priceUnit)} targetId="contact" />
     </div>
   );
 }

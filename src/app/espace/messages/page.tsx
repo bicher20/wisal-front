@@ -1,0 +1,87 @@
+'use client';
+
+import { Button, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import type { Conversation } from '@/lib/account';
+import { clientFetch } from '@/lib/api';
+import { errorMessage } from '@/lib/auth';
+import { formatDate } from '@/lib/format';
+
+export default function Messages() {
+  const [composing, setComposing] = useState(false);
+  const q = useQuery({ queryKey: ['conversations'], refetchInterval: 30_000, queryFn: () => clientFetch<{ items: Conversation[] }>('/api/chat') });
+  return (
+    <>
+      <PageTitle
+        title="Messages"
+        subtitle="Échangez avec l’équipe Wisal : questions, demande de crédits, suivi d’un dossier."
+        action={!composing && <Button onPress={() => setComposing(true)} className="bg-brand font-semibold text-white">Nouveau message</Button>}
+      />
+      {composing && <NewConversation onCancel={() => setComposing(false)} />}
+      {q.isPending ? (
+        <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
+      ) : q.data?.items.length ? (
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+          {q.data.items.map((c) => (
+            <li key={c.id}>
+              <Link href={`/espace/messages/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-page">
+                <span className="min-w-0">
+                  <span className={`block truncate ${c.userUnread ? 'font-bold text-ink' : 'font-medium text-ink'}`}>{c.subject}</span>
+                  <span className="text-xs text-subtle">
+                    {formatDate(c.lastMessageAt)}
+                    {c.status === 'closed' ? ' · Clôturée' : ''}
+                  </span>
+                </span>
+                {c.userUnread > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{c.userUnread}</span>}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        !composing && <EmptyState title="Aucune conversation" text="Une question ? Écrivez à l’équipe Wisal, réponse sous 2 heures ouvrées." />
+      )}
+    </>
+  );
+}
+
+function NewConversation({ onCancel }: { onCancel: () => void }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const create = useMutation({
+    mutationFn: (b: { subject: string; body: string }) => clientFetch<{ id: string }>('/api/chat', { body: b }),
+    onSuccess: (r) => {
+      void qc.invalidateQueries({ queryKey: ['conversations'] });
+      router.push(`/espace/messages/${r.id}`);
+    },
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  return (
+    <Form
+      className="mb-6 flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        create.mutate({ subject: String(f.get('subject')), body: String(f.get('body')) });
+      }}
+    >
+      <TextField name="subject" isRequired minLength={3} maxLength={120}>
+        <Label>Objet</Label>
+        <Input placeholder="Ex. : question sur une annonce" />
+        <FieldError />
+      </TextField>
+      <TextField name="body" isRequired minLength={1} maxLength={4000}>
+        <Label>Message</Label>
+        <TextArea rows={4} />
+        <FieldError />
+      </TextField>
+      <div className="flex justify-end gap-2">
+        <Button variant="secondary" onPress={onCancel}>Annuler</Button>
+        <Button type="submit" isPending={create.isPending} className="bg-brand font-semibold text-white">Envoyer</Button>
+      </div>
+    </Form>
+  );
+}

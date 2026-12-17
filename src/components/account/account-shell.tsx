@@ -1,0 +1,85 @@
+'use client';
+
+import { ChatCircleText, Coins, Gauge, Heart, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { useQuery } from '@tanstack/react-query';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+import { clientFetch } from '@/lib/api';
+import { loginHref, useMe } from '@/lib/session';
+
+const NAV = [
+  { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
+  { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
+  { href: '/espace/messages', label: 'Messages', icon: ChatCircleText, badge: 'chat' as const },
+  { href: '/espace/favoris', label: 'Favoris', icon: Heart },
+  { href: '/espace/credits', label: 'Crédits', icon: Coins },
+  { href: '/espace/profil', label: 'Profil et sécurité', icon: UserCircle },
+];
+
+/** Espace personnel : menu latéral sur ordinateur, onglets défilants sur mobile. Réservé aux comptes connectés. */
+export function AccountShell({ children }: { children: React.ReactNode }) {
+  const { data: me, isPending } = useMe();
+  const pathname = usePathname();
+  const router = useRouter();
+  const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: 30_000, queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
+
+  useEffect(() => {
+    if (!isPending && !me) router.replace(loginHref(pathname));
+  }, [isPending, me, pathname, router]);
+
+  if (isPending || !me) return <div className="mx-auto h-[60vh] max-w-[1200px] animate-pulse px-4 py-8" aria-busy />;
+
+  const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
+  return (
+    <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
+      <nav aria-label="Mon espace" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
+        <p className="mb-4 hidden text-sm text-subtle lg:block">
+          Bonjour <strong className="text-ink">{me.firstName}</strong>
+        </p>
+        <ul className="flex gap-1 lg:flex-col">
+          {NAV.map((n) => {
+            const active = isActive(n.href, n.exact);
+            const count = n.badge === 'chat' ? unread.data?.unread ?? 0 : 0;
+            return (
+              <li key={n.href} className="shrink-0">
+                <Link
+                  href={n.href}
+                  aria-current={active ? 'page' : undefined}
+                  className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${active ? 'bg-brand-soft text-brand-ink' : 'text-subtle hover:bg-card hover:text-ink'}`}
+                >
+                  <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
+                  {n.label}
+                  {count > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-bold text-white" aria-label={`${count} non lus`}>{count}</span>}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+export function PageTitle({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-subtle">{subtitle}</p>}
+      </div>
+      {action}
+    </div>
+  );
+}
+
+export function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
+  return (
+    <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
+      <p className="font-semibold text-ink">{title}</p>
+      <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{text}</p>
+      {action && <div className="mt-5 flex justify-center">{action}</div>}
+    </div>
+  );
+}

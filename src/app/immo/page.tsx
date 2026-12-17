@@ -7,6 +7,9 @@ import { MapPanel } from '@/components/immo/map-panel';
 import { formatNumber } from '@/lib/format';
 import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
 
+/** Navigation instantanée vérifiée par Next en développement. */
+export const instant = true;
+
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 const KEYS = ['city', 'district', 'transaction', 'category', 'minPrice', 'maxPrice', 'minSurface', 'elevator', 'parking', 'q', 'sort', 'page'] as const;

@@ -9,9 +9,12 @@ export type Me = {
   email: string;
   firstName: string;
   lastName: string;
+  phone: string | null;
+  kind: string;
   accountType: string;
-  isStaff?: boolean;
+  mfaEnabled: boolean;
   credits?: number;
+  organizations?: { id: string; name: string; type: string; role: string }[];
 };
 
 /** Utilisateur connecté (null si visiteur). Les cookies de session sont httpOnly : seul l'API sait qui est connecté. */

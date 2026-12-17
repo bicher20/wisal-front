@@ -41,3 +41,6 @@ out/
 uploads/
 yarn-debug.log*
 yarn-error.log*
+
+# Registres de vérification (skill unlazy)
+/.unlazy/

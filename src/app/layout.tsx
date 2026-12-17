@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: 'Wisal', locale: 'fr_MA', type: 'website' },
 };
 
-export const viewport: Viewport = { themeColor: '#c2410c' };
+export const viewport: Viewport = { themeColor: '#0b5fa5' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

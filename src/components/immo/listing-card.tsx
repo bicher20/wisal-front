@@ -9,7 +9,7 @@ const TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_tran
 /** Carte d'annonce horizontale (ordinateur) qui passe en vertical sur mobile. */
 export function ListingCard({ listing, priority = false }: { listing: Card; priority?: boolean }) {
   return (
-    <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-zinc-300 sm:flex-row">
+    <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-56">
         {listing.photo ? (
           <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 224px, 100vw" className="object-cover" priority={priority} />
