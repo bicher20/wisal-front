@@ -1,0 +1,217 @@
+'use client';
+
+import { Button, Description, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { clientFetch } from '@/lib/api';
+import { errorMessage, fieldErrors } from '@/lib/auth';
+import { CITIES } from '@/lib/career/format';
+import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
+import { ChipChoice, FormSelect, Toggle } from './form-bits';
+
+type Draft = {
+  title: string;
+  transaction: string;
+  category: string;
+  city: string;
+  district: string;
+  description: string;
+  price: string;
+  details: Required<Pick<JobDetails, 'experienceLevel' | 'schedule' | 'salaryPeriod' | 'salaryVisible' | 'specialties' | 'languages' | 'benefits' | 'positions' | 'urgent'>> & {
+    salaryMax: string;
+    startDate: string;
+    endDate: string;
+    daysPerWeek: string;
+  };
+};
+
+function fromJob(j?: JobDetail): Draft {
+  const d = j?.details;
+  return {
+    title: j?.title ?? '',
+    transaction: j?.transaction ?? '',
+    category: j?.category ?? '',
+    city: j?.city ?? '',
+    district: j?.district ?? '',
+    description: j?.description ?? '',
+    price: j?.price != null ? String(j.price) : '',
+    details: {
+      experienceLevel: d?.experienceLevel ?? '',
+      schedule: d?.schedule ?? 'full_time',
+      salaryPeriod: d?.salaryPeriod ?? 'month',
+      salaryVisible: d?.salaryVisible ?? true,
+      specialties: d?.specialties ?? [],
+      languages: d?.languages ?? [],
+      benefits: d?.benefits ?? [],
+      positions: d?.positions ?? 1,
+      urgent: d?.urgent ?? false,
+      salaryMax: d?.salaryMax != null ? String(d.salaryMax) : '',
+      startDate: d?.startDate ?? '',
+      endDate: d?.endDate ?? '',
+      daysPerWeek: d?.daysPerWeek != null ? String(d.daysPerWeek) : '',
+    },
+  };
+}
+
+const num = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/[^\d]/g, '')));
+
+/** Formulaire d'offre (création et modification), sur une page, sections comme Welcome to the Jungle. */
+export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const [d, setD] = useState<Draft>(() => fromJob(job));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const setDet = <K extends keyof Draft['details']>(k: K, v: Draft['details'][K]) => setD((x) => ({ ...x, details: { ...x.details, [k]: v } }));
+  const dentistJob = ['dentist', 'orthodontist', 'oral_surgeon', 'pediatric_dentist'].includes(d.category);
+  const datesUseful = ['replacement', 'cdd', 'internship'].includes(d.transaction);
+
+  const payload = () => ({
+    title: d.title.trim(),
+    transaction: d.transaction,
+    category: d.category,
+    city: d.city,
+    ...(d.district.trim() ? { district: d.district.trim() } : {}),
+    description: d.description.trim(),
+    ...(num(d.price) !== undefined ? { price: num(d.price) } : {}),
+    details: {
+      experienceLevel: d.details.experienceLevel,
+      schedule: d.details.schedule,
+      salaryPeriod: d.details.salaryPeriod,
+      salaryVisible: d.details.salaryVisible,
+      specialties: dentistJob ? d.details.specialties : [],
+      languages: d.details.languages,
+      benefits: d.details.benefits,
+      positions: d.details.positions,
+      urgent: d.details.urgent,
+      ...(num(d.details.salaryMax) !== undefined ? { salaryMax: num(d.details.salaryMax) } : {}),
+      ...(datesUseful && d.details.startDate ? { startDate: d.details.startDate } : {}),
+      ...(datesUseful && d.details.endDate ? { endDate: d.details.endDate } : {}),
+      ...(num(d.details.daysPerWeek) !== undefined ? { daysPerWeek: num(d.details.daysPerWeek) } : {}),
+    },
+  });
+
+  const save = useMutation({
+    mutationFn: async (submit: boolean) => {
+      let id = job?.id;
+      if (id) await clientFetch(`/api/career/my-jobs/${id}`, { method: 'PATCH', body: payload() });
+      else id = (await clientFetch<{ id: string }>('/api/career/my-jobs', { body: payload() })).id;
+      if (submit) return { id, ...(await clientFetch<{ status: string }>(`/api/career/my-jobs/${id}/submit`, { method: 'POST' })) };
+      return { id, status: 'draft' };
+    },
+    onSuccess: (r) => {
+      setErrors({});
+      void qc.invalidateQueries({ queryKey: ['career-my-jobs'] });
+      toast.success(r.status === 'published' ? 'Offre publiée' : r.status === 'pending_review' ? 'Offre envoyée en vérification : publication sous 24 h ouvrées' : 'Brouillon enregistré');
+      router.push(`/espace/career/offres/${r.id}`);
+    },
+    onError: (e) => {
+      setErrors(Object.fromEntries(Object.entries(fieldErrors(e)).map(([k, v]) => [k === 'details' ? 'experienceLevel' : k, v])));
+      toast.danger(errorMessage(e));
+    },
+  });
+  const canSubmitForReview = !job || ['draft', 'rejected'].includes(job.status ?? 'draft');
+
+  return (
+    <Form
+      validationErrors={errors}
+      className="grid gap-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate(canSubmitForReview);
+      }}
+    >
+      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-ink">Le poste</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
+            <Label>Intitulé</Label>
+            <Input placeholder="Ex. : Assistante dentaire confirmée — Maârif" />
+            <FieldError />
+          </TextField>
+          <FormSelect label="Métier" value={d.category || null} onChange={(v) => set('category', v)} options={Object.entries(meta.professions)} isRequired />
+          <FormSelect label="Type de contrat" value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
+          <FormSelect label="Expérience demandée" value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
+          <FormSelect label="Temps de travail" value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
+          <FormSelect label="Ville" value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
+            <Label>Quartier (facultatif)</Label>
+            <Input placeholder="Ex. : Maârif" />
+          </TextField>
+          {datesUseful && (
+            <>
+              <TextField value={d.details.startDate} onChange={(v) => setDet('startDate', v)} type="date">
+                <Label>Début</Label>
+                <Input />
+              </TextField>
+              <TextField value={d.details.endDate} onChange={(v) => setDet('endDate', v)} type="date">
+                <Label>Fin</Label>
+                <Input />
+              </TextField>
+            </>
+          )}
+          <TextField value={d.description} onChange={(v) => set('description', v)} name="description" isRequired minLength={80} maxLength={8000} className="sm:col-span-2">
+            <Label>Description</Label>
+            <TextArea rows={8} placeholder="Missions, profil recherché, présentation du cabinet, horaires…" />
+            <Description>80 caractères minimum. Les offres claires reçoivent plus de candidatures.</Description>
+            <FieldError />
+          </TextField>
+        </div>
+      </section>
+
+      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-ink">Rémunération</h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <FormSelect label="Unité" value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
+          <TextField value={d.price} onChange={(v) => set('price', v)} name="price" inputMode="numeric">
+            <Label>{d.details.salaryPeriod === 'percent' ? 'Pourcentage' : 'Minimum (MAD)'}</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+          {d.details.salaryPeriod !== 'percent' && (
+            <TextField value={d.details.salaryMax} onChange={(v) => setDet('salaryMax', v)} inputMode="numeric">
+              <Label>Maximum (MAD, facultatif)</Label>
+              <Input />
+            </TextField>
+          )}
+        </div>
+        <div className="mt-4">
+          <Toggle isSelected={d.details.salaryVisible} onChange={(v) => setDet('salaryVisible', v)}>Afficher la rémunération sur l’offre (recommandé : plus de candidatures)</Toggle>
+        </div>
+      </section>
+
+      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-ink">Précisions</h2>
+        <div className="grid gap-5">
+          {dentistJob && <ChipChoice label="Activités du cabinet" options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
+          <ChipChoice label="Langues utiles" options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
+          <ChipChoice label="Avantages" options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
+          <div className="grid gap-4 sm:grid-cols-3">
+            <TextField value={String(d.details.positions)} onChange={(v) => setDet('positions', Math.max(1, Math.min(50, Number(v.replace(/\D/g, '')) || 1)))} inputMode="numeric">
+              <Label>Nombre de postes</Label>
+              <Input />
+            </TextField>
+            <TextField value={d.details.daysPerWeek} onChange={(v) => setDet('daysPerWeek', v.replace(/\D/g, '').slice(0, 1))} inputMode="numeric">
+              <Label>Jours par semaine (facultatif)</Label>
+              <Input />
+            </TextField>
+          </div>
+          <Toggle isSelected={d.details.urgent} onChange={(v) => setDet('urgent', v)}>Recrutement urgent</Toggle>
+        </div>
+      </section>
+
+      <div className="flex flex-wrap gap-2">
+        <Button type="submit" isPending={save.isPending && save.variables === canSubmitForReview} className="h-12 bg-brand px-6 font-semibold text-white">
+          {canSubmitForReview ? 'Publier l’offre' : 'Enregistrer les modifications'}
+        </Button>
+        {canSubmitForReview && (
+          <Button variant="outline" className="h-12 px-6" isPending={save.isPending && save.variables === false} onPress={() => save.mutate(false)}>
+            Enregistrer en brouillon
+          </Button>
+        )}
+      </div>
+      <p className="text-xs text-subtle-2">Chaque offre est vérifiée par l’équipe Wisal avant publication (immédiate pour les structures vérifiées). Elle reste en ligne 60 jours, prolongeable.</p>
+    </Form>
+  );
+}

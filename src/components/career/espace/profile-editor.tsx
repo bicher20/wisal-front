@@ -1,0 +1,344 @@
+'use client';
+
+import { Button, Description, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { PageTitle } from '@/components/account/account-shell';
+import { clientFetch } from '@/lib/api';
+import { errorMessage, fieldErrors } from '@/lib/auth';
+import { CITIES } from '@/lib/career/format';
+import type { CandidateProfile, CvMeta } from '@/lib/career/types';
+import { formatDate } from '@/lib/format';
+import { ChipChoice, FormSelect, Toggle } from './form-bits';
+import { useCareerMeta } from './use-meta';
+
+type Draft = Omit<CandidateProfile, 'userId' | 'cvDocumentId'>;
+
+const EMPTY: Draft = {
+  headline: '',
+  profession: '',
+  specialties: [],
+  experienceLevel: '',
+  yearsExperience: 0,
+  city: '',
+  mobilityCities: [],
+  contractTypes: [],
+  availableFrom: null,
+  summary: '',
+  skills: [],
+  languages: ['fr', 'ar'],
+  experiences: [],
+  education: [],
+  isStudent: false,
+  school: '',
+  graduationYear: null,
+  visibility: 'applications_only',
+};
+
+const VISIBILITY: { value: Draft['visibility']; title: string; text: string }[] = [
+  { value: 'applications_only', title: 'Candidatures seulement (recommandé)', text: 'Seuls les recruteurs à qui vous postulez voient votre profil et votre CV.' },
+  { value: 'searchable', title: 'Visible dans la CVthèque', text: 'Les recruteurs peuvent trouver votre profil anonyme (sans nom ni coordonnées) et vous contacter après l’avoir débloqué. Vous voyez qui l’a débloqué.' },
+  { value: 'hidden', title: 'Masqué', text: 'Votre profil n’est visible par personne. Vos candidatures déjà envoyées restent chez les recruteurs.' },
+];
+
+const CONTRACT_ORDER = ['cdi', 'cdd', 'replacement', 'shift', 'collaboration', 'internship'];
+
+/** Profil candidat (Career et Campus) : informations, CV, confidentialité et transparence des déblocages. */
+export function ProfileEditor() {
+  const meta = useCareerMeta();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['career-profile'], queryFn: () => clientFetch<{ profile: CandidateProfile | null; cv: CvMeta }>('/api/career/profile') });
+  if (q.isPending || meta.isPending) return <div className="h-[70vh] animate-pulse rounded-[var(--radius)] bg-card" />;
+  if (q.isError || meta.isError) return <p role="alert" className="text-sm text-danger">Impossible de charger votre profil. Réessayez dans un instant.</p>;
+  const initial: Draft = q.data.profile ? { ...EMPTY, ...q.data.profile, summary: q.data.profile.summary ?? '', school: q.data.profile.school ?? '' } : EMPTY;
+  return (
+    <>
+      <PageTitle title="Profil candidat" subtitle="Un seul profil pour postuler en un clic à toutes les offres Career et Campus." />
+      <div className="grid gap-5">
+        <CvBlock cv={q.data.cv} hasProfile={Boolean(q.data.profile)} onChange={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
+        <ProfileForm key={q.data.profile?.headline ?? 'new'} initial={initial} meta={meta.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
+        {q.data.profile && <Unlocks />}
+      </div>
+    </>
+  );
+}
+
+function Card({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
+  return (
+    <section id={id} className="rounded-[var(--radius)] border border-line bg-card p-5">
+      <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
+      {children}
+    </section>
+  );
+}
+
+function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean; onChange: () => void }) {
+  const upload = useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.set('cv', file);
+      return clientFetch('/api/career/profile/cv', { form });
+    },
+    onSuccess: () => {
+      toast.success('CV enregistré');
+      onChange();
+    },
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  const remove = useMutation({
+    mutationFn: () => clientFetch('/api/career/profile/cv', { method: 'DELETE' }),
+    onSuccess: onChange,
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  const open = async () => {
+    try {
+      const r = await clientFetch<{ url: string }>('/api/career/profile/cv/link');
+      window.open(`${process.env.NEXT_PUBLIC_API_URL}${r.url}`, '_blank', 'noopener');
+    } catch (e) {
+      toast.danger(errorMessage(e));
+    }
+  };
+  return (
+    <Card title="Mon CV">
+      {!hasProfile ? (
+        <p className="text-sm text-subtle">Enregistrez d’abord votre profil ci-dessous, puis ajoutez votre CV.</p>
+      ) : (
+        <div className="flex flex-wrap items-center gap-3">
+          {cv ? (
+            <button type="button" onClick={() => void open()} className="inline-flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm font-semibold text-ink hover:bg-page">
+              <FileText size={18} className="text-brand" aria-hidden /> {cv.filename}
+              <span className="font-normal text-subtle-2">· {formatDate(cv.createdAt)}</span>
+            </button>
+          ) : (
+            <p className="text-sm text-subtle">Aucun CV : ajoutez-le pour postuler en un clic.</p>
+          )}
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+            <UploadSimple size={18} aria-hidden /> {upload.isPending ? 'Envoi…' : cv ? 'Remplacer' : 'Ajouter mon CV'}
+            <input
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              className="sr-only"
+              disabled={upload.isPending}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                e.target.value = '';
+                if (!f) return;
+                if (f.size > 25 * 1024 * 1024) return void toast.danger('Fichier trop lourd (25 Mo maximum).');
+                upload.mutate(f);
+              }}
+            />
+          </label>
+          {cv && (
+            <Button variant="ghost" size="sm" isPending={remove.isPending} onPress={() => remove.mutate()}>
+              Supprimer
+            </Button>
+          )}
+          <p className="w-full text-xs text-subtle-2">PDF ou Word (.docx), 25 Mo maximum. Chaque fichier est analysé par un antivirus.</p>
+        </div>
+      )}
+    </Card>
+  );
+}
+
+function ProfileForm({ initial, meta, onSaved }: { initial: Draft; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; onSaved: () => void }) {
+  const [d, setD] = useState<Draft>(initial);
+  const [skills, setSkills] = useState(initial.skills.join(', '));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const save = useMutation({
+    mutationFn: () =>
+      clientFetch('/api/career/profile', {
+        method: 'PUT',
+        body: {
+          ...d,
+          skills: skills.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 30),
+          summary: d.summary?.trim() || null,
+          school: d.isStudent ? d.school?.trim() || null : null,
+          graduationYear: d.isStudent ? d.graduationYear : null,
+          availableFrom: d.availableFrom || null,
+          experiences: d.experiences.filter((e) => e.title && e.employer && e.from).map((e) => ({ ...e, to: e.to || undefined, city: e.city || undefined })),
+          education: d.education.filter((e) => e.diploma && e.school).map((e) => ({ ...e, year: e.year || undefined })),
+        },
+      }),
+    onSuccess: () => {
+      setErrors({});
+      toast.success('Profil enregistré');
+      onSaved();
+    },
+    onError: (e) => {
+      setErrors(fieldErrors(e));
+      toast.danger(errorMessage(e));
+    },
+  });
+  const isDentist = ['dentist', 'orthodontist', 'oral_surgeon', 'pediatric_dentist'].includes(d.profession);
+
+  return (
+    <Form
+      validationErrors={errors}
+      className="grid gap-5"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate();
+      }}
+    >
+      <Card title="Informations">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField value={d.headline} onChange={(v) => set('headline', v)} name="headline" isRequired minLength={5} maxLength={120} className="sm:col-span-2">
+            <Label>Titre du profil</Label>
+            <Input placeholder="Ex. : Assistante dentaire, 5 ans en omnipratique" />
+            <FieldError />
+          </TextField>
+          <FormSelect label="Métier" value={d.profession || null} onChange={(v) => set('profession', v)} options={Object.entries(meta.professions)} isRequired />
+          <FormSelect label="Niveau d’expérience" value={d.experienceLevel || null} onChange={(v) => set('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
+          <FormSelect label="Ville" value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <TextField value={String(d.yearsExperience)} onChange={(v) => set('yearsExperience', Math.max(0, Math.min(60, Number(v.replace(/\D/g, '')) || 0)))} name="yearsExperience" inputMode="numeric">
+            <Label>Années d’expérience</Label>
+            <Input />
+          </TextField>
+          <TextField value={d.availableFrom ?? ''} onChange={(v) => set('availableFrom', v || null)} name="availableFrom" type="date">
+            <Label>Disponible à partir du</Label>
+            <Input />
+          </TextField>
+          <TextField value={skills} onChange={setSkills} name="skills">
+            <Label>Compétences</Label>
+            <Input placeholder="Stérilisation, logiciel de gestion, radiologie…" />
+            <Description>Séparées par des virgules.</Description>
+          </TextField>
+          <TextField value={d.summary ?? ''} onChange={(v) => set('summary', v)} name="summary" maxLength={2000} className="sm:col-span-2">
+            <Label>Présentation</Label>
+            <TextArea rows={4} placeholder="Votre parcours, ce que vous recherchez…" />
+          </TextField>
+        </div>
+      </Card>
+
+      <Card title="Ce que je recherche">
+        <div className="grid gap-5">
+          <ChipChoice label="Contrats souhaités" options={CONTRACT_ORDER.filter((k) => meta.contractTypes[k]).map((k) => [k, meta.contractTypes[k]!])} value={d.contractTypes} onChange={(v) => set('contractTypes', v)} />
+          <ChipChoice label="Autres villes possibles" options={CITIES.filter((c) => c !== d.city).map((c) => [c, c])} value={d.mobilityCities} onChange={(v) => set('mobilityCities', v)} max={10} />
+          {isDentist && <ChipChoice label="Spécialités" options={Object.entries(meta.specialties)} value={d.specialties} onChange={(v) => set('specialties', v)} />}
+          <ChipChoice label="Langues" options={Object.entries(meta.languages)} value={d.languages} onChange={(v) => set('languages', v)} />
+        </div>
+      </Card>
+
+      <Card title="Expériences et formation">
+        <div className="grid gap-6">
+          <Rows
+            title="Expériences"
+            addLabel="Ajouter une expérience"
+            rows={d.experiences}
+            onChange={(v) => set('experiences', v)}
+            empty={{ title: '', employer: '', city: '', from: '', to: '' }}
+            render={(row, update) => (
+              <div className="grid gap-3 sm:grid-cols-2">
+                <TextField value={row.title} onChange={(v) => update({ ...row, title: v })} aria-label="Poste"><Label>Poste</Label><Input /></TextField>
+                <TextField value={row.employer} onChange={(v) => update({ ...row, employer: v })}><Label>Cabinet ou employeur</Label><Input /></TextField>
+                <TextField value={row.from} onChange={(v) => update({ ...row, from: v })} type="month"><Label>Début</Label><Input /></TextField>
+                <TextField value={row.to ?? ''} onChange={(v) => update({ ...row, to: v })} type="month"><Label>Fin (vide si en poste)</Label><Input /></TextField>
+              </div>
+            )}
+          />
+          <Rows
+            title="Diplômes"
+            addLabel="Ajouter un diplôme"
+            rows={d.education}
+            onChange={(v) => set('education', v)}
+            empty={{ diploma: '', school: '', year: undefined }}
+            render={(row, update) => (
+              <div className="grid gap-3 sm:grid-cols-3">
+                <TextField value={row.diploma} onChange={(v) => update({ ...row, diploma: v })}><Label>Diplôme</Label><Input /></TextField>
+                <TextField value={row.school} onChange={(v) => update({ ...row, school: v })}><Label>École</Label><Input /></TextField>
+                <TextField value={row.year ? String(row.year) : ''} onChange={(v) => update({ ...row, year: Number(v.replace(/\D/g, '')) || undefined })} inputMode="numeric"><Label>Année</Label><Input /></TextField>
+              </div>
+            )}
+          />
+        </div>
+      </Card>
+
+      <Card title="Étudiant ou jeune diplômé ?">
+        <Toggle isSelected={d.isStudent} onChange={(v) => set('isStudent', v)}>Je suis étudiant(e) ou jeune diplômé(e) (Wisal Campus)</Toggle>
+        {d.isStudent && (
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <TextField value={d.school ?? ''} onChange={(v) => set('school', v)} maxLength={160}>
+              <Label>École ou faculté</Label>
+              <Input placeholder="Ex. : Faculté de médecine dentaire de Casablanca" />
+            </TextField>
+            <TextField value={d.graduationYear ? String(d.graduationYear) : ''} onChange={(v) => set('graduationYear', Number(v.replace(/\D/g, '')) || null)} inputMode="numeric">
+              <Label>Année de diplôme</Label>
+              <Input />
+            </TextField>
+          </div>
+        )}
+      </Card>
+
+      <Card title="Confidentialité" id="visibilite">
+        <RadioGroup value={d.visibility} onChange={(v) => set('visibility', v as Draft['visibility'])} name="visibility" aria-label="Visibilité du profil">
+          {VISIBILITY.map((o) => (
+            <Radio key={o.value} value={o.value} className="rounded-xl border border-line p-3 data-[selected=true]:border-brand data-[selected=true]:bg-brand-soft">
+              <Radio.Content className="items-start">
+                <Radio.Control className="mt-0.5">
+                  <Radio.Indicator />
+                </Radio.Control>
+                <span className="flex flex-col">
+                  <span className="text-sm font-semibold text-ink">{o.title}</span>
+                  <span className="text-xs text-subtle">{o.text}</span>
+                </span>
+              </Radio.Content>
+            </Radio>
+          ))}
+        </RadioGroup>
+      </Card>
+
+      <div className="sticky bottom-0 z-10 -mx-4 border-t border-line bg-page/95 px-4 py-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+        <Button type="submit" isPending={save.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:px-8">
+          Enregistrer mon profil
+        </Button>
+      </div>
+    </Form>
+  );
+}
+
+function Rows<T>({ title, addLabel, rows, onChange, empty, render }: { title: string; addLabel: string; rows: T[]; onChange: (v: T[]) => void; empty: T; render: (row: T, update: (r: T) => void) => React.ReactNode }) {
+  return (
+    <div>
+      <h3 className="mb-2 font-semibold text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>{title}</h3>
+      <div className="grid gap-3">
+        {rows.map((r, i) => (
+          <div key={i} className="relative rounded-xl border border-line p-3 pr-12">
+            {render(r, (nr) => onChange(rows.map((x, j) => (j === i ? nr : x))))}
+            <button type="button" aria-label="Retirer" onClick={() => onChange(rows.filter((_, j) => j !== i))} className="absolute right-2 top-2 flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page hover:text-danger">
+              <Trash size={18} />
+            </button>
+          </div>
+        ))}
+      </div>
+      {rows.length < 20 && (
+        <button type="button" onClick={() => onChange([...rows, { ...empty }])} className="mt-2 inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+          <Plus size={16} aria-hidden /> {addLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Unlocks() {
+  const q = useQuery({ queryKey: ['career-unlocks'], queryFn: () => clientFetch<{ items: { createdAt: string; organization: string | null; recruiterFirstName: string }[] }>('/api/career/profile/unlocks') });
+  return (
+    <Card title="Qui a débloqué mon profil">
+      {q.isPending ? (
+        <div className="h-16 animate-pulse rounded-xl bg-page" />
+      ) : q.data?.items.length ? (
+        <ul className="divide-y divide-line text-sm">
+          {q.data.items.map((u, i) => (
+            <li key={i} className="flex justify-between gap-3 py-2">
+              <span className="text-ink">{u.organization ?? `${u.recruiterFirstName} (recruteur)`}</span>
+              <span className="text-subtle">{formatDate(u.createdAt)}</span>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-sm text-subtle">Personne pour l’instant. Les recruteurs qui débloquent votre profil depuis la CVthèque apparaissent ici.</p>
+      )}
+    </Card>
+  );
+}

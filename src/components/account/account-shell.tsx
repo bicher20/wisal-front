@@ -1,6 +1,6 @@
 'use client';
 
-import { Buildings, ChatCircleText, Coins, Gauge, Heart, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { Briefcase, Buildings, ChatCircleText, Coins, Gauge, Heart, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ const NAV = [
   { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
   { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
   { href: '/espace/annonces', label: 'Mes annonces', icon: Buildings },
+  { href: '/espace/career', label: 'Emploi', icon: Briefcase },
   { href: '/espace/messages', label: 'Messages', icon: ChatCircleText, badge: 'chat' as const },
   { href: '/espace/favoris', label: 'Favoris', icon: Heart },
   { href: '/espace/credits', label: 'Crédits', icon: Coins },
