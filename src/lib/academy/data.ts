@@ -1,0 +1,64 @@
+import { cacheLife, cacheTag } from 'next/cache';
+import { isApiUnavailable, serverGet } from '../api';
+import { FALLBACK_META } from './data-fallback';
+import type { AcademyMeta, CourseDetail, CourseSearch } from './types';
+
+export { FALLBACK_META };
+
+export type AcademyFilters = {
+  q?: string;
+  theme?: string;
+  format?: string;
+  audience?: string;
+  city?: string;
+  from?: string;
+  to?: string;
+  maxPrice?: string;
+  free?: string;
+  sort?: string;
+  page?: string;
+};
+
+const EMPTY: CourseSearch = { items: [], total: 0, page: 1, perPage: 20, pages: 0 };
+
+/** Catalogue mis en cache 1 minute par combinaison de filtres ; repli vide de quelques secondes si l'API ne répond pas. */
+export async function searchCourses(filters: AcademyFilters): Promise<CourseSearch> {
+  'use cache';
+  cacheTag('academy-courses');
+  try {
+    const r = await serverGet<CourseSearch>('/api/academy/courses', { query: { ...filters, perPage: 20 } });
+    cacheLife('minutes');
+    return r;
+  } catch (err) {
+    if (!isApiUnavailable(err)) throw err;
+    cacheLife('seconds');
+    return EMPTY;
+  }
+}
+
+/** Fiche publique (version visiteur, sans lien privé) mise en cache 1 minute. */
+export async function getCourse(slug: string): Promise<CourseDetail | null> {
+  'use cache';
+  cacheLife('minutes');
+  cacheTag(`academy-course-${slug}`);
+  try {
+    return await serverGet<CourseDetail>(`/api/academy/courses/${encodeURIComponent(slug)}`);
+  } catch (err) {
+    const status = (err as { status?: number }).status;
+    if (status === 404 || status === 400) return null;
+    throw err;
+  }
+}
+
+export async function getAcademyMeta(): Promise<AcademyMeta> {
+  'use cache';
+  try {
+    const r = await serverGet<AcademyMeta>('/api/academy/meta');
+    cacheLife('minutes');
+    return r;
+  } catch (err) {
+    if (!isApiUnavailable(err)) throw err;
+    cacheLife('seconds');
+    return FALLBACK_META;
+  }
+}
