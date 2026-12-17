@@ -1,0 +1,579 @@
+'use client';
+
+import { Button, toast } from '@heroui/react';
+import { ArrowLeft, CheckCircle, Info, MapPin, PencilSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ApiError, clientFetch } from '@/lib/api';
+import { formatPrice } from '@/lib/format';
+import type { ImmoMeta } from '@/lib/immo/types';
+import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
+import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, PUBLISH_CITIES, STATUS, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { loginHref, useMe } from '@/lib/session';
+import { Choice, LongText, Segmented, Text, Toggle } from './fields';
+import { PhotoManager } from './photo-manager';
+
+const PinMap = dynamic(() => import('./pin-map'), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-page" /> });
+
+const LOCAL_KEY = 'wisal:publier:brouillon';
+const SHORT_TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
+const OTHER_CITY = '__autre__';
+
+function readLocal(): { draft: Draft; step: number } | null {
+  try {
+    const raw = window.localStorage.getItem(LOCAL_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw) as { draft: Draft; step: number };
+    return { draft: { ...EMPTY_DRAFT, ...v.draft }, step: Math.min(Math.max(0, v.step | 0), 2) };
+  } catch {
+    return null;
+  }
+}
+function writeLocal(v: { draft: Draft; step: number } | null) {
+  try {
+    if (v) window.localStorage.setItem(LOCAL_KEY, JSON.stringify(v));
+    else window.localStorage.removeItem(LOCAL_KEY);
+  } catch {
+    /* stockage indisponible (navigation privée) : le brouillon reste en mémoire */
+  }
+}
+
+const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
+
+/**
+ * Dépôt d'annonce Immo en 6 étapes (comme Leboncoin, Avito, Mubawab) :
+ * Bien → Localisation → Détails → Photos → Prix et contact → Récapitulatif.
+ * Étapes 1 à 3 gardées dans le navigateur, puis brouillon créé côté Wisal et enregistré automatiquement.
+ */
+export function PublishWizard({ editSlug }: { editSlug: string | null }) {
+  const router = useRouter();
+  const qc = useQueryClient();
+  const { data: me, isPending: mePending } = useMe();
+  const meta = useQuery({ queryKey: ['immo-meta'], queryFn: () => clientFetch<ImmoMeta>('/api/immo/meta'), staleTime: Infinity });
+
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [step, setStep] = useState(0);
+  const [listing, setListing] = useState<OwnListing | null>(null);
+  const [errors, setErrors] = useState<Errors>({});
+  const [coordsDirty, setCoordsDirty] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedAt, setSavedAt] = useState<Date | null>(null);
+  const [submitted, setSubmitted] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const [cityOther, setCityOther] = useState(false);
+  const top = useRef<HTMLDivElement>(null);
+  const lastSaved = useRef<string>('');
+
+  const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
+
+  // Garde : connexion obligatoire
+  useEffect(() => {
+    if (!mePending && !me) router.replace(loginHref(editSlug ? `/immo/publier?annonce=${editSlug}` : '/immo/publier'));
+  }, [mePending, me, router, editSlug]);
+
+  const refresh = useCallback(async (slug: string) => {
+    const l = await clientFetch<OwnListing>(`/api/immo/listings/${encodeURIComponent(slug)}`);
+    setListing(l);
+    return l;
+  }, []);
+
+  // Chargement : annonce à modifier, sinon brouillon local
+  useEffect(() => {
+    if (!me || loaded) return;
+    let cancel = false;
+    (async () => {
+      if (editSlug) {
+        try {
+          const l = await refresh(editSlug);
+          if (cancel) return;
+          if (!l.status) throw new ApiError(403, 'FORBIDDEN', 'Vous ne pouvez pas modifier cette annonce.');
+          const d = fromListing(l);
+          setDraft(d);
+          setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
+          lastSaved.current = JSON.stringify(toPayload(d, { includeCoords: false }));
+          setStep(l.photos.length ? 5 : 3);
+        } catch (e) {
+          toast.danger(e instanceof ApiError ? e.message : 'Annonce introuvable.');
+          router.replace('/espace/annonces');
+          return;
+        }
+      } else {
+        const local = readLocal();
+        if (local) {
+          setDraft(local.draft);
+          setStep(local.step);
+          setCityOther(!!local.draft.city && !PUBLISH_CITIES.includes(local.draft.city));
+        }
+      }
+      if (!cancel) setLoaded(true);
+    })();
+    return () => {
+      cancel = true;
+    };
+  }, [me, loaded, editSlug, refresh, router]);
+
+  const key = STEPS[step]!.key;
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
+    setDraft((d) => ({ ...d, [k]: v }));
+    setErrors((e) => ({ ...e, [k]: undefined }));
+  };
+
+  const [showAlert, setShowAlert] = useState(false);
+  /** Erreurs affichées sous les champs + message en tête d'étape (pas de notification qui masquerait les boutons sur mobile). */
+  const flagErrors = useCallback((e: Errors) => {
+    setErrors(e);
+    setShowAlert(true);
+    window.setTimeout(() => {
+      const el = document.querySelector<HTMLElement>('[data-invalid="true"] input, [data-invalid="true"] textarea, [data-invalid="true"] button, [aria-invalid="true"]');
+      (el ?? document.getElementById('etape'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  }, []);
+
+  // Brouillon local tant que l'annonce n'existe pas côté Wisal
+  useEffect(() => {
+    if (loaded && !listing && !editSlug) writeLocal({ draft, step: Math.min(step, 2) });
+  }, [draft, step, loaded, listing, editSlug]);
+
+  const status = listing?.status ?? 'draft';
+  // Une annonce en ligne modifiée repasse en vérification : pas d'enregistrement automatique dans ce cas
+  const autosave = !!listing && ['draft', 'rejected', 'pending_review'].includes(status);
+
+  const save = useCallback(
+    async (d: Draft, opts: { silent?: boolean } = {}) => {
+      if (!listing) return true;
+      const payload = toPayload(d, { includeCoords: coordsDirty });
+      const sig = JSON.stringify(payload);
+      if (sig === lastSaved.current) return true;
+      setSaving(true);
+      try {
+        await clientFetch(`/api/immo/my-listings/${listing.id}`, { method: 'PATCH', body: payload });
+        lastSaved.current = sig;
+        setSavedAt(new Date());
+        return true;
+      } catch (e) {
+        const fe = apiFieldErrors(e);
+        if (!opts.silent) {
+          const first = Object.keys(fe)[0];
+          if (first) {
+            setStep(STEPS.findIndex((s) => s.key === stepForField(first)));
+            flagErrors(fe);
+          } else toast.danger(e instanceof ApiError ? e.message : 'Enregistrement impossible.');
+        }
+        return false;
+      } finally {
+        setSaving(false);
+      }
+    },
+    [listing, coordsDirty, flagErrors],
+  );
+
+  // Enregistrement automatique (1,5 s après la dernière saisie), seulement si les étapes remplies sont valides
+  useEffect(() => {
+    if (!autosave || !canCreate(draft) || Object.keys(validateStep('prix', draft)).length) return;
+    const t = window.setTimeout(() => void save(draft, { silent: true }), 1500);
+    return () => window.clearTimeout(t);
+  }, [draft, autosave, save]);
+
+  const scrollTop = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  async function next() {
+    const e = validateStep(key, draft, listing?.photos.length ?? 0);
+    if (Object.keys(e).length) {
+      flagErrors(e);
+      return;
+    }
+    setShowAlert(false);
+    if (key === 'details' && !listing) {
+      // Création du brouillon côté Wisal : nécessaire pour envoyer les photos
+      setSaving(true);
+      try {
+        const r = await clientFetch<{ id: string; slug: string; status: string }>('/api/immo/my-listings', { body: toPayload(draft, { includeCoords: true }) });
+        await refresh(r.slug);
+        lastSaved.current = JSON.stringify(toPayload(draft, { includeCoords: coordsDirty }));
+        setCoordsDirty(false);
+        setSavedAt(new Date());
+        writeLocal(null);
+        void qc.invalidateQueries({ queryKey: ['my-listings'] });
+      } catch (err) {
+        const fe = apiFieldErrors(err);
+        const first = Object.keys(fe)[0];
+        if (first) {
+          setStep(STEPS.findIndex((s) => s.key === stepForField(first)));
+          flagErrors(fe);
+        } else toast.danger(err instanceof ApiError ? err.message : 'Création impossible. Réessayez.');
+        return;
+      } finally {
+        setSaving(false);
+      }
+    } else if (autosave && !(await save(draft))) return;
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    scrollTop();
+  }
+
+  function back() {
+    setStep((s) => Math.max(0, s - 1));
+    scrollTop();
+  }
+
+  function goTo(i: number) {
+    // On ne saute pas une étape non remplie ; les photos exigent que le brouillon existe
+    for (let s = 0; s < i; s++) {
+      const k = STEPS[s]!.key;
+      if (Object.keys(validateStep(k, draft, listing?.photos.length ?? 0)).length) return;
+    }
+    if (i >= 3 && !listing) return;
+    setStep(i);
+    scrollTop();
+  }
+
+  async function submit() {
+    if (!listing) return;
+    for (const s of STEPS.slice(0, 5)) {
+      const e = validateStep(s.key, draft, listing.photos.length);
+      if (Object.keys(e).length) {
+        setStep(STEPS.findIndex((x) => x.key === s.key));
+        flagErrors(e);
+        return;
+      }
+    }
+    setSaving(true);
+    try {
+      if (!(await save(draft))) return;
+      let finalStatus = status;
+      if (['draft', 'rejected'].includes(status)) {
+        const r = await clientFetch<{ status: string }>(`/api/immo/my-listings/${listing.id}/submit`, { method: 'POST' });
+        finalStatus = r.status;
+      } else {
+        const l = await refresh(listing.slug);
+        finalStatus = l.status;
+      }
+      writeLocal(null);
+      void qc.invalidateQueries({ queryKey: ['my-listings'] });
+      setSubmitted(finalStatus);
+      scrollTop();
+    } catch (e) {
+      toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.');
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const txOptions = useMemo<[string, string][]>(() => Object.keys(meta.data?.transactions ?? SHORT_TX).map((k) => [k, SHORT_TX[k] ?? meta.data?.transactions[k] ?? k]), [meta.data]);
+  const catOptions = useMemo<[string, string][]>(() => Object.entries(meta.data?.categories ?? {}), [meta.data]);
+  const unitOptions = useMemo<[string, string][]>(() => {
+    const all = meta.data?.priceUnits ?? { month: 'par mois', total: 'prix total', half_day: 'par demi-journée' };
+    const allowedUnits = draft.transaction === 'sale' || draft.transaction === 'lease_transfer' ? ['total'] : draft.transaction === 'part_time' ? ['half_day', 'month'] : ['month', 'total'];
+    return allowedUnits.map((u) => [u, all[u] ?? u]);
+  }, [meta.data, draft.transaction]);
+
+  if (mePending || !me || !loaded) return <div className="mx-auto h-[70vh] max-w-[960px] animate-pulse px-4 py-8" aria-busy />;
+
+  if (!allowed)
+    return (
+      <div className="mx-auto max-w-[640px] px-4 py-16 text-center">
+        <h1 className="text-2xl font-bold text-ink">Publier une annonce Immo</h1>
+        <p className="mt-3 text-subtle">La publication d’annonces Immo est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.</p>
+        <p className="mt-2 text-subtle">Une erreur de profil ? Écrivez à l’équipe Wisal, elle le corrige pour vous.</p>
+        <div className="mt-6 flex justify-center gap-2">
+          <Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Écrire à l’équipe Wisal</Link>
+          <Link href="/immo" className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">Voir les annonces</Link>
+        </div>
+      </div>
+    );
+
+  if (submitted && listing) {
+    const st = STATUS[submitted] ?? STATUS.pending_review!;
+    return (
+      <div ref={top} className="mx-auto max-w-[640px] px-4 py-16" role="status">
+        <CheckCircle size={48} weight="fill" className="text-ok" aria-hidden />
+        <h1 className="mt-4 text-3xl font-bold text-ink">{submitted === 'published' ? 'Votre annonce est en ligne' : 'Annonce envoyée en vérification'}</h1>
+        <p className="mt-3 text-subtle">{submitted === 'published' ? 'Votre structure est vérifiée : l’annonce est publiée immédiatement pour 60 jours.' : `${st.hint} Vous recevez une notification dès qu’elle est en ligne.`}</p>
+        <div className="mt-8 flex flex-wrap gap-2">
+          <Link href="/espace/annonces" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Voir mes annonces</Link>
+          <Link href={`/immo/annonce/${listing.slug}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">Aperçu de l’annonce</Link>
+          <button
+            type="button"
+            onClick={() => {
+              setListing(null);
+              setDraft(EMPTY_DRAFT);
+              setStep(0);
+              setSubmitted(null);
+              router.replace('/immo/publier');
+            }}
+            className="rounded-xl px-4 py-2.5 font-semibold text-brand-ink hover:underline"
+          >
+            Publier une autre annonce
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const st = STATUS[status];
+  return (
+    <div ref={top} className="mx-auto max-w-[960px] scroll-mt-20 px-4 pb-32 pt-6 sm:px-6 lg:pb-12">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <Link href={editSlug ? '/espace/annonces' : '/immo'} className="inline-flex items-center gap-1 text-sm text-subtle hover:text-ink">
+            <ArrowLeft size={14} aria-hidden /> {editSlug ? 'Mes annonces' : 'Immo'}
+          </Link>
+          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? 'Modifier l’annonce' : 'Publier une annonce Immo'}</h1>
+        </div>
+        <p className="text-xs text-subtle-2" aria-live="polite">
+          {saving ? 'Enregistrement…' : savedAt ? `Brouillon enregistré à ${timeFmt.format(savedAt)}` : listing ? '' : 'Brouillon gardé sur cet appareil'}
+        </p>
+      </div>
+
+      {listing && st && status !== 'draft' && (
+        <div className={`mb-6 flex gap-3 rounded-[var(--radius)] border p-4 text-sm ${status === 'rejected' ? 'border-danger/30 bg-danger/5' : 'border-line bg-card'}`}>
+          {status === 'rejected' ? <WarningCircle size={20} className="shrink-0 text-danger" aria-hidden /> : <Info size={20} className="shrink-0 text-brand" aria-hidden />}
+          <div>
+            <p className="font-semibold text-ink">Statut : {st.label}</p>
+            {status === 'rejected' && listing.rejectionReason && <p className="mt-1 text-ink">Motif de l’équipe Wisal : {listing.rejectionReason}</p>}
+            <p className="mt-1 text-subtle">{['published', 'expired'].includes(status) ? 'Vos modifications seront revérifiées par l’équipe Wisal avant d’être en ligne (sauf structure vérifiée).' : st.hint}</p>
+          </div>
+        </div>
+      )}
+
+      <Stepper step={step} onGo={goTo} canReach={(i) => i < 3 || !!listing} />
+
+      <section
+        aria-labelledby="etape"
+        className="mt-6 rounded-[var(--radius)] border border-line bg-card p-5 sm:p-8"
+        onFocus={(e) => {
+          // Mobile : la barre « Continuer » est fixée en bas ; on garde le champ actif au centre de l'écran
+          const t = e.target as HTMLElement;
+          if (window.innerWidth < 640 && t.matches('input, textarea')) window.setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
+        }}
+      >
+        <h2 id="etape" className="mb-6 scroll-mt-24 text-xl font-bold text-ink">
+          {STEPS[step]!.label}
+        </h2>
+        {showAlert && Object.values(errors).some(Boolean) && (
+          <p role="alert" className="-mt-2 mb-6 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
+            <WarningCircle size={18} className="shrink-0" aria-hidden /> Corrigez les champs signalés pour continuer.
+          </p>
+        )}
+
+        {key === 'bien' && (
+          <div className="flex flex-col gap-6">
+            <Segmented label="Type de transaction" value={draft.transaction} onChange={(v) => { set('transaction', v); if (!draft.priceUnit || v === 'sale' || v === 'lease_transfer') set('priceUnit', defaultPriceUnit(v)); }} options={txOptions} error={errors.transaction} />
+            <Choice label="Type de bien" value={draft.category} onChange={(v) => set('category', v)} options={catOptions} error={errors.category} required placeholder="Choisir le type de bien" />
+          </div>
+        )}
+
+        {key === 'localisation' && (
+          <div className="flex flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Choice
+                label="Ville"
+                required
+                value={cityOther ? OTHER_CITY : draft.city}
+                onChange={(v) => {
+                  if (v === OTHER_CITY) {
+                    setCityOther(true);
+                    set('city', '');
+                  } else {
+                    setCityOther(false);
+                    set('city', v);
+                  }
+                  set('lat', null);
+                  set('lng', null);
+                }}
+                options={[...PUBLISH_CITIES.map((c) => [c, c] as [string, string]), [OTHER_CITY, 'Autre ville']]}
+                error={cityOther ? undefined : errors.city}
+                placeholder="Choisir la ville"
+              />
+              {cityOther && <Text label="Nom de la ville" required value={draft.city} onChange={(v) => set('city', v)} error={errors.city} maxLength={80} />}
+              <Text label="Quartier" value={draft.district} onChange={(v) => set('district', v)} error={errors.district} placeholder="Ex. : Maârif, Agdal, Guéliz" maxLength={80} />
+            </div>
+            <Text label="Adresse exacte (privée)" value={draft.addressPrivate} onChange={(v) => set('addressPrivate', v)} error={errors.addressPrivate} hint="Jamais affichée sur le site : elle sert à l’équipe Wisal pour organiser les visites." maxLength={300} autoComplete="street-address" />
+            <div>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium text-ink">Position sur la carte (facultatif)</p>
+                {draft.lat !== null && (
+                  <button type="button" onClick={() => { set('lat', null); set('lng', null); setCoordsDirty(false); }} className="text-sm font-semibold text-brand-ink hover:underline">
+                    Retirer le repère
+                  </button>
+                )}
+              </div>
+              <div className="h-72 overflow-hidden rounded-[var(--radius)] border border-line sm:h-80">
+                <PinMap city={draft.city} lat={draft.lat} lng={draft.lng} onChange={(a, b) => { setDraft((d) => ({ ...d, lat: a, lng: b })); setCoordsDirty(true); }} />
+              </div>
+              <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
+                <MapPin size={14} className="mt-px shrink-0" aria-hidden />
+                Touchez la carte pour placer le bien, puis glissez le repère pour ajuster. Le site n’affiche qu’une position approximative (environ 500 m).
+              </p>
+            </div>
+          </div>
+        )}
+
+        {key === 'details' && (
+          <div className="flex flex-col gap-5">
+            <Text label="Titre de l’annonce" required value={draft.title} onChange={(v) => set('title', v)} error={errors.title} maxLength={120} hint={`${draft.title.trim().length} / 120 · Ex. : « Plateau médical de 120 m² avec trois salles possibles »`} />
+            <LongText label="Description" required value={draft.description} onChange={(v) => set('description', v)} error={errors.description} maxLength={6000} rows={7} hint={`${draft.description.trim().length} caractères (50 minimum) · Décrivez l’état, l’immeuble, l’accès, ce qui convient à un cabinet dentaire.`} />
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              <Text label="Surface" required inputMode="numeric" suffix="m²" value={draft.surfaceM2} onChange={(v) => set('surfaceM2', v)} error={errors.surfaceM2} />
+              <Text label="Étage" inputMode="numeric" value={draft.floor} onChange={(v) => set('floor', v)} error={errors.floor} hint="0 = rez-de-chaussée" />
+              <Text label="Salles possibles" inputMode="numeric" value={draft.roomsPossible} onChange={(v) => set('roomsPossible', v)} error={errors.roomsPossible} />
+              <Text label="Puissance électrique" inputMode="decimal" suffix="kVA" value={draft.electricalPowerKva} onChange={(v) => set('electricalPowerKva', v)} error={errors.electricalPowerKva} />
+            </div>
+            <fieldset>
+              <legend className="mb-2 text-sm font-medium text-ink">Caractéristiques</legend>
+              <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {FLAGS.map(([k, l]) => (
+                  <Toggle key={k} label={l} on={draft.flags[k] === true} onChange={(v) => set('flags', { ...draft.flags, [k]: v })} />
+                ))}
+              </div>
+            </fieldset>
+            {!listing && <p className="rounded-xl bg-page p-3 text-sm text-subtle">À l’étape suivante, votre brouillon est enregistré sur votre compte : vous pourrez le reprendre depuis « Mes annonces ».</p>}
+          </div>
+        )}
+
+        {key === 'photos' && listing && (
+          <PhotoManager
+            listingId={listing.id}
+            photos={listing.photos}
+            onChanged={async () => {
+              await refresh(listing.slug);
+              setErrors((e) => ({ ...e, photos: undefined }));
+            }}
+            error={errors.photos}
+          />
+        )}
+
+        {key === 'prix' && (
+          <div className="flex flex-col gap-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Text label="Prix" inputMode="numeric" suffix="MAD" value={draft.price} onChange={(v) => set('price', v)} error={errors.price} hint="Laissez vide pour « Prix sur demande »." />
+              <Choice label="Unité du prix" value={draft.priceUnit || defaultPriceUnit(draft.transaction)} onChange={(v) => set('priceUnit', v)} options={unitOptions} error={errors.priceUnit} />
+            </div>
+            {draft.transaction === 'rent' && (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <Text label="Charges mensuelles" inputMode="numeric" suffix="MAD" value={draft.monthlyCharges} onChange={(v) => set('monthlyCharges', v)} error={errors.monthlyCharges} />
+                <Text label="Caution" inputMode="numeric" suffix="mois" value={draft.depositMonths} onChange={(v) => set('depositMonths', v)} error={errors.depositMonths} />
+              </div>
+            )}
+            <div className="sm:max-w-xs">
+              <Text label="Disponible à partir du" type="date" value={draft.availableFrom} onChange={(v) => set('availableFrom', v)} error={errors.availableFrom} />
+            </div>
+            <div className="rounded-[var(--radius)] border border-line bg-page p-4 text-sm">
+              <p className="font-semibold text-ink">Comment les intéressés vous contactent</p>
+              <p className="mt-1 text-subtle">
+                {listing?.contactMode === 'direct'
+                  ? 'Les visiteurs connectés peuvent afficher votre numéro et vous écrire.'
+                  : 'Les demandes arrivent à l’équipe Wisal, qui les qualifie et vous les transmet. Votre numéro n’est pas affiché publiquement.'}
+              </p>
+              <p className="mt-2 text-subtle">
+                Numéro de contact : <strong className="text-ink">{me.phone || 'non renseigné'}</strong> ·{' '}
+                <Link href="/espace/profil" className="font-semibold text-brand-ink hover:underline">modifier</Link>
+              </p>
+            </div>
+          </div>
+        )}
+
+        {key === 'recap' && listing && <Recap draft={draft} listing={listing} meta={meta.data} onEdit={goTo} />}
+
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+          <div className="mx-auto flex max-w-[960px] items-center justify-between gap-3">
+            {step > 0 ? (
+              <Button variant="secondary" onPress={back} className="h-12">
+                Retour
+              </Button>
+            ) : (
+              <span />
+            )}
+            {key === 'recap' ? (
+              <Button onPress={() => void submit()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
+                {['draft', 'rejected'].includes(status) ? 'Envoyer en vérification' : 'Enregistrer les modifications'}
+              </Button>
+            ) : (
+              <Button onPress={() => void next()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
+                {key === 'details' && !listing ? 'Enregistrer et continuer' : 'Continuer'}
+              </Button>
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Stepper({ step, onGo, canReach }: { step: number; onGo: (i: number) => void; canReach: (i: number) => boolean }) {
+  return (
+    <nav aria-label="Étapes">
+      <p className="mb-2 text-sm text-subtle sm:hidden">
+        Étape {step + 1} sur {STEPS.length} · <strong className="text-ink">{STEPS[step]!.label}</strong>
+      </p>
+      <div className="h-1.5 overflow-hidden rounded-full bg-line sm:hidden" aria-hidden>
+        <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
+      </div>
+      <ol className="hidden gap-2 sm:grid sm:grid-cols-6">
+        {STEPS.map((s, i) => {
+          const state = i < step ? 'done' : i === step ? 'current' : 'todo';
+          return (
+            <li key={s.key}>
+              <button
+                type="button"
+                onClick={() => onGo(i)}
+                disabled={i > step && !canReach(i)}
+                aria-current={state === 'current' ? 'step' : undefined}
+                className="flex w-full flex-col gap-1.5 text-left disabled:cursor-not-allowed"
+              >
+                <span className={`h-1.5 rounded-full ${state === 'todo' ? 'bg-line' : 'bg-brand'}`} aria-hidden />
+                <span className={`text-xs font-semibold ${state === 'current' ? 'text-brand-ink' : state === 'done' ? 'text-ink' : 'text-subtle-2'}`}>
+                  {i + 1}. {s.label}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
+
+function Recap({ draft, listing, meta, onEdit }: { draft: Draft; listing: OwnListing; meta: ImmoMeta | undefined; onEdit: (i: number) => void }) {
+  const flags = FLAGS.filter(([k]) => draft.flags[k]).map(([, l]) => l);
+  const price = draft.price.trim() ? formatPrice(Number(draft.price.replace(/\s/g, '')), draft.priceUnit || defaultPriceUnit(draft.transaction)) : 'Prix sur demande';
+  const rows: { step: number; title: string; lines: string[] }[] = [
+    { step: 0, title: 'Bien', lines: [`${meta?.transactions[draft.transaction] ?? draft.transaction} · ${meta?.categories[draft.category] ?? draft.category}`] },
+    { step: 1, title: 'Localisation', lines: [[draft.district, draft.city].filter(Boolean).join(', '), draft.addressPrivate ? 'Adresse exacte renseignée (privée)' : 'Adresse exacte non renseignée', draft.lat !== null ? 'Repère placé sur la carte' : 'Pas de repère sur la carte'] },
+    { step: 2, title: 'Détails', lines: [draft.title, `${draft.surfaceM2} m²${draft.roomsPossible ? ` · ${draft.roomsPossible} salle(s) possible(s)` : ''}${draft.floor ? ` · étage ${draft.floor}` : ''}`, flags.length ? flags.join(' · ') : 'Aucune caractéristique cochée'] },
+    { step: 3, title: 'Photos', lines: [`${listing.photos.length} photo(s)`] },
+    { step: 4, title: 'Prix', lines: [price, draft.availableFrom ? `Disponible à partir du ${new Date(draft.availableFrom).toLocaleDateString('fr-FR')}` : 'Disponibilité non précisée'] },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      {listing.photos[0] && (
+        <div className="flex gap-2 overflow-x-auto">
+          {listing.photos.slice(0, 5).map((p) => (
+            // eslint-disable-next-line @next/next/no-img-element -- vignettes déjà optimisées par l'API (WebP 480 px)
+            <img key={p.id} src={p.small} alt="" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
+          ))}
+        </div>
+      )}
+      <dl className="divide-y divide-line rounded-[var(--radius)] border border-line">
+        {rows.map((r) => (
+          <div key={r.title} className="flex items-start justify-between gap-4 p-4">
+            <div className="min-w-0">
+              <dt className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{r.title}</dt>
+              {r.lines.map((l, i) => (
+                <dd key={i} className={`${i === 0 ? 'font-semibold text-ink' : 'text-sm text-subtle'} break-words`}>
+                  {l}
+                </dd>
+              ))}
+            </div>
+            <button type="button" onClick={() => onEdit(r.step)} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+              <PencilSimple size={14} aria-hidden /> Modifier
+            </button>
+          </div>
+        ))}
+      </dl>
+      <p className="text-sm text-subtle">En envoyant l’annonce, vous confirmez être autorisé à la publier et que les informations sont exactes. L’équipe Wisal la vérifie avant sa mise en ligne (60 jours, prolongeable).</p>
+    </div>
+  );
+}
