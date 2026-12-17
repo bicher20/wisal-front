@@ -3,7 +3,6 @@
 import { Button, toast } from '@heroui/react';
 import { ArrowLeft, CheckCircle, Info, MapPin, PencilSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -15,8 +14,9 @@ import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, PUBLISH_C
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { PhotoManager } from './photo-manager';
+import { LocationPicker } from '@/components/geo/location-picker';
+import type { ConfirmedLocation } from '@/lib/geo/types';
 
-const PinMap = dynamic(() => import('./pin-map'), { ssr: false, loading: () => <div className="h-full w-full animate-pulse bg-page" /> });
 
 const LOCAL_KEY = 'wisal:publier:brouillon';
 const SHORT_TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
@@ -64,6 +64,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [cityOther, setCityOther] = useState(false);
+  const [pickerKey, setPickerKey] = useState(0);
   const top = useRef<HTMLDivElement>(null);
   const lastSaved = useRef<string>('');
 
@@ -116,6 +117,16 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   }, [me, loaded, editSlug, refresh, router]);
 
   const key = STEPS[step]!.key;
+  // Position déjà confirmée (brouillon ou annonce existante) : le choix s'ouvre sur « Position confirmée »
+  const confirmedValue = useMemo<ConfirmedLocation | null>(
+    () =>
+      draft.locationConfirmed && draft.lat !== null && draft.lng !== null
+        ? { lat: draft.lat, lng: draft.lng, city: draft.city, district: draft.district || null, address: null, method: draft.placeId ? 'autocomplete' : 'manual', placeId: draft.placeId, confirmedAt: '' }
+        : null,
+    // Valeur initiale seulement : ensuite le composant gère lui-même son état
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [pickerKey, loaded, key],
+  );
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setDraft((d) => ({ ...d, [k]: v }));
     setErrors((e) => ({ ...e, [k]: undefined }));
@@ -380,8 +391,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                     setCityOther(false);
                     set('city', v);
                   }
-                  set('lat', null);
-                  set('lng', null);
+                  setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false }));
                 }}
                 options={[...PUBLISH_CITIES.map((c) => [c, c] as [string, string]), [OTHER_CITY, 'Autre ville']]}
                 error={cityOther ? undefined : errors.city}
@@ -395,17 +405,26 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">Position sur la carte (facultatif)</p>
                 {draft.lat !== null && (
-                  <button type="button" onClick={() => { set('lat', null); set('lng', null); setCoordsDirty(false); }} className="text-sm font-semibold text-brand-ink hover:underline">
+                  <button type="button" onClick={() => { setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false })); setCoordsDirty(false); setPickerKey((k) => k + 1); }} className="text-sm font-semibold text-brand-ink hover:underline">
                     Retirer le repère
                   </button>
                 )}
               </div>
-              <div className="h-72 overflow-hidden rounded-[var(--radius)] border border-line sm:h-80">
-                <PinMap city={draft.city} lat={draft.lat} lng={draft.lng} onChange={(a, b) => { setDraft((d) => ({ ...d, lat: a, lng: b })); setCoordsDirty(true); }} />
-              </div>
+              <LocationPicker
+                key={pickerKey}
+                controlled={{ city: draft.city.trim() || null, district: draft.district }}
+                value={confirmedValue}
+                onConfirm={(loc) => {
+                  setDraft((d) => ({ ...d, lat: loc.lat, lng: loc.lng, placeId: loc.placeId, locationConfirmed: true }));
+                  setErrors((e) => ({ ...e, lat: undefined }));
+                  setCoordsDirty(true);
+                }}
+                onUnconfirm={() => setDraft((d) => ({ ...d, locationConfirmed: false }))}
+              />
+              {errors.lat && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
                 <MapPin size={14} className="mt-px shrink-0" aria-hidden />
-                Touchez la carte pour placer le bien, puis glissez le repère pour ajuster. Le site n’affiche qu’une position approximative (environ 500 m).
+                Cherchez l’adresse ou touchez la carte, ajustez le repère puis confirmez. Le site n’affiche qu’une zone approximative (environ 500 m).
               </p>
             </div>
           </div>

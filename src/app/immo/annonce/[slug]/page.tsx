@@ -1,4 +1,5 @@
 import { CheckCircle, MapPin, Ruler, ShieldCheck, X } from '@phosphor-icons/react/dist/ssr';
+import { AreaMap } from '@/components/maps';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -106,6 +107,16 @@ async function Listing({ params }: Props) {
             <h2 id="desc" className="text-xl font-bold text-ink">Description</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
           </section>
+
+          {l.lat !== null && l.lng !== null && (
+            <section className="mt-8" aria-labelledby="situation">
+              <h2 id="situation" className="text-xl font-bold text-ink">Situation</h2>
+              <p className="mt-1 text-sm text-subtle">Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.</p>
+              <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
+                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={`Zone approximative du bien à ${l.city}`} />
+              </div>
+            </section>
+          )}
 
           {facts.length > 0 && (
             <section className="mt-8" aria-labelledby="carac">
