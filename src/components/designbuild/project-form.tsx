@@ -1,0 +1,229 @@
+'use client';
+
+import { Button, Checkbox, CheckboxGroup, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import { useMutation } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useState } from 'react';
+import { FieldSelect } from '@/components/academy/field-select';
+import { ApiError, clientFetch } from '@/lib/api';
+import { CITIES } from '@/lib/career/format';
+import { RUBRIC_COPY } from '@/lib/designbuild/format';
+import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
+import { useMe } from '@/lib/session';
+
+type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null };
+
+/** Erreurs de validation de l'API ramenées au dernier segment du chemin (details.surfaceM2 → surfaceM2). */
+function errorsByField(e: unknown): Record<string, string> {
+  if (!(e instanceof ApiError) || !Array.isArray(e.details)) return {};
+  const out: Record<string, string> = {};
+  for (const i of e.details as { path?: (string | number)[]; message?: string }[]) {
+    const k = [...(i.path ?? [])].reverse().find((p) => typeof p === 'string');
+    if (typeof k === 'string' && i.message && !out[k]) out[k] = i.message;
+  }
+  return out;
+}
+
+const int = (v: FormDataEntryValue | undefined) => (v === undefined || v === '' ? undefined : Math.round(Number(v)));
+
+/**
+ * Brief de conception (Design) ou demande de devis travaux (Build).
+ * Sans compte : coordonnées demandées, pas de fichiers (comme Habitissimo / Travaux.com).
+ * Avec compte : la demande apparaît dans l'espace, où l'on peut joindre plans et photos.
+ * La demande arrive à l'équipe Wisal, qui choisit les professionnels : rien n'est envoyé automatiquement.
+ */
+export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
+  const { data: me, isPending } = useMe();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [city, setCity] = useState<string | null>(null);
+  const [timeline, setTimeline] = useState<string | null>(null);
+  const [premises, setPremises] = useState<string | null>(listingId ? 'found_on_wisal' : null);
+  const [items, setItems] = useState<string[]>([]);
+  const [flag, setFlag] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [done, setDone] = useState<{ id: string; reference: string; email?: string } | null>(null);
+  const copy = RUBRIC_COPY[rubric];
+  const options = rubric === 'design' ? meta.designServices : meta.buildTrades;
+
+  const send = useMutation({
+    mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/projects', { body }),
+    onError: (e) => {
+      setErrors(errorsByField(e));
+      toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.');
+    },
+  });
+
+  if (isPending) return <div className="h-[640px] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+
+  if (done)
+    return (
+      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6 shadow-card" role="status">
+        <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
+        <h2 className="text-xl font-bold text-ink">Demande {done.reference} envoyée</h2>
+        <p className="text-sm text-subtle">
+          L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés{consent ? '' : ' après votre accord pour partager vos coordonnées'}. Vous recevez leurs propositions {me ? 'dans votre espace' : 'par email'}.
+        </p>
+        {me ? (
+          <Link href={`/espace/projets/${done.id}`} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+            {rubric === 'build' ? 'Ajouter des plans ou photos' : 'Suivre mon projet'}
+          </Link>
+        ) : (
+          <>
+            {done.email && <p className="text-sm text-subtle">Une confirmation part à {done.email}.</p>}
+            <Link href={`/inscription?suite=${encodeURIComponent('/espace/projets')}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-page">
+              Créer un compte pour suivre la demande et joindre des fichiers
+            </Link>
+          </>
+        )}
+      </div>
+    );
+
+  return (
+    <Form
+      validationErrors={errors}
+      className="flex flex-col gap-5 rounded-[var(--radius)] border border-line bg-card p-5 shadow-card sm:p-6"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(e.currentTarget));
+        const local: Record<string, string> = {};
+        if (!city) local.city = 'Choisissez la ville du cabinet.';
+        if (!timeline) local.timeline = 'Indiquez quand vous souhaitez démarrer.';
+        if (!premises) local.premises = 'Indiquez où en est votre local.';
+        if (rubric === 'build' && !items.length) local.trades = 'Choisissez au moins un corps de métier.';
+        setErrors(local);
+        if (Object.keys(local).length) return;
+        const details =
+          rubric === 'design'
+            ? { surfaceM2: int(f.surfaceM2), chairs: int(f.chairs), budgetMad: int(f.budgetMad), timeline, premises, services: items, needsRadiology: flag }
+            : { surfaceM2: int(f.surfaceM2), chairs: int(f.chairs), budgetMad: int(f.budgetMad), timeline, premises, trades: items, hasPlans: flag };
+        const body: Record<string, unknown> = {
+          rubric,
+          details,
+          city,
+          message: String(f.message ?? '').trim() || undefined,
+          listingId: listingId ?? undefined,
+          wishedProfileIds: wishedPro ? [wishedPro.id] : [],
+          partnerConsent: consent,
+          source: { landingPage: window.location.pathname, utmSource: new URLSearchParams(window.location.search).get('utm_source') ?? undefined },
+        };
+        if (!me) Object.assign(body, { name: f.name, email: f.email, phone: f.phone, website: f.website || undefined });
+        send.mutate(body, { onSuccess: (r) => setDone({ ...r, email: me ? undefined : String(f.email) }) });
+      }}
+    >
+      {wishedPro && (
+        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand-ink">
+          Vous avez choisi <strong>{wishedPro.name}</strong>. L’équipe Wisal lui transmet votre demande en priorité.
+        </p>
+      )}
+
+      <fieldset className="grid gap-4 sm:grid-cols-2">
+        <legend className="mb-3 text-base font-semibold text-ink">Votre cabinet</legend>
+        <div>
+          <FieldSelect label="Ville" value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} />
+          {errors.city && <p className="mt-1 text-sm text-danger">{errors.city}</p>}
+        </div>
+        <TextField name="surfaceM2" type="number" isRequired>
+          <Label>Surface (m²)</Label>
+          <Input min={10} max={5000} inputMode="numeric" placeholder="120" />
+          <FieldError />
+        </TextField>
+        <TextField name="chairs" type="number" isRequired={rubric === 'design'}>
+          <Label>Nombre de fauteuils{rubric === 'build' ? ' (facultatif)' : ''}</Label>
+          <Input min={1} max={50} inputMode="numeric" placeholder="2" />
+          <FieldError />
+        </TextField>
+        <TextField name="budgetMad" type="number">
+          <Label>Budget indicatif en MAD (facultatif)</Label>
+          <Input min={0} inputMode="numeric" placeholder="400000" />
+          <FieldError />
+        </TextField>
+        <div>
+          <FieldSelect label="Démarrage souhaité" value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} />
+          {errors.timeline && <p className="mt-1 text-sm text-danger">{errors.timeline}</p>}
+        </div>
+        <div>
+          <FieldSelect label="Votre local" value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
+          {errors.premises && <p className="mt-1 text-sm text-danger">{errors.premises}</p>}
+        </div>
+      </fieldset>
+
+      <CheckboxGroup value={items} onChange={setItems} name={rubric === 'design' ? 'services' : 'trades'}>
+        <Label className="text-base font-semibold text-ink">{rubric === 'design' ? 'Ce dont vous avez besoin (facultatif)' : 'Corps de métier'}</Label>
+        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+          {Object.entries(options).map(([v, l]) => (
+            <Checkbox key={v} value={v}>
+              <Checkbox.Content className="text-sm text-ink">
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                {l}
+              </Checkbox.Content>
+            </Checkbox>
+          ))}
+        </div>
+        {errors.trades && <p className="text-sm text-danger">{errors.trades}</p>}
+      </CheckboxGroup>
+
+      <Checkbox isSelected={flag} onChange={setFlag}>
+        <Checkbox.Content className="text-sm text-ink">
+          <Checkbox.Control>
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          {rubric === 'design' ? 'Le cabinet aura une salle de radiologie (panoramique, cone beam)' : 'J’ai déjà des plans d’aménagement'}
+        </Checkbox.Content>
+      </Checkbox>
+
+      <TextField name="message" maxLength={3000}>
+        <Label>Précisions (facultatif)</Label>
+        <TextArea rows={4} placeholder={rubric === 'design' ? 'Style souhaité, nombre de salles, contraintes du local…' : 'Travaux à prévoir, état du local, accès, horaires possibles…'} />
+        <FieldError />
+      </TextField>
+
+      {!me && (
+        <fieldset className="grid gap-4 sm:grid-cols-3">
+          <legend className="mb-3 text-base font-semibold text-ink">Vos coordonnées</legend>
+          <TextField name="name" isRequired minLength={2} maxLength={120} autoComplete="name">
+            <Label>Nom complet</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+          <TextField name="phone" type="tel" isRequired autoComplete="tel">
+            <Label>Téléphone</Label>
+            <Input placeholder="06 12 34 56 78" />
+            <FieldError />
+          </TextField>
+          <TextField name="email" type="email" isRequired autoComplete="email">
+            <Label>Email</Label>
+            <Input placeholder="vous@exemple.ma" />
+            <FieldError />
+          </TextField>
+          <p className="text-xs text-subtle-2 sm:col-span-3">
+            Pour joindre plans et photos, <Link href={`/connexion?suite=${encodeURIComponent(copy.requestPath)}`} className="font-semibold text-brand-ink hover:underline">connectez-vous</Link> : les fichiers sont analysés puis réservés aux professionnels choisis par Wisal.
+          </p>
+        </fieldset>
+      )}
+      {/* Piège à robots : invisible et ignoré par les lecteurs d'écran */}
+      <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
+        <label>
+          Site web
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+
+      <Checkbox isSelected={consent} onChange={setConsent} className="items-start">
+        <Checkbox.Content className="items-start text-sm text-subtle">
+          <Checkbox.Control className="mt-0.5">
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          J’accepte que Wisal transmette mes coordonnées aux professionnels qu’elle sélectionne pour ce projet. Sans cet accord, ils reçoivent le projet sans vos coordonnées et répondent via Wisal.
+        </Checkbox.Content>
+      </Checkbox>
+
+      <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:self-start sm:px-8">
+        {rubric === 'design' ? 'Envoyer mon projet' : 'Envoyer ma demande de devis'}
+      </Button>
+      <p className="text-xs text-subtle-2">Service gratuit pour les dentistes. Vos informations sont lues par l’équipe Wisal avant toute transmission.</p>
+    </Form>
+  );
+}

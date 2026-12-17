@@ -1,6 +1,6 @@
 'use client';
 
-import { Briefcase, Buildings, Tooth, ChatCircleText, Coins, Gauge, GraduationCap, Heart, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Heart, Tooth, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -12,6 +12,7 @@ const NAV = [
   { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
   { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
   { href: '/espace/annonces', label: 'Mes annonces', icon: Buildings },
+  { href: '/espace/projets', label: 'Design et travaux', icon: Compass },
   { href: '/espace/career', label: 'Emploi', icon: Briefcase },
   { href: '/espace/academy', label: 'Formations', icon: GraduationCap },
   { href: '/espace/lab', label: 'Laboratoire', icon: Tooth },
