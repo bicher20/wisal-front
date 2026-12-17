@@ -20,7 +20,10 @@ export type ListingCard = {
   lng: number | null;
 };
 
-export type SearchResult = { items: ListingCard[]; total: number; page: number; perPage: number; pages: number };
+/** Annonce de l'encart « À la une » (page 1 seulement, hors tri et hors total). */
+export type FeaturedListingCard = ListingCard & { featuredKind: 'sponsored' | 'editorial'; promotionId: string };
+
+export type SearchResult = { items: ListingCard[]; featured?: FeaturedListingCard[]; total: number; page: number; perPage: number; pages: number };
 
 export type ListingDetail = ListingCard & {
   description: string;
