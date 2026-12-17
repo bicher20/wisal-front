@@ -1,0 +1,42 @@
+import { SealCheck } from '@phosphor-icons/react/dist/ssr';
+import Image from 'next/image';
+import Link from 'next/link';
+import { CONDITION_LABEL } from '@/lib/equip/labels';
+import type { ProductCard as Card } from '@/lib/equip/types';
+import { PriceTag } from './price-tag';
+
+/** Carte produit en grille (catalogue, occasion, produits similaires). */
+export function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
+  const p = product;
+  return (
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
+      <div className="relative aspect-[4/3] bg-page">
+        {p.photo ? (
+          <Image src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} />
+        ) : (
+          <div className="flex h-full items-center justify-center text-sm text-subtle-2">Photo à venir</div>
+        )}
+        <div className="absolute left-2 top-2 flex flex-wrap gap-1">
+          {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{CONDITION_LABEL[p.condition]}</span>}
+          {p.verifiedByWisal && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
+              <SealCheck size={14} weight="fill" aria-hidden /> Vérifié par Wisal
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+        {p.brand && <p className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
+        <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+          <Link href={`/equip/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+            {p.name}
+          </Link>
+        </h3>
+        <div className="mt-auto pt-2">
+          <PriceTag priceMode={p.priceMode} price={p.price} />
+        </div>
+        {p.sellerType === 'practitioner' && <p className="text-xs text-subtle">Vendu par un praticien</p>}
+      </div>
+    </article>
+  );
+}

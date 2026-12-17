@@ -1,0 +1,124 @@
+'use client';
+
+import { Button, Drawer, Input, Label, TextField } from '@heroui/react';
+import { Funnel, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
+import { parseAsString, useQueryStates } from 'nuqs';
+import { useState, useTransition } from 'react';
+import { FilterSelect } from '@/components/ui/filter-select';
+import { CONDITION_LABEL } from '@/lib/equip/labels';
+import type { Category } from '@/lib/equip/types';
+
+const parsers = {
+  q: parseAsString,
+  category: parseAsString,
+  brand: parseAsString,
+  condition: parseAsString,
+  maxPrice: parseAsString,
+  sort: parseAsString,
+  page: parseAsString,
+};
+
+const BUDGETS: [string, string][] = [
+  ['10000', '10 000 MAD'],
+  ['50000', '50 000 MAD'],
+  ['100000', '100 000 MAD'],
+  ['200000', '200 000 MAD'],
+];
+
+/** Filtres du catalogue écrits dans l'URL (partageable, bouton retour) ; panneau depuis le bas sur mobile. */
+export function CatalogFilters({ categories, brands, showCondition = true }: { categories: Category[]; brands: string[]; showCondition?: boolean }) {
+  const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  const [pending, startTransition] = useTransition();
+  const [search, setSearch] = useState(q.q ?? '');
+  const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
+  const active = [q.q, q.category, q.brand, q.condition, q.maxPrice].filter(Boolean).length;
+  const catOptions: [string, string][] = categories.flatMap((c) => [[c.slug, c.name] as [string, string], ...c.children.map((s) => [s.slug, `— ${s.name}`] as [string, string])]);
+
+  const body = (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))] lg:items-end">
+      <form
+        role="search"
+        className="sm:col-span-2 lg:col-span-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          set({ q: search.trim() || null });
+        }}
+      >
+        <TextField value={search} onChange={setSearch} className="w-full">
+          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <div className="relative">
+            <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
+            <Input type="search" placeholder="Autoclave, scanner, marque…" className="h-11 w-full pl-9" />
+          </div>
+        </TextField>
+      </form>
+      <FilterSelect label="Catégorie" value={q.category} onChange={(v) => set({ category: v })} options={catOptions} allLabel="Toutes les catégories" />
+      <FilterSelect label="Marque" value={q.brand} onChange={(v) => set({ brand: v })} options={brands.map((b) => [b, b])} allLabel="Toutes les marques" />
+      {showCondition && (
+        <FilterSelect label="État" value={q.condition} onChange={(v) => set({ condition: v })} options={Object.entries(CONDITION_LABEL)} allLabel="Tous les états" />
+      )}
+      <FilterSelect label="Budget max" value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={BUDGETS} allLabel="Sans limite" />
+    </div>
+  );
+
+  return (
+    <div aria-busy={pending}>
+      <div className="hidden rounded-[var(--radius)] border border-line bg-card p-4 shadow-card lg:block">
+        {body}
+        {active > 0 && (
+          <button
+            type="button"
+            onClick={() => {
+              setSearch('');
+              set({ q: null, category: null, brand: null, condition: null, maxPrice: null });
+            }}
+            className="mt-3 text-sm font-semibold text-brand-ink hover:underline"
+          >
+            Effacer les filtres
+          </button>
+        )}
+      </div>
+      <div className="lg:hidden">
+        <Drawer>
+          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+          </Button>
+          <Drawer.Backdrop>
+            <Drawer.Content placement="bottom">
+              <Drawer.Dialog className="max-h-[90dvh]">
+                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.Header>
+                  <Drawer.Heading>Filtres</Drawer.Heading>
+                </Drawer.Header>
+                <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
+                <Drawer.Footer>
+                  <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
+                    Voir les résultats
+                  </Button>
+                </Drawer.Footer>
+              </Drawer.Dialog>
+            </Drawer.Content>
+          </Drawer.Backdrop>
+        </Drawer>
+      </div>
+    </div>
+  );
+}
+
+export function CatalogSort() {
+  const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  return (
+    <FilterSelect
+      label="Trier par"
+      className="sm:w-56"
+      value={q.sort}
+      onChange={(v) => void setQ({ sort: v, page: null })}
+      allLabel="Recommandés"
+      options={[
+        ['price_asc', 'Prix croissant'],
+        ['price_desc', 'Prix décroissant'],
+        ['recent', 'Nouveautés'],
+      ]}
+    />
+  );
+}
