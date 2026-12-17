@@ -26,7 +26,11 @@ export async function serverGet<T>(path: string, init?: { query?: Record<string,
   const url = new URL(path, serverBase());
   for (const [k, v] of Object.entries(init?.query ?? {})) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
   // Délai court : une API lente ou injoignable ne doit pas bloquer le rendu (ni le build en CI)
-  return parse<T>(await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }));
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  // Jeton interne (serveur uniquement, jamais NEXT_PUBLIC_) : nos rendus serveur échappent à la limite par IP de l'API
+  const internal = process.env.API_INTERNAL_TOKEN;
+  if (internal && typeof window === 'undefined') headers['X-Wisal-Internal'] = internal;
+  return parse<T>(await fetch(url, { headers, signal: AbortSignal.timeout(8000) }));
 }
 
 /** Vrai si l'API n'a pas pu répondre (réseau, délai dépassé, erreur 5xx), par opposition à une réponse métier (404…). */

@@ -32,6 +32,8 @@ Le build ne dépend pas d'une API joignable : si elle ne répond pas, les listes
 | `NEXT_PUBLIC_MEDIA_URL` | build | URL des médias publics, ex. `https://media.<domaine>` |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | build | Identifiant client Google (public). Vide : bouton Google masqué |
 | `API_INTERNAL_URL` | exécution | URL de l'API vue par le serveur Next (réseau Docker), ex. `http://api:4000` |
+| `API_INTERNAL_TOKEN` | exécution | Jeton partagé avec l'API (≥ 32 caractères) : les rendus serveur du site échappent à la limite par IP. Jamais exposé au navigateur |
+| `REVALIDATE_TOKEN` | exécution | Secret de la route `POST /api/revalidate` appelée par l'API après une publication (≥ 32 caractères) |
 
 Les variables `NEXT_PUBLIC_*` sont figées dans le code au moment du build. Aucune donnée secrète ne doit y figurer.
 
