@@ -1,0 +1,217 @@
+'use client';
+
+import { Button, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useRouter } from 'next/navigation';
+import { useState } from 'react';
+import { ApiError } from '@/lib/api';
+import { errorMessage } from '@/lib/auth';
+import { env } from '@/lib/env';
+import { formatDate } from '@/lib/format';
+import { useHydrated, useMe } from '@/lib/session';
+import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
+import { formatMad, ORDER_STATUS_LABEL, PAYMENT_STATE_LABEL } from '@/lib/supply/format';
+import type { OrderStatus, PaymentForm, SupplyOrder } from '@/lib/supply/types';
+
+const STEPS: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'delivered'];
+
+/** Formulaire d'accès sans compte : numéro de commande + email de la commande. */
+export function OrderLookup({ initialCode = '', onFound }: { initialCode?: string; onFound?: (code: string, email: string) => void }) {
+  const router = useRouter();
+  const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  return (
+    <Form
+      className="flex max-w-md flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+        const code = String(f.code).trim().toUpperCase();
+        const email = String(f.email).trim();
+        setError(null);
+        setPending(true);
+        try {
+          await supplyFetch<SupplyOrder>(`/api/supply/orders/${encodeURIComponent(code)}`, { query: { email } });
+          rememberOrderEmail(code, email);
+          if (onFound) onFound(code, email);
+          else router.push(`/supply/commande/${code}`);
+        } catch (err) {
+          setError(errorMessage(err));
+        } finally {
+          setPending(false);
+        }
+      }}
+    >
+      <TextField name="code" isRequired defaultValue={initialCode} isReadOnly={!!initialCode} pattern="[Ss]-[A-Za-z0-9]{10}" autoComplete="off">
+        <Label>Numéro de commande</Label>
+        <Input placeholder="S-XXXXXXXXXX" className="uppercase" />
+        <FieldError>Format attendu : S- suivi de 10 caractères.</FieldError>
+      </TextField>
+      <TextField name="email" type="email" isRequired autoComplete="email">
+        <Label>Email utilisé pour la commande</Label>
+        <Input />
+        <FieldError />
+      </TextField>
+      {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+      <Button type="submit" isPending={pending} className="h-12 bg-brand font-semibold text-white">Voir la commande</Button>
+    </Form>
+  );
+}
+
+async function downloadReceipt(code: string, email?: string) {
+  const url = new URL(`${env.NEXT_PUBLIC_API_URL}/api/supply/orders/${code}/recu.pdf`);
+  if (email) url.searchParams.set('email', email);
+  const res = await fetch(url, { credentials: 'include' });
+  if (!res.ok) throw new ApiError(res.status, 'PDF', 'Téléchargement impossible. Réessayez.');
+  const blob = await res.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `recu-${code}.pdf`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+function Timeline({ order }: { order: SupplyOrder }) {
+  if (order.status === 'cancelled')
+    return (
+      <p className="rounded-xl bg-page p-3 text-sm text-ink">
+        Commande annulée{order.cancelReason ? ` : ${order.cancelReason}` : ''}.
+      </p>
+    );
+  const at = STEPS.indexOf(order.status);
+  return (
+    <ol className="grid grid-cols-4 gap-2" aria-label="Avancement de la commande">
+      {STEPS.map((s, i) => {
+        const done = i <= at;
+        const when = order.history.find((h) => h.status === s)?.at;
+        return (
+          <li key={s} aria-current={i === at ? 'step' : undefined} className="flex flex-col gap-1">
+            <span className={`h-1.5 rounded-full ${done ? 'bg-ok' : 'bg-line'}`} aria-hidden />
+            <span className={`text-xs font-semibold sm:text-sm ${done ? 'text-ink' : 'text-subtle-2'}`}>{ORDER_STATUS_LABEL[s]}</span>
+            {when && <span className="hidden text-xs text-subtle sm:block">{formatDate(when)}</span>}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Détail d'une commande : titulaire connecté, ou visiteur avec l'email de la commande. */
+export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boolean }) {
+  const hydrated = useHydrated();
+  const { data: me, isPending: mePending } = useMe();
+  const qc = useQueryClient();
+  const [email, setEmail] = useState<string | null>(() => (typeof window === 'undefined' ? null : recallOrderEmail(code)));
+  const ready = hydrated && !mePending;
+  const q = useQuery({
+    queryKey: ['supply-order', code, me?.id, email],
+    enabled: ready && (!!me || !!email),
+    retry: false,
+    queryFn: () => supplyFetch<SupplyOrder>(`/api/supply/orders/${encodeURIComponent(code)}`, { query: { email: email ?? undefined } }),
+  });
+  const cancel = useMutation({
+    mutationFn: () => supplyFetch<SupplyOrder>(`/api/supply/orders/${code}/cancel`, { body: { email: email ?? undefined } }),
+    onSuccess: (o) => {
+      qc.setQueryData(['supply-order', code, me?.id, email], o);
+      toast.success('Commande annulée.');
+    },
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  const pay = useMutation({
+    mutationFn: () => supplyFetch<{ reference: string; form: PaymentForm }>(`/api/supply/orders/${code}/pay`, { body: { email: email ?? undefined } }),
+    onSuccess: (r) => {
+      if (email) rememberOrderEmail(r.reference, email);
+      submitPaymentForm(r.form);
+    },
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  const [confirmCancel, setConfirmCancel] = useState(false);
+
+  if (!ready || (q.isPending && (me || email))) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  if (!q.data) {
+    const notMine = q.error instanceof ApiError && q.error.status === 404;
+    return (
+      <div className="flex flex-col gap-3">
+        {notMine && <p role="alert" className="text-sm text-danger">{q.error?.message}</p>}
+        <p className="text-sm text-subtle">Saisissez l’email utilisé pour la commande {code}.</p>
+        <OrderLookup initialCode={code} onFound={(_, e) => setEmail(e)} />
+      </div>
+    );
+  }
+  const o = q.data;
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
+      <div className="flex flex-col gap-5">
+        {justPlaced && (
+          <div role="status" className="flex items-start gap-3 rounded-[var(--radius)] border border-ok bg-ok-soft p-4 text-ink">
+            <CheckCircle size={24} weight="fill" className="shrink-0 text-ok" aria-hidden />
+            <div>
+              <p className="font-semibold">Commande {o.code} enregistrée</p>
+              <p className="text-sm">Un email de confirmation a été envoyé à {o.contact.email}. Gardez le numéro de commande pour la suivre sans compte.</p>
+            </div>
+          </div>
+        )}
+        <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
+          <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 className="text-lg font-bold text-ink">Commande {o.code}</h2>
+            <span className="text-sm text-subtle">Passée le {formatDate(o.createdAt)}</span>
+          </div>
+          <Timeline order={o} />
+          {o.shipping.trackingNumber && <p className="mt-3 text-sm text-ink">Numéro de suivi transporteur : <strong>{o.shipping.trackingNumber}</strong></p>}
+        </section>
+        <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5" aria-labelledby="articles">
+          <h2 id="articles" className="text-lg font-bold text-ink">Articles</h2>
+          <ul className="mt-2 divide-y divide-line">
+            {o.items.map((i) => (
+              <li key={i.sku} className="flex justify-between gap-3 py-3 text-sm">
+                <div>
+                  <p className="font-semibold text-ink">{i.productName}</p>
+                  <p className="text-subtle">{i.variantLabel} · {i.qty} × {formatMad(i.unitPriceCents)}</p>
+                </div>
+                <span className="tabular-nums font-semibold text-ink">{formatMad(i.lineTotalCents)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+        <section className="rounded-[var(--radius)] border border-line bg-card p-4 text-sm sm:p-5" aria-labelledby="adresse">
+          <h2 id="adresse" className="text-lg font-bold text-ink">Livraison</h2>
+          <p className="mt-2 text-ink">{o.contact.firstName} {o.contact.lastName} · {o.contact.phone}</p>
+          <p className="text-subtle">{o.shipping.address}, {o.shipping.postalCode ? `${o.shipping.postalCode} ` : ''}{o.shipping.city}</p>
+        </section>
+      </div>
+      <aside className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5 lg:sticky lg:top-24">
+        <p className="text-sm text-subtle">
+          {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Carte bancaire'} · <strong className="text-ink">{PAYMENT_STATE_LABEL[o.paymentState]}</strong>
+        </p>
+        <div className="flex flex-col gap-1.5 border-t border-line pt-3 text-sm">
+          <div className="flex justify-between text-subtle"><span>Sous-total</span><span className="tabular-nums">{formatMad(o.subtotalCents)}</span></div>
+          {o.discountCents > 0 && <div className="flex justify-between text-subtle"><span>Remise {o.promoCode}</span><span className="tabular-nums">− {formatMad(o.discountCents)}</span></div>}
+          <div className="flex justify-between text-subtle"><span>Livraison</span><span className="tabular-nums">{o.shippingCents ? formatMad(o.shippingCents) : 'Offerte'}</span></div>
+          <div className="flex justify-between text-base font-bold text-ink"><span>Total TTC</span><span className="tabular-nums">{formatMad(o.totalCents)}</span></div>
+        </div>
+        {o.canPay && (
+          <Button isPending={pay.isPending} onPress={() => pay.mutate()} className="h-12 bg-brand font-semibold text-white">
+            {o.paymentState === 'failed' ? 'Réessayer le paiement' : 'Payer par carte'}
+          </Button>
+        )}
+        <Button variant="outline" onPress={() => downloadReceipt(o.code, email ?? undefined).catch((e) => toast.danger(errorMessage(e)))} className="h-11">
+          <DownloadSimple size={18} aria-hidden /> Reçu PDF
+        </Button>
+        {o.canCancel &&
+          (confirmCancel ? (
+            <div className="rounded-xl bg-page p-3 text-sm">
+              <p className="text-ink">Annuler la commande {o.code} ? Les articles seront remis en stock.</p>
+              <div className="mt-2 flex gap-2">
+                <Button size="sm" isPending={cancel.isPending} onPress={() => cancel.mutate()} className="bg-danger font-semibold text-white">Oui, annuler</Button>
+                <Button size="sm" variant="ghost" onPress={() => setConfirmCancel(false)}>Non</Button>
+              </div>
+            </div>
+          ) : (
+            <button type="button" onClick={() => setConfirmCancel(true)} className="h-11 text-sm font-semibold text-subtle hover:text-danger">Annuler la commande</button>
+          ))}
+        <p className="text-xs text-subtle">Vendu par {o.seller}. Le reçu et chaque étape de la livraison vous sont aussi envoyés par email.</p>
+      </aside>
+    </div>
+  );
+}

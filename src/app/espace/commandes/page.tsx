@@ -1,0 +1,107 @@
+'use client';
+
+import { Button, toast } from '@heroui/react';
+import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useQuery } from '@tanstack/react-query';
+import Image from 'next/image';
+import Link from 'next/link';
+import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { downloadQuote } from '@/components/supply/quote';
+import { errorMessage } from '@/lib/auth';
+import { formatDate } from '@/lib/format';
+import { supplyFetch } from '@/lib/supply/client';
+import { formatMad, ORDER_STATUS_LABEL, PAYMENT_STATE_LABEL } from '@/lib/supply/format';
+import type { MyOrder, SupplyCard } from '@/lib/supply/types';
+
+type Quote = { id: string; number: string; subtotalCents: number; validUntil: string; createdAt: string };
+
+const STATUS_TONE: Record<MyOrder['status'], string> = {
+  pending: 'bg-page text-ink',
+  confirmed: 'bg-brand-soft text-brand-ink',
+  shipped: 'bg-brand-soft text-brand-ink',
+  delivered: 'bg-ok-soft text-ok',
+  cancelled: 'bg-page text-subtle',
+};
+
+/** Mes commandes Supply, ma liste d'envies et mes devis. */
+export default function MyOrdersPage() {
+  const orders = useQuery({ queryKey: ['supply-my-orders'], queryFn: () => supplyFetch<{ items: MyOrder[] }>('/api/supply/orders') });
+  const wishes = useQuery({ queryKey: ['supply-wishlist'], queryFn: () => supplyFetch<{ items: SupplyCard[] }>('/api/supply/wishlist') });
+  const quotes = useQuery({ queryKey: ['supply-quotes'], queryFn: () => supplyFetch<{ items: Quote[] }>('/api/supply/quotes') });
+
+  return (
+    <>
+      <PageTitle title="Commandes" subtitle="Vos achats Wisal Supply, votre liste d’envies et vos devis." action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Boutique Supply</Link>} />
+      <section aria-labelledby="cmd" className="flex flex-col gap-3">
+        <h2 id="cmd" className="sr-only">Mes commandes</h2>
+        {orders.isPending ? (
+          <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
+        ) : orders.isError ? (
+          <p role="alert" className="text-sm text-danger">Impossible de charger vos commandes.</p>
+        ) : orders.data.items.length ? (
+          <ul className="flex flex-col gap-2">
+            {orders.data.items.map((o) => (
+              <li key={o.code}>
+                <Link href={`/supply/commande/${o.code}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4 hover:border-line-strong">
+                  <div>
+                    <p className="font-semibold text-ink">{o.code}</p>
+                    <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount} article{o.itemsCount > 1 ? 's' : ''} · {o.paymentMethod === 'cod' ? 'à la livraison' : 'carte'}</p>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
+                    {o.paymentMethod === 'cmi' && o.status !== 'cancelled' && o.paymentState !== 'paid' && <span className="text-xs font-semibold text-danger">{PAYMENT_STATE_LABEL[o.paymentState]}</span>}
+                    <span className="font-semibold tabular-nums text-ink">{formatMad(o.totalCents)}</span>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <EmptyState title="Aucune commande" text="Vos commandes de consommables apparaîtront ici, avec leur suivi et leur reçu." />
+        )}
+      </section>
+
+      <section aria-labelledby="envies" className="mt-10">
+        <h2 id="envies" className="mb-3 text-lg font-bold text-ink">Liste d’envies</h2>
+        {wishes.data?.items.length ? (
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {wishes.data.items.map((p) => (
+              <li key={p.id}>
+                <Link href={`/supply/${p.slug}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-card p-3 hover:border-line-strong">
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-page">{p.image && <Image src={p.image.small} alt="" fill sizes="56px" className="object-cover" />}</div>
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink">{p.name}</p>
+                    <p className="text-sm text-subtle">{p.priceFromCents !== null ? formatMad(p.priceFromCents) : '—'}{p.inStock ? '' : ' · rupture'}</p>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-subtle">{wishes.isPending ? 'Chargement…' : 'Aucun produit pour l’instant : touchez « Ajouter à ma liste d’envies » sur une fiche produit.'}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="devis" className="mt-10">
+        <h2 id="devis" className="mb-3 text-lg font-bold text-ink">Devis</h2>
+        {quotes.data?.items.length ? (
+          <ul className="divide-y divide-line rounded-[var(--radius)] border border-line bg-card">
+            {quotes.data.items.map((q) => (
+              <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
+                <div>
+                  <p className="font-semibold text-ink">{q.number}</p>
+                  <p className="text-sm text-subtle">{formatMad(q.subtotalCents)} · valable jusqu’au {formatDate(q.validUntil)}</p>
+                </div>
+                <Button variant="outline" size="sm" onPress={() => downloadQuote(q.id, q.number).catch((e) => toast.danger(errorMessage(e)))}>
+                  <DownloadSimple size={16} aria-hidden /> PDF
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-subtle">{quotes.isPending ? 'Chargement…' : 'Générez un devis PDF depuis votre panier Supply.'}</p>
+        )}
+      </section>
+    </>
+  );
+}

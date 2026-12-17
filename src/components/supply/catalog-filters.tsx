@@ -1,0 +1,146 @@
+'use client';
+
+import { Button, Checkbox, Drawer, Input, Label, TextField } from '@heroui/react';
+import { Funnel, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
+import { parseAsString, useQueryStates } from 'nuqs';
+import { useState, useTransition } from 'react';
+import { FilterSelect } from '@/components/ui/filter-select';
+import type { SupplyCategory } from '@/lib/supply/types';
+
+const parsers = {
+  q: parseAsString,
+  categorie: parseAsString,
+  marque: parseAsString,
+  prixMax: parseAsString,
+  enStock: parseAsString,
+  promo: parseAsString,
+  tri: parseAsString,
+  page: parseAsString,
+};
+type Key = keyof typeof parsers;
+
+const BUDGETS: [string, string][] = [
+  ['100', '100 MAD'],
+  ['250', '250 MAD'],
+  ['500', '500 MAD'],
+  ['1000', '1 000 MAD'],
+  ['2500', '2 500 MAD'],
+];
+
+function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <Checkbox isSelected={checked} onChange={onChange} className="flex h-11 items-center">
+      <Checkbox.Content className="items-center gap-2 text-sm text-ink">
+        <Checkbox.Control>
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+        {label}
+      </Checkbox.Content>
+    </Checkbox>
+  );
+}
+
+/** Filtres du catalogue Supply écrits dans l'URL (partageables, bouton retour) ; panneau depuis le bas sur mobile. */
+export function SupplyFilters({ categories, brands }: { categories: SupplyCategory[]; brands: string[] }) {
+  const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  const [pending, startTransition] = useTransition();
+  const [search, setSearch] = useState(q.q ?? '');
+  const set = (patch: Partial<Record<Key, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
+  const active = [q.q, q.categorie, q.marque, q.prixMax, q.enStock, q.promo].filter(Boolean).length;
+  const catOptions: [string, string][] = categories.flatMap((c) => [[c.slug, c.name] as [string, string], ...c.children.map((s) => [s.slug, `— ${s.name}`] as [string, string])]);
+
+  const body = (
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:items-end">
+      <form
+        role="search"
+        className="sm:col-span-2 lg:col-span-1"
+        onSubmit={(e) => {
+          e.preventDefault();
+          set({ q: search.trim() || null });
+        }}
+      >
+        <TextField value={search} onChange={setSearch} className="w-full">
+          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <div className="relative">
+            <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
+            <Input type="search" placeholder="Gants, composite, référence…" className="h-11 w-full pl-9" />
+          </div>
+        </TextField>
+      </form>
+      <FilterSelect label="Catégorie" value={q.categorie} onChange={(v) => set({ categorie: v })} options={catOptions} allLabel="Toutes les catégories" />
+      <FilterSelect label="Marque" value={q.marque} onChange={(v) => set({ marque: v })} options={brands.map((b) => [b, b])} allLabel="Toutes les marques" />
+      <FilterSelect label="Prix max" value={q.prixMax} onChange={(v) => set({ prixMax: v })} options={BUDGETS} allLabel="Sans limite" />
+      <div className="flex flex-wrap gap-x-5 sm:col-span-2 lg:col-span-4">
+        <Toggle label="En stock" checked={q.enStock === '1'} onChange={(v) => set({ enStock: v ? '1' : null })} />
+        <Toggle label="En promotion" checked={q.promo === '1'} onChange={(v) => set({ promo: v ? '1' : null })} />
+      </div>
+    </div>
+  );
+
+  const clear = () => {
+    setSearch('');
+    set({ q: null, categorie: null, marque: null, prixMax: null, enStock: null, promo: null });
+  };
+
+  return (
+    <div aria-busy={pending}>
+      <div className="hidden rounded-[var(--radius)] border border-line bg-card p-4 shadow-card lg:block">
+        {body}
+        {active > 0 && (
+          <button type="button" onClick={clear} className="mt-1 text-sm font-semibold text-brand-ink hover:underline">
+            Effacer les filtres
+          </button>
+        )}
+      </div>
+      <div className="lg:hidden">
+        <Drawer>
+          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+          </Button>
+          <Drawer.Backdrop>
+            <Drawer.Content placement="bottom">
+              <Drawer.Dialog className="max-h-[90dvh]">
+                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.Header>
+                  <Drawer.Heading>Filtres</Drawer.Heading>
+                </Drawer.Header>
+                <Drawer.Body className="overflow-y-auto">
+                  {body}
+                  {active > 0 && (
+                    <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-brand-ink hover:underline">
+                      Effacer les filtres
+                    </button>
+                  )}
+                </Drawer.Body>
+                <Drawer.Footer>
+                  <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
+                    Voir les résultats
+                  </Button>
+                </Drawer.Footer>
+              </Drawer.Dialog>
+            </Drawer.Content>
+          </Drawer.Backdrop>
+        </Drawer>
+      </div>
+    </div>
+  );
+}
+
+export function SupplySort() {
+  const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  return (
+    <FilterSelect
+      label="Trier par"
+      className="sm:w-56"
+      value={q.tri}
+      onChange={(v) => void setQ({ tri: v, page: null })}
+      allLabel="Recommandés"
+      options={[
+        ['prix_croissant', 'Prix croissant'],
+        ['prix_decroissant', 'Prix décroissant'],
+        ['nouveautes', 'Nouveautés'],
+        ['mieux_notes', 'Mieux notés'],
+      ]}
+    />
+  );
+}
