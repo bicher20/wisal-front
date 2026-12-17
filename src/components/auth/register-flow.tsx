@@ -1,0 +1,198 @@
+'use client';
+
+import { Button, Checkbox, Description, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import { useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useState } from 'react';
+import { clientFetch } from '@/lib/api';
+import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext } from '@/lib/auth';
+import { GoogleButton } from './google-button';
+import { GoogleComplete, type GoogleProfile } from './google-complete';
+import { OtpField } from './otp-field';
+
+/** Type de compte : liste déroulante (avec une courte explication sous chaque choix). */
+export function AccountTypePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const current = ACCOUNT_TYPES.find((t) => t.value === value);
+  return (
+    <Select value={value} onChange={(v) => v && onChange(String(v))} name="accountType" isRequired className="w-full" placeholder="Choisissez votre profil">
+      <Label>Vous êtes</Label>
+      <Select.Trigger className="h-12">
+        <Select.Value>{({ defaultChildren, isPlaceholder }) => (isPlaceholder || !current ? defaultChildren : current.label)}</Select.Value>
+        <Select.Indicator />
+      </Select.Trigger>
+      <Select.Popover>
+        <ListBox>
+          {ACCOUNT_TYPES.map((t) => (
+            <ListBox.Item key={t.value} id={t.value} textValue={t.label}>
+              <span className="flex flex-col py-0.5">
+                <span className="text-sm font-semibold text-ink">{t.label}</span>
+                <span className="text-xs text-subtle">{t.hint}</span>
+              </span>
+              <ListBox.ItemIndicator />
+            </ListBox.Item>
+          ))}
+        </ListBox>
+      </Select.Popover>
+    </Select>
+  );
+}
+
+export function TermsCheckbox() {
+  return (
+    <Checkbox name="acceptTerms" isRequired>
+      <Checkbox.Content className="items-start text-sm text-subtle">
+        <Checkbox.Control className="mt-0.5">
+          <Checkbox.Indicator />
+        </Checkbox.Control>
+        <span>
+          J’accepte les{' '}
+          <Link href="/conditions" target="_blank" className="font-semibold text-ink underline">conditions d’utilisation</Link> et la{' '}
+          <Link href="/confidentialite" target="_blank" className="font-semibold text-ink underline">politique de confidentialité</Link>.
+        </span>
+      </Checkbox.Content>
+    </Checkbox>
+  );
+}
+
+type Step = { kind: 'form' } | { kind: 'verify'; email: string } | { kind: 'google'; data: GoogleProfile };
+
+export function RegisterFlow() {
+  const router = useRouter();
+  const sp = useSearchParams();
+  const next = safeNext(sp.get('suite'));
+  const qc = useQueryClient();
+  const [step, setStep] = useState<Step>({ kind: 'form' });
+  const [type, setType] = useState('practitioner');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [error, setError] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState(false);
+  const orgLabel = ACCOUNT_TYPES.find((t) => t.value === type)?.org;
+
+  const done = async () => {
+    await qc.invalidateQueries({ queryKey: ['me'] });
+    router.replace(next);
+    router.refresh();
+  };
+  const run = async (fn: () => Promise<void>) => {
+    setPending(true);
+    setError(null);
+    setInfo(null);
+    try {
+      await fn();
+    } catch (e) {
+      setErrors(fieldErrors(e));
+      setError(errorMessage(e));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  if (step.kind === 'google') return <GoogleComplete data={step.data} onDone={done} />;
+
+  if (step.kind === 'verify') {
+    const verify = (v = code) => run(async () => {
+      await clientFetch('/api/auth/verify-email', { body: { email: step.email, code: v } });
+      await done();
+    });
+    return (
+      <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
+        <p className="text-sm text-subtle">Dernière étape : saisissez le code envoyé à <strong className="text-ink">{step.email}</strong>. Pensez à regarder dans les courriers indésirables.</p>
+        {info && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{info}</p>}
+        <OtpField value={code} onChange={setCode} onComplete={(v) => void verify(v)} />
+        {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Confirmer mon adresse</Button>
+        <button type="button" className="self-start text-sm font-semibold text-brand-ink hover:underline" onClick={() => run(async () => { await clientFetch('/api/auth/resend-verification', { body: { email: step.email } }); setInfo('Si un compte en attente existe, un nouveau code vient d’être envoyé.'); })}>
+          Renvoyer le code
+        </button>
+      </form>
+    );
+  }
+
+  return (
+    <>
+      <GoogleButton
+        text="signup_with"
+        onCredential={(credential) =>
+          run(async () => {
+            const r = await clientFetch<{ step?: string; token?: string; profile?: GoogleProfile['profile'] }>('/api/auth/google', { body: { credential } });
+            if (r.step === 'complete_profile' && r.token && r.profile) setStep({ kind: 'google', data: { token: r.token, profile: r.profile } });
+            else await done();
+          })
+        }
+      />
+      <Form
+        validationErrors={errors}
+        className="flex flex-col gap-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+          void run(async () => {
+            await clientFetch('/api/auth/register', {
+              body: {
+                email: f.email,
+                password: f.password,
+                firstName: f.firstName,
+                lastName: f.lastName,
+                phone: f.phone,
+                accountType: type,
+                organizationName: f.organizationName || undefined,
+                city: f.city || undefined,
+                referralCode: (sp.get('parrain') ?? f.referralCode) || undefined,
+                acceptTerms: f.acceptTerms === 'on',
+              },
+            });
+            setCode('');
+            setStep({ kind: 'verify', email: f.email!.trim().toLowerCase() });
+          });
+        }}
+      >
+        <AccountTypePicker value={type} onChange={setType} />
+        <div className="grid gap-4 sm:grid-cols-2">
+          <TextField name="firstName" isRequired autoComplete="given-name">
+            <Label>Prénom</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+          <TextField name="lastName" isRequired autoComplete="family-name">
+            <Label>Nom</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+        </div>
+        {orgLabel && (
+          <TextField name="organizationName" isRequired>
+            <Label>{orgLabel}</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+        )}
+        <TextField name="email" type="email" isRequired autoComplete="email">
+          <Label>Email</Label>
+          <Input placeholder="vous@exemple.ma" />
+          <FieldError />
+        </TextField>
+        <TextField name="phone" type="tel" isRequired autoComplete="tel">
+          <Label>Téléphone</Label>
+          <Input placeholder="06 12 34 56 78" />
+          <FieldError />
+        </TextField>
+        <TextField name="password" type="password" isRequired minLength={10} autoComplete="new-password">
+          <Label>Mot de passe</Label>
+          <Input />
+          <Description>10 caractères minimum, avec au moins une lettre et un chiffre.</Description>
+          <FieldError />
+        </TextField>
+        <TermsCheckbox />
+        {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
+        <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
+      </Form>
+      <p className="mt-6 text-center text-sm text-subtle">
+        Déjà inscrit ?{' '}
+        <Link href={`/connexion${next !== '/espace' ? `?suite=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-ink hover:underline">Se connecter</Link>
+      </p>
+    </>
+  );
+}

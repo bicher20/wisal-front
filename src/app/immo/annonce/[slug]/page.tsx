@@ -1,0 +1,144 @@
+import { CheckCircle, MapPin, Ruler, ShieldCheck, X } from '@phosphor-icons/react/dist/ssr';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import type { RealEstateListing, WithContext } from 'schema-dts';
+import { ContactPanel, FavoriteButton } from '@/components/immo/contact-panel';
+import { Gallery } from '@/components/immo/gallery';
+import { ReportButton } from '@/components/immo/report-button';
+import { env } from '@/lib/env';
+import { formatDate, formatPrice } from '@/lib/format';
+import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const l = await getImmoListing(slug);
+  if (!l) return { title: 'Annonce introuvable', robots: { index: false } };
+  const description = `${l.title} à ${l.district ? `${l.district}, ` : ''}${l.city}. ${formatPrice(l.price, l.priceUnit)}${l.surfaceM2 ? `, ${l.surfaceM2} m²` : ''}. Annonce Wisal Immo pour dentistes.`;
+  return {
+    title: `${l.title} — ${l.city}`,
+    description,
+    alternates: { canonical: `/immo/annonce/${l.slug}` },
+    openGraph: { title: l.title, description, type: 'website', images: l.photos[0] ? [{ url: l.photos[0].large, width: l.photos[0].width, height: l.photos[0].height }] : undefined },
+  };
+}
+
+export default function ListingPage({ params }: Props) {
+  return (
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+      <Listing params={params} />
+    </Suspense>
+  );
+}
+
+function fmt(v: unknown): string | null {
+  if (v === true) return 'Oui';
+  if (v === false) return 'Non';
+  if (typeof v === 'number') return new Intl.NumberFormat('fr-MA').format(v);
+  if (typeof v === 'string' && v) return /^\d{4}-\d{2}-\d{2}/.test(v) ? formatDate(v) : v;
+  if (Array.isArray(v) && v.length) return v.join(', ');
+  return null;
+}
+
+async function Listing({ params }: Props) {
+  const { slug } = await params;
+  const [l, meta] = await Promise.all([getImmoListing(slug), getImmoMeta()]);
+  if (!l) notFound();
+  const facts = Object.entries(DETAIL_LABELS)
+    .map(([k, label]) => [label, fmt(l.details[k])] as const)
+    .filter((x): x is readonly [string, string] => x[1] !== null);
+  const url = `${env.NEXT_PUBLIC_SITE_URL}/immo/annonce/${l.slug}`;
+  const jsonLd: WithContext<RealEstateListing> = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: l.title,
+    url,
+    description: l.description.slice(0, 500),
+    image: l.photos.map((p) => p.large),
+    ...(l.publishedAt ? { datePosted: l.publishedAt } : {}),
+    contentLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: l.city, ...(l.district ? { addressRegion: l.district } : {}), addressCountry: 'MA' } },
+    ...(l.price !== null ? { offers: { '@type': 'Offer', price: l.price, priceCurrency: 'MAD', availability: 'https://schema.org/InStock' } } : {}),
+  };
+
+  return (
+    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/immo" className="hover:text-ink">Immo</Link> <span aria-hidden>/</span>{' '}
+        <Link href={`/immo?city=${encodeURIComponent(l.city)}`} className="hover:text-ink">{l.city}</Link>
+      </nav>
+
+      <Gallery photos={l.photos} title={l.title} />
+
+      <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
+        <article className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
+            <span className="text-xs text-subtle-2">·</span>
+            <span className="text-xs font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
+            {l.verified && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
+                <CheckCircle size={14} weight="bold" aria-hidden /> Annonceur vérifié
+              </span>
+            )}
+          </div>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
+          <p className="mt-2 flex items-center gap-1 text-subtle">
+            <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">— position approximative</span>
+          </p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+            <div className="flex items-baseline gap-4">
+              <p className="font-display text-3xl font-bold text-ink">{formatPrice(l.price, l.priceUnit)}</p>
+              {l.surfaceM2 && <p className="flex items-center gap-1 text-subtle"><Ruler size={18} aria-hidden /> {l.surfaceM2} m²</p>}
+            </div>
+            <FavoriteButton listingId={l.id} slug={l.slug} />
+          </div>
+
+          <section className="mt-6" aria-labelledby="desc">
+            <h2 id="desc" className="text-xl font-bold text-ink">Description</h2>
+            <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
+          </section>
+
+          {facts.length > 0 && (
+            <section className="mt-8" aria-labelledby="carac">
+              <h2 id="carac" className="text-xl font-bold text-ink">Caractéristiques</h2>
+              <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
+                {facts.map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm">
+                    <dt className="text-subtle">{k}</dt>
+                    <dd className="flex items-center gap-1 text-right font-semibold text-ink">
+                      {v === 'Non' ? <X size={14} aria-hidden /> : v === 'Oui' ? <CheckCircle size={14} className="text-ok" aria-hidden /> : null}
+                      {v}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )}
+
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-2">
+            <span>
+              {l.publisher ? `Publié par ${l.publisher}` : 'Publié par un particulier'}
+              {l.publishedAt ? ` · ${formatDate(l.publishedAt)}` : ''}
+            </span>
+            <ReportButton listingId={l.id} />
+          </div>
+        </article>
+
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+            <ContactPanel listingId={l.id} slug={l.slug} title={l.title} contactMode={l.contactMode} />
+          </div>
+          <p className="mt-3 flex items-start gap-2 px-1 text-xs text-subtle">
+            <ShieldCheck size={16} className="mt-px shrink-0 text-ok" aria-hidden />
+            Ne versez jamais d’argent avant d’avoir visité le local et vérifié les documents.
+          </p>
+        </aside>
+      </div>
+    </div>
+  );
+}

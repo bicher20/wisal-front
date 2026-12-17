@@ -1,0 +1,93 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Suspense } from 'react';
+import { ImmoFilters, SortSelect } from '@/components/immo/filters';
+import { ListingCard } from '@/components/immo/listing-card';
+import { MapPanel } from '@/components/immo/map-panel';
+import { formatNumber } from '@/lib/format';
+import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
+
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+const KEYS = ['city', 'district', 'transaction', 'category', 'minPrice', 'maxPrice', 'minSurface', 'elevator', 'parking', 'q', 'sort', 'page'] as const;
+
+function pick(sp: Record<string, string | string[] | undefined>): Filters {
+  const out: Filters = {};
+  for (const k of KEYS) {
+    const v = sp[k];
+    if (typeof v === 'string' && v) out[k] = v.slice(0, 100);
+  }
+  return out;
+}
+
+export const metadata: Metadata = {
+  title: 'Locaux pour cabinet dentaire à louer ou à vendre',
+  description: 'Plateaux médicaux, locaux nus et cabinets équipés pour dentistes partout au Maroc. Annonces vérifiées, position approximative, contact accompagné par l’équipe Wisal.',
+  alternates: { canonical: '/immo' },
+};
+
+export default function ImmoPage({ searchParams }: Props) {
+  return (
+    <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Immo</span>
+      </nav>
+      <Suspense fallback={<ResultsSkeleton />}>
+        <Results searchParams={searchParams} />
+      </Suspense>
+    </div>
+  );
+}
+
+async function Results({ searchParams }: Props) {
+  const filters = pick(await searchParams);
+  const [meta, result] = await Promise.all([getImmoMeta(), searchImmo(filters)]);
+  const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
+  const page = Number(filters.page ?? 1);
+  return (
+    <>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">Locaux pour cabinet dentaire{where}</h1>
+          <p className="mt-1 text-sm text-subtle">{formatNumber(result.total)} annonce{result.total > 1 ? 's' : ''}</p>
+        </div>
+        <SortSelect />
+      </div>
+      <ImmoFilters meta={meta} />
+      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        <section aria-label="Résultats" className="flex flex-col gap-3">
+          {result.items.length === 0 ? (
+            <div className="rounded-[var(--radius)] border border-dashed border-line bg-card p-10 text-center">
+              <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
+              <p className="mt-1 text-sm text-subtle">Élargissez la zone ou le budget, ou créez une alerte pour être prévenu des nouvelles annonces.</p>
+            </div>
+          ) : (
+            result.items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} />)
+          )}
+          {result.pages > 1 && (
+            <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
+              {page > 1 ? <Link href={{ query: { ...filters, page: page - 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Précédent</Link> : <span />}
+              <span className="text-subtle">Page {page} sur {result.pages}</span>
+              {page < result.pages ? <Link href={{ query: { ...filters, page: page + 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Suivant</Link> : <span />}
+            </nav>
+          )}
+        </section>
+        <aside aria-label="Carte" className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
+          <MapPanel listings={result.items} />
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function ResultsSkeleton() {
+  return (
+    <div className="grid gap-3" aria-busy>
+      <div className="h-9 w-2/3 animate-pulse rounded-lg bg-card" />
+      <div className="h-16 animate-pulse rounded-[var(--radius)] bg-card" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="h-44 animate-pulse rounded-[var(--radius)] bg-card" />
+      ))}
+    </div>
+  );
+}

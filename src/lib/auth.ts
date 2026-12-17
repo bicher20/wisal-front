@@ -1,0 +1,35 @@
+import { ApiError } from './api';
+
+/** Redirection après connexion : chemin interne uniquement (jamais « //site » ni une URL externe). */
+export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
+  if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\')) return fallback;
+  return v;
+}
+
+/** Erreurs de validation de l'API (issues Zod) → { champ: message } pour le formulaire. */
+export function fieldErrors(e: unknown): Record<string, string> {
+  if (!(e instanceof ApiError) || !Array.isArray(e.details)) return {};
+  const out: Record<string, string> = {};
+  for (const i of e.details as { path?: (string | number)[]; message?: string }[]) {
+    const k = i.path?.[0];
+    if (typeof k === 'string' && i.message && !out[k]) out[k] = i.message;
+  }
+  return out;
+}
+
+export function errorMessage(e: unknown): string {
+  return e instanceof ApiError ? e.message : 'Connexion au serveur impossible. Vérifiez votre réseau et réessayez.';
+}
+
+export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: string }[] = [
+  { value: 'practitioner', label: 'Chirurgien-dentiste', hint: 'Je cherche un local, un cabinet, du matériel ou un financement', org: 'Nom du cabinet' },
+  { value: 'student', label: 'Étudiant ou jeune diplômé', hint: 'Je prépare mon installation' },
+  { value: 'owner', label: 'Propriétaire', hint: 'Je loue ou vends un local' },
+  { value: 'agency', label: 'Agence immobilière', hint: 'Je publie des annonces pour mes clients', org: 'Nom de l’agence' },
+  { value: 'supplier', label: 'Fournisseur', hint: 'Je vends du matériel ou des consommables', org: 'Nom de la société' },
+  { value: 'lab', label: 'Laboratoire de prothèse', hint: 'Je propose mes services aux cabinets', org: 'Nom du laboratoire' },
+  { value: 'training_org', label: 'Organisme de formation', hint: 'Je propose des formations', org: 'Nom de l’organisme' },
+  { value: 'candidate', label: 'Assistant(e) ou candidat', hint: 'Je cherche un poste en cabinet' },
+  { value: 'buyer', label: 'Repreneur', hint: 'Je veux reprendre un cabinet' },
+  { value: 'advertiser', label: 'Annonceur', hint: 'Je veux communiquer auprès des dentistes', org: 'Nom de la société' },
+];

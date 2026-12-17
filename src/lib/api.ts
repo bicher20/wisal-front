@@ -1,0 +1,61 @@
+import { env } from './env';
+
+/** Erreur renvoyée par l'API Wisal : toujours { code, message, details? }, message en français. */
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly details?: unknown,
+  ) {
+    super(message);
+    this.name = 'ApiError';
+  }
+}
+
+const serverBase = () => env.API_INTERNAL_URL ?? env.NEXT_PUBLIC_API_URL;
+
+async function parse<T>(res: Response): Promise<T> {
+  const body = res.status === 204 ? null : await res.json().catch(() => null);
+  if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? 'Une erreur est survenue. Réessayez.', body?.details);
+  return body as T;
+}
+
+/** Lecture publique côté serveur (pages rendues pour Google et les IA). */
+export async function serverGet<T>(path: string, init?: { query?: Record<string, string | number | boolean | undefined> }): Promise<T> {
+  const url = new URL(path, serverBase());
+  for (const [k, v] of Object.entries(init?.query ?? {})) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
+  return parse<T>(await fetch(url, { headers: { Accept: 'application/json' } }));
+}
+
+// ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
+
+let csrfToken: string | undefined;
+
+async function csrf(): Promise<string> {
+  if (csrfToken) return csrfToken;
+  const res = await parse<{ csrfToken: string }>(await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' }));
+  csrfToken = res.csrfToken;
+  return csrfToken;
+}
+
+export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+  const method = init.method ?? (init.body || init.form ? 'POST' : 'GET');
+  const headers: Record<string, string> = { Accept: 'application/json' };
+  if (method !== 'GET') headers['X-CSRF-Token'] = await csrf();
+  if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  const doFetch = () =>
+    fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+      method,
+      credentials: 'include',
+      headers,
+      body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
+    });
+  let res = await doFetch();
+  // Jeton d'accès expiré (15 min) : renouvellement automatique puis nouvel essai
+  if (res.status === 401 && path !== '/api/auth/refresh') {
+    const refreshed = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': await csrf() } });
+    if (refreshed.ok) res = await doFetch();
+  }
+  return parse<T>(res);
+}

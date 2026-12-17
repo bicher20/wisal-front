@@ -1,0 +1,88 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/*
+ * Design system Wisal — piste B (HeroUI) retenue le 17/12/2026.
+ * Toutes les couleurs de l'interface passent par ces variables : jamais de couleur en dur dans les composants.
+ * Pas de mode sombre.
+ */
+:root {
+  /* Marque : terre cuite ; accent secondaire : vert (vérifié, succès) */
+  --accent: #c2410c;
+  --accent-foreground: #ffffff;
+  --accent-soft: #fff1e8;
+  --brand-ink: #9a3412;
+  --success: #0f766e;
+  --success-foreground: #ffffff;
+  --success-soft: #e6f6f4;
+
+  /* Neutres zinc */
+  --background: #f4f4f5;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --surface-secondary: #fafafa;
+  --surface-tertiary: #f4f4f5;
+  --muted: #52525b;
+  --muted-2: #71717a;
+  --border: #e4e4e7;
+  --separator: #e4e4e7;
+  --focus: #c2410c;
+  --link: #9a3412;
+
+  /* Formes */
+  --radius: 0.875rem;
+  --field-radius: 0.75rem;
+  --field-border: #e4e4e7;
+  --field-border-width: 1px;
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04), 0 4px 14px rgba(24, 24, 27, 0.05);
+}
+
+@theme inline {
+  --color-brand: var(--accent);
+  --color-brand-soft: var(--accent-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-ok: var(--success);
+  --color-ok-soft: var(--success-soft);
+  --color-ink: var(--foreground);
+  --color-subtle: var(--muted);
+  --color-subtle-2: var(--muted-2);
+  --color-line: var(--border);
+  --color-page: var(--background);
+  --color-card: var(--surface);
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
+  --shadow-card: var(--shadow-card);
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+/* Focus clavier toujours visible */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
