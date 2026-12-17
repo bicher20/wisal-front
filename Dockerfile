@@ -1,0 +1,42 @@
+# syntax=docker/dockerfile:1
+# Site public Wisal : image Node autonome (sortie « standalone » de Next.js).
+
+FROM node:22-alpine AS deps
+WORKDIR /app
+RUN apk add --no-cache libc6-compat
+COPY package.json package-lock.json ./
+RUN npm ci --no-audit --no-fund
+
+FROM node:22-alpine AS build
+WORKDIR /app
+# Les variables NEXT_PUBLIC_* sont figées dans le code au moment du build : elles se passent en --build-arg.
+ARG NEXT_PUBLIC_API_URL=https://api.example.ma
+ARG NEXT_PUBLIC_SITE_URL=https://www.example.ma
+ARG NEXT_PUBLIC_MEDIA_URL=https://media.example.ma
+ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL \
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID \
+    NEXT_TELEMETRY_DISABLED=1
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npm run build
+
+FROM node:22-alpine AS run
+WORKDIR /app
+ENV NODE_ENV=production \
+    NEXT_TELEMETRY_DISABLED=1 \
+    PORT=3000 \
+    HOSTNAME=0.0.0.0
+RUN addgroup -S -g 1001 wisal && adduser -S -u 1001 -G wisal wisal
+COPY --from=build --chown=wisal:wisal /app/.next/standalone ./
+COPY --from=build --chown=wisal:wisal /app/.next/static ./.next/static
+COPY --from=build --chown=wisal:wisal /app/public ./public
+USER wisal
+EXPOSE 3000
+# Page statique légère : répond même si l'API est momentanément indisponible
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \
+  CMD wget -q -O /dev/null http://127.0.0.1:3000/connexion || exit 1
+# API_INTERNAL_URL (ex. http://api:4000) se règle au lancement : lectures serveur par le réseau Docker interne
+CMD ["node", "server.js"]

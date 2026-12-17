@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { serverGet } from '../api';
+import { isApiUnavailable, serverGet } from '../api';
 import type { ImmoMeta, ListingDetail, SearchResult } from './types';
 
 export type ImmoFilters = {
@@ -17,12 +17,26 @@ export type ImmoFilters = {
   page?: string;
 };
 
+/*
+ * Repli si l'API est injoignable (build en CI, redémarrage) : résultat vide mis en cache quelques secondes seulement.
+ * Un cacheLife court exclut ce contenu du pré-rendu : il est recalculé à la demande dès que l'API répond.
+ */
+const EMPTY_SEARCH: SearchResult = { items: [], total: 0, page: 1, perPage: 20, pages: 0 };
+const EMPTY_META: ImmoMeta = { transactions: {}, categories: {}, priceUnits: {} };
+
 /** Résultats mis en cache 1 minute par combinaison de filtres (rapide pour les visiteurs et les robots). */
 export async function searchImmo(filters: ImmoFilters): Promise<SearchResult> {
   'use cache';
-  cacheLife('minutes');
   cacheTag('immo-listings');
-  return serverGet<SearchResult>('/api/immo/listings', { query: { ...filters, perPage: 20 } });
+  try {
+    const r = await serverGet<SearchResult>('/api/immo/listings', { query: { ...filters, perPage: 20 } });
+    cacheLife('minutes');
+    return r;
+  } catch (err) {
+    if (!isApiUnavailable(err)) throw err;
+    cacheLife('seconds');
+    return EMPTY_SEARCH;
+  }
 }
 
 export async function getImmoListing(slug: string): Promise<ListingDetail | null> {
@@ -39,8 +53,15 @@ export async function getImmoListing(slug: string): Promise<ListingDetail | null
 
 export async function getImmoMeta(): Promise<ImmoMeta> {
   'use cache';
-  cacheLife('hours');
-  return serverGet<ImmoMeta>('/api/immo/meta');
+  try {
+    const r = await serverGet<ImmoMeta>('/api/immo/meta');
+    cacheLife('hours');
+    return r;
+  } catch (err) {
+    if (!isApiUnavailable(err)) throw err;
+    cacheLife('seconds');
+    return EMPTY_META;
+  }
 }
 
 export const DETAIL_LABELS: Record<string, string> = {

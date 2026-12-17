@@ -1,36 +1,55 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Wisal — site public
 
-## Getting Started
+Site public de Wisal (« Tout le dentaire, connecté ») : Next.js 16 (App Router, Cache Components), React 19, Tailwind 4, HeroUI v3.
+L'API se trouve dans le dépôt `wisal-backend`. Règles de travail : voir [AGENTS.md](AGENTS.md).
 
-First, run the development server:
+## Démarrer en local
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm ci
+cp .env.example .env.local   # puis compléter
+npm run dev                  # http://localhost:3000 (l'API doit tourner sur http://localhost:4000)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Commandes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Serveur de développement |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | Vérification TypeScript |
+| `npm test` | Tests unitaires (Vitest) |
+| `npm run build` | Build de production (sortie `standalone`) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Le build ne dépend pas d'une API joignable : si elle ne répond pas, les listes s'affichent vides et sont recalculées à la demande dès que l'API répond (cache de quelques secondes seulement).
 
-## Learn More
+## Variables d'environnement
 
-To learn more about Next.js, take a look at the following resources:
+| Variable | Moment | Rôle |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_URL` | build | URL publique de l'API (navigateur), ex. `https://api.<domaine>` |
+| `NEXT_PUBLIC_SITE_URL` | build | URL du site (liens canoniques, sitemap), ex. `https://www.<domaine>` |
+| `NEXT_PUBLIC_MEDIA_URL` | build | URL des médias publics, ex. `https://media.<domaine>` |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | build | Identifiant client Google (public). Vide : bouton Google masqué |
+| `API_INTERNAL_URL` | exécution | URL de l'API vue par le serveur Next (réseau Docker), ex. `http://api:4000` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Les variables `NEXT_PUBLIC_*` sont figées dans le code au moment du build. Aucune donnée secrète ne doit y figurer.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Image Docker
 
-## Deploy on Vercel
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_API_URL=https://api.<domaine> \
+  --build-arg NEXT_PUBLIC_SITE_URL=https://www.<domaine> \
+  --build-arg NEXT_PUBLIC_MEDIA_URL=https://media.<domaine> \
+  --build-arg NEXT_PUBLIC_GOOGLE_CLIENT_ID=<identifiant client> \
+  -t wisal-front .
+docker run -p 3000:3000 -e API_INTERNAL_URL=http://api:4000 wisal-front
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+L'image tourne avec un utilisateur non root et expose un contrôle de santé (`HEALTHCHECK`).
+La CI publie `ghcr.io/bicher20/wisal-front` (valeurs d'exemple) pour vérifier que l'image se construit ; pour la production, reconstruire avec les URL du domaine final.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) : lint, types, tests, build, puis image Docker poussée sur ghcr.io à chaque push sur `main`.

@@ -25,7 +25,13 @@ async function parse<T>(res: Response): Promise<T> {
 export async function serverGet<T>(path: string, init?: { query?: Record<string, string | number | boolean | undefined> }): Promise<T> {
   const url = new URL(path, serverBase());
   for (const [k, v] of Object.entries(init?.query ?? {})) if (v !== undefined && v !== '') url.searchParams.set(k, String(v));
-  return parse<T>(await fetch(url, { headers: { Accept: 'application/json' } }));
+  // Délai court : une API lente ou injoignable ne doit pas bloquer le rendu (ni le build en CI)
+  return parse<T>(await fetch(url, { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(8000) }));
+}
+
+/** Vrai si l'API n'a pas pu répondre (réseau, délai dépassé, erreur 5xx), par opposition à une réponse métier (404…). */
+export function isApiUnavailable(err: unknown): boolean {
+  return !(err instanceof ApiError) || err.status >= 500;
 }
 
 // ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
