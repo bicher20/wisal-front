@@ -2,23 +2,25 @@
 @import "@heroui/styles";
 
 /*
- * Design system Wisal — piste B (HeroUI) retenue le 17/12/2026.
+ * Design system Wisal — piste B (HeroUI) + charte du client (logo Wisal.ma) appliquée le 17/12/2026.
  * Toutes les couleurs de l'interface passent par ces variables : jamais de couleur en dur dans les composants.
  * Pas de mode sombre.
  */
 :root {
-  /* Marque : bleu clinique (confiance, univers santé) ; secondaire : vert d'eau (vérifié, succès). Benchmark 17/12/2026 */
-  --accent: #0b5fa5;
+  /* Charte du client (logo Wisal.ma, 17/12/2026) : marine #02315F, bleu royal #054A87, sarcelle #06A8A2 → #027373 */
+  --navy: #02315f;
+  --teal: #06a8a2; /* décoratif uniquement : contraste insuffisant pour du texte sur blanc (2,9:1) */
+  --accent: #054a87; /* boutons, liens : blanc dessus 9,0:1 */
   --accent-foreground: #ffffff;
-  --accent-soft: #e8f1fa;
-  --brand-ink: #0a4a82;
-  --success: #0f766e;
+  --accent-soft: #e6f0f8;
+  --brand-ink: #02315f;
+  --success: #027373; /* vérifié, succès : blanc dessus 5,7:1 */
   --success-foreground: #ffffff;
-  --success-soft: #e6f6f4;
+  --success-soft: #e3f6f5;
 
   /* Neutres ardoise légèrement bleutés */
-  --background: #f5f8fb;
-  --foreground: #0f1e2e;
+  --background: #f4f7fb;
+  --foreground: #0e2238;
   --surface: #ffffff;
   --surface-secondary: #f8fafc;
   --surface-tertiary: #f1f5f9;
@@ -26,18 +28,20 @@
   --muted-2: #5b6b80; /* ≥ 4,9:1 sur tous les fonds (WCAG AA) */
   --border: #e2e8f0;
   --separator: #e2e8f0;
-  --focus: #0b5fa5;
-  --link: #0a4a82;
+  --focus: #054a87;
+  --link: #054a87;
 
   /* Formes */
   --radius: 0.875rem;
   --field-radius: 0.75rem;
   --field-border: #d5dee8;
   --field-border-width: 1px;
-  --shadow-card: 0 1px 2px rgba(15, 30, 46, 0.04), 0 4px 14px rgba(15, 30, 46, 0.06);
+  --shadow-card: 0 1px 2px rgba(2, 49, 95, 0.04), 0 4px 14px rgba(2, 49, 95, 0.07);
 }
 
 @theme inline {
+  --color-navy: var(--navy);
+  --color-teal: var(--teal);
   --color-brand: var(--accent);
   --color-brand-soft: var(--accent-soft);
   --color-brand-ink: var(--brand-ink);
@@ -51,7 +55,7 @@
   --color-card: var(--surface);
   --color-line-strong: var(--field-border);
   --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-figtree), sans-serif;
+  --font-display: var(--font-lexend), var(--font-figtree), sans-serif;
   --shadow-card: var(--shadow-card);
 }
 

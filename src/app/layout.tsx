@@ -15,27 +15,28 @@ const figtree = localFont({
   variable: '--font-figtree',
   display: 'swap',
 });
-const bricolage = localFont({
+// Lexend : police du logo Wisal.ma, utilisée pour les titres
+const lexend = localFont({
   src: [
-    { path: '../fonts/bricolage-grotesque-latin-wght-normal.woff2', weight: '200 800' },
-    { path: '../fonts/bricolage-grotesque-latin-ext-wght-normal.woff2', weight: '200 800' },
+    { path: '../fonts/lexend-latin-wght-normal.woff2', weight: '100 900' },
+    { path: '../fonts/lexend-latin-ext-wght-normal.woff2', weight: '100 900' },
   ],
-  variable: '--font-bricolage',
+  variable: '--font-lexend',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: { default: 'Wisal — Tout le dentaire, connecté', template: '%s | Wisal' },
+  title: { default: 'Wisal.ma — L’écosystème dentaire au Maroc', template: '%s | Wisal.ma' },
   description: 'Locaux pour cabinet, cession, financement et équipement dentaire au Maroc : annonces vérifiées et accompagnement par l’équipe Wisal.',
-  openGraph: { siteName: 'Wisal', locale: 'fr_MA', type: 'website' },
+  openGraph: { siteName: 'Wisal.ma', locale: 'fr_MA', type: 'website' },
 };
 
-export const viewport: Viewport = { themeColor: '#0b5fa5' };
+export const viewport: Viewport = { themeColor: '#054a87' };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="fr" className={`${figtree.variable} ${bricolage.variable}`}>
+    <html lang="fr" className={`${figtree.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">
           Aller au contenu
