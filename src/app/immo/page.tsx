@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
-import { FeaturedBlock, type FeaturedCard } from '@/components/immo/featured-block';
 import { ListingCard } from '@/components/immo/listing-card';
 import { MapPanel } from '@/components/immo/map-panel';
 import { formatNumber } from '@/lib/format';
@@ -70,7 +69,6 @@ async function Results({ searchParams }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <section aria-label="Résultats" className="flex flex-col gap-3">
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
-          <FeaturedBlock items={(result as { featured?: FeaturedCard[] }).featured ?? []} />
           {result.items.length === 0 ? (
             <div className="rounded-[var(--radius)] border border-dashed border-line bg-card p-10 text-center">
               <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
