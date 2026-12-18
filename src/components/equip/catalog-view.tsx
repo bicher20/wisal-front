@@ -27,7 +27,7 @@ export function EquipHeader({ current, title, subtitle }: { current: 'catalogue'
     <div className="flex flex-col gap-4">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        {current === 'catalogue' ? <span className="text-subtle">Equip</span> : <><Link href="/equip" className="hover:text-ink">Equip</Link> <span aria-hidden>/</span> <span className="text-subtle">Occasion vérifiée</span></>}
+        {current === 'catalogue' ? <span className="text-subtle">Équipement</span> : <><Link href="/equip" className="hover:text-ink">Équipement</Link> <span aria-hidden>/</span> <span className="text-subtle">Occasion vérifiée</span></>}
       </nav>
       <div>
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>

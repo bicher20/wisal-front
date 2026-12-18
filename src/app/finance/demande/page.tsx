@@ -17,7 +17,7 @@ export default function Page() {
     <div className="mx-auto max-w-[1000px] px-4 py-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/finance" className="hover:text-ink">Finance</Link> <span aria-hidden>/</span> <span className="text-subtle">Demande</span>
+        <Link href="/finance" className="hover:text-ink">Financement</Link> <span aria-hidden>/</span> <span className="text-subtle">Demande</span>
       </nav>
       <h1 className="mt-4 text-2xl font-bold text-ink sm:text-3xl">Demande de financement</h1>
       <p className="mt-2 text-subtle">Gratuit et sans engagement. Un conseiller Wisal vous rappelle sous 2 heures ouvrées.</p>

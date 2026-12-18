@@ -8,7 +8,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Matériel dentaire : fauteuils, autoclaves, radiologie, scanners',
-  description: 'Catalogue Wisal Equip : équipement dentaire neuf, de démonstration et reconditionné, avec devis, installation, formation et financement partout au Maroc.',
+  description: 'Catalogue d’équipement dentaire neuf, de démonstration et reconditionné, avec devis, installation, formation et financement partout au Maroc.',
   alternates: { canonical: '/equip' },
 };
 

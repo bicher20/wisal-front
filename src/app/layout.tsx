@@ -35,7 +35,7 @@ export const metadata: Metadata = {
   publisher: SITE.publisher.legalName,
   openGraph: { siteName: 'Wisal.ma', locale: 'fr_MA', type: 'website' },
   twitter: { card: 'summary_large_image' },
-  alternates: { types: { 'application/rss+xml': [{ url: '/media/rss.xml', title: 'Wisal Media' }] } },
+  alternates: { types: { 'application/rss+xml': [{ url: '/media/rss.xml', title: 'Actualités Wisal' }] } },
 };
 
 export const viewport: Viewport = { themeColor: '#054a87' };

@@ -58,7 +58,7 @@ function structuredData(a: Article) {
   const article: WithContext<NewsArticle> | WithContext<SchemaArticle> = a.type === 'guide' ? { '@context': 'https://schema.org', '@type': 'Article', ...base } : { '@context': 'https://schema.org', '@type': 'NewsArticle', ...base };
   const trail: [string, string][] = [
     ['Accueil', site],
-    ['Wisal Media', `${site}/media`],
+    ['Actualités', `${site}/media`],
     ...(a.type === 'guide' ? ([['Guides', `${site}/media/guides`]] as [string, string][]) : []),
     ...(a.category ? ([[a.category.name, `${site}/media/categorie/${a.category.slug}`]] as [string, string][]) : []),
     [a.title, url],
@@ -74,7 +74,7 @@ function structuredData(a: Article) {
   return [article, crumbs, ...(faq ? [faq] : [])];
 }
 
-/** Page de lecture d'un article ou d'un guide Wisal Media. */
+/** Page de lecture d'un article ou d'un guide des actualités Wisal. */
 export async function ArticlePage({ type, slug }: { type: MediaType; slug: string }) {
   const a = await getArticle(type, slug);
   if (!a) notFound();
@@ -86,7 +86,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
       ))}
       <nav aria-label="Fil d’Ariane" className="mb-6 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/media" className="hover:text-ink">Media</Link>
+        <Link href="/media" className="hover:text-ink">Actualités</Link>
         {a.type === 'guide' && (
           <>
             {' '}

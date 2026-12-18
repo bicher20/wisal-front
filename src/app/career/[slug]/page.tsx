@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const [j, meta] = await Promise.all([getJob(slug), getCareerMeta()]);
   if (!j) return { title: 'Offre introuvable', robots: { index: false } };
   const salary = formatSalary(j, j.details.salaryMax);
-  const description = `${label(meta.contractTypes, j.transaction)} · ${label(meta.professions, j.category)} à ${j.city}${salary ? ` · ${salary}` : ''}. Postulez en ligne sur Wisal Career.`;
+  const description = `${label(meta.contractTypes, j.transaction)} · ${label(meta.professions, j.category)} à ${j.city}${salary ? ` · ${salary}` : ''}. Postulez en ligne sur Wisal.`;
   return { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website' } };
 }
 
@@ -81,10 +81,10 @@ async function Job({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Career', path: '/career' }, { name: j.city, path: `/career/ville/${citySlug(j.city)}` }, { name: j.title, path: `/career/${j.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Emploi', path: '/career' }, { name: j.city, path: `/career/ville/${citySlug(j.city)}` }, { name: j.title, path: `/career/${j.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/career" className="hover:text-ink">Career</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/career" className="hover:text-ink">Emploi</Link> <span aria-hidden>/</span>{' '}
         <Link href={`/career/ville/${citySlug(j.city)}`} className="hover:text-ink">{j.city}</Link>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

@@ -71,7 +71,7 @@ async function Teaser({ params }: Props) {
     '@type': 'BreadcrumbList',
     itemListElement: [
       { '@type': 'ListItem', position: 1, name: 'Accueil', item: `${site}/` },
-      { '@type': 'ListItem', position: 2, name: 'Transfer', item: `${site}/transfer` },
+      { '@type': 'ListItem', position: 2, name: 'Cession de cabinets', item: `${site}/transfer` },
       { '@type': 'ListItem', position: 3, name: l.title, item: `${site}/transfer/annonce/${l.slug}` },
     ],
   };
@@ -81,7 +81,7 @@ async function Teaser({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, '\\u003c') }} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/transfer" className="hover:text-ink">Transfer</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/transfer" className="hover:text-ink">Cession de cabinets</Link> <span aria-hidden>/</span>{' '}
         <Link href={`/transfer/ville/${citySlug(l.city)}`} className="hover:text-ink">{l.city}</Link>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">

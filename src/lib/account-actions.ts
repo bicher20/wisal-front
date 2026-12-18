@@ -36,15 +36,15 @@ export const QUICK_ACTIONS: Record<string, QuickAction[]> = {
     { label: 'Estimer un cabinet', hint: 'Fourchette de valeur en deux minutes', href: '/transfer/estimation' },
     { label: 'Financer une reprise', hint: 'Crédit ou leasing', href: '/finance' },
   ],
-  supplier: [WRITE_TEAM, { label: 'Voir le catalogue Equip', hint: 'Équipements présentés aux dentistes', href: '/equip' }],
-  advertiser: [WRITE_TEAM, { label: 'Lire Wisal Media', hint: 'Actualités et guides du dentaire', href: '/media' }],
+  supplier: [WRITE_TEAM, { label: 'Voir le catalogue d’équipement', hint: 'Équipements présentés aux dentistes', href: '/equip' }],
+  advertiser: [WRITE_TEAM, { label: 'Lire les actualités', hint: 'Actualités et guides du dentaire', href: '/media' }],
   candidate: [
     { label: 'Compléter mon profil candidat', hint: 'Les cabinets vous trouvent dans la CVthèque', href: '/espace/career/profil' },
     { label: 'Voir les offres d’emploi', hint: 'Assistant(e), secrétaire, prothésiste…', href: '/career' },
   ],
   student: [
     { label: 'Compléter mon profil', hint: 'Stages et premiers postes', href: '/espace/career/profil' },
-    { label: 'Découvrir Wisal Campus', hint: 'Stages, événements, premier emploi', href: '/campus' },
+    { label: 'Découvrir le Campus', hint: 'Stages, événements, premier emploi', href: '/campus' },
   ],
 };
 

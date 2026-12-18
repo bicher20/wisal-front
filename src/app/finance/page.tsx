@@ -49,11 +49,11 @@ export default function FinancePage() {
     <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd).replace(/</g, '\\u003c') }} />
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Finance</span>
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Financement</span>
       </nav>
 
       <header className="mt-4 max-w-3xl">
-        <p className="inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">Wisal Finance</p>
+        <p className="inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">Financement</p>
         <h1 className="mt-3 text-3xl font-bold leading-tight text-ink sm:text-4xl">Financez votre cabinet dentaire</h1>
         <p className="mt-3 text-lg text-subtle">Crédit ou leasing pour un local, une reprise, de l’équipement ou des travaux : simulez, déposez votre dossier, un conseiller Wisal le présente aux partenaires adaptés.</p>
       </header>

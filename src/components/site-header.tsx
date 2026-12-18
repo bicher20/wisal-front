@@ -11,8 +11,8 @@ export function SiteHeader() {
         <Logo />
         <nav aria-label="Rubriques principales" className="hidden items-center gap-6 lg:flex">
           {PRIMARY_NAV.map((r) => (
-            <Link key={r.key} href={r.href} className="py-2 text-sm font-medium text-subtle transition-colors hover:text-ink">
-              {r.label}
+            <Link key={r.key} href={r.href} title={r.short ? r.label : undefined} className="whitespace-nowrap py-2 text-sm font-medium text-subtle transition-colors hover:text-ink">
+              {r.short ?? r.label}
             </Link>
           ))}
           <details className="group relative">
@@ -31,7 +31,7 @@ export function SiteHeader() {
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <Link href="/candidats" className="rounded-xl px-3 py-2 text-sm font-semibold text-brand-ink hover:bg-page">
-            Emploi &amp; stages
+            Espace candidats
           </Link>
           <AccountButton />
           <Link href="/immo/publier" className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-ink">

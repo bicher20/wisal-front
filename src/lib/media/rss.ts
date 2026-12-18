@@ -24,7 +24,7 @@ export function buildRss(site: string, items: Pick<ArticleCard, 'title' | 'path'
   return `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-<title>Wisal Media</title>
+<title>Actualités Wisal</title>
 <link>${site}/media</link>
 <description>Actualités et guides du dentaire au Maroc</description>
 <language>fr-MA</language>

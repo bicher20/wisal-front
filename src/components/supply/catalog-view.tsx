@@ -16,7 +16,7 @@ export function SupplyHeader({ title, subtitle, crumbs = [] }: { title: string; 
     <div className="flex flex-col gap-3">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link>
-        {[{ href: crumbs.length ? '/supply' : undefined, label: 'Supply' }, ...crumbs].map((c, i) => (
+        {[{ href: crumbs.length ? '/supply' : undefined, label: 'Fournitures' }, ...crumbs].map((c, i) => (
           <span key={i}>
             {' '}
             <span aria-hidden>/</span> {c.href ? <Link href={c.href} className="hover:text-ink">{c.label}</Link> : <span className="text-subtle">{c.label}</span>}

@@ -16,7 +16,7 @@ export default function Page() {
     <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/transfer" className="hover:text-ink">Transfer</Link> <span aria-hidden>/</span> <span className="text-subtle">Céder mon cabinet</span>
+        <Link href="/transfer" className="hover:text-ink">Cession de cabinets</Link> <span aria-hidden>/</span> <span className="text-subtle">Céder mon cabinet</span>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>

@@ -54,7 +54,7 @@ export function ProfileEditor() {
   const initial: Draft = q.data.profile ? { ...EMPTY, ...q.data.profile, summary: q.data.profile.summary ?? '', school: q.data.profile.school ?? '' } : EMPTY;
   return (
     <>
-      <PageTitle title="Profil candidat" subtitle="Un seul profil pour postuler en un clic à toutes les offres Career et Campus." />
+      <PageTitle title="Profil candidat" subtitle="Un seul profil pour postuler en un clic à toutes les offres d’emploi et du Campus." />
       <div className="grid gap-5">
         <CvBlock cv={q.data.cv} hasProfile={Boolean(q.data.profile)} onChange={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
         <ProfileForm key={q.data.profile?.headline ?? 'new'} initial={initial} meta={meta.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
@@ -256,7 +256,7 @@ function ProfileForm({ initial, meta, onSaved }: { initial: Draft; meta: NonNull
       </Card>
 
       <Card title="Étudiant ou jeune diplômé ?">
-        <Toggle isSelected={d.isStudent} onChange={(v) => set('isStudent', v)}>Je suis étudiant(e) ou jeune diplômé(e) (Wisal Campus)</Toggle>
+        <Toggle isSelected={d.isStudent} onChange={(v) => set('isStudent', v)}>Je suis étudiant(e) ou jeune diplômé(e) (Campus)</Toggle>
         {d.isStudent && (
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <TextField value={d.school ?? ''} onChange={(v) => set('school', v)} maxLength={160}>

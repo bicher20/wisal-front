@@ -21,7 +21,7 @@ export function MyProjects() {
     <>
       <PageTitle
         title="Mes projets de cabinet"
-        subtitle="Conception (Wisal Design) et travaux (Wisal Build) : suivez chaque demande et comparez les devis."
+        subtitle="Aménagement (conception) et travaux : suivez chaque demande et comparez les devis."
         action={<Link href="/espace/pro" className="text-sm font-semibold text-brand-ink hover:underline">Vous êtes un professionnel ?</Link>}
       />
       {q.isPending ? (

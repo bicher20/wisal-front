@@ -31,7 +31,7 @@ export default function MyOrdersPage() {
 
   return (
     <>
-      <PageTitle title="Commandes" subtitle="Vos achats Wisal Supply, votre liste d’envies et vos devis." action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Boutique Supply</Link>} />
+      <PageTitle title="Commandes" subtitle="Vos achats de fournitures, votre liste d’envies et vos devis." action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Boutique Supply</Link>} />
       <section aria-labelledby="cmd" className="flex flex-col gap-3">
         <h2 id="cmd" className="sr-only">Mes commandes</h2>
         {orders.isPending ? (
@@ -99,7 +99,7 @@ export default function MyOrdersPage() {
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-subtle">{quotes.isPending ? 'Chargement…' : 'Générez un devis PDF depuis votre panier Supply.'}</p>
+          <p className="text-sm text-subtle">{quotes.isPending ? 'Chargement…' : 'Générez un devis PDF depuis votre panier de fournitures.'}</p>
         )}
       </section>
     </>

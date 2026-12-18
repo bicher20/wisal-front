@@ -7,7 +7,7 @@ export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
-  title: 'Wisal Build — travaux de cabinets dentaires au Maroc',
+  title: 'Travaux de cabinet dentaire : entreprises vérifiées au Maroc',
   description: 'Plomberie dentaire, électricité, radioprotection, climatisation : demandez des devis à des entreprises vérifiées pour les travaux de votre cabinet dentaire.',
   alternates: { canonical: '/build' },
 };

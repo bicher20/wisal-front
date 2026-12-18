@@ -288,8 +288,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   if (!allowed)
     return (
       <div className="mx-auto max-w-[640px] px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-ink">Publier une annonce Immo</h1>
-        <p className="mt-3 text-subtle">La publication d’annonces Immo est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.</p>
+        <h1 className="text-2xl font-bold text-ink">Publier une annonce immobilière</h1>
+        <p className="mt-3 text-subtle">La publication d’annonces immobilières est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.</p>
         <p className="mt-2 text-subtle">Une erreur de profil ? Écrivez à l’équipe Wisal, elle le corrige pour vous.</p>
         <div className="mt-6 flex justify-center gap-2">
           <Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Écrire à l’équipe Wisal</Link>
@@ -332,9 +332,9 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href={editSlug ? '/espace/annonces' : '/immo'} className="inline-flex items-center gap-1 text-sm text-subtle hover:text-ink">
-            <ArrowLeft size={14} aria-hidden /> {editSlug ? 'Mes annonces' : 'Immo'}
+            <ArrowLeft size={14} aria-hidden /> {editSlug ? 'Mes annonces' : 'Immobilier'}
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? 'Modifier l’annonce' : 'Publier une annonce Immo'}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? 'Modifier l’annonce' : 'Publier une annonce immobilière'}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
           {saving ? 'Enregistrement…' : savedAt ? `Brouillon enregistré à ${timeFmt.format(savedAt)}` : listing ? '' : 'Brouillon gardé sur cet appareil'}

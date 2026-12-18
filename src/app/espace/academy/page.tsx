@@ -38,7 +38,7 @@ export default function MyTrainings() {
     <>
       <PageTitle
         title="Mes formations"
-        subtitle="Vos inscriptions Wisal Academy. Formation payante : réglée par carte sur Wisal, ou directement auprès de l’organisateur selon la formation."
+        subtitle="Vos inscriptions aux formations. Formation payante : réglée par carte sur Wisal, ou directement auprès de l’organisateur selon la formation."
         action={
           (orgs.data?.items.length ?? 0) > 0 ? (
             <Link href="/espace/academy/organisateur" className="inline-flex h-11 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">

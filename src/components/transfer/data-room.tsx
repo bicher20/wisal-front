@@ -53,7 +53,7 @@ export function DataRoomView() {
   return (
     <div>
       <Link href="/transfer" className="mb-4 inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
-        <ArrowLeft size={16} aria-hidden /> Transfer
+        <ArrowLeft size={16} aria-hidden /> Cession de cabinets
       </Link>
       <h1 className="text-2xl font-bold text-ink sm:text-3xl">Dossier de cession</h1>
       <p className="mt-1 text-sm text-subtle">

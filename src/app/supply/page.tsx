@@ -13,7 +13,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Consommables dentaires : commande en ligne et livraison au Maroc',
-  description: 'Wisal Supply : consommables et petit matériel dentaire, prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte.',
+  description: 'Fournitures dentaires : consommables et petit matériel dentaire, prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte.',
   alternates: { canonical: '/supply' },
 };
 

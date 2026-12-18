@@ -8,9 +8,9 @@ const PROSE =
   'max-w-3xl leading-[1.75] text-ink/90 [&_a]:font-medium [&_a]:text-brand-ink [&_a]:underline [&_h2]:mb-3 [&_h2]:mt-6 [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mb-2 [&_h3]:mt-5 [&_h3]:font-semibold [&_h3]:text-ink [&_li]:mb-1 [&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-4 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:pl-6';
 
 export const CITY_RUBRIC_LABEL: Record<CityRubric, { rubric: string; plural: (city: string) => string; noun: [string, string] }> = {
-  immo: { rubric: 'Immo', plural: (c) => `Locaux pour cabinet dentaire à ${c}`, noun: ['annonce de local', 'annonces de locaux'] },
-  transfer: { rubric: 'Transfer', plural: (c) => `Cabinets dentaires à reprendre à ${c}`, noun: ['cabinet à céder', 'cabinets à céder'] },
-  career: { rubric: 'Career', plural: (c) => `Emplois dentaires à ${c}`, noun: ['offre d’emploi', 'offres d’emploi'] },
+  immo: { rubric: 'Immobilier', plural: (c) => `Locaux pour cabinet dentaire à ${c}`, noun: ['annonce de local', 'annonces de locaux'] },
+  transfer: { rubric: 'Cession de cabinets', plural: (c) => `Cabinets dentaires à reprendre à ${c}`, noun: ['cabinet à céder', 'cabinets à céder'] },
+  career: { rubric: 'Emploi', plural: (c) => `Emplois dentaires à ${c}`, noun: ['offre d’emploi', 'offres d’emploi'] },
 };
 
 type Props = {

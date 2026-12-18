@@ -12,7 +12,7 @@ const NAV = [
   { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
   { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
   { href: '/espace/annonces', label: 'Mes annonces', icon: Buildings },
-  { href: '/espace/projets', label: 'Design et travaux', icon: Compass },
+  { href: '/espace/projets', label: 'Aménagement et travaux', icon: Compass },
   { href: '/espace/career', label: 'Emploi', icon: Briefcase },
   { href: '/espace/academy', label: 'Formations', icon: GraduationCap },
   { href: '/espace/lab', label: 'Laboratoire', icon: Tooth },

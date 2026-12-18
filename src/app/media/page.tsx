@@ -15,7 +15,7 @@ export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
-  title: 'Wisal Media : actualités et guides du dentaire au Maroc',
+  title: 'Actualités et guides du dentaire au Maroc',
   description: 'Actualités, guides pratiques et conseils pour s’installer, gérer son cabinet, s’équiper et se former : la rédaction Wisal au service des dentistes au Maroc.',
   alternates: { canonical: '/media', types: { 'application/rss+xml': '/media/rss.xml' } },
 };
@@ -36,7 +36,7 @@ export default function MediaHome({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Media</span>
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Actualités</span>
       </nav>
       <Suspense fallback={<div className="mt-6 h-[60vh] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />}>
         <Content searchParams={searchParams} />
@@ -56,7 +56,7 @@ async function Content({ searchParams }: Props) {
   ]);
   const hero = featured?.items[0];
   const items = hero ? list.items.filter((a) => a.path !== hero.path) : list.items;
-  const heading = filters.q ? `Résultats pour « ${filters.q} »` : filters.tag ? `#${filters.tag}` : filters.type === 'guide' ? 'Guides pratiques' : 'Wisal Media';
+  const heading = filters.q ? `Résultats pour « ${filters.q} »` : filters.tag ? `#${filters.tag}` : filters.type === 'guide' ? 'Guides pratiques' : 'Actualités';
 
   return (
     <>

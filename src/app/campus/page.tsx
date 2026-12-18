@@ -12,7 +12,7 @@ export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
-  title: 'Wisal Campus : stages et premiers emplois dentaires',
+  title: 'Campus : stages et premiers emplois dentaires',
   description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides d’installation et événements au Maroc.',
   alternates: { canonical: '/campus' },
 };
@@ -32,7 +32,7 @@ export default function CampusPage() {
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:py-14">
           <div>
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
-              <GraduationCap size={16} aria-hidden /> Wisal Campus
+              <GraduationCap size={16} aria-hidden /> Campus
             </p>
             <h1 className="text-3xl font-bold leading-tight text-ink sm:text-5xl">Votre premier pas dans le dentaire.</h1>
             <p className="mt-4 max-w-xl text-lg text-subtle">Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.</p>
