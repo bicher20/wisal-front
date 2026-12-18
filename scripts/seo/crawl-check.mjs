@@ -28,7 +28,8 @@ const sectionUrls = [...index.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => 
 const sitemapPaths = [];
 for (const s of sectionUrls) {
   const r = await fetchText(s);
-  const locs = [...r.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => new URL(m[1]).pathname);
+  // Chemin + paramètres : les pages catégories Supply sont des URL à paramètre (/supply?categorie=gants)
+  const locs = [...r.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => { const u = new URL(decode(m[1])); return u.pathname + u.search; });
   if (r.status !== 200 || !r.text.startsWith('<?xml') || !r.text.includes('<urlset')) bad(`${s} ${r.status} invalide`);
   if (locs.length > 50000) bad(`${s} dépasse 50 000 URL`);
   sitemapPaths.push(...locs);
@@ -41,7 +42,7 @@ for (const f of ['/llms.txt', '/llms-full.txt']) {
 
 // 2. Exploration : pages fixes + plan du site + liens internes
 const seen = new Set();
-const queue = ['/', ...sitemapPaths.slice(0, 60)];
+const queue = ['/', ...new Set([...sitemapPaths.slice(0, 60), ...sitemapPaths.filter((p) => p.includes('?'))])];
 const rows = [];
 while (queue.length && seen.size < MAX) {
   const path = queue.shift();
@@ -92,6 +93,10 @@ const RULES = [
   ['/supply?marque=x', '/supply'],
   ['/supply?tri=prix_asc', 'noindex'],
 ];
+// Page catégorie Supply du plan du site : canonical vers elle-même, et la catégorie + un filtre y renvoie
+const supplyCat = sitemapPaths.find((p) => p.startsWith('/supply?categorie='));
+if (supplyCat) RULES.push([supplyCat, supplyCat], [`${supplyCat}&marque=x`, supplyCat]);
+else console.log('  ⚠ aucune page catégorie Supply dans le plan du site (catalogue vide ?)');
 for (const [url, want] of RULES) {
   const r = await fetchText(url);
   const head = r.text.slice(0, Math.max(r.text.indexOf('</head>'), 0) || 30000);

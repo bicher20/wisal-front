@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { ApiError, clientFetch } from './api';
+import { SESSION_HINT_KEY } from './session-hint';
 
 export type Me = {
   id: string;
@@ -24,15 +25,30 @@ export function useHydrated() {
   return useSyncExternalStore(noop, () => true, () => false);
 }
 
+/** Indice « session probablement ouverte » lu avant le premier affichage (src/lib/session-hint.ts). */
+function rememberSession(on: boolean) {
+  try {
+    if (on) localStorage.setItem(SESSION_HINT_KEY, '1');
+    else localStorage.removeItem(SESSION_HINT_KEY);
+  } catch {
+    // stockage indisponible (navigation privée stricte) : simple indice, sans conséquence
+  }
+}
+
 export function useMe() {
   const hydrated = useHydrated();
   const q = useQuery({
     queryKey: ['me'],
     queryFn: async () => {
       try {
-        return await clientFetch<Me>('/api/auth/me');
+        const me = await clientFetch<Me>('/api/auth/me');
+        rememberSession(true);
+        return me;
       } catch (e) {
-        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) return null;
+        if (e instanceof ApiError && (e.status === 401 || e.status === 403)) {
+          rememberSession(false);
+          return null;
+        }
         throw e;
       }
     },

@@ -54,13 +54,8 @@ async function Profile({ params }: Props) {
       {lab.city && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Lab', path: '/lab' }, { name: lab.name, path: `/lab/${lab.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/lab" className="hover:text-ink">Lab</Link>
-        {lab.city && (
-          <>
-            {' '}
-            <span aria-hidden>/</span> <Link href={`/lab?city=${encodeURIComponent(lab.city)}`} className="hover:text-ink">{lab.city}</Link>
-          </>
-        )}
+        {/* Même fil que le JSON-LD et que les annuaires Design/Build : pas de page ville Lab ni de lien vers /lab?city= (docs/decisions-front.md) */}
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/lab" className="hover:text-ink">Lab</Link> <span aria-hidden>/</span> <span className="text-subtle">{lab.name}</span>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <article className="min-w-0">

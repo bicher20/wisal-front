@@ -61,6 +61,10 @@ async function Results({ searchParams }: Props) {
   const [meta, result] = await Promise.all([getImmoMeta(), searchImmo(filters)]);
   const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
   const page = Number(filters.page ?? 1);
+  const featured = result.featured ?? [];
+  // Une seule photo prioritaire au-dessus de la ligne de flottaison mobile : la première de l'encart « À la une »
+  // s'il existe (élément LCP à 390 px), sinon les deux premières cartes de résultats (#32, LCP mobile).
+  const listPriority = featured.length > 0 ? 0 : 2;
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -75,7 +79,7 @@ async function Results({ searchParams }: Props) {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <section aria-label="Résultats" className="flex flex-col gap-3">
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
-          <FeaturedBlock items={result.featured ?? []} />
+          <FeaturedBlock items={featured} priorityFirst />
           {result.items.length === 0 ? (
             <div className="rounded-[var(--radius)] border border-dashed border-line bg-card p-10 text-center">
               <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
@@ -84,7 +88,7 @@ async function Results({ searchParams }: Props) {
           ) : (
             result.items.map((l, i) => (
               <SyncedCard key={l.id} id={l.id}>
-                <ListingCard listing={l} priority={i < 2} headingLevel={2} />
+                <ListingCard listing={l} priority={i < listPriority} headingLevel={2} />
               </SyncedCard>
             ))
           )}
