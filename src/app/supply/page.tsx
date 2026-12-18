@@ -13,7 +13,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Consommables dentaires : commande en ligne et livraison au Maroc',
-  description: 'Wisal Supply : consommables et petit matériel dentaire, prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte.',
+  description: 'Consommables et petit matériel dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte.',
   alternates: { canonical: '/supply' },
 };
 
@@ -53,7 +53,7 @@ async function CatalogHeader({ searchParams }: { searchParams: SearchParams }) {
   const seo = supplyCategorySeo(c.category, c.parent);
   return (
     <>
-      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Supply', path: '/supply' }, ...seo.crumbs])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Fournitures', path: '/supply' }, ...seo.crumbs])} />
       <SupplyHeader title={seo.h1} subtitle={seo.subtitle} crumbs={seo.crumbs.map((x, i) => ({ label: x.name, href: i < seo.crumbs.length - 1 ? x.path : undefined }))} />
     </>
   );

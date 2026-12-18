@@ -1,6 +1,8 @@
 import { ArrowRight, BookOpen, CalendarBlank, GraduationCap, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { EventCard } from '@/components/campus/event-card';
 import { JobCard } from '@/components/career/job-card';
@@ -12,7 +14,7 @@ export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
-  title: 'Wisal Campus : stages et premiers emplois dentaires',
+  title: 'Campus : stages et premiers emplois dentaires',
   description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides d’installation et événements au Maroc.',
   alternates: { canonical: '/campus' },
 };
@@ -32,7 +34,7 @@ export default function CampusPage() {
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:py-14">
           <div>
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
-              <GraduationCap size={16} aria-hidden /> Wisal Campus
+              <GraduationCap size={16} aria-hidden /> Campus
             </p>
             <h1 className="text-3xl font-bold leading-tight text-ink sm:text-5xl">Votre premier pas dans le dentaire.</h1>
             <p className="mt-4 max-w-xl text-lg text-subtle">Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.</p>
@@ -72,10 +74,10 @@ export default function CampusPage() {
   );
 }
 
-function SectionHead({ title, href, cta }: { title: string; href?: string; cta?: string }) {
+function SectionHead({ id, title, href, cta }: { id?: string; title: string; href?: string | undefined; cta?: string | undefined }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-      <h2 className="text-2xl font-bold text-ink">{title}</h2>
+      <h2 id={id} className="text-2xl font-bold text-ink">{title}</h2>
       {href && (
         <Link href={href} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-ink hover:underline">
           {cta} <ArrowRight size={14} aria-hidden />
@@ -85,24 +87,44 @@ function SectionHead({ title, href, cta }: { title: string; href?: string; cta?:
   );
 }
 
+/** Lien « Voir tout » : jamais « (0) » ; le nombre n'apparaît que s'il y a plus d'offres que celles affichées (Indeed, Welcome to the Jungle). */
+function seeAll(total: number, shown: number, many: string) {
+  if (total === 0) return undefined;
+  return total > shown ? `Voir les ${total} ${many}` : `Tous les ${many}`;
+}
+
 async function Jobs() {
   const [meta, internships, junior] = await Promise.all([getCareerMeta(), searchJobs({ transaction: 'internship' }, 4), searchJobs({ experienceLevel: 'junior' }, 4)]);
+  const stagesCta = seeAll(internships.total, internships.items.length, 'stages');
+  const juniorCta = seeAll(junior.total, junior.items.length, 'premiers emplois');
   return (
     <>
       <section aria-labelledby="stages">
-        <SectionHead title="Stages" href="/career?transaction=internship" cta={`Tous les stages (${internships.total})`} />
+        <SectionHead id="stages" title="Stages" href={stagesCta ? '/career?transaction=internship' : undefined} cta={stagesCta} />
         {internships.items.length ? (
           <div className="grid gap-3 md:grid-cols-2">{internships.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}</div>
         ) : (
-          <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-6 text-sm text-subtle">Pas de stage publié pour l’instant. Créez votre profil étudiant : les cabinets peuvent vous trouver dans la CVthèque.</p>
+          <EmptyState
+            compact
+            title="Pas de stage publié pour l’instant"
+            text="Soyez prévenu(e) par email dès qu’un cabinet publie un stage, et créez votre profil étudiant : les cabinets peuvent vous trouver dans la CVthèque."
+            action={<CreateAlertButton rubric="career" filters={{ transaction: 'internship' }} name="Stages dentaires" />}
+            links={[{ href: '/candidats', label: 'Créer mon profil étudiant' }, { href: '/career', label: 'Voir toutes les offres d’emploi' }]}
+          />
         )}
       </section>
       <section aria-labelledby="premiers">
-        <SectionHead title="Premiers emplois" href="/career?experienceLevel=junior" cta={`Toutes les offres débutant (${junior.total})`} />
+        <SectionHead id="premiers" title="Premiers emplois" href={juniorCta ? '/career?experienceLevel=junior' : undefined} cta={juniorCta} />
         {junior.items.length ? (
           <div className="grid gap-3 md:grid-cols-2">{junior.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}</div>
         ) : (
-          <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-6 text-sm text-subtle">Aucune offre débutant pour l’instant.</p>
+          <EmptyState
+            compact
+            title="Aucune offre débutant pour l’instant"
+            text="Créez une alerte pour recevoir les premiers postes dès leur publication."
+            action={<CreateAlertButton rubric="career" filters={{ experienceLevel: 'junior' }} name="Premiers emplois dentaires" />}
+            links={[{ href: '/career', label: 'Voir toutes les offres d’emploi' }]}
+          />
         )}
       </section>
     </>
@@ -113,7 +135,7 @@ async function Agenda() {
   const [meta, events] = await Promise.all([getCareerMeta(), getCampusEvents()]);
   return (
     <section aria-labelledby="agenda">
-      <SectionHead title="Agenda" />
+      <SectionHead id="agenda" title="Agenda" />
       {events.length ? (
         <div className="grid gap-3 md:grid-cols-2">{events.slice(0, 6).map((e) => <EventCard key={e.id} event={e} kinds={meta.campusEventKinds} />)}</div>
       ) : (
@@ -130,7 +152,7 @@ async function Guides() {
   if (!guides.length) return null;
   return (
     <section aria-labelledby="guides">
-      <SectionHead title="Guides" />
+      <SectionHead id="guides" title="Guides" />
       <ul className="grid gap-3 md:grid-cols-3">
         {guides.map((g) => (
           <li key={g.slug}>

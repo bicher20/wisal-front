@@ -1,17 +1,24 @@
-/** Les 12 rubriques Wisal (libellés d'interface ; les textes marketing viennent du CMS). */
-export const RUBRICS = [
-  { key: 'immo', label: 'Immo', href: '/immo', description: 'Locaux et cabinets' },
-  { key: 'transfer', label: 'Transfer', href: '/transfer', description: 'Cession de cabinets' },
-  { key: 'finance', label: 'Finance', href: '/finance', description: 'Crédit et leasing' },
-  { key: 'equip', label: 'Equip', href: '/equip', description: 'Équipement dentaire' },
-  { key: 'career', label: 'Career', href: '/career', description: 'Emploi et remplacements' },
-  { key: 'academy', label: 'Academy', href: '/academy', description: 'Formations' },
-  { key: 'design', label: 'Design', href: '/design', description: 'Conception de cabinet' },
-  { key: 'build', label: 'Build', href: '/build', description: 'Travaux' },
-  { key: 'supply', label: 'Supply', href: '/supply', description: 'Consommables' },
-  { key: 'campus', label: 'Campus', href: '/campus', description: 'Étudiants' },
-  { key: 'lab', label: 'Lab', href: '/lab', description: 'Laboratoires' },
-  { key: 'media', label: 'Media', href: '/media', description: 'Actualités' },
+/**
+ * Les 12 rubriques Wisal (libellés d'interface ; les textes marketing viennent du CMS).
+ * Libellés en français depuis le 18/12/2026 (choix de Marouane) ; les adresses (/immo, /transfer…) ne changent pas.
+ * `short` : libellé du menu principal sur ordinateur, quand le libellé complet est trop long pour la barre.
+ */
+export const RUBRICS: readonly { key: string; label: string; short?: string; href: string; description: string }[] = [
+  { key: 'immo', label: 'Immobilier', href: '/immo', description: 'Locaux et cabinets à louer ou à vendre' },
+  { key: 'transfer', label: 'Cession de cabinets', short: 'Cession', href: '/transfer', description: 'Reprendre ou céder un cabinet' },
+  { key: 'finance', label: 'Financement', href: '/finance', description: 'Crédit et leasing' },
+  { key: 'equip', label: 'Équipement', href: '/equip', description: 'Matériel dentaire neuf et d’occasion' },
+  { key: 'career', label: 'Emploi', href: '/career', description: 'Offres d’emploi et remplacements' },
+  { key: 'academy', label: 'Formation', href: '/academy', description: 'Formation continue' },
+  { key: 'design', label: 'Aménagement', href: '/design', description: 'Architectes et designers de cabinet' },
+  { key: 'build', label: 'Travaux', href: '/build', description: 'Entreprises de travaux de cabinet' },
+  { key: 'supply', label: 'Fournitures', href: '/supply', description: 'Consommables livrés au cabinet' },
+  { key: 'campus', label: 'Campus', href: '/campus', description: 'Étudiants et jeunes diplômés' },
+  { key: 'lab', label: 'Laboratoires', href: '/lab', description: 'Prothèse dentaire' },
+  { key: 'media', label: 'Actualités', href: '/media', description: 'Actualités et guides' },
 ] as const;
 
 export const PRIMARY_NAV = RUBRICS.slice(0, 6);
+
+/** Libellé d'une rubrique par sa clé (« immo » → « Immobilier »). */
+export const rubricLabel = (key: string) => RUBRICS.find((r) => r.key === key)?.label ?? key;

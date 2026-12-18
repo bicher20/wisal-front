@@ -45,7 +45,7 @@ export default function Home() {
                 <Link key={k} href={r.href} className="group flex aspect-square flex-col justify-between rounded-[var(--radius)] border border-line bg-page p-4 transition-colors hover:border-brand sm:p-5">
                   <Icon size={30} className="text-brand" aria-hidden />
                   <span>
-                    <span className="block font-display text-xl font-bold text-ink">Wisal {r.label}</span>
+                    <span className="block font-display text-xl font-bold text-ink">{r.label}</span>
                     <span className="mt-1 flex items-center justify-between text-sm text-subtle">{r.description}<ArrowRight size={16} className="transition-transform group-hover:translate-x-0.5" aria-hidden /></span>
                   </span>
                 </Link>
@@ -57,7 +57,7 @@ export default function Home() {
 
       <section className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-5 flex items-end justify-between gap-4">
-          <h2 className="text-2xl font-bold text-ink sm:text-3xl">Dernières annonces Immo</h2>
+          <h2 className="text-2xl font-bold text-ink sm:text-3xl">Dernières annonces immobilières</h2>
           <Link href="/immo" className="text-sm font-semibold text-brand-ink hover:underline">Tout voir</Link>
         </div>
         <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius)] bg-card" />}>

@@ -15,7 +15,7 @@ export function supplyCategorySeo(category: Cat, parent: Cat | null = null) {
   const name = category.name;
   return {
     title: `${name} : consommables dentaires en ligne`,
-    description: `${name} pour cabinet dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte sur Wisal Supply.`,
+    description: `${name} pour cabinet dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte sur Wisal.`,
     h1: `${name} pour cabinet dentaire`,
     subtitle: 'Prix dégressifs selon la quantité, livraison partout au Maroc.',
     /** Fil d'Ariane après « Accueil / Supply » : catégorie parente éventuelle, puis la catégorie (page courante). */

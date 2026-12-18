@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const l = await getImmoListing(slug);
   if (!l) return { title: 'Annonce introuvable', robots: { index: false } };
-  const description = `${l.title} à ${l.district ? `${l.district}, ` : ''}${l.city}. ${formatPrice(l.price, l.priceUnit)}${l.surfaceM2 ? `, ${l.surfaceM2} m²` : ''}. Annonce Wisal Immo pour dentistes.`;
+  const description = `${l.title} à ${l.district ? `${l.district}, ` : ''}${l.city}. ${formatPrice(l.price, l.priceUnit)}${l.surfaceM2 ? `, ${l.surfaceM2} m²` : ''}. Annonce immobilière Wisal pour dentistes.`;
   return {
     title: `${l.title} — ${l.city}`,
     description,
@@ -73,10 +73,10 @@ async function Listing({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immo', path: '/immo' }, { name: l.city, path: `/immo/ville/${citySlug(l.city)}` }, { name: l.title, path: `/immo/annonce/${l.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immobilier', path: '/immo' }, { name: l.city, path: `/immo/ville/${citySlug(l.city)}` }, { name: l.title, path: `/immo/annonce/${l.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/immo" className="hover:text-ink">Immo</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/immo" className="hover:text-ink">Immobilier</Link> <span aria-hidden>/</span>{' '}
         <Link href={`/immo/ville/${citySlug(l.city)}`} className="hover:text-ink">{l.city}</Link>
       </nav>
 

@@ -47,7 +47,7 @@ export default function ImmoPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Immo</span>
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Immobilier</span>
       </nav>
       <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />

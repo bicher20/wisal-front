@@ -1,8 +1,8 @@
 import type { ProCard, ProjectStatus, Rubric } from './types';
 
 export const RUBRIC_COPY: Record<Rubric, { name: string; short: string; pros: string; request: string; requestPath: string }> = {
-  design: { name: 'Wisal Design', short: 'Design', pros: 'architectes et designers de cabinets', request: 'Décrire mon projet', requestPath: '/design/projet' },
-  build: { name: 'Wisal Build', short: 'Build', pros: 'entreprises de travaux', request: 'Demander des devis', requestPath: '/build/devis' },
+  design: { name: 'Aménagement', short: 'Aménagement', pros: 'architectes et designers de cabinets', request: 'Décrire mon projet', requestPath: '/design/projet' },
+  build: { name: 'Travaux', short: 'Travaux', pros: 'entreprises de travaux', request: 'Demander des devis', requestPath: '/build/devis' },
 };
 
 export const PROJECT_STATUS: Record<ProjectStatus, { label: string; tone: string }> = {

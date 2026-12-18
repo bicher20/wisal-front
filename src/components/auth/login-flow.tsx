@@ -4,7 +4,7 @@ import { Button, Form, Input, Label, Link as HLink, TextField } from '@heroui/re
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
@@ -13,7 +13,26 @@ import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
 import { PasswordField } from './password-field';
 
-type Step = { kind: 'credentials' } | { kind: 'email_otp' } | { kind: 'totp' } | { kind: 'verify_email' } | { kind: 'google'; data: GoogleProfile };
+type Step = { kind: 'credentials' } | { kind: 'email_otp' } | { kind: 'totp' } | { kind: 'verify_email' } | { kind: 'login_code' } | { kind: 'google'; data: GoogleProfile };
+
+/** Délai avant de pouvoir redemander un code (identique au délai anti-spam de l'API). */
+const RESEND_DELAY_SEC = 60;
+const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
+
+/** « Renvoyer le code » avec compte à rebours (Slack, Notion) : évite les clics qui ne renverraient rien. */
+function ResendButton({ onResend, startedAt }: { onResend: () => void; startedAt: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const left = Math.max(0, RESEND_DELAY_SEC - Math.floor((now - startedAt) / 1000));
+  return (
+    <button type="button" disabled={left > 0} className="min-h-11 font-semibold text-brand-ink hover:underline disabled:cursor-default disabled:font-normal disabled:text-subtle disabled:no-underline" onClick={onResend} data-testid="resend-code">
+      {left > 0 ? `Renvoyer le code dans ${left} s` : 'Renvoyer le code'}
+    </button>
+  );
+}
 
 export function LoginFlow() {
   const router = useRouter();
@@ -27,6 +46,7 @@ export function LoginFlow() {
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [sentAt, setSentAt] = useState(0);
 
   const done = async () => {
     await qc.invalidateQueries({ queryKey: ['me'] });
@@ -49,6 +69,7 @@ export function LoginFlow() {
     } catch (e) {
       if (e instanceof ApiError && e.code === 'EMAIL_NOT_VERIFIED') {
         await clientFetch('/api/auth/resend-verification', { body: { email } }).catch(() => undefined);
+        setSentAt(Date.now());
         setStep({ kind: 'verify_email' });
         setInfo('Votre adresse n’est pas encore confirmée : nous venons de vous envoyer un code.');
       } else setError(errorMessage(e));
@@ -60,8 +81,29 @@ export function LoginFlow() {
   const submitCode = (value = code) =>
     run(async () => {
       if (step.kind === 'verify_email') await clientFetch('/api/auth/verify-email', { body: { email, code: value } });
-      else await clientFetch('/api/auth/login/verify', { body: { code: value } });
+      else if (step.kind === 'login_code') {
+        const r = await clientFetch<{ step?: 'totp' }>('/api/auth/login/code/verify', { body: { email, code: value } });
+        // Équipe Wisal : le code de l'application d'authentification reste exigé
+        if (r.step === 'totp') {
+          setCode('');
+          setStep({ kind: 'totp' });
+          return;
+        }
+      } else await clientFetch('/api/auth/login/verify', { body: { code: value } });
       await done();
+    });
+
+  /** « Recevoir un code par e-mail » : connexion sans mot de passe (Notion, Slack, Medium). */
+  const requestCode = () =>
+    run(async () => {
+      if (!looksLikeEmail(email)) {
+        setError('Saisissez votre adresse email pour recevoir un code.');
+        return;
+      }
+      await clientFetch('/api/auth/login/code', { body: { email } });
+      setCode('');
+      setSentAt(Date.now());
+      setStep({ kind: 'login_code' });
     });
 
   const onGoogle = (credential: string) =>
@@ -83,7 +125,9 @@ export function LoginFlow() {
         }}
       >
         <p className="text-sm text-subtle">
-          {step.kind === 'totp' ? 'Saisissez le code affiché par votre application d’authentification (ou un code de secours).' : (
+          {step.kind === 'totp' ? 'Saisissez le code affiché par votre application d’authentification (ou un code de secours).' : step.kind === 'login_code' ? (
+            <>Si un compte existe pour <strong className="text-ink">{email}</strong>, un code de connexion vient d’y être envoyé. Il est valable 10 minutes ; pensez aux courriers indésirables. Vous pouvez aussi le coller.</>
+          ) : (
             <>Code envoyé à <strong className="text-ink">{email}</strong>. Il est valable 10 minutes.</>
           )}
         </p>
@@ -98,23 +142,23 @@ export function LoginFlow() {
         )}
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Valider</Button>
-        <div className="flex justify-between text-sm">
-          <button type="button" className="font-semibold text-subtle hover:text-ink" onClick={() => { setStep({ kind: 'credentials' }); setCode(''); setError(null); }}>
-            Retour
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+          <button type="button" className="min-h-11 font-semibold text-subtle hover:text-ink" onClick={() => { setStep({ kind: 'credentials' }); setCode(''); setError(null); setInfo(null); }}>
+            {step.kind === 'login_code' ? 'Utiliser mon mot de passe' : 'Retour'}
           </button>
           {step.kind !== 'totp' && (
-            <button
-              type="button"
-              className="font-semibold text-brand-ink hover:underline"
-              onClick={() =>
+            <ResendButton
+              key={sentAt}
+              startedAt={sentAt}
+              onResend={() =>
                 run(async () => {
-                  await clientFetch(step.kind === 'verify_email' ? '/api/auth/resend-verification' : '/api/auth/login/resend', { body: step.kind === 'verify_email' ? { email } : {} });
+                  if (step.kind === 'login_code') await clientFetch('/api/auth/login/code', { body: { email } });
+                  else await clientFetch(step.kind === 'verify_email' ? '/api/auth/resend-verification' : '/api/auth/login/resend', { body: step.kind === 'verify_email' ? { email } : {} });
+                  setSentAt(Date.now());
                   setInfo('Nouveau code envoyé.');
                 })
               }
-            >
-              Renvoyer le code
-            </button>
+            />
           )}
         </div>
       </form>
@@ -131,6 +175,7 @@ export function LoginFlow() {
             const r = await clientFetch<{ step?: 'email_otp' | 'totp' }>('/api/auth/login', { body: { email, password } });
             if (r.step) {
               setCode('');
+              setSentAt(Date.now());
               setStep({ kind: r.step });
             } else await done();
           });
@@ -146,6 +191,13 @@ export function LoginFlow() {
         />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Se connecter</Button>
+        <div className="flex items-center gap-3 text-xs text-subtle" aria-hidden="true">
+          <span className="h-px flex-1 bg-line" />ou<span className="h-px flex-1 bg-line" />
+        </div>
+        <Button type="button" variant="outline" isDisabled={pending} onPress={() => void requestCode()} className="h-12 w-full bg-card font-semibold" data-testid="login-code">
+          Recevoir un code par e-mail
+        </Button>
+        <p className="-mt-2 text-center text-xs text-subtle">Sans mot de passe : un code à 6 chiffres arrive dans votre boîte mail.</p>
       </Form>
       <p className="mt-6 text-center text-sm text-subtle">
         Pas encore de compte ?{' '}

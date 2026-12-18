@@ -16,8 +16,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCategory(slug);
   if (!c) return { title: 'Rubrique introuvable', robots: { index: false } };
   return {
-    title: `${c.name} — Wisal Media`,
-    description: c.description ?? `Les articles et guides « ${c.name} » de Wisal Media, pour les dentistes au Maroc.`,
+    title: `${c.name} — Actualités Wisal`,
+    description: c.description ?? `Les articles et guides « ${c.name} » des actualités Wisal, pour les dentistes au Maroc.`,
     alternates: { canonical: `/media/categorie/${c.slug}` },
   };
 }
@@ -41,7 +41,7 @@ async function Content({ params, searchParams }: Props) {
   return (
     <>
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/media" className="hover:text-ink">Media</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/media" className="hover:text-ink">Actualités</Link> <span aria-hidden>/</span>{' '}
         <span className="text-subtle">{category.name}</span>
       </nav>
       <h1 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">{category.name}</h1>

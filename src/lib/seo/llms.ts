@@ -7,18 +7,18 @@ import { sitemapSection, sitemapSections } from './sitemap';
  * réponse directe dès la première phrase (citabilité). Aucun chiffre inventé.
  */
 export const RUBRIC_FACTS: { key: string; name: string; path: string; summary: string }[] = [
-  { key: 'immo', name: 'Wisal Immo', path: '/immo', summary: 'Annonces de locaux pour cabinet dentaire au Maroc (location, vente, cession de bail, partage de cabinet), avec position approximative et contact accompagné par l’équipe Wisal.' },
-  { key: 'transfer', name: 'Wisal Transfer', path: '/transfer', summary: 'Cession et reprise de cabinets dentaires au Maroc, en toute confidentialité : annonces anonymisées, estimation de la valeur d’un cabinet et accompagnement de la transmission.' },
-  { key: 'finance', name: 'Wisal Finance', path: '/finance', summary: 'Demandes de crédit et de leasing pour l’installation, l’équipement ou la reprise d’un cabinet dentaire, transmises à des établissements partenaires.' },
-  { key: 'equip', name: 'Wisal Equip', path: '/equip', summary: 'Catalogue de matériel dentaire neuf et d’occasion vérifié (fauteuils, autoclaves, radiologie, scanners intra-oraux), avec comparateur et demande de devis.' },
-  { key: 'supply', name: 'Wisal Supply', path: '/supply', summary: 'Boutique en ligne de consommables dentaires vendus par ALL MEDICAL SARL AU, avec livraison au Maroc, paiement à la livraison ou par carte.' },
-  { key: 'career', name: 'Wisal Career', path: '/career', summary: 'Offres d’emploi et de remplacement dans le dentaire au Maroc (chirurgiens-dentistes, assistant(e)s, prothésistes, secrétaires), avec candidature en ligne et CV.' },
-  { key: 'campus', name: 'Wisal Campus', path: '/campus', summary: 'Stages, premiers emplois et événements pour les étudiants et jeunes diplômés en médecine dentaire au Maroc.' },
-  { key: 'academy', name: 'Wisal Academy', path: '/academy', summary: 'Formations continues pour dentistes et assistant(e)s dentaires au Maroc : sessions en présentiel, en ligne et e-learning, avec inscription en ligne.' },
-  { key: 'lab', name: 'Wisal Lab', path: '/lab', summary: 'Annuaire des laboratoires de prothèse dentaire au Maroc et envoi de commandes de travaux de prothèse en ligne.' },
-  { key: 'design', name: 'Wisal Design', path: '/design', summary: 'Architectes et designers spécialisés dans la conception de cabinets dentaires au Maroc, avec dépôt d’un projet et réception de propositions.' },
-  { key: 'build', name: 'Wisal Build', path: '/build', summary: 'Entreprises de travaux et d’aménagement de cabinets dentaires au Maroc, avec demande de devis comparatifs.' },
-  { key: 'media', name: 'Wisal Media', path: '/media', summary: 'Actualités et guides pratiques du secteur dentaire au Maroc : installation, gestion du cabinet, réglementation, équipement.' },
+  { key: 'immo', name: 'Immobilier', path: '/immo', summary: 'Annonces de locaux pour cabinet dentaire au Maroc (location, vente, cession de bail, partage de cabinet), avec position approximative et contact accompagné par l’équipe Wisal.' },
+  { key: 'transfer', name: 'Cession de cabinets', path: '/transfer', summary: 'Cession et reprise de cabinets dentaires au Maroc, en toute confidentialité : annonces anonymisées, estimation de la valeur d’un cabinet et accompagnement de la transmission.' },
+  { key: 'finance', name: 'Financement', path: '/finance', summary: 'Demandes de crédit et de leasing pour l’installation, l’équipement ou la reprise d’un cabinet dentaire, transmises à des établissements partenaires.' },
+  { key: 'equip', name: 'Équipement', path: '/equip', summary: 'Catalogue de matériel dentaire neuf et d’occasion vérifié (fauteuils, autoclaves, radiologie, scanners intra-oraux), avec comparateur et demande de devis.' },
+  { key: 'supply', name: 'Fournitures', path: '/supply', summary: 'Boutique en ligne de consommables dentaires vendus par ALL MEDICAL SARL AU, avec livraison au Maroc, paiement à la livraison ou par carte.' },
+  { key: 'career', name: 'Emploi', path: '/career', summary: 'Offres d’emploi et de remplacement dans le dentaire au Maroc (chirurgiens-dentistes, assistant(e)s, prothésistes, secrétaires), avec candidature en ligne et CV.' },
+  { key: 'campus', name: 'Campus', path: '/campus', summary: 'Stages, premiers emplois et événements pour les étudiants et jeunes diplômés en médecine dentaire au Maroc.' },
+  { key: 'academy', name: 'Formation', path: '/academy', summary: 'Formations continues pour dentistes et assistant(e)s dentaires au Maroc : sessions en présentiel, en ligne et e-learning, avec inscription en ligne.' },
+  { key: 'lab', name: 'Laboratoires', path: '/lab', summary: 'Annuaire des laboratoires de prothèse dentaire au Maroc et envoi de commandes de travaux de prothèse en ligne.' },
+  { key: 'design', name: 'Aménagement', path: '/design', summary: 'Architectes et designers spécialisés dans la conception de cabinets dentaires au Maroc, avec dépôt d’un projet et réception de propositions.' },
+  { key: 'build', name: 'Travaux', path: '/build', summary: 'Entreprises de travaux et d’aménagement de cabinets dentaires au Maroc, avec demande de devis comparatifs.' },
+  { key: 'media', name: 'Actualités', path: '/media', summary: 'Actualités et guides pratiques du secteur dentaire au Maroc : installation, gestion du cabinet, réglementation, équipement.' },
 ];
 
 const ENTITY = `Wisal.ma est une plateforme marocaine éditée par ${SITE.publisher.legalName} (${SITE.publisher.city}, ${SITE.publisher.registry}). Son slogan est « ${SITE.tagline} ».`;
@@ -47,7 +47,7 @@ export function llmsTxt() {
     '',
     `- [Version détaillée pour les IA](${siteUrl('/llms-full.txt')})`,
     `- [Plan du site](${siteUrl('/sitemap.xml')})`,
-    `- [Flux RSS de Wisal Media](${siteUrl('/media/rss.xml')})`,
+    `- [Flux RSS des actualités Wisal](${siteUrl('/media/rss.xml')})`,
     '',
   ].join('\n');
 }

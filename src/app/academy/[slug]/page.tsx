@@ -99,10 +99,10 @@ async function CourseView({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(c, url)).replace(/</g, '\\u003c') }} />
-      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Academy', path: '/academy' }, { name: c.title, path: `/academy/${c.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Formation', path: '/academy' }, { name: c.title, path: `/academy/${c.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/academy" className="hover:text-ink">Academy</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/academy" className="hover:text-ink">Formation</Link> <span aria-hidden>/</span>{' '}
         <Link href={`/academy?theme=${c.theme}`} className="hover:text-ink">{meta.themes[c.theme] ?? c.theme}</Link>
       </nav>
 

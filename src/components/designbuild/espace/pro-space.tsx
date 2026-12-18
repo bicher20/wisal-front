@@ -27,7 +27,7 @@ export function ProSpace() {
     <div className="flex flex-col gap-6">
       <PageTitle
         title="Espace professionnel"
-        subtitle="Architectes, designers et entreprises de travaux : votre profil dans l’annuaire Wisal Design et Wisal Build."
+        subtitle="Architectes, designers et entreprises de travaux : votre profil dans l’annuaire Aménagement et Travaux de Wisal."
         action={
           profile && (
             <Link href="/espace/pro/demandes" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white">

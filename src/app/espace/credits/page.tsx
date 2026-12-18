@@ -51,7 +51,7 @@ export default function CreditsPage() {
   const mad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;
   return (
     <>
-      <PageTitle title="Crédits" subtitle={`Les crédits servent à consulter les CV de Wisal Career (${d.costs.cvUnlock} crédit par CV).`} />
+      <PageTitle title="Crédits" subtitle={`Les crédits servent à consulter les CV de la rubrique Emploi (${d.costs.cvUnlock} crédit par CV).`} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="rounded-[var(--radius)] border border-line bg-card p-5">
           <h2 className="text-lg font-bold text-ink">{anyForSale ? 'Acheter des crédits' : 'Demander des crédits'}</h2>

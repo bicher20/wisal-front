@@ -9,7 +9,7 @@ import { getCategories, listArticles } from '@/lib/media/data';
 export const instant = true;
 
 export const metadata: Metadata = {
-  title: 'Guides pratiques pour les dentistes au Maroc — Wisal Media',
+  title: 'Guides pratiques pour les dentistes au Maroc — Actualités Wisal',
   description: 'S’installer, reprendre un cabinet, financer son matériel, gérer son équipe : les guides pas à pas de la rédaction Wisal pour les dentistes au Maroc.',
   alternates: { canonical: '/media/guides' },
 };
@@ -20,7 +20,7 @@ export default function GuidesPage({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/media" className="hover:text-ink">Media</Link> <span aria-hidden>/</span>{' '}
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/media" className="hover:text-ink">Actualités</Link> <span aria-hidden>/</span>{' '}
         <span className="text-subtle">Guides</span>
       </nav>
       <Suspense fallback={<div className="mt-6 h-[60vh] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />}>

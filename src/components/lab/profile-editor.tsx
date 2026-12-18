@@ -213,7 +213,7 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
             <Switch.Control>
               <Switch.Thumb />
             </Switch.Control>
-            Publier ma fiche dans l’annuaire Wisal Lab
+            Publier ma fiche dans l’annuaire des laboratoires
           </Switch.Content>
         </Switch>
         <Button type="submit" isPending={save.isPending} className="self-start bg-brand font-semibold text-white">

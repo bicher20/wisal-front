@@ -3,8 +3,8 @@ import { Suspense } from 'react';
 import { PublishPage } from './publish-page';
 
 export const metadata: Metadata = {
-  title: 'Publier une annonce Immo',
-  description: 'Publiez gratuitement votre local, plateau médical ou cabinet dentaire sur Wisal Immo.',
+  title: 'Publier une annonce immobilière',
+  description: 'Publiez gratuitement votre local, plateau médical ou cabinet dentaire sur Wisal.',
   robots: { index: false, follow: true },
   alternates: { canonical: '/immo/publier' },
 };

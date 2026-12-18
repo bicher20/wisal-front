@@ -4,7 +4,7 @@ import { Button, FieldError, Form, Input, Label, TextField } from '@heroui/react
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors } from '@/lib/auth';
-import { AccountTypePicker, TermsCheckbox } from './register-flow';
+import { AccountTypePicker, TermsNotice } from './register-flow';
 
 export type GoogleProfile = { token: string; profile: { email: string; firstName: string | null; lastName: string | null } };
 
@@ -26,7 +26,7 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
         setError(null);
         try {
           await clientFetch('/api/auth/google/complete', {
-            body: { token: data.token, firstName: f.firstName, lastName: f.lastName, phone: f.phone, accountType: type, organizationName: f.organizationName || undefined, city: f.city || undefined, acceptTerms: f.acceptTerms === 'on' },
+            body: { token: data.token, firstName: f.firstName, lastName: f.lastName, phone: f.phone, accountType: type, organizationName: f.organizationName || undefined, city: f.city || undefined },
           });
           onDone();
         } catch (err) {
@@ -63,9 +63,9 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
           <FieldError />
         </TextField>
       )}
-      <TermsCheckbox />
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
       <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
+      <TermsNotice />
     </Form>
   );
 }

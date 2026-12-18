@@ -39,9 +39,9 @@ export default function CandidatesPage() {
           profile="student"
           icon={<GraduationCap size={28} className="text-brand" aria-hidden />}
           title="Je cherche un stage ou un premier emploi"
-          text="Étudiants et jeunes diplômés : stages, premiers postes, événements et guides pour démarrer avec Wisal Campus."
+          text="Étudiants et jeunes diplômés : stages, premiers postes, événements et guides pour démarrer avec le Campus Wisal."
           browseHref="/campus"
-          browseLabel="Découvrir Wisal Campus"
+          browseLabel="Découvrir le Campus"
         />
       </div>
 

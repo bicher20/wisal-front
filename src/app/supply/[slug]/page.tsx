@@ -79,7 +79,7 @@ async function ProductView({ params }: Props) {
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Supply', path: '/supply' }, ...(p.category ? [{ name: p.category.name, path: `/supply?categorie=${p.category.slug}` }] : []), { name: p.name, path: `/supply/${p.slug}` }])} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Fournitures', path: '/supply' }, ...(p.category ? [{ name: p.category.name, path: `/supply?categorie=${p.category.slug}` }] : []), { name: p.name, path: `/supply/${p.slug}` }])} />
       <SupplyHeader title={p.name} crumbs={crumbs} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <ProductGallery photos={p.images} name={p.name} />

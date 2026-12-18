@@ -23,7 +23,7 @@ export function SiteFooter() {
             <h2 className="mb-3 text-sm font-semibold text-ink">Ressources</h2>
             <ul className="grid text-sm text-subtle sm:gap-2">
               <li><Link href="/media/guides" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Guides</Link></li>
-              <li><Link href="/media" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Wisal Media</Link></li>
+              <li><Link href="/media" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Actualités Wisal</Link></li>
               <li><Link href="/villes" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Annonces par ville</Link></li>
               <li><Link href="/candidats" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Emploi et stages</Link></li>
             </ul>

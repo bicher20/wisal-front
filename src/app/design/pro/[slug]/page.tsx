@@ -34,7 +34,7 @@ async function Slug({ params }: Props) {
   const p = await getPro(slug);
   return (
     <>
-      {p && <JsonLd data={[professionalServiceLd(p, proCanonical(p), 'Conception de cabinet dentaire'), breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Design', path: '/design' }, { name: p.name, path: proCanonical(p) }])]} />}
+      {p && <JsonLd data={[professionalServiceLd(p, proCanonical(p), 'Conception de cabinet dentaire'), breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Aménagement', path: '/design' }, { name: p.name, path: proCanonical(p) }])]} />}
       <ProProfile rubric="design" slug={slug} />
     </>
   );

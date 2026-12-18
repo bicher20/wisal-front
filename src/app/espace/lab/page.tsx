@@ -34,7 +34,7 @@ export default function LabSpace() {
     <>
       <PageTitle
         title="Laboratoire"
-        subtitle={isLab ? 'Bons de travail reçus par votre laboratoire et votre fiche dans l’annuaire Wisal Lab.' : 'Vos bons de travail envoyés aux laboratoires et leur avancement.'}
+        subtitle={isLab ? 'Bons de travail reçus par votre laboratoire et votre fiche dans l’annuaire des laboratoires.' : 'Vos bons de travail envoyés aux laboratoires et leur avancement.'}
         action={
           isDentist ? (
             <Link href="/espace/lab/nouveau" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">

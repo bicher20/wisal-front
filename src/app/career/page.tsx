@@ -1,6 +1,8 @@
 import { Briefcase, GraduationCap, Handshake, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { broaden, EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { JobCard } from '@/components/career/job-card';
 import { JobFilters, JobSort } from '@/components/career/job-filters';
@@ -41,7 +43,7 @@ export default function CareerPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Career</span>
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Emploi</span>
       </nav>
       <Suspense fallback={<Skeleton />}>
         <Results searchParams={searchParams} />
@@ -74,10 +76,12 @@ async function Results({ searchParams }: Props) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Offres" className="flex flex-col gap-3">
           {result.items.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-              <p className="font-semibold text-ink">Aucune offre ne correspond à ces critères.</p>
-              <p className="mt-1 text-sm text-subtle">Élargissez la recherche ou créez votre profil : les recruteurs pourront vous trouver.</p>
-            </div>
+            <EmptyState
+              title="Aucune offre ne correspond à ces critères pour l’instant"
+              text="Créez une alerte : vous recevrez un email dès qu’une offre correspondante est publiée. Votre profil candidat permet aussi aux recruteurs de vous trouver."
+              action={<CreateAlertButton rubric="career" filters={filters} name={`${what}${where}`} />}
+              links={broaden('/career', filters, [{ href: '/candidats', label: 'Créer mon profil candidat' }])}
+            />
           ) : (
             result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)
           )}
@@ -103,7 +107,7 @@ async function Results({ searchParams }: Props) {
             <ul className="mt-3 grid gap-2 text-sm text-subtle">
               <li className="flex gap-2"><ShieldCheck size={18} className="mt-px shrink-0 text-ok" aria-hidden />Profil visible seulement par les recruteurs choisis</li>
               <li className="flex gap-2"><Handshake size={18} className="mt-px shrink-0 text-ok" aria-hidden />Suivi de chaque candidature, étape par étape</li>
-              <li className="flex gap-2"><GraduationCap size={18} className="mt-px shrink-0 text-ok" aria-hidden /><span>Étudiant ? Stages et premiers emplois sur <Link href="/campus" className="font-semibold text-brand-ink hover:underline">Wisal Campus</Link></span></li>
+              <li className="flex gap-2"><GraduationCap size={18} className="mt-px shrink-0 text-ok" aria-hidden /><span>Étudiant ? Stages et premiers emplois sur <Link href="/campus" className="font-semibold text-brand-ink hover:underline">le Campus Wisal</Link></span></li>
             </ul>
             <Link href="/candidats" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
               Créer mon profil candidat
