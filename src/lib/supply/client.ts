@@ -71,21 +71,8 @@ export async function supplyFetch<T>(path: string, init: { method?: string; body
 }
 
 /** Envoie le formulaire signé vers la page de paiement de la banque (CMI) : le navigateur quitte le site. */
-export function submitPaymentForm(form: { action: string; fields: Record<string, string> }) {
-  const f = document.createElement('form');
-  f.method = 'POST';
-  f.action = form.action;
-  f.style.display = 'none';
-  for (const [name, value] of Object.entries(form.fields)) {
-    const i = document.createElement('input');
-    i.type = 'hidden';
-    i.name = name;
-    i.value = value;
-    f.appendChild(i);
-  }
-  document.body.appendChild(f);
-  f.submit();
-}
+/** Formulaire signé vers la page du CMI (implémentation commune du site). */
+export { submitPaymentForm } from '../payments';
 
 /** Email de la commande gardé le temps de l'onglet, pour afficher la confirmation et le statut du paiement sans compte. */
 export function rememberOrderEmail(key: string, email: string) {

@@ -189,6 +189,14 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
           {o.discountCents > 0 && <div className="flex justify-between text-subtle"><span>Remise {o.promoCode}</span><span className="tabular-nums">− {formatMad(o.discountCents)}</span></div>}
           <div className="flex justify-between text-subtle"><span>Livraison</span><span className="tabular-nums">{o.shippingCents ? formatMad(o.shippingCents) : 'Offerte'}</span></div>
           <div className="flex justify-between text-base font-bold text-ink"><span>Total TTC</span><span className="tabular-nums">{formatMad(o.totalCents)}</span></div>
+          {o.vat && (
+            <>
+              <div className="flex justify-between text-subtle"><span>Total HT</span><span className="tabular-nums">{formatMad(o.vat.totalHtCents)}</span></div>
+              {o.vat.rates.map((r) => (
+                <div key={r.rateBp} className="flex justify-between text-subtle"><span>TVA {r.rateBp / 100} %</span><span className="tabular-nums">{formatMad(r.vatCents)}</span></div>
+              ))}
+            </>
+          )}
         </div>
         {o.canPay && (
           <Button isPending={pay.isPending} onPress={() => pay.mutate()} className="h-12 bg-brand font-semibold text-white">

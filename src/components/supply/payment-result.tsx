@@ -67,11 +67,17 @@ export function PaymentResult() {
       ? { href: `/supply/commande/${p.order.code}`, label: `Voir la commande ${p.order.code}` }
       : p.payableType === 'credit_pack'
         ? { href: '/espace/credits', label: 'Voir mes crédits' }
-        : { href: '/espace', label: 'Aller à mon espace' };
+        : p.payableType === 'academy_registration'
+          ? { href: '/espace/academy', label: 'Voir mes formations' }
+          : p.payableType === 'promotion'
+            ? { href: '/espace/annonces', label: 'Voir mes annonces' }
+            : { href: '/espace', label: 'Aller à mon espace' };
+  // Ce qui a été payé, en clair
+  const what = p.registration ? `Inscription : ${p.registration.courseTitle}. ` : p.promotion ? `À la une ${p.promotion.label} : ${p.promotion.listingTitle}. ` : p.creditPack ? `Pack ${p.creditPack.label} (${p.creditPack.credits} crédits). ` : '';
 
   if (p.status === 'paid')
     return (
-      <Box tone="ok" title="Paiement accepté" text={`${formatMad(p.amountCents)} payés. Référence ${p.reference}. Un email de confirmation vous a été envoyé.`}>
+      <Box tone="ok" title="Paiement accepté" text={`${what}${formatMad(p.amountCents)} payés. Référence ${p.reference}.${p.payableType === 'supply_order' || p.payableType === 'academy_registration' ? ' Un email de confirmation vous a été envoyé.' : ''}`}>
         <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{next.label}</Link>
       </Box>
     );
@@ -85,14 +91,18 @@ export function PaymentResult() {
     p.status === 'failed'
       ? `${p.failureReason ?? 'Le paiement n’a pas abouti.'} Aucun montant n’a été débité.`
       : p.status === 'expired'
-        ? 'Le délai de paiement est dépassé. Les articles ont été remis en vente.'
+        ? p.payableType === 'supply_order'
+          ? 'Le délai de paiement est dépassé. Les articles ont été remis en vente.'
+          : p.payableType === 'academy_registration'
+            ? 'Le délai de paiement est dépassé. Si la place est encore réservée, vous pouvez payer depuis « Mes formations ».'
+            : 'Le délai de paiement est dépassé. Vous pouvez recommencer depuis votre espace.'
         : p.status === 'refunded'
           ? 'Ce paiement a été remboursé.'
           : 'Ce paiement a été annulé.';
   return (
     <Box tone="ko" title={p.status === 'refunded' ? 'Paiement remboursé' : 'Paiement non abouti'} text={`${text} Référence ${p.reference}.`}>
       <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
-        {p.payableType === 'supply_order' && p.status === 'failed' ? 'Réessayer depuis la commande' : next.label}
+        {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? 'Réessayer depuis la commande' : 'Réessayer depuis mes formations') : next.label}
       </Link>
     </Box>
   );
