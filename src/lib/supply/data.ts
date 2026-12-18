@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, serverGet } from '../api';
 import type { SupplyCatalog, SupplyMeta, SupplyProduct } from './types';
 
-export type SupplyFilters = { q?: string; categorie?: string; marque?: string; prixMax?: string; enStock?: string; promo?: string; tri?: string; page?: string };
+export type SupplyFilters = { q?: string; categorie?: string; marque?: string; prixMax?: string; enStock?: string; promo?: string; tag?: string; tri?: string; page?: string };
 
 export const FILTER_KEYS = ['q', 'categorie', 'marque', 'prixMax', 'enStock', 'promo', 'tag', 'tri', 'page'] as const;
 
