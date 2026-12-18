@@ -43,3 +43,12 @@ export function useMe() {
 export function loginHref(next: string) {
   return `/connexion?suite=${encodeURIComponent(next)}`;
 }
+
+/**
+ * Lien « Se connecter » de l'en-tête : revient à la page consultée après connexion (Amazon, Leboncoin),
+ * sauf depuis l'accueil et les pages de connexion elles-mêmes.
+ */
+export function loginHrefFrom(pathname: string | null | undefined) {
+  if (!pathname || pathname === '/' || /^\/(connexion|inscription|mot-de-passe-oublie)(\/|\?|$)/.test(pathname)) return '/connexion';
+  return loginHref(pathname);
+}

@@ -1,15 +1,19 @@
 'use client';
 
-import { Button, Description, FieldError, Form, Input, Label, TextField } from '@heroui/react';
+import { Button, Form } from '@heroui/react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
+import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
+import { PasswordField } from './password-field';
 
 export function ForgotFlow() {
   const [step, setStep] = useState<'email' | 'reset' | 'done'>('email');
-  const [email, setEmail] = useState('');
+  // Email déjà saisi sur l'écran de connexion : repris pour ne pas le retaper
+  const [email, setEmail] = useState(useSearchParams().get('email') ?? '');
   const [code, setCode] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -51,12 +55,7 @@ export function ForgotFlow() {
       >
         <p className="text-sm text-subtle">Si un compte existe pour <strong className="text-ink">{email}</strong>, un code vient d’y être envoyé.</p>
         <OtpField value={code} onChange={setCode} />
-        <TextField name="password" type="password" isRequired minLength={10} autoComplete="new-password">
-          <Label>Nouveau mot de passe</Label>
-          <Input />
-          <Description>10 caractères minimum, avec au moins une lettre et un chiffre.</Description>
-          <FieldError />
-        </TextField>
+        <PasswordField label="Nouveau mot de passe" autoComplete="new-password" minLength={10} description="10 caractères minimum, avec au moins une lettre et un chiffre." />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Changer le mot de passe</Button>
       </Form>
@@ -73,11 +72,7 @@ export function ForgotFlow() {
         });
       }}
     >
-      <TextField value={email} onChange={setEmail} type="email" isRequired autoComplete="email">
-        <Label>Email du compte</Label>
-        <Input placeholder="vous@exemple.ma" />
-        <FieldError />
-      </TextField>
+      <EmailField value={email} onChange={setEmail} label="Email du compte" />
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
       <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Recevoir un code</Button>
       <Link href="/connexion" className="text-center text-sm font-semibold text-subtle hover:text-ink">Retour à la connexion</Link>

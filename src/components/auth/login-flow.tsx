@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, FieldError, Form, Input, Label, Link as HLink, TextField } from '@heroui/react';
+import { Button, Form, Input, Label, Link as HLink, TextField } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -9,7 +9,9 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
+import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
+import { PasswordField } from './password-field';
 
 type Step = { kind: 'credentials' } | { kind: 'email_otp' } | { kind: 'totp' } | { kind: 'verify_email' } | { kind: 'google'; data: GoogleProfile };
 
@@ -134,19 +136,14 @@ export function LoginFlow() {
           });
         }}
       >
-        <TextField value={email} onChange={setEmail} name="email" type="email" isRequired autoComplete="email" className="w-full">
-          <Label>Email</Label>
-          <Input placeholder="vous@exemple.ma" />
-          <FieldError />
-        </TextField>
-        <TextField value={password} onChange={setPassword} name="password" type="password" isRequired autoComplete="current-password" className="w-full">
-          <div className="flex items-center justify-between">
-            <Label>Mot de passe</Label>
-            <HLink href="/mot-de-passe-oublie" className="text-sm font-semibold text-brand-ink">Mot de passe oublié ?</HLink>
-          </div>
-          <Input />
-          <FieldError />
-        </TextField>
+        <EmailField value={email} onChange={setEmail} className="w-full" />
+        <PasswordField
+          value={password}
+          onChange={setPassword}
+          autoComplete="current-password"
+          className="w-full"
+          labelExtra={<HLink href={`/mot-de-passe-oublie${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="py-2 text-sm font-semibold text-brand-ink">Mot de passe oublié ?</HLink>}
+        />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Se connecter</Button>
       </Form>

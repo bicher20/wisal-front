@@ -53,7 +53,7 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
       </div>
       <TextField name="phone" isRequired type="tel" autoComplete="tel">
         <Label>Téléphone</Label>
-        <Input placeholder="06 12 34 56 78" />
+        <Input placeholder="Ex. : 06 12 34 56 78" />
         <FieldError />
       </TextField>
       {orgLabel && (
