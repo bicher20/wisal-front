@@ -160,7 +160,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
             </TextField>
             <TextField name="phone" type="tel" isRequired autoComplete="tel" defaultValue={me?.phone ?? undefined}>
               <Label>Téléphone</Label>
-              <Input placeholder="06 12 34 56 78" />
+              <Input placeholder="Ex. : 06 12 34 56 78" />
               <FieldError />
             </TextField>
             <TextField name="address" isRequired minLength={5} maxLength={300} autoComplete="street-address" className="sm:col-span-2">

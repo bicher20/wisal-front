@@ -91,3 +91,34 @@ h3 {
     transition-duration: 0.01ms !important;
   }
 }
+
+/*
+ * Cibles tactiles (simplification UX 18/12) : sur écran tactile, tout bouton et toute case à cocher offrent au moins
+ * 44 × 44 px (Apple HIG, WCAG 2.5.5 ; Material : 48 dp). Les boutons HeroUI font 40 px par défaut (36 en « sm »).
+ * Sans effet à la souris : la mise en page bureau ne change pas.
+ */
+@media (pointer: coarse) {
+  .button {
+    min-height: 44px;
+  }
+  .button--icon-only {
+    min-width: 44px;
+  }
+  /* Liens-boutons et puces (filtres, choix multiples) dessinés en 32 à 40 px */
+  a.h-8,
+  a.h-9,
+  a.h-10,
+  button.h-8,
+  button.h-9,
+  button.h-10,
+  button[aria-pressed],
+  [role='radio'] {
+    min-height: 44px;
+  }
+  /* la zone cliquable des cases est leur libellé (label) : c'est lui qui doit faire 44 px */
+  .checkbox__content,
+  .radio__content,
+  .switch__content {
+    min-height: 44px;
+  }
+}

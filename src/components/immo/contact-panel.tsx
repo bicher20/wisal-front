@@ -170,7 +170,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
       </TextField>
       <TextField name="phone" type="tel" isRequired autoComplete="tel">
         <Label>Téléphone</Label>
-        <Input placeholder="06 12 34 56 78" />
+        <Input placeholder="Ex. : 06 12 34 56 78" />
         <FieldError />
       </TextField>
       <TextField name="email" type="email" isRequired autoComplete="email">
