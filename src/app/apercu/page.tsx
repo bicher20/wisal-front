@@ -3,7 +3,7 @@ import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Blocks } from '@/components/content/blocks';
-import { splitAroundMain, type Block } from '@/lib/content/blocks';
+import { splitAroundMain, type Block, type MediaMap } from '@/lib/content/blocks';
 import { getRubrics } from '@/lib/content/rubrics';
 import { env } from '@/lib/env';
 
@@ -24,17 +24,17 @@ export default function PreviewPage({ searchParams }: { searchParams: SP }) {
   );
 }
 
-async function loadBlocks(d: string): Promise<{ blocks: Block[] } | { error: string }> {
+async function loadBlocks(d: string): Promise<{ blocks: Block[]; media: MediaMap } | { error: string }> {
   const token = (await cookies()).get('wisal_at')?.value;
   if (!token) return { error: 'Aperçu réservé à l’équipe Wisal : connectez-vous à l’admin, puis relancez l’aperçu.' };
   const url = new URL('/api/admin/cms/preview', env.API_INTERNAL_URL ?? env.NEXT_PUBLIC_API_URL);
   url.searchParams.set('d', d);
   const res = await fetch(url, { headers: { Accept: 'application/json', Cookie: `wisal_at=${token}` }, cache: 'no-store', signal: AbortSignal.timeout(8000) }).catch(() => null);
   if (!res) return { error: 'L’API ne répond pas. Réessayez dans un instant.' };
-  const body = (await res.json().catch(() => null)) as { blocks?: Block[]; message?: string } | null;
+  const body = (await res.json().catch(() => null)) as { blocks?: Block[]; media?: MediaMap; message?: string } | null;
   if (res.status === 401 || res.status === 403) return { error: 'Session expirée ou droits insuffisants : rechargez l’admin, puis relancez l’aperçu.' };
   if (!res.ok || !body?.blocks) return { error: body?.message ?? 'Aperçu impossible.' };
-  return { blocks: body.blocks };
+  return { blocks: body.blocks, media: body.media ?? {} };
 }
 
 async function Preview({ searchParams }: { searchParams: SP }) {
@@ -60,7 +60,7 @@ async function Preview({ searchParams }: { searchParams: SP }) {
     return (
       <>
         {banner}
-        <Blocks blocks={r.blocks} rubrics={rubrics} layout="home" />
+        <Blocks blocks={r.blocks} rubrics={rubrics} layout="home" media={r.media} />
       </>
     );
   const { before, after } = splitAroundMain(r.blocks);
@@ -68,13 +68,13 @@ async function Preview({ searchParams }: { searchParams: SP }) {
     <>
       {banner}
       <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
-        <Blocks blocks={before} rubrics={rubrics} layout="rubric" />
+        <Blocks blocks={before} rubrics={rubrics} layout="rubric" media={r.media} />
         {r.blocks.some((b) => b.type === 'main') && (
           <div className="mt-8 flex h-40 items-center justify-center rounded-[var(--radius)] border border-dashed border-line-strong bg-card text-sm text-subtle">
             Contenu de la rubrique (simulateurs, annuaire, résultats…)
           </div>
         )}
-        <Blocks blocks={after} rubrics={rubrics} layout="rubric" />
+        <Blocks blocks={after} rubrics={rubrics} layout="rubric" media={r.media} />
       </div>
     </>
   );

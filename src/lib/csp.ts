@@ -11,7 +11,8 @@
  *
  * Domaines externes nécessaires : Google Identity Services (bouton « Continuer avec Google »), Google Maps JavaScript
  * (liste officielle Google : https://developers.google.com/maps/documentation/javascript/content-security-policy),
- * l'API, les médias et les tuiles de la carte Wisal (sous-domaines du site), et la page de paiement du CMI (formulaire).
+ * l'API, les médias et les tuiles de la carte Wisal (sous-domaines du site), la page de paiement du CMI (formulaire),
+ * et les lecteurs vidéo YouTube (youtube-nocookie.com, vignettes i.ytimg.com) et Vimeo (player.vimeo.com) du bloc vidéo.
  */
 type CspInput = {
   siteUrl?: string | undefined;
@@ -44,20 +45,22 @@ export function buildCsp({ siteUrl, apiUrl, mediaUrl, tilesUrl, dev = false }: C
     frame: ['https://accounts.google.com/gsi/', 'https://*.google.com'],
     style: ['https://accounts.google.com/gsi/style', 'https://fonts.googleapis.com'],
   };
+  // Vidéos intégrées (bloc vidéo de l'admin) : lecteur chargé au clic seulement ; YouTube en mode sans cookie, Vimeo « dnt »
+  const video = { frame: ['https://www.youtube-nocookie.com', 'https://player.vimeo.com'], img: ['https://i.ytimg.com'] };
   const directives: Record<string, string[]> = {
     'default-src': ["'self'"],
     // 'unsafe-eval' : uniquement en développement (rechargement à chaud de React)
     'script-src': ["'self'", "'unsafe-inline'", ...(dev ? ["'unsafe-eval'"] : []), ...google.script],
     'style-src': ["'self'", "'unsafe-inline'", ...google.style],
-    'img-src': ["'self'", 'data:', 'blob:', ...own, ...google.img, ...devSrc],
+    'img-src': ["'self'", 'data:', 'blob:', ...own, ...google.img, ...video.img, ...devSrc],
     'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com'],
     'connect-src': ["'self'", ...own, ...google.connect, ...devSrc],
-    'frame-src': google.frame,
+    'frame-src': [...google.frame, ...video.frame],
     // Carte (MapLibre) : travailleurs créés depuis un blob
     'worker-src': ["'self'", 'blob:'],
     'child-src': ["'self'", 'blob:'],
     'manifest-src': ["'self'"],
-    'media-src': ["'self'", ...own],
+    'media-src': ["'self'", ...own, ...devSrc],
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'frame-ancestors': ["'none'"],

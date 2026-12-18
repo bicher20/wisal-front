@@ -11,5 +11,5 @@ export const metadata: Metadata = { alternates: { canonical: '/' } };
 
 export default async function Home() {
   const [page, rubrics] = await Promise.all([getBlockPage('accueil'), getRubrics()]);
-  return <Blocks blocks={page?.blocks.length ? page.blocks : DEFAULT_HOME} rubrics={rubrics} layout="home" />;
+  return <Blocks blocks={page?.blocks.length ? page.blocks : DEFAULT_HOME} rubrics={rubrics} layout="home" media={page?.media} />;
 }

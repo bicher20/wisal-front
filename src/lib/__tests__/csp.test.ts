@@ -21,6 +21,16 @@ describe('politique de sécurité du contenu (CSP) du site', () => {
     expect(dir(prod, 'script-src')).toContain('https://maps.googleapis.com');
     expect(dir(prod, 'worker-src')).toContain('blob:');
   });
+  it('vidéos : lecteurs YouTube sans cookie et Vimeo en cadre, vignettes YouTube, vidéos hébergées sur le domaine des médias', () => {
+    const frame = dir(prod, 'frame-src');
+    expect(frame).toContain('https://www.youtube-nocookie.com');
+    expect(frame).toContain('https://player.vimeo.com');
+    expect(frame).not.toContain('https://www.youtube.com');
+    expect(dir(prod, 'img-src')).toContain('https://i.ytimg.com');
+    expect(dir(prod, 'media-src')).toContain('https://media.wisal.ma');
+    // aucun script de YouTube ou de Vimeo dans la page (façade chargée au clic, lecteur isolé dans son cadre)
+    expect(dir(prod, 'script-src')).not.toMatch(/youtube|vimeo/);
+  });
   it('n’envoie rien vers un domaine tiers non listé', () => {
     expect(dir(prod, 'connect-src')).not.toMatch(/ https: | \*( |$)/);
     expect(dir(prod, 'default-src')).toBe("default-src 'self'");

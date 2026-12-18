@@ -45,7 +45,7 @@ export default async function FinancePage() {
         <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span> <span className="text-subtle">{label}</span>
       </nav>
 
-      <Blocks blocks={before} rubrics={rubrics} layout="rubric" />
+      <Blocks blocks={before} rubrics={rubrics} layout="rubric" media={page?.media} />
 
       <Suspense fallback={<CalculatorsSkeleton />}>
         <Calculators />
@@ -68,7 +68,7 @@ export default async function FinancePage() {
         </ul>
       </section>
 
-      <Blocks blocks={after} rubrics={rubrics} layout="rubric" />
+      <Blocks blocks={after} rubrics={rubrics} layout="rubric" media={page?.media} />
     </div>
   );
 }

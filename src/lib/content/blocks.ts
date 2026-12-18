@@ -7,6 +7,7 @@ export type HeroBlock = {
   ctaLabel?: string;
   ctaHref?: string;
   image?: string;
+  video?: string;
   withSearch?: boolean;
   searchLabel?: string;
   searchPlaceholder?: string;
@@ -29,7 +30,30 @@ export type Block =
   | { type: 'steps'; title?: string; numbering?: 'badge' | 'label'; items: { title: string; text?: string }[] }
   | { type: 'intro'; eyebrow?: string; title: string; text?: string }
   | { type: 'notice'; label?: string; text: string }
+  | { type: 'video'; source: 'youtube' | 'vimeo' | 'file'; url?: string; media?: string; title: string; caption?: string }
   | { type: 'main' };
+
+/** Média de la médiathèque tel que servi avec une page : texte alternatif, point focal (%), version, adresses. */
+export type MediaInfo = {
+  key: string;
+  kind: 'image' | 'video';
+  alt: string;
+  focalX: number;
+  focalY: number;
+  width: number | null;
+  height: number | null;
+  large?: string;
+  small?: string;
+  video?: string;
+  poster?: string;
+};
+export type MediaMap = Record<string, MediaInfo>;
+
+/** Identifiant d'une vidéo YouTube ou Vimeo à partir du lien collé dans l'admin (validé par l'API). */
+export function videoId(source: 'youtube' | 'vimeo', url: string): string | null {
+  if (source === 'youtube') return /(?:v=|youtu\.be\/|shorts\/|embed\/)([A-Za-z0-9_-]{11})/.exec(url)?.[1] ?? null;
+  return /vimeo\.com\/(?:video\/)?(\d{6,12})/.exec(url)?.[1] ?? null;
+}
 
 /** Texte brut d'un HTML nettoyé par l'API (JSON-LD des FAQ). */
 export const plainText = (html: string) =>

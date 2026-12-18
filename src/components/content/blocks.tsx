@@ -21,7 +21,8 @@ import { Suspense, type ReactNode } from 'react';
 import type { FAQPage, WithContext } from 'schema-dts';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
-import { plainText, type Block, type HeroBlock } from '@/lib/content/blocks';
+import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
+import { VideoFacade } from './video-facade';
 import { env } from '@/lib/env';
 import { searchImmo } from '@/lib/immo/data';
 import type { Rubric } from '@/lib/rubrics';
@@ -33,7 +34,7 @@ import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
  * `layout` : « home » = chaque bloc est une bande pleine largeur avec son conteneur ; « rubric » = blocs dans le conteneur de la page.
  */
 type Layout = 'home' | 'rubric';
-type Ctx = { rubrics: readonly Rubric[]; layout: Layout };
+type Ctx = { rubrics: readonly Rubric[]; layout: Layout; media: MediaMap };
 
 const ICONS: Record<string, typeof Buildings> = {
   immo: Buildings,
@@ -50,7 +51,15 @@ const ICONS: Record<string, typeof Buildings> = {
   media: Newspaper,
 };
 
-const media = (key: string) => `${env.NEXT_PUBLIC_MEDIA_URL}/${key}-lg.webp`;
+/** Image de la médiathèque : adresse versionnée (remplacement), texte alternatif et point focal ; repli sur la clé seule. */
+function pic(key: string, ctx: Ctx, size: 'large' | 'small' = 'large') {
+  const m = ctx.media[key];
+  return {
+    src: m?.[size] ?? `${env.NEXT_PUBLIC_MEDIA_URL}/${key}-${size === 'large' ? 'lg' : 'sm'}.webp`,
+    alt: m?.alt ?? '',
+    position: m ? `${m.focalX}% ${m.focalY}%` : '50% 50%',
+  };
+}
 const isInternal = (href: string) => href.startsWith('/');
 const PROSE = '[&_a]:font-medium [&_a]:text-brand-ink [&_a]:underline [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-2 [&_ul]:list-disc [&_ul]:ps-5 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mt-4 [&_h3]:font-semibold [&_h3]:text-ink';
 
@@ -66,8 +75,8 @@ function SmartLink({ href, className, children }: { href: string; className: str
   );
 }
 
-export function Blocks({ blocks, rubrics, layout }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout }) {
-  const ctx = { rubrics, layout };
+export function Blocks({ blocks, rubrics, layout, media = {} }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout; media?: MediaMap | undefined }) {
+  const ctx = { rubrics, layout, media };
   return (
     <>
       {blocks.map((b, i) => (
@@ -264,22 +273,43 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
           </div>
         </Band>
       );
-    case 'image':
+    case 'image': {
+      const p = pic(b.image, ctx);
       return (
         <Band ctx={ctx}>
           <figure>
-            <Image src={media(b.image)} alt={b.alt} width={1600} height={900} sizes="(min-width: 1200px) 1200px, 100vw" className="h-auto w-full rounded-[var(--radius)] bg-page" />
+            <Image src={p.src} alt={b.alt || p.alt} width={1600} height={900} sizes="(min-width: 1200px) 1200px, 100vw" style={{ objectPosition: p.position }} className="h-auto w-full rounded-[var(--radius)] bg-page" />
             {b.caption && <figcaption className="mt-2 text-sm text-subtle">{b.caption}</figcaption>}
           </figure>
         </Band>
       );
+    }
+    case 'video': {
+      const id = b.source !== 'file' && b.url ? videoId(b.source, b.url) : null;
+      const file = b.source === 'file' && b.media ? ctx.media[b.media] : undefined;
+      if (!id && !file?.video) return null;
+      return (
+        <Band ctx={ctx}>
+          <figure className="mx-auto max-w-4xl">
+            {id ? (
+              <VideoFacade source={b.source as 'youtube' | 'vimeo'} id={id} title={b.title} />
+            ) : (
+              <video controls preload="none" poster={file!.poster} playsInline className="aspect-video w-full rounded-[var(--radius)] border border-line bg-ink" aria-label={b.title}>
+                <source src={file!.video} type="video/mp4" />
+              </video>
+            )}
+            {b.caption && <figcaption className="mt-2 text-sm text-subtle">{b.caption}</figcaption>}
+          </figure>
+        </Band>
+      );
+    }
     case 'partners':
       return (
         <Band ctx={ctx}>
           {b.title && <h2 className="mb-5 text-2xl font-bold text-ink">{b.title}</h2>}
           <ul className="flex flex-wrap items-center gap-6">
             {b.items.map((p, i) => {
-              const body = p.logo ? <Image src={media(p.logo)} alt={p.name} width={160} height={64} className="h-12 w-auto object-contain" /> : <span className="font-semibold text-subtle">{p.name}</span>;
+              const body = p.logo ? <Image src={pic(p.logo, ctx).src} alt={p.name} width={160} height={64} className="h-12 w-auto object-contain" /> : <span className="font-semibold text-subtle">{p.name}</span>;
               return <li key={i}>{p.href ? <SmartLink href={p.href} className="block">{body}</SmartLink> : body}</li>;
             })}
           </ul>
@@ -295,7 +325,7 @@ function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   const tiles = (b.tiles ?? []).map((k) => ctx.rubrics.find((r) => r.key === k)).filter((r): r is Rubric => Boolean(r));
   return (
     <section className="border-b border-line bg-card">
-      <div className={`mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:items-center lg:py-20 lg:px-8 ${tiles.length ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
+      <div className={`mx-auto grid max-w-[1200px] gap-10 px-4 py-12 sm:px-6 lg:items-center lg:py-20 lg:px-8 ${tiles.length || b.image || b.video ? 'lg:grid-cols-[1.1fr_0.9fr]' : ''}`}>
         <div>
           {b.eyebrow && <p className="mb-4 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">{b.eyebrow}</p>}
           <h1 className="text-4xl font-bold leading-[1.05] text-ink sm:text-5xl lg:text-6xl">{b.title}</h1>
@@ -347,9 +377,34 @@ function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
             })}
           </div>
         )}
-        {b.image && !tiles.length && <Image src={media(b.image)} alt="" width={1200} height={800} priority sizes="(min-width: 1024px) 560px, 100vw" className="h-auto w-full rounded-[var(--radius)] bg-page" />}
+        {!tiles.length && (b.video || b.image) && <HeroMedia b={b} ctx={ctx} />}
       </div>
     </section>
+  );
+}
+
+/**
+ * Visuel du bandeau : vidéo courte hébergée (muette, en boucle, sans contrôle ; affiche à la place si le visiteur
+ * a demandé de réduire les animations) ou image avec point focal. L'affiche / l'image est prioritaire (LCP).
+ */
+function HeroMedia({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
+  const v = b.video ? ctx.media[b.video] : undefined;
+  const frame = 'relative aspect-[4/3] w-full overflow-hidden rounded-[var(--radius)] bg-page';
+  if (v?.video && v.poster)
+    return (
+      <div className={frame}>
+        <Image src={v.poster} alt={v.alt} fill priority sizes="(min-width: 1024px) 520px, 100vw" style={{ objectPosition: `${v.focalX}% ${v.focalY}%` }} className="object-cover" />
+        <video autoPlay muted loop playsInline preload="metadata" poster={v.poster} aria-hidden className="absolute inset-0 size-full object-cover motion-reduce:hidden" style={{ objectPosition: `${v.focalX}% ${v.focalY}%` }}>
+          <source src={v.video} type="video/mp4" />
+        </video>
+      </div>
+    );
+  if (!b.image) return null;
+  const p = pic(b.image, ctx);
+  return (
+    <div className={frame}>
+      <Image src={p.src} alt={p.alt} fill priority sizes="(min-width: 1024px) 520px, 100vw" style={{ objectPosition: p.position }} className="object-cover" />
+    </div>
   );
 }
 
