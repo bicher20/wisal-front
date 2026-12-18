@@ -16,6 +16,8 @@ const full: Draft = {
   priceUnit: 'month',
   lat: 33.586234567,
   lng: -7.632912345,
+  placeId: 'ChIJtestMaarifCasablanca01',
+  locationConfirmed: true,
 };
 
 describe('formulaire de publication', () => {
@@ -47,6 +49,15 @@ describe('formulaire de publication', () => {
     expect(p.details).toEqual({ dentalSuitable: true, elevator: true, parking: false, floor: 2 });
     expect(toPayload({ ...full, price: '' }, { includeCoords: false })).not.toHaveProperty('price');
     expect(toPayload(full, { includeCoords: false })).not.toHaveProperty('lat');
+  });
+
+  it('position : envoyée seulement confirmée, avec le place_id et le drapeau de confirmation', () => {
+    expect(toPayload(full, { includeCoords: true })).toMatchObject({ locationConfirmed: true, placeId: 'ChIJtestMaarifCasablanca01' });
+    const unconfirmed = { ...full, locationConfirmed: false };
+    expect(toPayload(unconfirmed, { includeCoords: true })).not.toHaveProperty('lat');
+    expect(toPayload(unconfirmed, { includeCoords: true })).not.toHaveProperty('placeId');
+    expect(validateStep('localisation', unconfirmed).lat).toMatch(/Confirmez la position/);
+    expect(validateStep('localisation', { ...unconfirmed, lat: null, lng: null })).toEqual({});
   });
 
   it('propose la bonne unité selon la transaction', () => {

@@ -5,6 +5,8 @@ import { ImmoFilters, SortSelect } from '@/components/immo/filters';
 import { FeaturedBlock } from '@/components/immo/featured-block';
 import { ListingCard } from '@/components/immo/listing-card';
 import { MapPanel } from '@/components/immo/map-panel';
+import { SyncedCard } from '@/components/immo/synced-card';
+import { MapSyncProvider } from '@/components/maps/map-sync';
 import { formatNumber } from '@/lib/format';
 import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
 
@@ -67,6 +69,7 @@ async function Results({ searchParams }: Props) {
         <SortSelect />
       </div>
       <ImmoFilters meta={meta} />
+      <MapSyncProvider>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         <section aria-label="Résultats" className="flex flex-col gap-3">
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
@@ -77,7 +80,11 @@ async function Results({ searchParams }: Props) {
               <p className="mt-1 text-sm text-subtle">Élargissez la zone ou le budget, ou créez une alerte pour être prévenu des nouvelles annonces.</p>
             </div>
           ) : (
-            result.items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} headingLevel={2} />)
+            result.items.map((l, i) => (
+              <SyncedCard key={l.id} id={l.id}>
+                <ListingCard listing={l} priority={i < 2} headingLevel={2} />
+              </SyncedCard>
+            ))
           )}
           {result.pages > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
@@ -91,6 +98,7 @@ async function Results({ searchParams }: Props) {
           <MapPanel listings={result.items} />
         </aside>
       </div>
+      </MapSyncProvider>
     </>
   );
 }
