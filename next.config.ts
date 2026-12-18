@@ -22,6 +22,13 @@ const nextConfig: NextConfig = {
     dangerouslyAllowLocalIP: mediaUrl.hostname === 'localhost',
     remotePatterns: [{ protocol: mediaUrl.protocol.replace(':', '') as 'http' | 'https', hostname: mediaUrl.hostname, port: mediaUrl.port, pathname: `${mediaUrl.pathname}/**` }],
   },
+  /** Les emails et notifications de l'API pointent encore vers /mon-espace/… : renvoi vers l'espace connecté (/espace/…). */
+  async redirects() {
+    return [
+      { source: '/mon-espace', destination: '/espace', permanent: false },
+      { source: '/mon-espace/:path*', destination: '/espace/:path*', permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

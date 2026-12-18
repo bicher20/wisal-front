@@ -1,6 +1,8 @@
 import { Calculator, HandCoins, LockKey, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { broaden, EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { TransferFilters, TransferSort } from '@/components/transfer/transfer-filters';
@@ -69,10 +71,12 @@ async function Results({ searchParams }: Props) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Résultats" className="flex flex-col gap-3">
           {result.items.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-              <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
-              <p className="mt-1 text-sm text-subtle">Élargissez la recherche ou décrivez votre projet de reprise à l’équipe Wisal.</p>
-            </div>
+            <EmptyState
+              title="Aucun cabinet à reprendre ne correspond à ces critères pour l’instant"
+              text="Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication."
+              action={<CreateAlertButton rubric="transfer" filters={filters} name={`Cabinets à reprendre${where}`} />}
+              links={broaden('/transfer', filters, [{ href: '/immo', label: 'Voir les locaux pour cabinet' }])}
+            />
           ) : (
             result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={i < 2} />)
           )}

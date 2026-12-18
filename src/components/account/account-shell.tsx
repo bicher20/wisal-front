@@ -1,6 +1,6 @@
 'use client';
 
-import { Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Heart, Package, Tooth, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { BellRinging, Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Heart, Package, Tooth, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -19,6 +19,7 @@ const NAV = [
   { href: '/espace/messages', label: 'Messages', icon: ChatCircleText, badge: 'chat' as const },
   { href: '/espace/commandes', label: 'Commandes', icon: Package },
   { href: '/espace/favoris', label: 'Favoris', icon: Heart },
+  { href: '/espace/alertes', label: 'Alertes', icon: BellRinging },
   { href: '/espace/credits', label: 'Crédits', icon: Coins },
   { href: '/espace/profil', label: 'Profil et sécurité', icon: UserCircle },
 ];

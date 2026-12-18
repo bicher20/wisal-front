@@ -1,0 +1,73 @@
+'use client';
+
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { clientFetch } from '@/lib/api';
+import { rubricLabel } from '@/lib/rubrics';
+
+type Alert = { id: string; rubric: 'immo' | 'transfer' | 'career'; name: string; filters: Record<string, string>; frequency: 'daily' | 'weekly'; active: boolean; createdAt: string };
+
+/** Page de la rubrique avec les filtres de l'alerte (pour revoir la recherche). */
+function searchHref(a: Alert) {
+  const qs = new URLSearchParams(Object.entries(a.filters).filter(([, v]) => v !== undefined && v !== null && v !== '').map(([k, v]) => [k, String(v)]));
+  return `/${a.rubric}${qs.size ? `?${qs.toString()}` : ''}`;
+}
+
+/** Alertes de recherche : email quotidien ou hebdomadaire des nouvelles annonces (créées depuis une liste vide ou une recherche). */
+export default function Alerts() {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['alerts'], queryFn: () => clientFetch<{ items: Alert[] }>('/api/alerts') });
+  const patch = useMutation({
+    mutationFn: ({ id, ...body }: Partial<Alert> & { id: string }) => clientFetch(`/api/alerts/${id}`, { method: 'PATCH', body }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['alerts'] }),
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => clientFetch(`/api/alerts/${id}`, { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['alerts'] }),
+  });
+  return (
+    <>
+      <PageTitle title="Alertes" subtitle="Un email vous prévient des nouvelles annonces qui correspondent à vos recherches." />
+      {q.isPending ? (
+        <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
+      ) : q.data?.items.length ? (
+        <ul className="grid gap-3">
+          {q.data.items.map((a) => (
+            <li key={a.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4 ${a.active ? '' : 'opacity-70'}`}>
+              <div className="min-w-0">
+                <Link href={searchHref(a)} className="font-semibold text-ink hover:underline">{a.name}</Link>
+                <p className="text-sm text-subtle">
+                  {rubricLabel(a.rubric)} · {a.active ? (a.frequency === 'daily' ? 'chaque jour' : 'chaque semaine') : 'en pause'}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2 text-sm">
+                <select
+                  aria-label={`Fréquence de l’alerte ${a.name}`}
+                  value={a.frequency}
+                  onChange={(e) => patch.mutate({ id: a.id, frequency: e.target.value as Alert['frequency'] })}
+                  className="min-h-11 rounded-xl border border-line bg-card px-3"
+                >
+                  <option value="daily">Chaque jour</option>
+                  <option value="weekly">Chaque semaine</option>
+                </select>
+                <button type="button" onClick={() => patch.mutate({ id: a.id, active: !a.active })} className="min-h-11 rounded-xl border border-line px-3 font-semibold text-ink hover:border-line-strong">
+                  {a.active ? 'Mettre en pause' : 'Réactiver'}
+                </button>
+                <button type="button" onClick={() => remove.mutate(a.id)} className="min-h-11 rounded-xl px-3 font-semibold text-danger hover:underline">
+                  Supprimer
+                </button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <EmptyState
+          title="Aucune alerte"
+          text="Depuis une recherche d’offres d’emploi, de locaux ou de cabinets à reprendre, touchez « Créer une alerte » pour être prévenu(e) des nouvelles annonces."
+          action={<Link href="/career" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Voir les offres d’emploi</Link>}
+        />
+      )}
+    </>
+  );
+}

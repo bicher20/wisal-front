@@ -1,6 +1,8 @@
 import { Briefcase, GraduationCap, Handshake, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { broaden, EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { JobCard } from '@/components/career/job-card';
 import { JobFilters, JobSort } from '@/components/career/job-filters';
@@ -74,10 +76,12 @@ async function Results({ searchParams }: Props) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Offres" className="flex flex-col gap-3">
           {result.items.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-              <p className="font-semibold text-ink">Aucune offre ne correspond à ces critères.</p>
-              <p className="mt-1 text-sm text-subtle">Élargissez la recherche ou créez votre profil : les recruteurs pourront vous trouver.</p>
-            </div>
+            <EmptyState
+              title="Aucune offre ne correspond à ces critères pour l’instant"
+              text="Créez une alerte : vous recevrez un email dès qu’une offre correspondante est publiée. Votre profil candidat permet aussi aux recruteurs de vous trouver."
+              action={<CreateAlertButton rubric="career" filters={filters} name={`${what}${where}`} />}
+              links={broaden('/career', filters, [{ href: '/candidats', label: 'Créer mon profil candidat' }])}
+            />
           ) : (
             result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)
           )}
