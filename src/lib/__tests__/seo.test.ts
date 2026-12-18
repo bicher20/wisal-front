@@ -32,7 +32,7 @@ describe('données structurées', () => {
     expect((websiteLd() as { publisher: { '@id': string } }).publisher['@id']).toBe((org as { '@id': string })['@id']);
   });
   it('BreadcrumbList et ItemList : positions et URL absolues', () => {
-    const b = breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immo', path: '/immo' }]) as { itemListElement: { position: number; item: string }[] };
+    const b = breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immo', path: '/immo' }]) as unknown as { itemListElement: { position: number; item: string }[] };
     expect(b.itemListElement.map((i) => i.position)).toEqual([1, 2]);
     expect(b.itemListElement[1]!.item).toBe('http://site.test/immo');
     expect((itemListLd('x', [{ name: 'a', path: '/a' }]) as { numberOfItems: number }).numberOfItems).toBe(1);
