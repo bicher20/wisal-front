@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { APPLY_ANCHOR_SCRIPT } from '@/lib/career/apply-anchor';
 import type { JobPosting, WithContext } from 'schema-dts';
 import { ApplyPanel } from '@/components/career/apply-panel';
 import { MobileApplyBar } from '@/components/career/mobile-apply-bar';
@@ -40,7 +41,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function JobPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1100px] animate-pulse px-4 py-6" />}>
+    <Suspense
+      fallback={
+        <div className="mx-auto h-[600px] max-w-[1100px] animate-pulse px-4 py-6">
+          {/* Ouverture directe sur #postuler : défilement différé après l'affichage de la fiche (src/lib/career/apply-anchor.ts) */}
+          <script dangerouslySetInnerHTML={{ __html: APPLY_ANCHOR_SCRIPT }} />
+        </div>
+      }
+    >
       <Job params={params} />
     </Suspense>
   );
