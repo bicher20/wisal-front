@@ -24,8 +24,8 @@ export function SiteFooter() {
             <ul className="grid gap-2 text-sm text-subtle">
               <li><Link href="/media/guides" className="hover:text-ink">Guides</Link></li>
               <li><Link href="/media" className="hover:text-ink">Wisal Media</Link></li>
-              <li><Link href="/immo/barometre" className="hover:text-ink">Baromètre des prix</Link></li>
-              <li><Link href="/faq" className="hover:text-ink">Questions fréquentes</Link></li>
+              <li><Link href="/villes" className="hover:text-ink">Annonces par ville</Link></li>
+              <li><Link href="/candidats" className="hover:text-ink">Emploi et stages</Link></li>
             </ul>
           </div>
           <div>
@@ -36,13 +36,12 @@ export function SiteFooter() {
               <li><Link href="/conditions" className="hover:text-ink">Conditions d’utilisation</Link></li>
               <li><Link href="/cookies" className="hover:text-ink">Cookies</Link></li>
               <li><Link href="/cgv" className="hover:text-ink">Conditions de vente</Link></li>
-              <li><Link href="/contact" className="hover:text-ink">Contact</Link></li>
             </ul>
           </div>
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">© Wisal.ma — Tous droits réservés</p>
+        <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">© Wisal.ma — édité par ALL MEDICAL SARL AU, Meknès — Tous droits réservés</p>
       </div>
     </footer>
   );

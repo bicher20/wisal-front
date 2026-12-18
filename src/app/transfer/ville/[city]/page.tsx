@@ -1,0 +1,41 @@
+import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { CityPage } from '@/components/seo/city-page';
+import { TransferCard } from '@/components/transfer/transfer-card';
+import { cityFromSlug, cityIntro, cityStats } from '@/lib/seo/cities';
+import { cityMetadata } from '@/lib/seo/city-metadata';
+import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
+
+/** Navigation instantanée vérifiée par Next en développement. */
+export const instant = true;
+
+type Props = { params: Promise<{ city: string }> };
+
+export async function generateMetadata({ params }: Props) {
+  return cityMetadata('transfer', (await params).city);
+}
+
+export default function Page({ params }: Props) {
+  return (
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1100px] animate-pulse px-4 py-6" />}>
+      <Content params={params} />
+    </Suspense>
+  );
+}
+
+async function Content({ params }: Props) {
+  const { city: slug } = await params;
+  const stats = await cityStats();
+  const city = cityFromSlug(slug, stats);
+  if (!city) notFound();
+  const [result, meta, intro] = await Promise.all([searchTransfer({ city }), getTransferMeta(), cityIntro('transfer', slug)]);
+  return (
+    <CityPage rubric="transfer" city={city} slug={slug} total={result.total} intro={intro} stats={stats} items={result.items.map((l) => ({ name: l.title, path: `/transfer/annonce/${l.slug}` }))}>
+      {result.items.length > 0 && (
+        <section aria-label="Cabinets à céder" className="flex flex-col gap-3">
+          {result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} priority={i < 2} />)}
+        </section>
+      )}
+    </CityPage>
+  );
+}

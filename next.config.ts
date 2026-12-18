@@ -7,6 +7,13 @@ const nextConfig: NextConfig = {
   // Navigation instantanée vérifiée sur les pages publiques (export `instant = true`) ; l'espace connecté est rendu côté navigateur
   experimental: { instantInsights: { validationLevel: 'manual-warning' } },
   partialPrefetching: true,
+  /*
+   * Robots qui n'exécutent pas JavaScript (robots IA, aperçus de liens, Bing…) : métadonnées rendues dans le <head>
+   * avant tout envoi, au lieu d'être diffusées en fin de page. Sans cela, GPTBot, ClaudeBot ou PerplexityBot
+   * reçoivent un <head> sans titre ni description (constaté à l'audit SEO du 17/12).
+   */
+  htmlLimitedBots:
+    /Mediapartners-Google|AdsBot-Google|Slurp|DuckDuckBot|DuckAssistBot|baiduspider|yandex|sogou|bitlybot|tumblr|vkShare|quora link preview|redditbot|ia_archiver|bingbot|BingPreview|applebot|facebookexternalhit|facebookcatalog|Twitterbot|LinkedInBot|Slackbot|Discordbot|WhatsApp|TelegramBot|SkypeUriPreview|Yeti|GPTBot|OAI-SearchBot|ChatGPT-User|ClaudeBot|Claude-SearchBot|Claude-User|anthropic-ai|PerplexityBot|Perplexity-User|Google-Extended|GoogleOther|CCBot|cohere-ai|Amazonbot|Meta-ExternalAgent|MistralAI-User|Bytespider/i,
   // Image Docker légère (serveur Node autonome)
   output: 'standalone',
   poweredByHeader: false,
