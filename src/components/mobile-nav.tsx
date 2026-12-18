@@ -2,12 +2,15 @@
 
 import { List, X } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { RUBRICS } from '@/lib/rubrics';
+import { loginHrefFrom } from '@/lib/session';
 
 /** Menu mobile : panneau plein écran, fermé dès qu'on choisit un lien. */
 export function MobileNav() {
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => {
@@ -34,7 +37,7 @@ export function MobileNav() {
           <div className="mt-6 grid gap-2">
             <Link href="/immo/publier" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">Publier une annonce</Link>
             <Link href="/candidats" className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-brand-ink">Emploi &amp; stages</Link>
-            <Link href="/connexion" className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink">Se connecter</Link>
+            <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); router.push(loginHrefFrom(location.pathname + location.search)); }} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink">Se connecter</Link>
           </div>
         </nav>
       )}

@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Checkbox, Description, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import { Button, Checkbox, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -9,7 +9,9 @@ import { clientFetch } from '@/lib/api';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
+import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
+import { PasswordField } from './password-field';
 
 /** Type de compte : liste déroulante (avec une courte explication sous chaque choix). */
 export function AccountTypePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -38,9 +40,9 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
   );
 }
 
-export function TermsCheckbox() {
+export function TermsCheckbox({ defaultSelected }: { defaultSelected?: boolean }) {
   return (
-    <Checkbox name="acceptTerms" isRequired>
+    <Checkbox name="acceptTerms" isRequired defaultSelected={defaultSelected}>
       <Checkbox.Content className="items-start text-sm text-subtle">
         <Checkbox.Control className="mt-0.5">
           <Checkbox.Indicator />
@@ -70,6 +72,9 @@ export function RegisterFlow() {
   const [info, setInfo] = useState<string | null>(null);
   const [code, setCode] = useState('');
   const [pending, setPending] = useState(false);
+  // Saisie conservée : « Modifier l’adresse » depuis l’écran du code ramène au formulaire déjà rempli
+  const [values, setValues] = useState<Record<string, string>>({});
+  const [email, setEmail] = useState('');
   const orgLabel = ACCOUNT_TYPES.find((t) => t.value === type)?.org;
 
   const done = async () => {
@@ -100,7 +105,12 @@ export function RegisterFlow() {
     });
     return (
       <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
-        <p className="text-sm text-subtle">Dernière étape : saisissez le code envoyé à <strong className="text-ink">{step.email}</strong>. Pensez à regarder dans les courriers indésirables.</p>
+        <p className="text-sm text-subtle">
+          Dernière étape : saisissez le code envoyé à <strong className="text-ink">{step.email}</strong>. Pensez à regarder dans les courriers indésirables.{' '}
+          <button type="button" className="font-semibold text-brand-ink underline" onClick={() => { setError(null); setInfo(null); setStep({ kind: 'form' }); }}>
+            Modifier l’adresse
+          </button>
+        </p>
         {info && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{info}</p>}
         <OtpField value={code} onChange={setCode} onComplete={(v) => void verify(v)} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
@@ -130,6 +140,7 @@ export function RegisterFlow() {
         onSubmit={(e) => {
           e.preventDefault();
           const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+          setValues(f);
           void run(async () => {
             await clientFetch('/api/auth/register', {
               body: {
@@ -152,41 +163,32 @@ export function RegisterFlow() {
       >
         <AccountTypePicker value={type} onChange={setType} />
         <div className="grid gap-4 sm:grid-cols-2">
-          <TextField name="firstName" isRequired autoComplete="given-name">
+          <TextField name="firstName" isRequired autoComplete="given-name" defaultValue={values.firstName}>
             <Label>Prénom</Label>
             <Input />
             <FieldError />
           </TextField>
-          <TextField name="lastName" isRequired autoComplete="family-name">
+          <TextField name="lastName" isRequired autoComplete="family-name" defaultValue={values.lastName}>
             <Label>Nom</Label>
             <Input />
             <FieldError />
           </TextField>
         </div>
         {orgLabel && (
-          <TextField name="organizationName" isRequired>
+          <TextField name="organizationName" isRequired defaultValue={values.organizationName}>
             <Label>{orgLabel}</Label>
             <Input />
             <FieldError />
           </TextField>
         )}
-        <TextField name="email" type="email" isRequired autoComplete="email">
-          <Label>Email</Label>
-          <Input placeholder="vous@exemple.ma" />
-          <FieldError />
-        </TextField>
-        <TextField name="phone" type="tel" isRequired autoComplete="tel">
+        <EmailField value={email} onChange={setEmail} />
+        <TextField name="phone" type="tel" isRequired autoComplete="tel" defaultValue={values.phone}>
           <Label>Téléphone</Label>
-          <Input placeholder="06 12 34 56 78" />
+          <Input inputMode="tel" placeholder="Ex. : 06 12 34 56 78" />
           <FieldError />
         </TextField>
-        <TextField name="password" type="password" isRequired minLength={10} autoComplete="new-password">
-          <Label>Mot de passe</Label>
-          <Input />
-          <Description>10 caractères minimum, avec au moins une lettre et un chiffre.</Description>
-          <FieldError />
-        </TextField>
-        <TermsCheckbox />
+        <PasswordField autoComplete="new-password" minLength={10} defaultValue={values.password} description="10 caractères minimum, avec au moins une lettre et un chiffre." />
+        <TermsCheckbox defaultSelected={values.acceptTerms === 'on'} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
       </Form>

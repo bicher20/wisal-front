@@ -1,0 +1,63 @@
+'use client';
+
+import { Description, FieldError, Input, Label, TextField } from '@heroui/react';
+import { Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
+import { useState, type ReactNode } from 'react';
+
+/**
+ * Mot de passe avec bouton « Afficher / Masquer » (Baymard, NN/g : moins d'erreurs de saisie sur mobile,
+ * comme Google, Airbnb et Stripe). Le champ reste de type password par défaut.
+ */
+export function PasswordField({
+  name = 'password',
+  label = 'Mot de passe',
+  autoComplete,
+  minLength,
+  description,
+  value,
+  onChange,
+  labelExtra,
+  className,
+  defaultValue,
+}: {
+  name?: string;
+  label?: string;
+  autoComplete: 'new-password' | 'current-password';
+  minLength?: number;
+  description?: ReactNode;
+  value?: string;
+  onChange?: (v: string) => void;
+  labelExtra?: ReactNode;
+  className?: string;
+  defaultValue?: string;
+}) {
+  const [shown, setShown] = useState(false);
+  const controlled = onChange ? { value, onChange } : { defaultValue };
+  return (
+    <TextField name={name} type={shown ? 'text' : 'password'} isRequired minLength={minLength} autoComplete={autoComplete} className={className} {...controlled}>
+      {labelExtra ? (
+        <div className="flex items-center justify-between">
+          <Label>{label}</Label>
+          {labelExtra}
+        </div>
+      ) : (
+        <Label>{label}</Label>
+      )}
+      <div className="relative">
+        <Input className="w-full pr-24" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+        <button
+          type="button"
+          onClick={() => setShown((s) => !s)}
+          aria-pressed={shown}
+          aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          className="absolute inset-y-0 right-0 flex min-w-11 items-center gap-1.5 rounded-r-xl px-3 text-sm font-semibold text-brand-ink hover:bg-page focus-visible:outline-2 focus-visible:outline-brand"
+        >
+          {shown ? <EyeSlash size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
+          <span>{shown ? 'Masquer' : 'Afficher'}</span>
+        </button>
+      </div>
+      {description && <Description>{description}</Description>}
+      <FieldError />
+    </TextField>
+  );
+}

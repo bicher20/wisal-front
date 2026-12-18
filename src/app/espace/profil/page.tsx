@@ -8,6 +8,7 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/session';
+import { PasswordField } from '@/components/auth/password-field';
 
 type Session = { id: string; userAgent: string | null; ip: string | null; createdAt: string; lastUsedAt: string; current: boolean };
 
@@ -119,17 +120,8 @@ export default function Profile() {
               changePw.mutate(Object.fromEntries(new FormData(form)) as Record<string, string>, { onSuccess: () => form.reset() });
             }}
           >
-            <TextField name="currentPassword" type="password" isRequired autoComplete="current-password">
-              <Label>Mot de passe actuel</Label>
-              <Input />
-              <FieldError />
-            </TextField>
-            <TextField name="newPassword" type="password" isRequired minLength={10} autoComplete="new-password">
-              <Label>Nouveau mot de passe</Label>
-              <Input />
-              <Description>10 caractères minimum, avec une lettre et un chiffre.</Description>
-              <FieldError />
-            </TextField>
+            <PasswordField name="currentPassword" label="Mot de passe actuel" autoComplete="current-password" />
+            <PasswordField name="newPassword" label="Nouveau mot de passe" autoComplete="new-password" minLength={10} description="10 caractères minimum, avec une lettre et un chiffre." />
             <div className="sm:col-span-2">
               <Button type="submit" isPending={changePw.isPending} variant="outline">Changer le mot de passe</Button>
             </div>

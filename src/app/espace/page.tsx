@@ -1,11 +1,12 @@
 'use client';
 
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, CaretRight } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { PageTitle } from '@/components/account/account-shell';
 import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
+import { quickActionsFor } from '@/lib/account-actions';
 import { clientFetch } from '@/lib/api';
 import { useMe } from '@/lib/session';
 
@@ -19,12 +20,33 @@ export default function Overview() {
     { label: 'Demandes en cours', value: open, href: '/espace/demandes' },
     { label: 'Messages non lus', value: unread.data?.unread, href: '/espace/messages' },
     { label: 'Annonces sauvegardées', value: favs.data?.items.length, href: '/espace/favoris' },
-    { label: 'Crédits CV', value: me?.credits, href: '/espace/credits' },
+    ...(me?.accountType === 'practitioner' ? [{ label: 'Crédits CV', value: me.credits, href: '/espace/credits' }] : []),
   ];
   return (
     <>
       <PageTitle title={`Bonjour ${me?.firstName ?? ''}`} subtitle="Retrouvez ici vos demandes, vos échanges avec l’équipe Wisal et vos annonces sauvegardées." />
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {me && (
+        <section className="mb-8" aria-labelledby="actions-rapides">
+          <h2 id="actions-rapides" className="mb-3 text-lg font-bold text-ink">Que voulez-vous faire ?</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {quickActionsFor(me.accountType).map((a, i) => (
+              <li key={a.href}>
+                <Link
+                  href={a.href}
+                  className={`flex min-h-16 items-center justify-between gap-3 rounded-[var(--radius)] border p-4 transition-colors ${i === 0 ? 'border-brand bg-brand-soft hover:bg-card' : 'border-line bg-card hover:border-line-strong'}`}
+                >
+                  <span className="flex flex-col">
+                    <span className="font-semibold text-ink">{a.label}</span>
+                    <span className="text-sm text-subtle">{a.hint}</span>
+                  </span>
+                  <CaretRight size={18} className="shrink-0 text-brand-ink" aria-hidden />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <div className={`grid grid-cols-2 gap-3 ${stats.length === 4 ? 'lg:grid-cols-4' : 'lg:grid-cols-3'}`}>
         {stats.map((s) => (
           <Link key={s.label} href={s.href} className="rounded-[var(--radius)] border border-line bg-card p-4 transition-colors hover:border-line-strong">
             <p className="font-display text-3xl font-bold text-ink">{s.value ?? <span className="inline-block h-8 w-8 animate-pulse rounded bg-page" />}</p>
@@ -49,7 +71,7 @@ export default function Overview() {
           </ul>
         ) : (
           <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">
-            Aucune demande pour l’instant. <Link href="/immo" className="font-semibold text-brand-ink hover:underline">Parcourir les annonces Immo</Link>
+            Aucune demande pour l’instant. Vos contacts d’annonces, demandes de financement et de devis apparaîtront ici, avec la réponse de l’équipe Wisal.
           </p>
         )}
       </section>

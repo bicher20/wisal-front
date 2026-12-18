@@ -11,31 +11,31 @@ export function SiteFooter() {
           <p className="max-w-sm text-sm text-subtle">L’écosystème dentaire au Maroc. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.</p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
-          <div>
+          <div className="col-span-2 sm:col-span-1">
             <h2 className="mb-3 text-sm font-semibold text-ink">Rubriques</h2>
-            <ul className="grid gap-2 text-sm text-subtle">
-              {RUBRICS.slice(0, 6).map((r) => (
-                <li key={r.key}><Link href={r.href} className="hover:text-ink">{r.label}</Link></li>
+            <ul className="grid grid-cols-3 text-sm text-subtle sm:grid-cols-1 sm:gap-2">
+              {RUBRICS.map((r) => (
+                <li key={r.key}><Link href={r.href} className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">{r.label}</Link></li>
               ))}
             </ul>
           </div>
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Ressources</h2>
-            <ul className="grid gap-2 text-sm text-subtle">
-              <li><Link href="/media/guides" className="hover:text-ink">Guides</Link></li>
-              <li><Link href="/media" className="hover:text-ink">Wisal Media</Link></li>
-              <li><Link href="/villes" className="hover:text-ink">Annonces par ville</Link></li>
-              <li><Link href="/candidats" className="hover:text-ink">Emploi et stages</Link></li>
+            <ul className="grid text-sm text-subtle sm:gap-2">
+              <li><Link href="/media/guides" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Guides</Link></li>
+              <li><Link href="/media" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Wisal Media</Link></li>
+              <li><Link href="/villes" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Annonces par ville</Link></li>
+              <li><Link href="/candidats" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Emploi et stages</Link></li>
             </ul>
           </div>
           <div>
             <h2 className="mb-3 text-sm font-semibold text-ink">Wisal</h2>
-            <ul className="grid gap-2 text-sm text-subtle">
-              <li><Link href="/mentions-legales" className="hover:text-ink">Mentions légales</Link></li>
-              <li><Link href="/confidentialite" className="hover:text-ink">Confidentialité</Link></li>
-              <li><Link href="/conditions" className="hover:text-ink">Conditions d’utilisation</Link></li>
-              <li><Link href="/cookies" className="hover:text-ink">Cookies</Link></li>
-              <li><Link href="/cgv" className="hover:text-ink">Conditions de vente</Link></li>
+            <ul className="grid text-sm text-subtle sm:gap-2">
+              <li><Link href="/mentions-legales" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Mentions légales</Link></li>
+              <li><Link href="/confidentialite" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Confidentialité</Link></li>
+              <li><Link href="/conditions" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Conditions d’utilisation</Link></li>
+              <li><Link href="/cookies" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Cookies</Link></li>
+              <li><Link href="/cgv" className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">Conditions de vente</Link></li>
             </ul>
           </div>
         </div>

@@ -125,17 +125,17 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
         </div>
         <TextField name="surfaceM2" type="number" isRequired>
           <Label>Surface (m²)</Label>
-          <Input min={10} max={5000} inputMode="numeric" placeholder="120" />
+          <Input min={10} max={5000} inputMode="numeric" placeholder="Ex. : 120" />
           <FieldError />
         </TextField>
         <TextField name="chairs" type="number" isRequired={rubric === 'design'}>
           <Label>Nombre de fauteuils{rubric === 'build' ? ' (facultatif)' : ''}</Label>
-          <Input min={1} max={50} inputMode="numeric" placeholder="2" />
+          <Input min={1} max={50} inputMode="numeric" placeholder="Ex. : 2" />
           <FieldError />
         </TextField>
         <TextField name="budgetMad" type="number">
           <Label>Budget indicatif en MAD (facultatif)</Label>
-          <Input min={0} inputMode="numeric" placeholder="400000" />
+          <Input min={0} inputMode="numeric" placeholder="Ex. : 400 000" />
           <FieldError />
         </TextField>
         <div>
@@ -190,7 +190,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
           </TextField>
           <TextField name="phone" type="tel" isRequired autoComplete="tel">
             <Label>Téléphone</Label>
-            <Input placeholder="06 12 34 56 78" />
+            <Input placeholder="Ex. : 06 12 34 56 78" />
             <FieldError />
           </TextField>
           <TextField name="email" type="email" isRequired autoComplete="email">

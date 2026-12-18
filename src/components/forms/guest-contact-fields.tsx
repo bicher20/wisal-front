@@ -16,7 +16,7 @@ export function GuestContactFields({ className = '' }: { className?: string }) {
       </TextField>
       <TextField name="phone" type="tel" isRequired autoComplete="tel" className={className}>
         <Label>Téléphone</Label>
-        <Input placeholder="06 12 34 56 78" />
+        <Input placeholder="Ex. : 06 12 34 56 78" />
         <FieldError />
       </TextField>
       <TextField name="email" type="email" isRequired autoComplete="email" className={className}>
