@@ -65,6 +65,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const [loaded, setLoaded] = useState(false);
   const [cityOther, setCityOther] = useState(false);
   const [pickerKey, setPickerKey] = useState(0);
+  const [pinPending, setPinPending] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const lastSaved = useRef<string>('');
 
@@ -192,6 +193,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   async function next() {
     const e = validateStep(key, draft, listing?.photos.length ?? 0);
+    // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
+    if (key === 'localisation' && pinPending) e.lat = 'Confirmez la position sur la carte, ou retirez le repère.';
     if (Object.keys(e).length) {
       flagErrors(e);
       return;
@@ -404,8 +407,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-sm font-medium text-ink">Position sur la carte (facultatif)</p>
-                {draft.lat !== null && (
-                  <button type="button" onClick={() => { setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false })); setCoordsDirty(false); setPickerKey((k) => k + 1); }} className="text-sm font-semibold text-brand-ink hover:underline">
+                {(draft.lat !== null || pinPending) && (
+                  <button type="button" onClick={() => { setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false })); setCoordsDirty(false); setPinPending(false); setPickerKey((k) => k + 1); }} className="text-sm font-semibold text-brand-ink hover:underline">
                     Retirer le repère
                   </button>
                 )}
@@ -420,6 +423,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                   setCoordsDirty(true);
                 }}
                 onUnconfirm={() => setDraft((d) => ({ ...d, locationConfirmed: false }))}
+                onPendingChange={setPinPending}
               />
               {errors.lat && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">

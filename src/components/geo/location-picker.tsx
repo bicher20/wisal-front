@@ -8,6 +8,7 @@ import { cityCenter, GEO_CITIES } from '@/lib/geo/cities';
 import { newSessionToken, placeDetails, reverseGeocode, searchAddresses } from '@/lib/geo/client';
 import { initialLocation, locationReducer } from '@/lib/geo/location-state';
 import { createAddressSearch, MIN_QUERY_LENGTH, type SearchUpdate } from '@/lib/geo/search-controller';
+import { useProviderConfig } from '@/lib/maps/provider';
 import type { AddressSuggestion, ConfirmedLocation, GeoLang, LatLng } from '@/lib/geo/types';
 import { PinMap } from './pin-map';
 
@@ -20,6 +21,8 @@ export type LocationPickerProps = {
   onConfirm: (location: ConfirmedLocation) => void;
   /** Appelé quand une position confirmée est remise en cause (le formulaire doit la considérer comme absente). */
   onUnconfirm?: () => void;
+  /** Repère placé mais pas encore confirmé (le formulaire doit bloquer l'étape). */
+  onPendingChange?: (pending: boolean) => void;
   defaultCity?: string | null;
   /**
    * Ville et quartier gérés par le formulaire parent (formulaire de dépôt) : le composant n'affiche alors
@@ -43,7 +46,7 @@ const MOROCCO_CENTER: LatLng = { lat: 31.8, lng: -7.1 };
  * reste toujours possible, même quand la recherche d'adresse ne trouve rien ou est indisponible.
  * Une adresse Google ne fournit qu'une position PROPOSÉE : c'est l'épingle confirmée qui est enregistrée.
  */
-export function LocationPicker({ value, onConfirm, onUnconfirm, defaultCity, controlled, neighborhoodsEndpoint, lang = 'fr' }: LocationPickerProps) {
+export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange, defaultCity, controlled, neighborhoodsEndpoint, lang = 'fr' }: LocationPickerProps) {
   const [s, dispatch] = useReducer(locationReducer, initialLocation(value, controlled?.city ?? defaultCity));
   const [search, setSearch] = useState<SearchUpdate>({ state: 'idle' });
   const [suggestion, setSuggestion] = useState<string | null>(null);
@@ -51,6 +54,7 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, defaultCity, con
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const wasConfirmed = useRef(Boolean(value));
+  const geocoder = useProviderConfig().data?.geocoder;
   const center = cityCenter(s.city) ?? MOROCCO_CENTER;
   const zoom = cityCenter(s.city) ? 13 : 5;
 
@@ -76,6 +80,12 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, defaultCity, con
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [s.confirmed]);
+
+  const pending = !!s.pin && !s.confirmed;
+  useEffect(() => {
+    onPendingChange?.(pending);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending]);
 
   // Autocomplétion d'adresse (session Google : frappes + choix final facturés ensemble)
   const ctx = useRef({ city: s.city, pin: s.pin, session: '' });
@@ -146,13 +156,14 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, defaultCity, con
       const ctrl = new AbortController();
       reverseCtrl.current = ctrl;
       setSuggestion(null);
+      if (geocoder === 'none') return;
       reverseGeocode(p, { lang, signal: ctrl.signal })
         .then((r) => {
           if (!ctrl.signal.aborted && r.status === 'ok' && r.items[0]) setSuggestion(r.items[0].label);
         })
         .catch(() => undefined);
     },
-    [lang],
+    [lang, geocoder],
   );
 
   const nudge = (dLat: number, dLng: number) => {
@@ -244,13 +255,14 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, defaultCity, con
           const r = results.find((x) => x.id === key);
           if (r) void choose(r);
         }}
-        className="w-full"
+        className="relative w-full"
       >
         <Label>Rechercher l’adresse du bien</Label>
         <ComboBox.InputGroup>
           <Input placeholder={s.city ? `Rue, numéro, immeuble… à ${s.city}` : 'Choisissez d’abord la ville'} className="h-11" />
-          {(search.state === 'loading' || detailsLoading) && <Spinner size="sm" aria-label="Recherche en cours" />}
+          <ComboBox.Trigger aria-label="Afficher les adresses trouvées" />
         </ComboBox.InputGroup>
+        {(search.state === 'loading' || detailsLoading) && <Spinner size="sm" aria-label="Recherche en cours" className="absolute end-11 top-9" />}
         <ComboBox.Popover>
           <ListBox renderEmptyState={() => <EmptyState>{search.state === 'loading' ? 'Recherche…' : 'Aucune adresse trouvée : placez le repère sur la carte.'}</EmptyState>}>
             <Collection items={results}>
