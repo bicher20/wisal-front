@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { priceRange } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, ProCard as Card, Rubric } from '@/lib/designbuild/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'un professionnel : photo de réalisation, badge vérifié, villes, prestations et fourchette indicative. */
 export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; rubric: Rubric; meta: DesignBuildMeta; priority?: boolean }) {
@@ -21,6 +22,7 @@ export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; ru
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
+          <ExampleBadge show={pro.isExample} className="self-start" />
           <h3 className="text-base font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
             <Link href={`/${rubric}/pro/${pro.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
               {pro.name}

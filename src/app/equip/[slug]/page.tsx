@@ -13,6 +13,7 @@ import { env } from '@/lib/env';
 import { getEquipProduct } from '@/lib/equip/data';
 import { CONDITION_LABEL, equipPrice, SERVICE_LABEL } from '@/lib/equip/labels';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -91,6 +92,7 @@ async function ProductView({ params }: Props) {
           </div>
           <div>
             {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}{p.model ? ` · ${p.model}` : ''}</p>}
+            <ExampleBadge show={p.isExample} className="self-start" />
             <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-3xl">{p.name}</h1>
           </div>
           <PriceTag priceMode={p.priceMode} price={p.price} size="lg" />

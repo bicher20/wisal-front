@@ -1,6 +1,7 @@
 import { CalendarBlank, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { CampusEvent } from '@/lib/career/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 const day = new Intl.DateTimeFormat('fr-MA', { day: 'numeric', month: 'short', timeZone: 'Africa/Casablanca' });
 const full = new Intl.DateTimeFormat('fr-MA', { dateStyle: 'full', timeStyle: 'short', timeZone: 'Africa/Casablanca' });
@@ -19,6 +20,7 @@ export function EventCard({ event, kinds }: { event: CampusEvent; kinds: Record<
       </div>
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{kinds[event.kind] ?? event.kind}</p>
+        <ExampleBadge show={event.isExample} className="self-start" />
         <h3 className="font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/campus/evenements/${event.slug}`} className="after:absolute after:inset-0 after:content-['']">{event.title}</Link>
         </h3>

@@ -2,6 +2,7 @@ import { CheckCircle, Clock, Cube, MapPin } from '@phosphor-icons/react/dist/ssr
 import Image from 'next/image';
 import Link from 'next/link';
 import type { LabCard as Card, LabMeta } from '@/lib/lab/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'un laboratoire dans l'annuaire. */
 export function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
@@ -28,6 +29,7 @@ export function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
           )}
           {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Empreintes numériques</span>}
         </div>
+        <ExampleBadge show={lab.isExample} className="self-start" />
         <h2 className="text-lg font-semibold leading-snug text-ink">
           <Link href={`/lab/${lab.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {lab.name}

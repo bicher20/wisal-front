@@ -5,6 +5,7 @@ import { CONDITION_LABEL } from '@/lib/equip/labels';
 import type { ProductCard as Card } from '@/lib/equip/types';
 import { CompareButton } from './compare-button';
 import { PriceTag } from './price-tag';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte produit en grille (catalogue, occasion, produits similaires). */
 export function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
@@ -28,6 +29,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {p.brand && <p className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
+        <ExampleBadge show={product.isExample} className="self-start" />
         <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/equip/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {p.name}

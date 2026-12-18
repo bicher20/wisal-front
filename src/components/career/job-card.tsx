@@ -4,6 +4,7 @@ import { TagChips } from '@/components/tags/tag-chips';
 import { formatDate } from '@/lib/format';
 import { formatSalary, label } from '@/lib/career/format';
 import type { CareerMeta, JobCard as Card } from '@/lib/career/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'offre : métier, contrat, ville, salaire si affiché, structure (vérifiée ou non). Lien sur toute la carte. */
 export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
@@ -15,6 +16,7 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
         {job.job?.schedule && <span className="rounded-full bg-page px-2.5 py-0.5 text-xs font-medium text-subtle">{label(meta.schedules, job.job.schedule)}</span>}
         {job.featured && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">À la une</span>}
       </div>
+      <ExampleBadge show={job.isExample} className="self-start" />
       <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
         <Link href={`/career/${job.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
           {job.title}

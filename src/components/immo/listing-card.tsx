@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import type { ListingCard as Card } from '@/lib/immo/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 const TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 
@@ -30,6 +31,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3 }: { l
             </span>
           )}
         </div>
+        <ExampleBadge show={listing.isExample} className="self-start" />
         <Heading className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/immo/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}

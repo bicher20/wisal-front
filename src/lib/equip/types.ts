@@ -2,6 +2,8 @@ export type Condition = 'new' | 'demo' | 'refurbished' | 'used';
 export type PriceMode = 'shown' | 'from' | 'quote';
 
 export type ProductCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   name: string;

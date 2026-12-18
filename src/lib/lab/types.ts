@@ -14,6 +14,8 @@ export type LabMeta = {
 };
 
 export type LabCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   name: string;

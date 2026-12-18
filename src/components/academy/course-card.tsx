@@ -2,6 +2,7 @@ import { CalendarBlank, Clock, MapPin, SealCheck, Video } from '@phosphor-icons/
 import Link from 'next/link';
 import { FORMAT_SHORT, formatDay, formatPriceMad } from '@/lib/academy/format';
 import type { CourseCard as Card } from '@/lib/academy/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte formation : thème, format, prochaine session, prix « à partir de ». */
 export function CourseCard({ course, themes }: { course: Card; themes: Record<string, string> }) {
@@ -13,6 +14,7 @@ export function CourseCard({ course, themes }: { course: Card; themes: Record<st
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{themes[c.theme] ?? c.theme}</span>
         <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{FORMAT_SHORT[c.format]}</span>
       </div>
+      <ExampleBadge show={course.isExample} className="self-start" />
       <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
         <Link href={`/academy/${c.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
           {c.title}

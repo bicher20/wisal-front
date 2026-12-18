@@ -12,6 +12,8 @@ export type SupplyMeta = {
 };
 
 export type SupplyCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   name: string;

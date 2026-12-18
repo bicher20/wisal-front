@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { getDesignBuildMeta, getPro } from '@/lib/designbuild/data';
 import { priceRange, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Fiche publique d'un professionnel : réalisations, prestations, villes, fourchette indicative, demande via Wisal. */
 export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: string }) {
@@ -23,6 +24,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
+              <ExampleBadge show={pro.isExample} className="self-start" />
               <h1 className="text-3xl font-bold text-ink">{pro.name}</h1>
               {pro.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">

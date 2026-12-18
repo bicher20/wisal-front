@@ -11,6 +11,8 @@ export type DesignBuildMeta = {
 export type ProPhoto = { id: string; caption: string | null; large: string; small: string; width: number; height: number };
 
 export type ProCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   name: string;
@@ -33,6 +35,8 @@ export type ProDetail = ProCard & { description: string; website: string | null;
 export type ProSearch = { items: ProCard[]; total: number; page: number; perPage: number; pages: number };
 
 export type Inspiration = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   rubric: Rubric;
