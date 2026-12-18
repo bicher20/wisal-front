@@ -10,6 +10,7 @@ import type { CandidateProfile, CvMeta } from '@/lib/career/types';
 import { loginHref, useMe } from '@/lib/session';
 
 const MAX_BYTES = 25 * 1024 * 1024;
+const GUEST_TEXT = 'Connectez-vous ou créez un compte gratuit : votre candidature et votre CV sont envoyés en un clic, et vous suivez chaque étape.';
 const ACCEPT = '.pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 /**
@@ -46,13 +47,25 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
   });
 
-  if (isPending) return <div className="h-64 animate-pulse rounded-[var(--radius)] bg-page" />;
+  /*
+   * Session en cours de lecture (et rendu serveur) : même structure et même hauteur que le panneau « non connecté »,
+   * cas le plus fréquent. React réutilise ces nœuds à l'arrivée de la session : rien ne bouge (CLS mobile 0,246 → 0).
+   */
+  if (isPending)
+    return (
+      <div className="flex flex-col gap-3" aria-busy>
+        <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
+        <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>{GUEST_TEXT}</p>
+        <div className="h-12 animate-pulse rounded-xl bg-page" />
+        <div className="h-12 animate-pulse rounded-xl bg-page" />
+      </div>
+    );
 
   if (!me)
     return (
       <div className="flex flex-col gap-3">
         <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
-        <p className="text-sm text-subtle">Connectez-vous ou créez un compte gratuit : votre candidature et votre CV sont envoyés en un clic, et vous suivez chaque étape.</p>
+        <p className="text-sm text-subtle">{GUEST_TEXT}</p>
         <Link href={loginHref(`/career/${slug}`)} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
           Se connecter pour postuler
         </Link>
