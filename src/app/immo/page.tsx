@@ -9,6 +9,8 @@ import { SyncedCard } from '@/components/immo/synced-card';
 import { MapSyncProvider } from '@/components/maps/map-sync';
 import { formatNumber } from '@/lib/format';
 import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
+import { rubricMetadata } from '@/lib/seo/rubric';
+import { citySearchMetadata } from '@/lib/seo/search-metadata';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -26,19 +28,19 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
   return out;
 }
 
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
+  title: 'Locaux pour cabinet dentaire à louer ou à vendre',
+  description: 'Plateaux médicaux, locaux nus et cabinets équipés pour dentistes partout au Maroc. Annonces vérifiées et contact accompagné par l’équipe Wisal.',
+  alternates: { canonical: '/immo' },
+};
+
 /**
- * Titre et URL canonique par ville (« Locaux pour cabinet dentaire à Casablanca ») : une page indexable par ville,
- * les autres filtres (budget, tri, page…) pointent vers la page de la ville pour éviter le contenu dupliqué.
+ * SEO de rubrique (admin) pour la page de base ; ville seule → canonical vers /immo/ville/<ville> ;
+ * autres filtres → page ville ou page de base ; tri, recherche libre et pages filtrées ≥ 2 en noindex (src/lib/seo/search-metadata.ts).
  */
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const sp = await searchParams;
-  const city = typeof sp.city === 'string' && /^[\p{L} '-]{2,60}$/u.test(sp.city) ? sp.city : null;
-  const where = city ? `à ${city}` : 'au Maroc';
-  return {
-    title: city ? `Locaux pour cabinet dentaire à ${city}` : 'Locaux pour cabinet dentaire à louer ou à vendre',
-    description: `Plateaux médicaux, locaux nus et cabinets équipés pour dentistes ${city ? where : 'partout au Maroc'}. Annonces vérifiées, position approximative, contact accompagné par l’équipe Wisal.`,
-    alternates: { canonical: city ? `/immo?city=${encodeURIComponent(city)}` : '/immo' },
-  };
+  return citySearchMetadata('immo', await searchParams, KEYS, await rubricMetadata('immo', BASE_METADATA));
 }
 
 export default function ImmoPage({ searchParams }: Props) {

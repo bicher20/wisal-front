@@ -11,7 +11,7 @@ export const instant = true;
 
 export const metadata = pageMetadata({
   title: 'Annonces dentaires par ville au Maroc',
-  description: 'Locaux pour cabinet dentaire, cabinets à reprendre et emplois dentaires ville par ville : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir et toutes les villes du Maroc.',
+  description: 'Locaux pour cabinet dentaire, cabinets à reprendre et emplois dentaires ville par ville : Casablanca, Rabat, Marrakech, Tanger, Fès, Agadir et tout le Maroc.',
   path: '/villes',
 });
 

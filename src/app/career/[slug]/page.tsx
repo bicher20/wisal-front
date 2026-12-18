@@ -84,7 +84,7 @@ async function Job({ params }: Props) {
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
         <Link href="/career" className="hover:text-ink">Career</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/career?city=${encodeURIComponent(j.city)}`} className="hover:text-ink">{j.city}</Link>
+        <Link href={`/career/ville/${citySlug(j.city)}`} className="hover:text-ink">{j.city}</Link>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <article className="min-w-0">

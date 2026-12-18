@@ -8,7 +8,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Wisal Design — architectes et designers de cabinets dentaires au Maroc',
-  description: 'Trouvez un architecte ou un designer vérifié pour concevoir votre cabinet dentaire : annuaire par ville et prestation, brief gratuit, propositions transmises par l’équipe Wisal.',
+  description: 'Architectes et designers vérifiés pour concevoir votre cabinet dentaire : annuaire par ville et prestation, brief gratuit, propositions relayées par Wisal.',
   alternates: { canonical: '/design' },
 };
 

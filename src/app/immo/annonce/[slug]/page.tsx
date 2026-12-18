@@ -77,7 +77,7 @@ async function Listing({ params }: Props) {
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
         <Link href="/immo" className="hover:text-ink">Immo</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/immo?city=${encodeURIComponent(l.city)}`} className="hover:text-ink">{l.city}</Link>
+        <Link href={`/immo/ville/${citySlug(l.city)}`} className="hover:text-ink">{l.city}</Link>
       </nav>
 
       <Gallery photos={l.photos} title={l.title} />

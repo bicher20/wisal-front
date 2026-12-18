@@ -8,6 +8,7 @@ const BASE = process.env.BASE ?? 'http://localhost:3000';
 const MAX = Number(process.env.MAX ?? 150);
 const UA = 'Mozilla/5.0 (compatible; GPTBot/1.1; +https://openai.com/gptbot)';
 const PRIVATE = /^\/(espace|connexion|inscription|mot-de-passe|api|paiement|_next|admin)|\/publier$|^\/supply\/(panier|commande|suivi)|\.(png|jpe?g|svg|ico|webp|xml|txt)$/;
+const decode = (t) => t.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 const get = (h, re) => (h.match(re) ?? [])[1] ?? null;
 const fetchText = async (p) => {
   const r = await fetch(BASE + p, { headers: { 'user-agent': UA }, redirect: 'manual', signal: AbortSignal.timeout(120000) });
@@ -64,12 +65,43 @@ while (queue.length && seen.size < MAX) {
     if (!desc) bad(`${path} : indexable sans meta description`);
     if (!canonical) bad(`${path} : indexable sans canonical`);
     if (h1 !== 1) console.log(`  ⚠ ${path} : ${h1} balise(s) h1`);
-    if (desc && (desc.length < 50 || desc.length > 170)) console.log(`  ⚠ ${path} : description de ${desc.length} caractères`);
+    // Longueur affichée par Google : 70 à 160 caractères (au-delà, coupée dans les résultats)
+    const dlen = desc ? [...decode(desc)].length : 0;
+    if (desc && dlen > 160) bad(`${path} : description de ${dlen} caractères (> 160)`);
+    if (desc && dlen < 70) console.log(`  ⚠ ${path} : description de ${dlen} caractères (< 70)`);
   }
   if (sitemapPaths.includes(path) && !indexable) bad(`${path} est dans le plan du site mais n'est pas indexable (${r.status} ${robotsMeta})`);
   rows.push(`${r.status} ${indexable ? 'index  ' : 'noindex'} ${path}`);
   for (const m of r.text.matchAll(/href="(\/[^"#?]*)(\?[^"#]*)?"/g)) if (!seen.has(m[1]) && !queue.includes(m[1]) && !PRIVATE.test(m[1])) queue.push(m[1]);
 }
+// 3. Règle canonical / noindex des listes filtrables (docs/decisions-front.md) : VILLE = ville avec une page ville indexable
+const VILLE = process.env.VILLE ?? 'Casablanca';
+const vslug = VILLE.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const RULES = [
+  [`/immo?city=${encodeURIComponent(VILLE)}`, `/immo/ville/${vslug}`],
+  [`/immo?city=${encodeURIComponent(VILLE)}&category=office`, `/immo/ville/${vslug}`],
+  ['/immo?maxPrice=20000', '/immo'],
+  ['/immo?page=2', '/immo?page=2'],
+  ['/immo?sort=price_desc', 'noindex'],
+  ['/immo?q=plateau', 'noindex'],
+  [`/immo?city=${encodeURIComponent(VILLE)}&page=2`, 'noindex'],
+  ['/transfer?transaction=full_sale', '/transfer'],
+  ['/transfer?sort=recent', 'noindex'],
+  ['/career?category=dentist', '/career'],
+  ['/career?sort=recent', 'noindex'],
+  ['/supply?marque=x', '/supply'],
+  ['/supply?tri=prix_asc', 'noindex'],
+];
+for (const [url, want] of RULES) {
+  const r = await fetchText(url);
+  const head = r.text.slice(0, Math.max(r.text.indexOf('</head>'), 0) || 30000);
+  const canonical = get(head, /<link rel="canonical" href="([^"]*)"/);
+  const noindex = /noindex/.test(get(head, /<meta name="robots" content="([^"]*)"/) ?? '');
+  const got = noindex ? (canonical ? `noindex + canonical ${canonical}` : 'noindex') : canonical ? decode(new URL(canonical).pathname + new URL(canonical).search) : 'aucun canonical';
+  if (got !== want) bad(`${url} : attendu ${want}, obtenu ${got}`);
+  else rows.push(`règle ${url} → ${got}`);
+}
+
 console.log(rows.join('\n'));
 console.log(`\n${seen.size} pages explorées, ${sitemapPaths.length} URL dans les plans du site. ${fail ? `${fail} erreur(s).` : 'Aucune erreur.'}`);
 process.exit(fail ? 1 : 0);

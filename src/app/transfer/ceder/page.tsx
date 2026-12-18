@@ -7,7 +7,7 @@ import { getTransferMeta } from '@/lib/transfer/data';
 
 export const metadata: Metadata = {
   title: 'Céder son cabinet dentaire en toute confidentialité',
-  description: 'Vendez ou transmettez votre cabinet dentaire au Maroc avec Wisal : annonce anonyme, repreneurs vérifiés, engagement de confidentialité et accompagnement jusqu’à la signature.',
+  description: 'Cédez votre cabinet dentaire au Maroc en toute confidentialité : annonce anonyme, repreneurs vérifiés et accompagnement Wisal jusqu’à la signature.',
   alternates: { canonical: '/transfer/ceder' },
 };
 

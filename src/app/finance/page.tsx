@@ -16,7 +16,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Financement pour dentistes : crédit et leasing',
-  description: 'Simulez votre crédit ou votre leasing pour un local, la reprise d’un cabinet ou de l’équipement dentaire, calculez votre capacité d’emprunt et faites étudier votre dossier gratuitement par Wisal.',
+  description: 'Simulez un crédit ou un leasing (local, reprise de cabinet, équipement dentaire), calculez votre capacité d’emprunt et faites étudier votre dossier sans frais.',
   alternates: { canonical: '/finance' },
 };
 

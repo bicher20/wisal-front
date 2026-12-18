@@ -7,7 +7,7 @@ export const instant = true;
 
 export const metadata: Metadata = {
   title: 'Décrire mon projet de cabinet dentaire',
-  description: 'Trouvez un architecte ou un designer vérifié pour concevoir votre cabinet dentaire : annuaire par ville et prestation, brief gratuit, propositions transmises par l’équipe Wisal.',
+  description: 'Décrivez votre projet de cabinet dentaire (surface, ville, budget, délai) : l’équipe Wisal le transmet aux architectes et designers vérifiés. Brief gratuit.',
   alternates: { canonical: '/design/projet' },
 };
 
