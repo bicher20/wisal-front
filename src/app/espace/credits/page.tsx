@@ -7,10 +7,11 @@ import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
+import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 
 type Pack = { key: string; label: string; credits: number; priceMad: number };
 type Tx = { id: string; amount: number; reason: string; note: string | null; channel: string | null; createdAt: string };
-type Credits = { balance: number; history: Tx[]; packs: Pack[]; costs: { cvUnlock: number } };
+type Credits = { balance: number; history: Tx[]; packs: Pack[]; costs: { cvUnlock: number }; cardPayment?: boolean };
 
 const REASON: Record<string, string> = {
   welcome: 'Crédits de bienvenue',
@@ -26,6 +27,12 @@ export default function CreditsPage() {
   const [pack, setPack] = useState<string | null>(null);
   const [message, setMessage] = useState('');
   const q = useQuery({ queryKey: ['credits'], queryFn: () => clientFetch<Credits>('/api/credits') });
+  // Achat par carte : formulaire signé par l'API (prix du pack fixé côté serveur), crédits ajoutés au rappel de la banque
+  const buy = useMutation({
+    mutationFn: (packKey: string) => clientFetch<PaymentStart>('/api/payments/credit-packs', { body: { packKey } }),
+    onSuccess: (r) => submitPaymentForm(r.form),
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
   const request = useMutation({
     mutationFn: () => clientFetch<{ reference: string }>('/api/credits/request', { body: { packKey: pack ?? undefined, message: message || undefined } }),
     onSuccess: (r) => {
@@ -38,13 +45,21 @@ export default function CreditsPage() {
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (q.isError) return <p role="alert" className="text-sm text-danger">Impossible de charger vos crédits.</p>;
   const d = q.data;
+  const selected = d.packs.find((p) => p.key === pack);
+  const canBuy = !!d.cardPayment && !!selected && selected.priceMad > 0;
+  const anyForSale = !!d.cardPayment && d.packs.some((p) => p.priceMad > 0);
+  const mad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;
   return (
     <>
       <PageTitle title="Crédits" subtitle={`Les crédits servent à consulter les CV de Wisal Career (${d.costs.cvUnlock} crédit par CV).`} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">Demander des crédits</h2>
-          <p className="mt-1 text-sm text-subtle">Choisissez un pack : un conseiller vous contacte pour le règlement et crédite votre compte.</p>
+          <h2 className="text-lg font-bold text-ink">{anyForSale ? 'Acheter des crédits' : 'Demander des crédits'}</h2>
+          <p className="mt-1 text-sm text-subtle">
+            {anyForSale
+              ? 'Choisissez un pack et payez par carte bancaire sur la page sécurisée du CMI : les crédits sont ajoutés dès l’accord de la banque. Vous préférez le virement ? Envoyez une demande à l’équipe.'
+              : 'Choisissez un pack : un conseiller vous contacte pour le règlement et crédite votre compte.'}
+          </p>
           <div role="radiogroup" aria-label="Pack de crédits" className="mt-4 grid gap-2 sm:grid-cols-3">
             {d.packs.map((p) => {
               const on = pack === p.key;
@@ -52,16 +67,26 @@ export default function CreditsPage() {
                 <button key={p.key} type="button" role="radio" aria-checked={on} onClick={() => setPack(on ? null : p.key)} className={`rounded-xl border p-4 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line hover:border-line-strong'}`}>
                   <span className="block font-semibold text-ink">{p.label}</span>
                   <span className="block font-display text-2xl font-bold text-ink">{p.credits}</span>
-                  <span className="text-xs text-subtle">crédits{p.priceMad ? ` · ${new Intl.NumberFormat('fr-MA').format(p.priceMad)} MAD` : ''}</span>
+                  <span className="text-xs text-subtle">crédits{p.priceMad ? ` · ${mad(p.priceMad)}` : ''}</span>
                 </button>
               );
             })}
           </div>
+          {anyForSale && (
+            <div className="mt-4 flex flex-col gap-2 rounded-xl border border-line bg-page p-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-sm text-ink">{canBuy ? `Pack ${selected!.label} : ${selected!.credits} crédits pour ${mad(selected!.priceMad)} TTC.` : selected ? 'Ce pack n’est pas vendu en ligne : envoyez une demande ci-dessous.' : 'Sélectionnez un pack pour le payer par carte.'}</p>
+              <Button isDisabled={!canBuy} isPending={buy.isPending} onPress={() => selected && buy.mutate(selected.key)} className="bg-brand font-semibold text-white">
+                {canBuy ? `Payer ${mad(selected!.priceMad)} par carte` : 'Payer par carte'}
+              </Button>
+            </div>
+          )}
           <TextField value={message} onChange={setMessage} maxLength={1000} className="mt-4">
             <Label>Message (facultatif)</Label>
             <TextArea rows={3} placeholder="Besoin particulier, facture au nom du cabinet…" />
           </TextField>
-          <Button isPending={request.isPending} onPress={() => request.mutate()} className="mt-4 bg-brand font-semibold text-white">Envoyer la demande</Button>
+          <Button isPending={request.isPending} onPress={() => request.mutate()} variant={anyForSale ? 'outline' : 'primary'} className={`mt-4 font-semibold ${anyForSale ? '' : 'bg-brand text-white'}`}>
+            {anyForSale ? 'Demander à l’équipe (virement)' : 'Envoyer la demande'}
+          </Button>
         </section>
         <aside className="rounded-[var(--radius)] border border-line bg-card p-5 lg:self-start">
           <p className="text-sm text-subtle">Solde actuel</p>

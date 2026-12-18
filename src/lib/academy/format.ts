@@ -31,6 +31,7 @@ export const REG_STATUS: Record<string, { label: string; tone: string }> = {
   cancelled: { label: 'Annulée', tone: 'bg-page text-subtle-2' },
   attended: { label: 'Présent(e)', tone: 'bg-ok-soft text-ok' },
   no_show: { label: 'Absent(e)', tone: 'bg-page text-subtle' },
+  pending_payment: { label: 'En attente de paiement', tone: 'bg-brand-soft text-brand-ink' },
 };
 
 export const COURSE_STATUS: Record<string, { label: string; tone: string }> = {

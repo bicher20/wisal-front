@@ -75,7 +75,9 @@ export type Cart = {
   cartToken?: string;
 };
 
-export type CheckoutTotals = { subtotalCents: number; discountCents: number; shippingCents: number; totalCents: number; promoCode: string | null; blockingItems: string[] };
+/** Ventilation HT / TVA par taux (prix TTC), calculée par l'API. */
+export type VatBreakdown = { rates: { rateBp: number; htCents: number; vatCents: number; ttcCents: number }[]; totalHtCents: number; totalVatCents: number; totalTtcCents: number };
+export type CheckoutTotals = { subtotalCents: number; discountCents: number; shippingCents: number; totalCents: number; vat?: VatBreakdown; promoCode: string | null; blockingItems: string[] };
 
 export type PaymentForm = { action: string; method: 'POST'; fields: Record<string, string> };
 
@@ -94,6 +96,7 @@ export type SupplyOrder = {
   subtotalCents: number;
   discountCents: number;
   shippingCents: number;
+  vat?: VatBreakdown;
   totalCents: number;
   promoCode: string | null;
   seller: string;
@@ -115,4 +118,7 @@ export type PaymentStatus = {
   paidAt: string | null;
   failureReason: string | null;
   order?: { code: string; status: OrderStatus; paymentState: PaymentState; totalCents: number };
+  registration?: { status: string; courseTitle: string; courseSlug: string };
+  promotion?: { label: string; days: number; status: string; listingTitle: string };
+  creditPack?: { label: string; credits: number; status: string };
 };

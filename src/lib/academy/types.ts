@@ -27,7 +27,7 @@ export type CourseCard = {
 export type CourseSearch = { items: CourseCard[]; total: number; page: number; perPage: number; pages: number };
 
 export type MyRegistrationRef = { id: string; status: RegistrationStatus } | null;
-export type RegistrationStatus = 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show';
+export type RegistrationStatus = 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show' | 'pending_payment';
 
 export type PublicSession = {
   id: string;
@@ -69,6 +69,8 @@ export type CourseDetail = {
   updatedAt: string;
   organization: { id: string | null; name: string | null; city: string | null; verified: boolean };
   canManage: boolean;
+  /** Formations payantes réglées par carte sur Wisal (sinon auprès de l'organisateur). */
+  cardPayment?: boolean;
   myRegistration: MyRegistrationRef;
   sessions: PublicSession[];
 };
@@ -116,12 +118,16 @@ export type ManagedCourse = {
 export type MyCourse = ManagedCourse & { organizationName: string; upcomingSessions: number; registrations: number; waitlisted: number };
 export type CourseWithSessions = ManagedCourse & { sessions: ManagedSession[]; elearningEnrolled: number };
 
-export type Registrant = { id: string; status: RegistrationStatus; message: string | null; createdAt: string; promotedAt: string | null; firstName: string; lastName: string; email: string; phone: string | null };
+export type Registrant = { id: string; status: RegistrationStatus; message: string | null; createdAt: string; promotedAt: string | null; paidOnline?: boolean; paymentDueAt?: string | null; firstName: string; lastName: string; email: string; phone: string | null };
 
 export type MyRegistration = {
   id: string;
   status: RegistrationStatus;
   createdAt: string;
+  paidOnline: boolean;
+  paymentDueAt: string | null;
+  canPay: boolean;
+  priceMad: number;
   course: { id: string; slug: string; title: string; format: CourseCard['format']; organizationName: string };
   session: { id: string; startsAt: string; endsAt: string; city: string | null; venue: string | null; price: number; status: string; onlineUrl: string | null } | null;
   elearningUrl: string | null;

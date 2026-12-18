@@ -265,6 +265,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
           {totals && totals.discountCents > 0 && <Row label={`Remise ${totals.promoCode ?? ''}`} value={`− ${formatMad(totals.discountCents)}`} />}
           <Row label="Livraison" value={totals ? (totals.shippingCents ? formatMad(totals.shippingCents) : 'Offerte') : 'Selon la ville'} />
           <Row label="Total TTC" value={formatMad(totals?.totalCents ?? cart.subtotalCents)} strong />
+          {totals?.vat && totals.vat.totalVatCents > 0 && <Row label={`dont TVA (${totals.vat.rates.map((r) => `${r.rateBp / 100} %`).join(', ')})`} value={formatMad(totals.vat.totalVatCents)} />}
         </div>
         <Checkbox isSelected={terms} onChange={setTerms} isRequired>
           <Checkbox.Content className="items-start text-sm text-subtle">

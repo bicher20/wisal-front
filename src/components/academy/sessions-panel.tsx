@@ -7,9 +7,11 @@ import Link from 'next/link';
 import { formatPriceMad, formatSessionDates, REG_STATUS } from '@/lib/academy/format';
 import type { CourseDetail, PublicSession } from '@/lib/academy/types';
 import { ApiError, clientFetch } from '@/lib/api';
+import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 import { useMe } from '@/lib/session';
 
 const PAYMENT_NOTE = 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.';
+const CARD_NOTE = 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.';
 
 function utm() {
   const p = new URLSearchParams(window.location.search);
@@ -30,13 +32,24 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
 
   const register = useMutation({
     mutationFn: (sessionId: string | null) =>
-      clientFetch<{ id: string; status: string }>(sessionId ? `/api/academy/sessions/${sessionId}/register` : `/api/academy/courses/${course.id}/enroll`, { body: { partnerConsent: false, source: utm() } }),
+      clientFetch<{ id: string; status: string; payment: PaymentStart | null }>(sessionId ? `/api/academy/sessions/${sessionId}/register` : `/api/academy/courses/${course.id}/enroll`, { body: { partnerConsent: false, source: utm() } }),
     onSuccess: (r) => {
+      if (r.payment) {
+        // Place réservée : direction la page de paiement de la banque
+        toast('Place réservée : redirection vers le paiement sécurisé…');
+        submitPaymentForm(r.payment.form);
+        return;
+      }
       toast.success(r.status === 'waitlisted' ? 'Vous êtes sur la liste d’attente : nous vous prévenons si une place se libère.' : 'Inscription confirmée. L’organisateur vous contacte.');
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: ['academy-my-registrations'] });
     },
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Inscription impossible. Réessayez.'),
+  });
+  const pay = useMutation({
+    mutationFn: (registrationId: string) => clientFetch<PaymentStart>(`/api/academy/registrations/${registrationId}/pay`, { method: 'POST' }),
+    onSuccess: (r) => submitPaymentForm(r.form),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Paiement impossible. Réessayez.'),
   });
   const cancel = useMutation({
     mutationFn: (registrationId: string) => clientFetch(`/api/academy/registrations/${registrationId}/cancel`, { method: 'POST' }),
@@ -58,6 +71,8 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     </div>
   );
 
+  const paidOnline = (price: number | null | undefined) => !!course.cardPayment && !!price && price > 0;
+  const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? CARD_NOTE : PAYMENT_NOTE);
   const action = (s: PublicSession | null) => {
     const reg = s ? s.myRegistration : course.myRegistration;
     if (course.canManage) return <p className="text-sm text-subtle">Vous gérez cette formation.</p>;
@@ -67,9 +82,14 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>
             {reg.status === 'waitlisted' ? <Hourglass size={14} aria-hidden /> : <CheckCircle size={14} weight="fill" aria-hidden />}
-            {reg.status === 'waitlisted' ? 'Vous êtes sur la liste d’attente' : `Inscription ${st.label.toLowerCase()}`}
+            {reg.status === 'waitlisted' ? 'Vous êtes sur la liste d’attente' : reg.status === 'pending_payment' ? 'Place réservée, en attente de paiement' : `Inscription ${st.label.toLowerCase()}`}
           </span>
-          {(reg.status === 'confirmed' || reg.status === 'waitlisted') && (
+          {reg.status === 'pending_payment' && (
+            <Button size="sm" className="bg-brand font-semibold text-white" isPending={pay.isPending && pay.variables === reg.id} onPress={() => pay.mutate(reg.id)}>
+              Payer par carte
+            </Button>
+          )}
+          {(reg.status === 'confirmed' || reg.status === 'waitlisted' || reg.status === 'pending_payment') && (
             <Button size="sm" variant="ghost" isPending={cancel.isPending && cancel.variables === reg.id} onPress={() => cancel.mutate(reg.id)}>
               Annuler mon inscription
             </Button>
@@ -82,7 +102,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     if (!me) return signupLink;
     return (
       <Button isPending={register.isPending && register.variables === (s?.id ?? null)} onPress={() => register.mutate(s?.id ?? null)} className={`h-11 font-semibold ${s?.full ? '' : 'bg-brand text-white'}`} variant={s?.full ? 'outline' : 'primary'}>
-        {s?.full ? 'Rejoindre la liste d’attente' : course.format === 'elearning' ? 'Accéder à la formation' : 'S’inscrire'}
+        {s?.full ? 'Rejoindre la liste d’attente' : paidOnline(s ? s.price : course.elearningPrice) ? 'S’inscrire et payer' : course.format === 'elearning' ? 'Accéder à la formation' : 'S’inscrire'}
       </Button>
     );
   };
@@ -98,7 +118,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
             <LinkSimple size={16} aria-hidden /> Ouvrir la formation
           </a>
         )}
-        <p className="text-xs text-subtle-2">{PAYMENT_NOTE}</p>
+        <p className="text-xs text-subtle-2">{note([course.elearningPrice])}</p>
       </div>
     );
   }
@@ -139,7 +159,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
           ))}
         </ul>
       )}
-      <p className="text-xs text-subtle-2">{PAYMENT_NOTE}</p>
+      <p className="text-xs text-subtle-2">{note(upcoming.map((s) => s.price))}</p>
     </div>
   );
 }

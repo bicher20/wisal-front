@@ -10,6 +10,7 @@ import type { MyRegistration } from '@/lib/academy/types';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { useNow } from '@/lib/academy/use-now';
+import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 
 export default function MyTrainings() {
   const qc = useQueryClient();
@@ -23,6 +24,11 @@ export default function MyTrainings() {
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
+  const pay = useMutation({
+    mutationFn: (id: string) => clientFetch<PaymentStart>(`/api/academy/registrations/${id}/pay`, { method: 'POST' }),
+    onSuccess: (r) => submitPaymentForm(r.form),
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
   const now = useNow();
   const items = q.data?.items ?? [];
   const upcoming = items.filter((r) => r.status !== 'cancelled' && (!r.session || new Date(r.session.endsAt).getTime() > now));
@@ -32,7 +38,7 @@ export default function MyTrainings() {
     <>
       <PageTitle
         title="Mes formations"
-        subtitle="Vos inscriptions Wisal Academy. Le règlement éventuel se fait directement auprès de l’organisateur."
+        subtitle="Vos inscriptions Wisal Academy. Formation payante : réglée par carte sur Wisal, ou directement auprès de l’organisateur selon la formation."
         action={
           (orgs.data?.items.length ?? 0) > 0 ? (
             <Link href="/espace/academy/organisateur" className="inline-flex h-11 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
@@ -49,7 +55,7 @@ export default function MyTrainings() {
         <EmptyState title="Aucune inscription" text="Parcourez le catalogue : implantologie, endodontie, hygiène, gestion du cabinet…" action={<Link href="/academy" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Voir les formations</Link>} />
       ) : (
         <div className="flex flex-col gap-8">
-          <Section title="À venir" items={upcoming} onCancel={(id) => cancel.mutate(id)} cancelling={cancel.isPending ? cancel.variables : undefined} />
+          <Section title="À venir" items={upcoming} onCancel={(id) => cancel.mutate(id)} cancelling={cancel.isPending ? cancel.variables : undefined} onPay={(id) => pay.mutate(id)} paying={pay.isPending ? pay.variables : undefined} />
           {past.length > 0 && <Section title="Passées et annulées" items={past} />}
         </div>
       )}
@@ -57,7 +63,7 @@ export default function MyTrainings() {
   );
 }
 
-function Section({ title, items, onCancel, cancelling }: { title: string; items: MyRegistration[]; onCancel?: (id: string) => void; cancelling?: string | undefined }) {
+function Section({ title, items, onCancel, cancelling, onPay, paying }: { title: string; items: MyRegistration[]; onCancel?: (id: string) => void; cancelling?: string | undefined; onPay?: (id: string) => void; paying?: string | undefined }) {
   const now = useNow();
   if (!items.length) return null;
   return (
@@ -66,7 +72,7 @@ function Section({ title, items, onCancel, cancelling }: { title: string; items:
       <ul className="flex flex-col gap-3">
         {items.map((r) => {
           const st = REG_STATUS[r.status]!;
-          const canCancel = onCancel && (r.status === 'confirmed' || r.status === 'waitlisted') && (!r.session || new Date(r.session.startsAt).getTime() > now);
+          const canCancel = onCancel && (r.status === 'confirmed' || r.status === 'waitlisted' || r.status === 'pending_payment') && (!r.session || new Date(r.session.startsAt).getTime() > now);
           return (
             <li key={r.id} className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="min-w-0">
@@ -82,6 +88,9 @@ function Section({ title, items, onCancel, cancelling }: { title: string; items:
                 ) : (
                   <p className="mt-1 text-sm text-subtle">E-learning, à votre rythme</p>
                 )}
+                {r.status === 'pending_payment' && r.paymentDueAt && (
+                  <p className="mt-1 text-sm font-medium text-brand-ink">Place réservée jusqu’au {new Date(r.paymentDueAt).toLocaleString('fr-MA', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Casablanca' })} : réglez pour confirmer.</p>
+                )}
                 {(r.session?.onlineUrl || r.elearningUrl) && (
                   <a href={(r.session?.onlineUrl ?? r.elearningUrl)!} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline">
                     <LinkSimple size={15} aria-hidden /> {r.elearningUrl ? 'Ouvrir la formation' : 'Lien de la classe virtuelle'}
@@ -90,6 +99,12 @@ function Section({ title, items, onCancel, cancelling }: { title: string; items:
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+                {r.paidOnline && r.status !== 'cancelled' && <span className="text-xs text-subtle">Payée par carte</span>}
+                {r.canPay && onPay && (
+                  <Button size="sm" className="bg-brand font-semibold text-white" isPending={paying === r.id} onPress={() => onPay(r.id)}>
+                    Payer {formatPriceMad(r.priceMad)}
+                  </Button>
+                )}
                 {canCancel && (
                   <Button size="sm" variant="ghost" isPending={cancelling === r.id} onPress={() => onCancel!(r.id)}>
                     Annuler
