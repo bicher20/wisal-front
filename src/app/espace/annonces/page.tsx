@@ -6,6 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
 import { ApiError, clientFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import type { MyListing } from '@/lib/publish/api';
@@ -15,6 +16,7 @@ export default function MyListings() {
   const qc = useQueryClient();
   const [confirmArchive, setConfirmArchive] = useState<string | null>(null);
   const q = useQuery({ queryKey: ['my-listings'], queryFn: () => clientFetch<{ items: MyListing[] }>('/api/immo/my-listings') });
+  const promo = usePromotionData();
   const act = useMutation({
     mutationFn: ({ id, action }: { id: string; action: 'renew' | 'archive' }) => clientFetch(`/api/immo/my-listings/${id}/${action}`, { method: 'POST' }),
     onSuccess: (_r, v) => {
@@ -105,6 +107,7 @@ export default function MyListings() {
                         ))}
                     </div>
                   </div>
+                  {l.status === 'published' && <FeatureListing listingId={l.id} offers={promo.offers} orders={promo.orders} />}
                 </div>
               </li>
             );
