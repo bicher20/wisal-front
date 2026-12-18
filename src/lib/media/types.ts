@@ -29,6 +29,9 @@ export type Block =
   | { type: string; [k: string]: unknown };
 
 export type Article = ArticleCard & {
+  /** Identifiant (suggestions croisées) et tags avec libellé. */
+  id?: string;
+  tagItems?: import('../tags/types').TagChip[];
   blocks: Block[];
   seo: { title?: string; description?: string; noindex?: boolean; canonical?: string };
   sources: { label: string; url: string }[];

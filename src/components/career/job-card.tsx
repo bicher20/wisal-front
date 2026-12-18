@@ -1,5 +1,6 @@
 import { Briefcase, CheckCircle, Clock, MapPin, Lightning } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
+import { TagChips } from '@/components/tags/tag-chips';
 import { formatDate } from '@/lib/format';
 import { formatSalary, label } from '@/lib/career/format';
 import type { CareerMeta, JobCard as Card } from '@/lib/career/types';
@@ -33,6 +34,11 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
           </span>
         )}
       </p>
+      {job.tags?.length ? (
+        <div className="relative z-10">
+          <TagChips tags={job.tags} hrefFor={(t) => `/career?tag=${t}`} max={3} label="Spécialités et compétences" />
+        </div>
+      ) : null}
       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
         <p className="font-semibold text-ink">{salary ?? <span className="font-normal text-subtle">Salaire selon profil</span>}</p>
         <p className="flex items-center gap-2 text-xs text-subtle-2">

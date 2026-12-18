@@ -36,6 +36,7 @@ export async function getLab(slug: string): Promise<LabDetail | null> {
 
 export async function getLabMeta(): Promise<LabMeta | null> {
   'use cache';
+  cacheTag('taxonomy');
   try {
     const r = await serverGet<LabMeta>('/api/lab/meta');
     cacheLife('hours');

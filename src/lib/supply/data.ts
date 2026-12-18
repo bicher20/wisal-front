@@ -2,9 +2,9 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, serverGet } from '../api';
 import type { SupplyCatalog, SupplyMeta, SupplyProduct } from './types';
 
-export type SupplyFilters = { q?: string; categorie?: string; marque?: string; prixMax?: string; enStock?: string; promo?: string; tri?: string; page?: string };
+export type SupplyFilters = { q?: string; categorie?: string; marque?: string; prixMax?: string; enStock?: string; promo?: string; tag?: string; tri?: string; page?: string };
 
-export const FILTER_KEYS = ['q', 'categorie', 'marque', 'prixMax', 'enStock', 'promo', 'tri', 'page'] as const;
+export const FILTER_KEYS = ['q', 'categorie', 'marque', 'prixMax', 'enStock', 'promo', 'tag', 'tri', 'page'] as const;
 
 const EMPTY: SupplyCatalog = { items: [], total: 0, page: 1, pages: 0 };
 const EMPTY_META: SupplyMeta = {

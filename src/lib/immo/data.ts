@@ -53,6 +53,7 @@ export async function getImmoListing(slug: string): Promise<ListingDetail | null
 
 export async function getImmoMeta(): Promise<ImmoMeta> {
   'use cache';
+  cacheTag('taxonomy');
   try {
     const r = await serverGet<ImmoMeta>('/api/immo/meta');
     cacheLife('hours');

@@ -6,6 +6,8 @@ import { Suspense } from 'react';
 import { APPLY_ANCHOR_SCRIPT } from '@/lib/career/apply-anchor';
 import type { JobPosting, WithContext } from 'schema-dts';
 import { ApplyPanel } from '@/components/career/apply-panel';
+import { RelatedBlock } from '@/components/tags/related-block';
+import { TagChips } from '@/components/tags/tag-chips';
 import { MobileApplyBar } from '@/components/career/mobile-apply-bar';
 import { SessionHintScript } from '@/components/career/session-hint-script';
 import { env } from '@/lib/env';
@@ -132,9 +134,16 @@ async function Job({ params }: Props) {
             <h2 id="poste" className="text-xl font-bold text-ink">Le poste</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{j.description}</p>
           </section>
-          {(d.specialties?.length ?? 0) + (d.benefits?.length ?? 0) > 0 && (
+          {(d.specialties?.length ?? 0) + (j.tags?.length ?? 0) + (d.benefits?.length ?? 0) > 0 && (
             <section className="mt-8 grid gap-6 sm:grid-cols-2">
-              {d.specialties?.length ? (
+              {j.tags?.length ? (
+                <div>
+                  <h2 className="text-lg font-bold text-ink">Spécialités et compétences</h2>
+                  <div className="mt-2">
+                    <TagChips tags={j.tags} hrefFor={(t) => `/career?tag=${t}`} label="Spécialités et compétences" />
+                  </div>
+                </div>
+              ) : d.specialties?.length ? (
                 <div>
                   <h2 className="text-lg font-bold text-ink">Activités du cabinet</h2>
                   <ul className="mt-2 flex flex-wrap gap-2">
@@ -159,6 +168,13 @@ async function Job({ params }: Props) {
             </section>
           )}
           {j.publishedAt && <p className="mt-8 text-sm text-subtle-2">Publiée le {formatDate(j.publishedAt)}</p>}
+          {j.tags?.length ? (
+            <div className="mt-10 border-t border-line pt-8">
+              <Suspense fallback={null}>
+                <RelatedBlock target="listing" id={j.id} want={['course', 'page']} />
+              </Suspense>
+            </div>
+          ) : null}
         </article>
         <aside id="postuler" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
           <SessionHintScript />

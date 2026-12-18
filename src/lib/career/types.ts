@@ -17,7 +17,11 @@ export type CareerMeta = {
 
 export type JobInfo = { experienceLevel: string | null; schedule: string | null; salaryMax: number | null; salaryPeriod: string | null; startDate: string | null };
 
+import type { TagChip } from '../tags/types';
+
 export type JobCard = {
+  /** Tags communs (spécialités, compétences). */
+  tags?: TagChip[];
   id: string;
   slug: string;
   transaction: string;

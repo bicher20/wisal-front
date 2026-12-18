@@ -5,6 +5,8 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';
+import { TagPicker } from '@/components/tags/tag-picker';
+import type { TagChip } from '@/lib/tags/types';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { CITIES } from '@/lib/career/format';
 import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
@@ -63,6 +65,8 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
   const [d, setD] = useState<Draft>(() => fromJob(job));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  // Compétences demandées : vocabulaire commun (rapprochement avec les profils candidats)
+  const [skills, setSkills] = useState<TagChip[]>(() => (job?.tags ?? []).filter((t) => t.facet === 'skill'));
   const setDet = <K extends keyof Draft['details']>(k: K, v: Draft['details'][K]) => setD((x) => ({ ...x, details: { ...x.details, [k]: v } }));
   const dentistJob = ['dentist', 'orthodontist', 'oral_surgeon', 'pediatric_dentist'].includes(d.category);
   const datesUseful = ['replacement', 'cdd', 'internship'].includes(d.transaction);
@@ -75,6 +79,7 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
     ...(d.district.trim() ? { district: d.district.trim() } : {}),
     description: d.description.trim(),
     ...(num(d.price) !== undefined ? { price: num(d.price) } : {}),
+    tags: skills.map((t) => t.slug),
     details: {
       experienceLevel: d.details.experienceLevel,
       schedule: d.details.schedule,
@@ -185,6 +190,7 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
         <h2 className="mb-4 text-lg font-bold text-ink">Précisions</h2>
         <div className="grid gap-5">
           {dentistJob && <ChipChoice label="Activités du cabinet" options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
+          <TagPicker label="Compétences recherchées" description="Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont." facets={['skill']} value={skills} onChange={setSkills} />
           <ChipChoice label="Langues utiles" options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
           <ChipChoice label="Avantages" options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
           <div className="grid gap-4 sm:grid-cols-3">
