@@ -13,8 +13,9 @@ const KIND_LABEL: Record<FeaturedCard['featuredKind'], { label: string; hint: st
  * Encart « À la une » au-dessus des résultats : séparé du tri, clairement étiqueté
  * (Sponsorisé / Sélection Wisal), mêmes cartes que les résultats.
  * Affichages et clics mesurés de façon agrégée, sans cookie ni donnée personnelle.
+ * `priorityFirst` : la photo de la première carte est l'élément LCP sur mobile (encart en haut de la liste) → préchargée.
  */
-export function FeaturedBlock({ items }: { items: FeaturedCard[] }) {
+export function FeaturedBlock({ items, priorityFirst = false }: { items: FeaturedCard[]; priorityFirst?: boolean }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="a-la-une" className="rounded-[var(--radius)] border border-line bg-brand-soft/40 p-3 sm:p-4">
@@ -23,14 +24,14 @@ export function FeaturedBlock({ items }: { items: FeaturedCard[] }) {
         <p className="text-xs text-subtle">Mises en avant, hors classement des résultats</p>
       </div>
       <ul className="flex flex-col gap-3" data-featured-list>
-        {items.map((l) => (
+        {items.map((l, i) => (
           <li key={l.promotionId} data-promotion-id={l.promotionId}>
             <p className="mb-1.5 flex items-center gap-2 px-1 text-xs">
               <span className={`rounded-full px-2 py-0.5 font-semibold ${l.featuredKind === 'sponsored' ? 'bg-card text-subtle ring-1 ring-line' : 'bg-ok-soft text-ok'}`}>{KIND_LABEL[l.featuredKind].label}</span>
               <span className="text-subtle-2">{KIND_LABEL[l.featuredKind].hint}</span>
             </p>
             {/* Le badge générique « À la une » de la carte est remplacé par l'étiquette ci-dessus */}
-            <ListingCard listing={{ ...l, featured: false }} />
+            <ListingCard listing={{ ...l, featured: false }} priority={priorityFirst && i === 0} />
           </li>
         ))}
       </ul>
