@@ -9,7 +9,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-8 px-4 sm:px-6 lg:px-8">
         <Logo />
-        <nav aria-label="Rubriques principales" className="hidden items-center gap-6 lg:flex">
+        <nav aria-label="Rubriques principales" className="hidden items-center gap-4 lg:flex xl:gap-6">
           {PRIMARY_NAV.map((r) => (
             <Link key={r.key} href={r.href} title={r.short ? r.label : undefined} className="whitespace-nowrap py-2 text-sm font-medium text-subtle transition-colors hover:text-ink">
               {r.short ?? r.label}
@@ -30,7 +30,7 @@ export function SiteHeader() {
           </details>
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <Link href="/candidats" className="rounded-xl px-3 py-2 text-sm font-semibold text-brand-ink hover:bg-page">
+          <Link href="/candidats" className="hidden rounded-xl px-3 py-2 text-sm font-semibold text-brand-ink hover:bg-page xl:inline-flex">
             Espace candidats
           </Link>
           <AccountButton />
