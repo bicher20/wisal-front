@@ -16,7 +16,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Formations continues pour dentistes et assistant(e)s au Maroc',
-  description: 'Wisal Academy : formations en implantologie, endodontie, orthodontie, prothèse, hygiène et gestion du cabinet. Présentiel à Casablanca, Rabat, Marrakech… en ligne et e-learning.',
+  description: 'Wisal Academy : formations dentaires en implantologie, endodontie, orthodontie, prothèse et gestion du cabinet, en présentiel au Maroc ou en ligne.',
   alternates: { canonical: '/academy' },
 };
 

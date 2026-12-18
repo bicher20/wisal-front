@@ -13,7 +13,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Wisal Campus : stages et premiers emplois dentaires',
-  description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides pour s’installer et événements (salons, journées portes ouvertes) au Maroc.',
+  description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides d’installation et événements au Maroc.',
   alternates: { canonical: '/campus' },
 };
 

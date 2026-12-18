@@ -11,6 +11,8 @@ import type { BreadcrumbList, WithContext } from 'schema-dts';
 import { env } from '@/lib/env';
 import { getNda, getTransferListing, getTransferMeta } from '@/lib/transfer/data';
 import { PATIENTS, PREMISES, REASON, TIMELINE } from '@/lib/transfer/labels';
+import { clip } from '@/lib/seo/metadata';
+import { citySlug } from '@/lib/seo/site';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -21,7 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const l = await getTransferListing(slug);
   if (!l) return { title: 'Annonce introuvable', robots: { index: false } };
-  const description = `${l.title} — ${l.city}. Annonce confidentielle Wisal Transfer : dossier complet après engagement de confidentialité.`;
+  // 70 à 160 caractères : la phrase fixe est gardée entière, le titre de l'annonce est raccourci si besoin
+  const tail = ` — ${l.city}. Annonce anonyme Wisal : dossier complet sur engagement de confidentialité.`;
+  const description = `${clip(l.title, Math.max(40, 160 - tail.length))}${tail}`;
   return {
     title: `${l.title} — ${l.city}`,
     description,
@@ -78,7 +82,7 @@ async function Teaser({ params }: Props) {
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
         <Link href="/transfer" className="hover:text-ink">Transfer</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/transfer?city=${encodeURIComponent(l.city)}`} className="hover:text-ink">{l.city}</Link>
+        <Link href={`/transfer/ville/${citySlug(l.city)}`} className="hover:text-ink">{l.city}</Link>
       </nav>
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <article className="min-w-0">

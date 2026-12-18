@@ -14,7 +14,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Laboratoires de prothèse dentaire au Maroc',
-  description: 'Annuaire Wisal Lab : laboratoires de prothèse vérifiés (fixe, amovible, orthodontie, CFAO). Envoyez vos bons de travail et empreintes numériques, suivez chaque étape.',
+  description: 'Wisal Lab : laboratoires de prothèse dentaire vérifiés (fixe, amovible, orthodontie, CFAO). Envoyez vos bons de travail et suivez chaque étape en ligne.',
   alternates: { canonical: '/lab' },
 };
 
