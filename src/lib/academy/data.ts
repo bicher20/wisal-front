@@ -8,6 +8,8 @@ export { FALLBACK_META };
 export type AcademyFilters = {
   q?: string;
   theme?: string;
+  /** Tag commun (slug). */
+  tag?: string;
   format?: string;
   audience?: string;
   city?: string;
@@ -52,6 +54,7 @@ export async function getCourse(slug: string): Promise<CourseDetail | null> {
 
 export async function getAcademyMeta(): Promise<AcademyMeta> {
   'use cache';
+  cacheTag('taxonomy');
   try {
     const r = await serverGet<AcademyMeta>('/api/academy/meta');
     cacheLife('minutes');

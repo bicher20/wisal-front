@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, serverGet } from '../api';
 import type { CampusEvent, CareerMeta, CmsCard, JobDetail, JobSearch } from './types';
 
-export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; sort?: string; page?: string };
+export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
 
 /*
  * Même stratégie que les autres rubriques : si l'API est injoignable (build en CI), résultat vide
@@ -51,6 +51,8 @@ export async function getJob(slug: string): Promise<JobDetail | null> {
 
 export async function getCareerMeta(): Promise<CareerMeta> {
   'use cache';
+  // Listes gérées dans l'admin (Contenus > Catégories) : revalidées par l'API (étiquette `taxonomy`)
+  cacheTag('taxonomy');
   try {
     const r = await serverGet<CareerMeta>('/api/career/meta');
     cacheLife('hours');

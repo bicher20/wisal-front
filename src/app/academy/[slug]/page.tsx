@@ -5,6 +5,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Course, CourseInstance, EducationEvent, WithContext } from 'schema-dts';
 import { SessionsPanel } from '@/components/academy/sessions-panel';
+import { RelatedBlock } from '@/components/tags/related-block';
+import { TagChips } from '@/components/tags/tag-chips';
 import { getAcademyMeta, getCourse } from '@/lib/academy/data';
 import { FORMAT_SHORT, formatPriceMad } from '@/lib/academy/format';
 import type { CourseDetail } from '@/lib/academy/types';
@@ -153,6 +155,22 @@ async function CourseView({ params }: Props) {
               <p className="mt-2 text-ink">{c.trainers}</p>
             </section>
           )}
+
+          {c.tags?.length ? (
+            <section className="mt-8" aria-labelledby="sujets">
+              <h2 id="sujets" className="text-xl font-bold text-ink">Sujets</h2>
+              <div className="mt-3">
+                <TagChips tags={c.tags} hrefFor={(t) => `/academy?tag=${t}`} label="Sujets de la formation" />
+              </div>
+            </section>
+          ) : null}
+          {c.tags?.length ? (
+            <div className="mt-10 border-t border-line pt-8">
+              <Suspense fallback={null}>
+                <RelatedBlock target="course" id={c.id} want={['page', 'listing', 'product']} />
+              </Suspense>
+            </div>
+          ) : null}
         </article>
 
         <aside id="sessions" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">

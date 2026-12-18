@@ -29,7 +29,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? 
 /** Paramètres d'URL lisibles (mois, prix) → filtres de l'API. */
 function toFilters(sp: Record<string, string | string[] | undefined>): Filters {
   const f: Filters = {};
-  for (const k of ['q', 'theme', 'format', 'audience', 'city', 'sort', 'page'] as const) {
+  for (const k of ['q', 'theme', 'tag', 'format', 'audience', 'city', 'sort', 'page'] as const) {
     const v = one(sp[k]);
     if (v) f[k] = v;
   }

@@ -36,6 +36,7 @@ export async function getTransferListing(slug: string): Promise<TransferDetail |
 
 export async function getTransferMeta(): Promise<TransferMeta> {
   'use cache';
+  cacheTag('taxonomy');
   try {
     const r = await serverGet<TransferMeta>('/api/transfer/meta');
     cacheLife('hours');

@@ -2,6 +2,9 @@ import { Clock } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import { Suspense } from 'react';
+import { RelatedBlock } from '@/components/tags/related-block';
+import { TagChips } from '@/components/tags/tag-chips';
 import { notFound } from 'next/navigation';
 import type { Article as SchemaArticle, BreadcrumbList, FAQPage, NewsArticle, WithContext } from 'schema-dts';
 import { env } from '@/lib/env';
@@ -146,7 +149,11 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
               </section>
             )}
 
-            {a.tags.length > 0 && (
+            {a.tagItems?.length ? (
+              <div className="mt-8 max-w-[68ch]">
+                <TagChips tags={a.tagItems} hrefFor={(t) => `/tags/${t}`} label="Sujets" />
+              </div>
+            ) : a.tags.length > 0 ? (
               <ul aria-label="Mots-clés" className="mt-8 flex max-w-[68ch] flex-wrap gap-2">
                 {a.tags.map((t) => (
                   <li key={t}>
@@ -154,7 +161,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
                   </li>
                 ))}
               </ul>
-            )}
+            ) : null}
 
             <div className="mt-8 max-w-[68ch] border-t border-line pt-6">
               <ShareButtons url={url} title={a.title} />
@@ -172,6 +179,11 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
                 </div>
               </section>
             )}
+            {a.id && a.tagItems?.length ? (
+              <Suspense fallback={null}>
+                <RelatedBlock target="page" id={a.id} want={['product', 'course', 'listing']} />
+              </Suspense>
+            ) : null}
             <NewsletterBox source={`media:${a.slug}`.slice(0, 100)} />
           </aside>
         </div>

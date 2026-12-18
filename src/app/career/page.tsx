@@ -16,7 +16,7 @@ import { citySearchMetadata } from '@/lib/seo/search-metadata';
 export const instant = true;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const KEYS = ['city', 'transaction', 'category', 'experienceLevel', 'schedule', 'q', 'sort', 'page'] as const;
+const KEYS = ['city', 'transaction', 'category', 'experienceLevel', 'schedule', 'q', 'tag', 'sort', 'page'] as const;
 
 function pick(sp: Record<string, string | string[] | undefined>): Filters {
   const out: Filters = {};
@@ -56,7 +56,8 @@ async function Results({ searchParams }: Props) {
   const filters = pick(await searchParams);
   const [meta, result] = await Promise.all([getCareerMeta(), searchJobs(filters)]);
   const page = Number(filters.page ?? 1);
-  const what = filters.category ? label(meta.professions, filters.category) : 'Emplois dentaires';
+  const tagLabel = filters.tag ? result.items.flatMap((i) => i.tags ?? []).find((t) => t.slug === filters.tag)?.label : undefined;
+  const what = filters.category ? label(meta.professions, filters.category) : tagLabel ? `Emplois dentaires · ${tagLabel}` : 'Emplois dentaires';
   const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
   return (
     <>
@@ -73,6 +74,17 @@ async function Results({ searchParams }: Props) {
         <JobSort />
       </div>
       <JobFilters meta={meta} />
+      {filters.tag ? (
+        <p className="flex flex-wrap items-center gap-2 text-sm text-subtle">
+          <span>Filtré par tag :</span>
+          <Link href={{ query: { ...filters, tag: undefined, page: undefined } }} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-card px-3 font-medium text-ink hover:border-line-strong" aria-label={`Retirer le filtre ${tagLabel ?? filters.tag}`}>
+            {tagLabel ?? filters.tag} <span aria-hidden>×</span>
+          </Link>
+          <Link href={`/tags/${filters.tag}`} className="inline-flex min-h-11 items-center font-semibold text-brand-ink underline-offset-2 hover:underline">
+            Formations et articles sur ce sujet
+          </Link>
+        </p>
+      ) : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label="Offres" className="flex flex-col gap-3">
           {result.items.length === 0 ? (

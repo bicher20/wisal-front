@@ -48,6 +48,8 @@ export type PublicSession = {
 };
 
 export type CourseDetail = {
+  /** Tags communs (spécialités, thèmes, compétences). */
+  tags?: import('../tags/types').TagChip[];
   id: string;
   slug: string;
   status: string;

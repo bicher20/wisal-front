@@ -1,8 +1,10 @@
 'use client';
 
-import { Button, Description, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
 import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { TagPicker } from '@/components/tags/tag-picker';
+import type { TagChip } from '@/lib/tags/types';
 import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
@@ -48,7 +50,7 @@ const CONTRACT_ORDER = ['cdi', 'cdd', 'replacement', 'shift', 'collaboration', '
 export function ProfileEditor() {
   const meta = useCareerMeta();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['career-profile'], queryFn: () => clientFetch<{ profile: CandidateProfile | null; cv: CvMeta }>('/api/career/profile') });
+  const q = useQuery({ queryKey: ['career-profile'], queryFn: () => clientFetch<{ profile: CandidateProfile | null; cv: CvMeta; tags?: TagChip[] }>('/api/career/profile') });
   if (q.isPending || meta.isPending) return <div className="h-[70vh] animate-pulse rounded-[var(--radius)] bg-card" />;
   if (q.isError || meta.isError) return <p role="alert" className="text-sm text-danger">Impossible de charger votre profil. Réessayez dans un instant.</p>;
   const initial: Draft = q.data.profile ? { ...EMPTY, ...q.data.profile, summary: q.data.profile.summary ?? '', school: q.data.profile.school ?? '' } : EMPTY;
@@ -57,7 +59,7 @@ export function ProfileEditor() {
       <PageTitle title="Profil candidat" subtitle="Un seul profil pour postuler en un clic à toutes les offres d’emploi et du Campus." />
       <div className="grid gap-5">
         <CvBlock cv={q.data.cv} hasProfile={Boolean(q.data.profile)} onChange={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
-        <ProfileForm key={q.data.profile?.headline ?? 'new'} initial={initial} meta={meta.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
+        <ProfileForm key={q.data.profile?.headline ?? 'new'} initial={initial} initialTags={q.data.tags ?? []} meta={meta.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['career-profile'] })} />
         {q.data.profile && <Unlocks />}
       </div>
     </>
@@ -141,9 +143,10 @@ function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean
   );
 }
 
-function ProfileForm({ initial, meta, onSaved }: { initial: Draft; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; onSaved: () => void }) {
+function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; initialTags: TagChip[]; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; onSaved: () => void }) {
   const [d, setD] = useState<Draft>(initial);
-  const [skills, setSkills] = useState(initial.skills.join(', '));
+  // Compétences : choisies dans le vocabulaire Wisal (les spécialités restent des cases à cocher)
+  const [skills, setSkills] = useState<TagChip[]>(initialTags.filter((t) => t.facet === 'skill'));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   const save = useMutation({
@@ -152,7 +155,7 @@ function ProfileForm({ initial, meta, onSaved }: { initial: Draft; meta: NonNull
         method: 'PUT',
         body: {
           ...d,
-          skills: skills.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 30),
+          tags: skills.map((t) => t.slug),
           summary: d.summary?.trim() || null,
           school: d.isStudent ? d.school?.trim() || null : null,
           graduationYear: d.isStudent ? d.graduationYear : null,
@@ -200,11 +203,9 @@ function ProfileForm({ initial, meta, onSaved }: { initial: Draft; meta: NonNull
             <Label>Disponible à partir du</Label>
             <Input />
           </TextField>
-          <TextField value={skills} onChange={setSkills} name="skills">
-            <Label>Compétences</Label>
-            <Input placeholder="Stérilisation, logiciel de gestion, radiologie…" />
-            <Description>Séparées par des virgules.</Description>
-          </TextField>
+          <div className="sm:col-span-2">
+            <TagPicker label="Compétences" description="Choisies dans la liste commune : les recruteurs vous trouvent par ces compétences et nous vous proposons les offres qui les demandent." facets={['skill']} value={skills} onChange={setSkills} />
+          </div>
           <TextField value={d.summary ?? ''} onChange={(v) => set('summary', v)} name="summary" maxLength={2000} className="sm:col-span-2">
             <Label>Présentation</Label>
             <TextArea rows={4} placeholder="Votre parcours, ce que vous recherchez…" />
