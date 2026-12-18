@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, Checkbox, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import { Button, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -40,20 +40,17 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
   );
 }
 
-export function TermsCheckbox({ defaultSelected }: { defaultSelected?: boolean }) {
+/**
+ * Mention sous le bouton de création de compte (décision du 18/12/2026, remplace la case à cocher) :
+ * créer son compte vaut acceptation ; l'API enregistre la date et la version des textes. Pratique d'Airbnb et Doctolib.
+ */
+export function TermsNotice() {
   return (
-    <Checkbox name="acceptTerms" isRequired defaultSelected={defaultSelected}>
-      <Checkbox.Content className="items-start text-sm text-subtle">
-        <Checkbox.Control className="mt-0.5">
-          <Checkbox.Indicator />
-        </Checkbox.Control>
-        <span>
-          J’accepte les{' '}
-          <Link href="/conditions" target="_blank" className="font-semibold text-ink underline">conditions d’utilisation</Link> et la{' '}
-          <Link href="/confidentialite" target="_blank" className="font-semibold text-ink underline">politique de confidentialité</Link>.
-        </span>
-      </Checkbox.Content>
-    </Checkbox>
+    <p className="text-center text-xs leading-relaxed text-subtle" data-testid="terms-notice">
+      En créant votre compte, vous acceptez les{' '}
+      <Link href="/conditions" target="_blank" className="font-semibold text-ink underline">conditions générales</Link> et la{' '}
+      <Link href="/confidentialite" target="_blank" className="font-semibold text-ink underline">politique de confidentialité</Link>.
+    </p>
   );
 }
 
@@ -153,7 +150,6 @@ export function RegisterFlow() {
                 organizationName: f.organizationName || undefined,
                 city: f.city || undefined,
                 referralCode: (sp.get('parrain') ?? f.referralCode) || undefined,
-                acceptTerms: f.acceptTerms === 'on',
               },
             });
             setCode('');
@@ -188,9 +184,9 @@ export function RegisterFlow() {
           <FieldError />
         </TextField>
         <PasswordField autoComplete="new-password" minLength={10} defaultValue={values.password} description="10 caractères minimum, avec au moins une lettre et un chiffre." />
-        <TermsCheckbox defaultSelected={values.acceptTerms === 'on'} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
+        <TermsNotice />
       </Form>
       <p className="mt-6 text-center text-sm text-subtle">
         Déjà inscrit ?{' '}
