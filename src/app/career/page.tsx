@@ -8,6 +8,7 @@ import { getCareerMeta, searchJobs, type JobFilters as Filters } from '@/lib/car
 import { label } from '@/lib/career/format';
 import { formatNumber } from '@/lib/format';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { citySearchMetadata } from '@/lib/seo/search-metadata';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -27,12 +28,13 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Emplois et remplacements dentaires au Maroc',
-  description: 'Offres d’emploi pour chirurgiens-dentistes, assistant(e)s, secrétaires et prothésistes : CDI, CDD, remplacements, vacations et stages dans les cabinets du Maroc. Candidature en ligne gratuite.',
+  description: 'Offres d’emploi pour dentistes, assistant(e)s, secrétaires et prothésistes : CDI, CDD, remplacements et stages en cabinet au Maroc. Candidature gratuite.',
   alternates: { canonical: '/career' },
 };
 
-export function generateMetadata() {
-  return rubricMetadata('career', BASE_METADATA);
+/** Même règle que /immo : ville seule → /career/ville/<ville>, tri et recherche libre en noindex (src/lib/seo/search-metadata.ts). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return citySearchMetadata('career', await searchParams, KEYS, await rubricMetadata('career', BASE_METADATA));
 }
 
 export default function CareerPage({ searchParams }: Props) {

@@ -7,6 +7,7 @@ import { TransferFilters, TransferSort } from '@/components/transfer/transfer-fi
 import { formatNumber } from '@/lib/format';
 import { getTransferMeta, searchTransfer, type TransferFilters as Filters } from '@/lib/transfer/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { citySearchMetadata } from '@/lib/seo/search-metadata';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -26,12 +27,13 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 const BASE_METADATA: Metadata = {
   title: 'Cabinets dentaires à reprendre au Maroc',
-  description: 'Cessions, associations et collaborations de cabinets dentaires au Maroc. Annonces confidentielles : le dossier complet est communiqué après engagement de confidentialité et validation par l’équipe Wisal.',
+  description: 'Cessions, associations et collaborations de cabinets dentaires au Maroc. Annonces anonymes : dossier complet après engagement de confidentialité.',
   alternates: { canonical: '/transfer' },
 };
 
-export function generateMetadata() {
-  return rubricMetadata('transfer', BASE_METADATA);
+/** Même règle que /immo : ville seule → /transfer/ville/<ville>, tri et recherche libre en noindex (src/lib/seo/search-metadata.ts). */
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  return citySearchMetadata('transfer', await searchParams, KEYS, await rubricMetadata('transfer', BASE_METADATA));
 }
 
 export default function TransferPage({ searchParams }: Props) {

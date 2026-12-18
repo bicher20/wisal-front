@@ -27,3 +27,20 @@ Chaque choix visible par l'utilisateur est validé avec Marouane ou tranché par
 - Le site se construit sans API joignable (CI) : réponses vides mises en cache quelques secondes seulement.
 - Carte : tuiles OpenStreetMap provisoires. **À décider avant la mise en ligne** : fournisseur de tuiles de production (OSM interdit l'usage intensif) — à valider avec Marouane.
 - Connexion Google : identifiant client public dans `NEXT_PUBLIC_GOOGLE_CLIENT_ID` ; origines autorisées à ajouter par Marouane dans la console Google.
+
+## SEO des listes filtrables — 18/12/2026 (canonical, noindex, pagination)
+Sources : Google Search Central, « Managing crawling of faceted navigation URLs » (developers.google.com/crawling/docs/faceted-navigation) et « Pagination, incremental page loading » (developers.google.com/search/docs/specialty/ecommerce/pagination-and-incremental-page-loading), consultées le 18/12/2026 ; pratique des grands portails immobiliers (Zillow, Rightmove, SeLoger, Mubawab) qui exposent une URL propre par ville comme page d’atterrissage (le traitement exact de leurs filtres n’a pas été audité page par page : la règle ci-dessous suit d’abord Google).
+Règle commune (`src/lib/seo/search-metadata.ts`, testée dans `src/lib/__tests__/search-metadata.test.ts`, vérifiée par `scripts/seo/crawl-check.mjs`) :
+
+| URL | Traitement |
+|---|---|
+| `/immo` (sans filtre, ou `page=1`) | page de base, titre/description de l'admin (SEO des rubriques) |
+| `/immo?city=Fès` (ville seule, connue) | canonical → `/immo/ville/fes` (même titre/description que la page ville) ; si la page ville est encore mince (noindex), la recherche l'est aussi |
+| `/immo?city=Fès&category=…` (autres filtres) | canonical → page ville si la ville est connue, sinon `/immo` |
+| `/immo?page=3` (pagination seule) | canonical propre `/immo?page=3`, titre « — page 3 » (Google : ne pas canonicaliser vers la page 1) |
+| tri (`sort`, `tri`), recherche libre (`q`), page invalide ou page ≥ 2 d'une liste filtrée | `noindex, follow`, **sans** canonical croisé (Google déconseille de mêler les deux signaux) |
+
+- Même règle pour `/transfer` et `/career` (pages villes `/transfer/ville/…`, `/career/ville/…`).
+- `/supply` : pas de pages villes ; une **catégorie seule** (`/supply?categorie=gants`) est une page de base indexable (titre « Gants : consommables dentaires en ligne ») ; marque, prix, stock, promo → canonical vers la catégorie ou `/supply` ; tri et recherche en noindex ; catégorie inconnue en noindex.
+- Les fils d'Ariane des fiches Immo, Transfer et Career mènent désormais à la page ville (`/immo/ville/…`), comme leur JSON-LD, et non plus à `/immo?city=…`.
+- Descriptions : 70 à 160 caractères, rédigées en phrases complètes (plus de troncature « … » sur les accueils de rubrique) ; `crawl-check` échoue au-delà de 160.
