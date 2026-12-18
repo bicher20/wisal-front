@@ -28,7 +28,7 @@ export async function searchPros(rubric: Rubric, filters: ProFilters): Promise<P
 export async function getPro(slug: string): Promise<ProDetail | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`designbuild-pro-${slug}`);
+  cacheTag('designbuild-pros', `designbuild-pro-${slug}`);
   try {
     return await serverGet<ProDetail>(`/api/pros/${encodeURIComponent(slug)}`);
   } catch (err) {

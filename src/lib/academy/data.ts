@@ -42,7 +42,8 @@ export async function searchCourses(filters: AcademyFilters): Promise<CourseSear
 export async function getCourse(slug: string): Promise<CourseDetail | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`academy-course-${slug}`);
+  // Étiquette de la liste aussi : toute modification d'une formation par l'équipe ou l'organisme revalide les fiches
+  cacheTag('academy-courses', `academy-course-${slug}`);
   try {
     return await serverGet<CourseDetail>(`/api/academy/courses/${encodeURIComponent(slug)}`);
   } catch (err) {

@@ -83,6 +83,8 @@ export async function getCampusEvents(): Promise<CampusEvent[]> {
 export async function getCampusEvent(slug: string): Promise<CampusEvent | null> {
   'use cache';
   cacheLife('minutes');
+  // Revalidé immédiatement quand l'équipe crée, modifie, dépublie ou supprime un événement
+  cacheTag('campus-events', `campus-event-${slug}`);
   try {
     return await serverGet<CampusEvent>(`/api/campus/events/${encodeURIComponent(slug)}`);
   } catch (err) {

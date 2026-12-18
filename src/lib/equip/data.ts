@@ -35,7 +35,7 @@ export async function searchEquip(filters: EquipFilters): Promise<CatalogResult>
 export async function getEquipProduct(slug: string): Promise<ProductDetail | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`equip-product-${slug}`);
+  cacheTag('equip-products', `equip-product-${slug}`);
   try {
     return await serverGet<ProductDetail>(`/api/equip/products/${encodeURIComponent(slug)}`);
   } catch (err) {

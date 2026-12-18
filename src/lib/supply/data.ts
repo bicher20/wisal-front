@@ -48,7 +48,7 @@ export async function searchSupply(filters: SupplyFilters): Promise<SupplyCatalo
 export async function getSupplyProduct(slug: string): Promise<SupplyProduct | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`supply-product-${slug}`);
+  cacheTag('supply-products', `supply-product-${slug}`);
   try {
     return await serverGet<SupplyProduct>(`/api/supply/products/${encodeURIComponent(slug)}`);
   } catch (err) {
