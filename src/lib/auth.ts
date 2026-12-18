@@ -3,6 +3,16 @@ import { ApiError } from './api';
 /** Redirection après connexion : chemin interne uniquement (jamais « //site » ni une URL externe). */
 export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
   if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\')) return fallback;
+  // Les navigateurs ignorent tabulations et retours à la ligne dans une URL : « /\t/evil.test » deviendrait « //evil.test »
+  // eslint-disable-next-line no-control-regex
+  if (/[\u0000-\u001f\u007f\\]/.test(v)) return fallback;
+  // Contrôle final : résolu depuis une origine fictive, le chemin doit rester sur cette origine
+  try {
+    const base = 'https://wisal.invalid';
+    if (new URL(v, base).origin !== base) return fallback;
+  } catch {
+    return fallback;
+  }
   return v;
 }
 
