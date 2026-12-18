@@ -50,7 +50,8 @@ async function Profile({ params }: Props) {
   };
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 lg:px-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      {/* Sans ville, pas de LocalBusiness (adresse obligatoire pour Google) ; le fil d'Ariane reste */}
+      {lab.city && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Lab', path: '/lab' }, { name: lab.name, path: `/lab/${lab.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/lab" className="hover:text-ink">Lab</Link>
