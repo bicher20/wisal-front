@@ -39,7 +39,7 @@ export function SupplyHeaderSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-busy>
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Supply</span>
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Fournitures</span>
       </nav>
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div aria-hidden>
