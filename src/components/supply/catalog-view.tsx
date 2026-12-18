@@ -1,8 +1,9 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { formatNumber } from '@/lib/format';
-import { findSupplyCategory, getSupplyMeta, pickSupplyFilters, searchSupply } from '@/lib/supply/data';
+import { getSupplyMeta, pickSupplyFilters, searchSupply } from '@/lib/supply/data';
 import { formatMad } from '@/lib/supply/format';
+import { SUPPLY_DEFAULT_HEADING } from '@/lib/seo/supply';
 import { SupplyFilters, SupplySort } from './catalog-filters';
 import { SupplyProductCard } from './product-card';
 import { SupplyToolbar } from './toolbar';
@@ -26,6 +27,24 @@ export function SupplyHeader({ title, subtitle, crumbs = [] }: { title: string; 
         <div>
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
           {subtitle && <p className="mt-1 max-w-2xl text-sm text-subtle sm:text-base">{subtitle}</p>}
+        </div>
+        <SupplyToolbar />
+      </div>
+    </div>
+  );
+}
+
+/** En-tête du catalogue pendant la lecture de la catégorie : mêmes blocs et mêmes hauteurs, textes masqués. */
+export function SupplyHeaderSkeleton() {
+  return (
+    <div className="flex flex-col gap-3" aria-busy>
+      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
+        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Supply</span>
+      </nav>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div aria-hidden>
+          <p className="w-fit animate-pulse select-none rounded-lg bg-card text-2xl font-bold text-transparent sm:text-3xl">{SUPPLY_DEFAULT_HEADING.h1}</p>
+          <p className="mt-1 max-w-2xl animate-pulse select-none rounded-md bg-card text-sm text-transparent sm:text-base">{SUPPLY_DEFAULT_HEADING.subtitle}</p>
         </div>
         <SupplyToolbar />
       </div>
@@ -61,7 +80,6 @@ export function ShopFactsSuspense() {
 async function CatalogResults({ searchParams }: { searchParams: SearchParams }) {
   const filters = pickSupplyFilters(await searchParams);
   const [meta, result] = await Promise.all([getSupplyMeta(), searchSupply(filters)]);
-  const cat = findSupplyCategory(meta, filters.categorie);
   const page = Number(filters.page ?? 1) || 1;
   const base = '/supply';
   return (
@@ -80,12 +98,7 @@ async function CatalogResults({ searchParams }: { searchParams: SearchParams }) 
       <SupplyFilters categories={meta.categories} brands={meta.brands} />
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          {cat && (
-            <p className="text-sm text-subtle">
-              {cat.parent && <><Link href={{ pathname: base, query: { categorie: cat.parent.slug } }} className="hover:text-ink">{cat.parent.name}</Link> <span aria-hidden>›</span> </>}
-              <strong className="text-ink">{cat.category.name}</strong>
-            </p>
-          )}
+          {/* La catégorie est dans le h1 et le fil d'Ariane de l'en-tête (src/app/supply/page.tsx) */}
           <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)} produit{result.total > 1 ? 's' : ''}</p>
         </div>
         <SupplySort />
