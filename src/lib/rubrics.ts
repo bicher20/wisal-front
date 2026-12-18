@@ -3,7 +3,10 @@
  * Libellés en français depuis le 18/12/2026 (choix de Marouane) ; les adresses (/immo, /transfer…) ne changent pas.
  * `short` : libellé du menu principal sur ordinateur, quand le libellé complet est trop long pour la barre.
  */
-export const RUBRICS: readonly { key: string; label: string; short?: string; href: string; description: string }[] = [
+export type Rubric = { key: string; label: string; short?: string; href: string; description: string };
+
+/** Valeurs par défaut ; noms et descriptions modifiables dans l'admin (liste « rubriques », voir src/lib/content/rubrics.ts). */
+export const RUBRICS: readonly Rubric[] = [
   { key: 'immo', label: 'Immobilier', href: '/immo', description: 'Locaux et cabinets à louer ou à vendre' },
   { key: 'transfer', label: 'Cession de cabinets', short: 'Cession', href: '/transfer', description: 'Reprendre ou céder un cabinet' },
   { key: 'finance', label: 'Financement', href: '/finance', description: 'Crédit et leasing' },

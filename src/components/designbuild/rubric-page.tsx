@@ -2,6 +2,8 @@ import { ArrowRight, ChatsCircle, ClipboardText, ShieldCheck } from '@phosphor-i
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { dict } from '@/lib/content/dictionary';
+import { getRubrics } from '@/lib/content/rubrics';
 import { getDesignBuildMeta, listInspirations, searchPros, type ProFilters as Filters } from '@/lib/designbuild/data';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
@@ -42,13 +44,27 @@ const HERO: Record<Rubric, { title: string; text: string; steps: [string, string
 };
 
 /** Page d'accueil d'une rubrique (Design ou Build) : promesse, fonctionnement, annuaire filtrable et inspirations. */
-export function RubricPage({ rubric, searchParams }: { rubric: Rubric; searchParams: SP }) {
-  const copy = RUBRIC_COPY[rubric];
-  const hero = HERO[rubric];
+export async function RubricPage({ rubric, searchParams }: { rubric: Rubric; searchParams: SP }) {
+  // Textes modifiables dans l'admin (Libellés et listes > Textes des pages de rubrique) ; HERO/RUBRIC_COPY = valeurs par défaut
+  const [{ t, label, description }, rubrics] = await Promise.all([dict(), getRubrics()]);
+  const base = RUBRIC_COPY[rubric];
+  const copy = { ...base, name: rubrics.find((r) => r.key === rubric)?.label ?? base.name, request: t(`${rubric}.bouton`, base.request), pros: t(`${rubric}.pros`, base.pros) };
+  const STEP_KEYS = ['demande', 'selection', 'propositions'];
+  const hero = {
+    title: t(`${rubric}.titre`, HERO[rubric].title),
+    text: t(`${rubric}.texte`, HERO[rubric].text),
+    steps: HERO[rubric].steps.map(([st, sd], i) => [label(`${rubric}.etapes`, STEP_KEYS[i]!, st), description(`${rubric}.etapes`, STEP_KEYS[i]!, sd)] as [string, string]),
+  };
+  const proDefault = rubric === 'design' ? 'architecte ou designer' : 'une entreprise de travaux';
+  const garanties = [
+    { icon: ShieldCheck, cls: 'shrink-0 text-ok', key: 'verifies', text: 'Professionnels vérifiés par l’équipe Wisal' },
+    { icon: ChatsCircle, cls: 'shrink-0 text-brand', key: 'conseiller', text: 'Un conseiller suit votre demande' },
+    { icon: ClipboardText, cls: 'shrink-0 text-brand', key: 'gratuit', text: 'Gratuit et sans engagement pour les dentistes' },
+  ];
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">{copy.name}</span>
+        <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span> <span className="text-subtle">{copy.name}</span>
       </nav>
       <section className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-end">
         <div className="flex flex-col gap-4">
@@ -59,18 +75,18 @@ export function RubricPage({ rubric, searchParams }: { rubric: Rubric; searchPar
             <Link href={copy.requestPath} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white">
               {copy.request} <ArrowRight size={18} aria-hidden />
             </Link>
-            <a href="#annuaire" className="inline-flex h-12 items-center rounded-xl border border-line bg-card px-5 font-semibold text-ink hover:bg-page">Voir les professionnels</a>
+            <a href="#annuaire" className="inline-flex h-12 items-center rounded-xl border border-line bg-card px-5 font-semibold text-ink hover:bg-page">{t('designbuild.voir_pros', 'Voir les professionnels')}</a>
           </div>
         </div>
         <ul className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-subtle shadow-card">
-          <li className="flex gap-2"><ShieldCheck size={20} className="shrink-0 text-ok" aria-hidden /> Professionnels vérifiés par l’équipe Wisal</li>
-          <li className="flex gap-2"><ChatsCircle size={20} className="shrink-0 text-brand" aria-hidden /> Un conseiller suit votre demande</li>
-          <li className="flex gap-2"><ClipboardText size={20} className="shrink-0 text-brand" aria-hidden /> Gratuit et sans engagement pour les dentistes</li>
+          {garanties.map((g) => (
+            <li key={g.key} className="flex gap-2"><g.icon size={20} className={g.cls} aria-hidden /> {label('designbuild.garanties', g.key, g.text)}</li>
+          ))}
         </ul>
       </section>
 
       <section aria-labelledby="comment" className="flex flex-col gap-4">
-        <h2 id="comment" className="text-2xl font-bold text-ink">Comment ça marche</h2>
+        <h2 id="comment" className="text-2xl font-bold text-ink">{t('designbuild.etapes_titre', 'Comment ça marche')}</h2>
         <ol className="grid gap-3 sm:grid-cols-3">
           {hero.steps.map(([t, d], i) => (
             <li key={t} className="flex flex-col gap-1 rounded-[var(--radius)] border border-line bg-card p-4">
@@ -83,7 +99,7 @@ export function RubricPage({ rubric, searchParams }: { rubric: Rubric; searchPar
       </section>
 
       <section id="annuaire" aria-labelledby="annuaire-titre" className="flex scroll-mt-24 flex-col gap-4">
-        <h2 id="annuaire-titre" className="text-2xl font-bold text-ink">Les {copy.pros}</h2>
+        <h2 id="annuaire-titre" className="text-2xl font-bold text-ink">{t('designbuild.annuaire_titre', 'Les {pros}', { pros: copy.pros })}</h2>
         <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />}>
           <Directory rubric={rubric} searchParams={searchParams} />
         </Suspense>
@@ -94,9 +110,9 @@ export function RubricPage({ rubric, searchParams }: { rubric: Rubric; searchPar
       </Suspense>
 
       <section className="flex flex-col items-start gap-3 rounded-[var(--radius)] bg-brand-soft p-6">
-        <h2 className="text-xl font-bold text-brand-ink">Vous êtes {rubric === 'design' ? 'architecte ou designer' : 'une entreprise de travaux'} ?</h2>
-        <p className="max-w-2xl text-sm text-ink">Créez votre profil gratuitement, montrez vos réalisations de cabinets dentaires et recevez des demandes qualifiées, transmises par l’équipe Wisal.</p>
-        <Link href="/espace/pro" className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">Créer mon profil professionnel</Link>
+        <h2 className="text-xl font-bold text-brand-ink">{t(`${rubric}.pro_titre`, `Vous êtes ${proDefault} ?`)}</h2>
+        <p className="max-w-2xl text-sm text-ink">{t('designbuild.pro_texte', 'Créez votre profil gratuitement, montrez vos réalisations de cabinets dentaires et recevez des demandes qualifiées, transmises par l’équipe Wisal.')}</p>
+        <Link href="/espace/pro" className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{t('designbuild.pro_bouton', 'Créer mon profil professionnel')}</Link>
       </section>
     </div>
   );

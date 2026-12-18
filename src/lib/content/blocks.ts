@@ -1,0 +1,51 @@
+/** Blocs de page du CMS (mêmes types que l'API, src/modules/cms/cms.schema.ts). */
+export type HeroBlock = {
+  type: 'hero';
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+  image?: string;
+  withSearch?: boolean;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  bullets?: string[];
+  tiles?: string[];
+};
+export type Block =
+  | HeroBlock
+  | { type: 'rich_text'; html: string }
+  | { type: 'stats'; title?: string; items: { value: string; label: string; source?: string }[] }
+  | { type: 'cards'; title?: string; items: { title: string; text?: string; href?: string; icon?: string }[] }
+  | { type: 'faq'; title?: string; items: { question: string; answer: string }[] }
+  | { type: 'testimonials'; items: { quote: string; author: string; role?: string }[] }
+  | { type: 'cta'; title: string; text?: string; ctaLabel: string; ctaHref: string }
+  | { type: 'listings'; title?: string; rubric: 'immo' | 'transfer'; city?: string; limit?: number; moreLabel?: string; moreHref?: string; emptyText?: string }
+  | { type: 'image'; image: string; alt: string; caption?: string }
+  | { type: 'partners'; title?: string; items: { name: string; logo?: string; href?: string }[] }
+  | { type: 'ad_slot'; placement: string }
+  | { type: 'rubric_grid'; title?: string; items: { rubric: string; badge?: string }[] }
+  | { type: 'steps'; title?: string; numbering?: 'badge' | 'label'; items: { title: string; text?: string }[] }
+  | { type: 'intro'; eyebrow?: string; title: string; text?: string }
+  | { type: 'notice'; label?: string; text: string }
+  | { type: 'main' };
+
+/** Texte brut d'un HTML nettoyé par l'API (JSON-LD des FAQ). */
+export const plainText = (html: string) =>
+  html
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** Partage les blocs d'une page de rubrique autour du bloc « Contenu de la rubrique ». */
+export function splitAroundMain(blocks: Block[]): { before: Block[]; after: Block[] } {
+  const i = blocks.findIndex((b) => b.type === 'main');
+  return i < 0 ? { before: blocks, after: [] } : { before: blocks.slice(0, i), after: blocks.slice(i + 1) };
+}

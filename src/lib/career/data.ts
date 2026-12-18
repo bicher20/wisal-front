@@ -53,6 +53,8 @@ export async function getCareerMeta(): Promise<CareerMeta> {
   'use cache';
   // Listes gérées dans l'admin (Contenus > Catégories) : revalidées par l'API (étiquette `taxonomy`)
   cacheTag('taxonomy');
+  // Libellés (expérience, statuts, tranches…) modifiables dans l'admin : revalidés avec le dictionnaire
+  cacheTag('content-dictionary');
   try {
     const r = await serverGet<CareerMeta>('/api/career/meta');
     cacheLife('hours');

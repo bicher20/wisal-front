@@ -1,0 +1,14 @@
+'use client';
+
+import { useQuery } from '@tanstack/react-query';
+import { clientFetch } from '../api';
+import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
+
+/**
+ * Dictionnaire dans les écrans rendus par le navigateur (espace connecté) : textes par défaut du code tout de suite,
+ * remplacés par ceux de l'admin dès la réponse de l'API (une requête par session, gardée 5 minutes).
+ */
+export function useDictionary() {
+  const q = useQuery({ queryKey: ['content-dictionary'], queryFn: () => clientFetch<Dictionary>('/api/content/dictionary'), staleTime: 5 * 60_000, gcTime: 30 * 60_000, retry: 1 });
+  return dictTools(q.data ?? EMPTY_DICTIONARY);
+}
