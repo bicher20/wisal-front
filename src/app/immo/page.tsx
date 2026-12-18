@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { broaden, EmptyState } from '@/components/empty-state';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
 import { FeaturedBlock } from '@/components/immo/featured-block';
 import { ListingCard } from '@/components/immo/listing-card';
@@ -81,10 +83,12 @@ async function Results({ searchParams }: Props) {
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
           <FeaturedBlock items={featured} priorityFirst />
           {result.items.length === 0 ? (
-            <div className="rounded-[var(--radius)] border border-dashed border-line bg-card p-10 text-center">
-              <p className="font-semibold text-ink">Aucune annonce ne correspond à ces critères.</p>
-              <p className="mt-1 text-sm text-subtle">Élargissez la zone ou le budget, ou créez une alerte pour être prévenu des nouvelles annonces.</p>
-            </div>
+            <EmptyState
+              title="Aucun local ne correspond à ces critères pour l’instant"
+              text="Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget."
+              action={<CreateAlertButton rubric="immo" filters={filters} name={`Locaux pour cabinet${where}`} />}
+              links={broaden('/immo', filters, [{ href: '/transfer', label: 'Voir les cabinets à reprendre' }])}
+            />
           ) : (
             result.items.map((l, i) => (
               <SyncedCard key={l.id} id={l.id}>
