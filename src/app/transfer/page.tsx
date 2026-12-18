@@ -11,7 +11,7 @@ import { getTransferMeta, searchTransfer, type TransferFilters as Filters } from
 export const instant = true;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
-const KEYS = ['city', 'transaction', 'category', 'q', 'sort', 'page'] as const;
+const KEYS = ['city', 'transaction', 'category', 'revenueRange', 'minChairs', 'maxPrice', 'q', 'sort', 'page'] as const;
 
 function pick(sp: Record<string, string | string[] | undefined>): Filters {
   const out: Filters = {};
@@ -66,7 +66,7 @@ async function Results({ searchParams }: Props) {
               <p className="mt-1 text-sm text-subtle">Élargissez la recherche ou décrivez votre projet de reprise à l’équipe Wisal.</p>
             </div>
           ) : (
-            result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} priority={i < 2} />)
+            result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={i < 2} />)
           )}
           {result.pages > 1 && (
             <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">

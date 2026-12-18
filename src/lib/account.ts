@@ -1,5 +1,24 @@
 export type MyLead = { id: string; reference: string; rubric: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
 
+/** Détail d'une demande (GET /api/leads/mine/:id). */
+export type MyLeadDetail = {
+  id: string;
+  reference: string;
+  rubric: string;
+  rubricLabel: string;
+  type: string;
+  title: string;
+  status: MyLead['status'];
+  city: string | null;
+  message: string | null;
+  data: Record<string, unknown>;
+  createdAt: string;
+  firstContactAt: string | null;
+  closedAt: string | null;
+  documents: { id: string; filename: string; mime: string; sizeBytes: number; createdAt: string }[];
+  canAddDocuments: boolean;
+};
+
 export const LEAD_STATUS: Record<MyLead['status'], { label: string; tone: string }> = {
   received: { label: 'Reçue', tone: 'bg-page text-subtle' },
   in_progress: { label: 'En cours', tone: 'bg-brand-soft text-brand-ink' },
@@ -15,6 +34,10 @@ export const LEAD_TYPE: Record<string, string> = {
   devis: 'Demande de devis',
   demande_dossier: 'Accès à un dossier de cession',
   financement_reprise: 'Financement d’une reprise',
+  cession_cabinet: 'Cession de cabinet',
+  demande_devis: 'Demande de devis',
+  demande_demo: 'Demande de démonstration',
+  demande_rappel: 'Demande de rappel',
 };
 
 export const RUBRIC_LABEL: Record<string, string> = { immo: 'Immo', transfer: 'Transfer', finance: 'Finance', equip: 'Equip', career: 'Career', academy: 'Academy' };

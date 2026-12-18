@@ -1,0 +1,165 @@
+'use client';
+
+import { Button, toast } from '@heroui/react';
+import { ArrowLeft, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useRef } from 'react';
+import { PageTitle } from '@/components/account/account-shell';
+import { LEAD_STATUS, type MyLeadDetail } from '@/lib/account';
+import { clientFetch } from '@/lib/api';
+import { errorMessage } from '@/lib/auth';
+import { env } from '@/lib/env';
+import { formatDate } from '@/lib/format';
+
+/** Libellés des données courantes d'une demande ; les autres clés ne sont pas affichées. */
+const DATA_LABELS: Record<string, string> = {
+  listingTitle: 'Annonce',
+  montant: 'Montant',
+  objet: 'Objet',
+  purpose: 'Objet',
+  askingPrice: 'Prix demandé',
+  personalContribution: 'Apport personnel',
+  revenueRange: 'Chiffre d’affaires',
+  transaction: 'Opération',
+  timeline: 'Calendrier',
+  wantsFinancing: 'Financement souhaité',
+};
+const MAX_BYTES = 25 * 1024 * 1024;
+
+function show(v: unknown): string | null {
+  if (v === null || v === undefined || v === '') return null;
+  if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
+  if (typeof v === 'number') return new Intl.NumberFormat('fr-MA').format(v);
+  if (typeof v === 'string') return v;
+  return null;
+}
+
+const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
+
+export default function RequestDetail() {
+  const { id } = useParams<{ id: string }>();
+  const qc = useQueryClient();
+  const input = useRef<HTMLInputElement>(null);
+  const q = useQuery({ queryKey: ['my-request', id], queryFn: () => clientFetch<MyLeadDetail>(`/api/leads/mine/${encodeURIComponent(id)}`) });
+  const upload = useMutation({
+    mutationFn: (file: File) => {
+      const form = new FormData();
+      form.append('file', file);
+      return clientFetch<{ id: string; filename: string }>(`/api/finance/requests/${encodeURIComponent(id)}/documents`, { form });
+    },
+    onSuccess: (d) => {
+      toast.success(`${d.filename} ajouté à votre demande.`);
+      void qc.invalidateQueries({ queryKey: ['my-request', id] });
+    },
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+  const openDoc = useMutation({
+    mutationFn: (docId: string) => clientFetch<{ url: string }>(`/api/finance/documents/${docId}/link`),
+    onSuccess: (d) => window.open(`${env.NEXT_PUBLIC_API_URL}${d.url}`, '_blank', 'noopener'),
+    onError: (e) => toast.danger(errorMessage(e)),
+  });
+
+  const back = (
+    <Link href="/espace/demandes" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+      <ArrowLeft size={16} aria-hidden /> Mes demandes
+    </Link>
+  );
+  if (q.isPending) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />;
+  if (q.isError)
+    return (
+      <div className="flex flex-col gap-3">
+        {back}
+        <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
+      </div>
+    );
+  const l = q.data;
+  const st = LEAD_STATUS[l.status];
+  const rows = Object.entries(DATA_LABELS)
+    .map(([k, label]) => ({ label, value: show(l.data[k]) }))
+    .filter((r): r is { label: string; value: string } => r.value !== null);
+
+  return (
+    <div className="flex flex-col gap-5">
+      {back}
+      <PageTitle title={l.title} subtitle={`${l.rubricLabel} · Réf. ${l.reference} · envoyée le ${formatDate(l.createdAt)}`} action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>} />
+
+      <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="suivi">
+        <h2 id="suivi" className="mb-3 font-bold text-ink">Suivi</h2>
+        <ol className="grid gap-2 text-sm">
+          <li className="text-ink">Demande reçue le {formatDate(l.createdAt)}</li>
+          <li className={l.firstContactAt ? 'text-ink' : 'text-subtle-2'}>{l.firstContactAt ? `Premier contact le ${formatDate(l.firstContactAt)}` : 'Un conseiller vous contacte sous 2 heures ouvrées'}</li>
+          {l.closedAt && <li className="text-ink">Clôturée le {formatDate(l.closedAt)}</li>}
+        </ol>
+      </section>
+
+      {(rows.length > 0 || l.message || l.city) && (
+        <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="contenu">
+          <h2 id="contenu" className="mb-3 font-bold text-ink">Votre demande</h2>
+          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
+            {l.city && (
+              <>
+                <dt className="text-subtle">Ville</dt>
+                <dd className="text-ink">{l.city}</dd>
+              </>
+            )}
+            {rows.map((r) => (
+              <div key={r.label} className="contents">
+                <dt className="text-subtle">{r.label}</dt>
+                <dd className="text-ink">{r.value}</dd>
+              </div>
+            ))}
+          </dl>
+          {l.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-page p-3 text-sm text-ink">{l.message}</p>}
+        </section>
+      )}
+
+      {(l.documents.length > 0 || l.canAddDocuments) && (
+        <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="pieces">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <h2 id="pieces" className="font-bold text-ink">Pièces jointes</h2>
+            {l.canAddDocuments && (
+              <>
+                <input
+                  ref={input}
+                  type="file"
+                  accept="application/pdf,image/jpeg,image/png"
+                  className="sr-only"
+                  aria-label="Ajouter une pièce"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = '';
+                    if (!file) return;
+                    if (file.size > MAX_BYTES) return void toast.danger('Fichier trop volumineux (25 Mo maximum).');
+                    upload.mutate(file);
+                  }}
+                />
+                <Button variant="outline" isPending={upload.isPending} onPress={() => input.current?.click()} className="h-10 font-semibold">
+                  <UploadSimple size={18} aria-hidden /> Ajouter une pièce
+                </Button>
+              </>
+            )}
+          </div>
+          {l.documents.length ? (
+            <ul className="divide-y divide-line">
+              {l.documents.map((d) => (
+                <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
+                  <button type="button" onClick={() => openDoc.mutate(d.id)} className="flex min-w-0 items-center gap-2 text-left font-medium text-brand-ink hover:underline">
+                    <FileText size={18} aria-hidden className="shrink-0" />
+                    <span className="truncate">{d.filename}</span>
+                  </button>
+                  <span className="shrink-0 text-xs text-subtle-2">
+                    {size(d.sizeBytes)} · {formatDate(d.createdAt)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-subtle">Aucune pièce pour l’instant. Formats acceptés : PDF, JPEG, PNG (25 Mo maximum), analysés par un antivirus.</p>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

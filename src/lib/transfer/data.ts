@@ -2,7 +2,7 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, serverGet } from '../api';
 import type { Nda, TransferDetail, TransferMeta, TransferSearch } from './types';
 
-export type TransferFilters = { city?: string; transaction?: string; category?: string; q?: string; sort?: string; page?: string };
+export type TransferFilters = { city?: string; transaction?: string; category?: string; revenueRange?: string; minChairs?: string; maxPrice?: string; q?: string; sort?: string; page?: string };
 
 // Repli si l'API ne répond pas (build en CI) : vide, mis en cache quelques secondes seulement
 const EMPTY: TransferSearch = { items: [], total: 0, page: 1, perPage: 24, pages: 0 };

@@ -6,9 +6,19 @@ import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
+import { formatDate } from '@/lib/format';
+import type { MyAccessRequest } from '@/lib/transfer/types';
+
+const ACCESS_STATUS: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
+  requested: { label: 'En cours d’étude', tone: 'bg-page text-subtle' },
+  prequalified: { label: 'Transmise au cédant', tone: 'bg-brand-soft text-brand-ink' },
+  approved: { label: 'Dossier ouvert', tone: 'bg-ok-soft text-ok' },
+  declined: { label: 'Non retenue', tone: 'bg-page text-subtle-2' },
+};
 
 export default function Requests() {
   const q = useQuery({ queryKey: ['my-requests'], queryFn: () => clientFetch<{ items: MyLead[] }>('/api/leads/mine') });
+  const access = useQuery({ queryKey: ['my-transfer-requests'], queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
   return (
     <>
       <PageTitle title="Mes demandes" subtitle="Chaque demande est suivie par un conseiller Wisal. Vous êtes rappelé sous 2 heures ouvrées." />
@@ -24,6 +34,33 @@ export default function Requests() {
         </ul>
       ) : (
         <EmptyState title="Aucune demande" text="Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement." action={<Link href="/immo" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Voir les annonces</Link>} />
+      )}
+
+      {access.data && access.data.items.length > 0 && (
+        <section className="mt-8" aria-labelledby="dossiers-cession">
+          <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-ink">Dossiers de cession demandés</h2>
+          <p className="mb-3 text-sm text-subtle">Accès aux dossiers confidentiels, après engagement de confidentialité.</p>
+          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+            {access.data.items.map((r) => {
+              const st = ACCESS_STATUS[r.status];
+              return (
+                <li key={r.id} className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold text-ink">
+                      <Link href={r.status === 'approved' ? `/transfer/dossier/${r.listingId}` : `/transfer/annonce/${r.listingSlug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+                        {r.listingTitle}
+                      </Link>
+                    </p>
+                    <p className="text-xs text-subtle">
+                      Demandée le {formatDate(r.createdAt)} · Confidentialité v{r.ndaVersion}
+                    </p>
+                  </div>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
       )}
     </>
   );

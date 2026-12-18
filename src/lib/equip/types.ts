@@ -14,6 +14,10 @@ export type ProductCard = {
   verifiedByWisal: boolean;
   featured: boolean;
   photo: string | null;
+  /** Libellé de l'état fourni par l'API (repli : CONDITION_LABEL). */
+  conditionLabel?: string;
+  /** Catégorie du produit (comparateur limité à une même catégorie). */
+  category?: { slug: string; name: string } | null;
 };
 
 export type ProductDetail = ProductCard & {

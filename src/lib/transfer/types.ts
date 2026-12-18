@@ -1,7 +1,13 @@
 import type { ListingCard } from '../immo/types';
 
 /** Fiche de cession : mêmes champs publics qu'une annonce, toujours anonyme (pas de structure, pas de position). */
-export type TransferCard = ListingCard;
+export type TransferCard = ListingCard & {
+  /** Chiffres clés non identifiants (tranche de CA, fauteuils, ancienneté). */
+  keyFigures?: { revenueRange: string | null; chairs: number | null; yearsActive: number | null };
+};
+
+/** Demande d'accès au dossier du repreneur connecté (espace personnel). */
+export type MyAccessRequest = { id: string; listingId: string; listingSlug: string; listingTitle: string; status: 'requested' | 'prequalified' | 'approved' | 'declined'; ndaVersion: string; createdAt: string };
 
 export type TransferDetails = {
   revenueRange?: string;

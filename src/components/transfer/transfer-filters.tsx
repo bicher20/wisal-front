@@ -8,14 +8,17 @@ import { FilterSelect } from '@/components/ui/filter-select';
 import { CITIES } from '@/lib/transfer/labels';
 import type { TransferMeta } from '@/lib/transfer/types';
 
-const parsers = { city: parseAsString, transaction: parseAsString, category: parseAsString, sort: parseAsString, page: parseAsString };
+const parsers = { city: parseAsString, transaction: parseAsString, category: parseAsString, revenueRange: parseAsString, minChairs: parseAsString, maxPrice: parseAsString, sort: parseAsString, page: parseAsString };
+
+const CHAIRS: [string, string][] = [['1', '1 fauteuil et plus'], ['2', '2 fauteuils et plus'], ['3', '3 fauteuils et plus'], ['4', '4 fauteuils et plus']];
+const MAX_PRICES: [string, string][] = [['500000', 'Jusqu’à 500 000 MAD'], ['1000000', 'Jusqu’à 1 M MAD'], ['2000000', 'Jusqu’à 2 M MAD'], ['4000000', 'Jusqu’à 4 M MAD']];
 
 /** Filtres Transfer écrits dans l'URL ; panneau depuis le bas sur mobile, comme Immo. */
 export function TransferFilters({ meta }: { meta: TransferMeta }) {
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
-  const active = [q.city, q.transaction, q.category].filter(Boolean).length;
+  const active = [q.city, q.transaction, q.category, q.revenueRange, q.minChairs, q.maxPrice].filter(Boolean).length;
   const txOptions = Object.entries(meta.transactions).filter(([k]) => k !== 'wanted');
 
   const body = (
@@ -23,8 +26,11 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
       <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel="Toutes les villes" />
       <FilterSelect label="Type d’opération" value={q.transaction} onChange={(v) => set({ transaction: v })} options={txOptions} allLabel="Toutes les opérations" />
       <FilterSelect label="Activité" value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.practiceTypes)} allLabel="Toutes les activités" />
+      <FilterSelect label="Chiffre d’affaires" value={q.revenueRange} onChange={(v) => set({ revenueRange: v })} options={Object.entries(meta.revenueRanges)} allLabel="Tous les CA" />
+      <FilterSelect label="Fauteuils" value={q.minChairs} onChange={(v) => set({ minChairs: v })} options={CHAIRS} allLabel="Indifférent" />
+      <FilterSelect label="Prix affiché" value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={MAX_PRICES} allLabel="Tous les prix" />
       {active > 0 && (
-        <button type="button" onClick={() => set({ city: null, transaction: null, category: null })} className="h-11 justify-self-start px-1 text-sm font-semibold text-brand-ink hover:underline sm:col-span-3">
+        <button type="button" onClick={() => set({ city: null, transaction: null, category: null, revenueRange: null, minChairs: null, maxPrice: null })} className="h-11 justify-self-start px-1 text-sm font-semibold text-brand-ink hover:underline sm:col-span-3">
           Effacer les filtres
         </button>
       )}

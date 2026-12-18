@@ -6,6 +6,7 @@ import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { ApiError, clientFetch } from '@/lib/api';
 import { loginHref, useMe } from '@/lib/session';
 
@@ -16,7 +17,10 @@ const ACTIONS: [Action, string][] = [
   ['callback', 'Être rappelé'],
 ];
 
-/** Demande de devis, de démonstration ou de rappel pour un ou plusieurs produits : lead traité par l'équipe Wisal. */
+/**
+ * Demande de devis, de démonstration ou de rappel pour un ou plusieurs produits : lead traité par l'équipe Wisal.
+ * Sans compte : nom, téléphone et email (piège à robots inclus).
+ */
 export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: { productIds: string[]; productName: string; defaultAction?: Action }) {
   const { data: me, isPending } = useMe();
   const pathname = usePathname();
@@ -26,7 +30,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
   const [financing, setFinancing] = useState(false);
   const [consent, setConsent] = useState(false);
   const send = useMutation({
-    mutationFn: () => {
+    mutationFn: (guest?: ReturnType<typeof guestContactFrom>) => {
       const p = new URLSearchParams(window.location.search);
       const source: Record<string, string> = { landingPage: window.location.pathname };
       for (const [param, key] of [['utm_source', 'utmSource'], ['utm_medium', 'utmMedium'], ['utm_campaign', 'utmCampaign']] as const) {
@@ -34,7 +38,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         if (v) source[key] = v.slice(0, 200);
       }
       return clientFetch<{ reference: string }>('/api/equip/requests', {
-        body: { productIds, action, message: message.trim() || undefined, city: city.trim() || undefined, wantsFinancing: financing, partnerConsent: consent, source },
+        body: { ...guest, productIds, action, message: message.trim() || undefined, city: city.trim() || undefined, wantsFinancing: financing, partnerConsent: consent, source },
       });
     },
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
@@ -42,36 +46,26 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
-  if (!me)
-    return (
-      <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">Devis ou démonstration</h2>
-        <p className="text-sm text-subtle">Créez un compte gratuit ou connectez-vous : un conseiller Wisal vous envoie un devis avec livraison, installation et formation.</p>
-        <Link href={loginHref(pathname)} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">
-          Se connecter pour demander un devis
-        </Link>
-        <Link href={`/inscription?suite=${encodeURIComponent(pathname)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
-          Créer un compte
-        </Link>
-      </div>
-    );
-
   if (send.isSuccess)
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-ink">Demande envoyée</h2>
         <p className="text-sm text-subtle">Référence {send.data.reference}. Un conseiller Wisal vous recontacte sous 2 heures ouvrées.</p>
-        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">Suivre ma demande</Link>
+        {me ? (
+          <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">Suivre ma demande</Link>
+        ) : (
+          <Link href={`/inscription?suite=${encodeURIComponent('/espace/demandes')}`} className="text-sm font-semibold text-brand-ink hover:underline">Créer mon compte pour la suivre (même email)</Link>
+        )}
       </div>
     );
 
   return (
     <form
-      className="flex flex-col gap-4"
+      className="relative flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
-        send.mutate();
+        send.mutate(me ? undefined : guestContactFrom(Object.fromEntries(new FormData(e.currentTarget))));
       }}
     >
       <h2 className="text-lg font-bold text-ink">Demander à Wisal</h2>
@@ -82,6 +76,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
           </button>
         ))}
       </div>
+      {!me && <GuestContactFields />}
       <TextField value={city} onChange={setCity} maxLength={80} autoComplete="address-level2">
         <Label>Ville du cabinet</Label>
         <Input placeholder="Casablanca" />
@@ -109,6 +104,11 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {action === 'demo' ? 'Demander une démonstration' : action === 'callback' ? 'Être rappelé' : 'Recevoir mon devis'}
       </Button>
+      {!me && (
+        <p className="text-xs text-subtle-2">
+          Déjà inscrit ? <Link href={loginHref(pathname)} className="font-semibold text-brand-ink hover:underline">Se connecter</Link>. Vos coordonnées ne sont transmises qu’à l’équipe Wisal.
+        </p>
+      )}
     </form>
   );
 }

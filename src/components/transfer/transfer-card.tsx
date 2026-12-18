@@ -6,7 +6,13 @@ import { SHORT_TX } from '@/lib/transfer/labels';
 import type { TransferCard as Card } from '@/lib/transfer/types';
 
 /** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
-export function TransferCard({ listing, practiceTypes, priority = false }: { listing: Card; practiceTypes: Record<string, string>; priority?: boolean }) {
+export function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
+  const k = listing.keyFigures;
+  const figures = [
+    k?.revenueRange ? { label: 'CA', value: revenueRanges[k.revenueRange] ?? k.revenueRange } : null,
+    k?.chairs ? { label: 'Fauteuils', value: String(k.chairs) } : null,
+    k?.yearsActive ? { label: 'Ancienneté', value: `${k.yearsActive} ans` } : null,
+  ].filter((x): x is { label: string; value: string } => x !== null);
   return (
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
@@ -35,6 +41,16 @@ export function TransferCard({ listing, practiceTypes, priority = false }: { lis
           {listing.district ? `${listing.district}, ` : ''}
           {listing.city}
         </p>
+        {figures.length > 0 && (
+          <dl className="flex flex-wrap gap-2 text-xs">
+            {figures.map((f) => (
+              <div key={f.label} className="rounded-lg bg-page px-2 py-1">
+                <dt className="inline text-subtle-2">{f.label} </dt>
+                <dd className="inline font-semibold text-ink">{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
         <p className="mt-auto pt-2 font-display text-xl font-bold text-ink">{listing.price === null ? 'Prix communiqué sur dossier' : formatPrice(listing.price, listing.priceUnit)}</p>
       </div>
     </article>

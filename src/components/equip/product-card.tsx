@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { CONDITION_LABEL } from '@/lib/equip/labels';
 import type { ProductCard as Card } from '@/lib/equip/types';
+import { CompareButton } from './compare-button';
 import { PriceTag } from './price-tag';
 
 /** Carte produit en grille (catalogue, occasion, produits similaires). */
@@ -17,7 +18,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">Photo à venir</div>
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
-          {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{CONDITION_LABEL[p.condition]}</span>}
+          {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{p.conditionLabel ?? CONDITION_LABEL[p.condition]}</span>}
           {p.verifiedByWisal && (
             <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
               <SealCheck size={14} weight="fill" aria-hidden /> Vérifié par Wisal
@@ -36,6 +37,12 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
           <PriceTag priceMode={p.priceMode} price={p.price} />
         </div>
         {p.sellerType === 'practitioner' && <p className="text-xs text-subtle">Vendu par un praticien</p>}
+        {p.category && (
+          // Au-dessus du lien de la carte (qui couvre toute la surface)
+          <div className="relative z-10 pt-2">
+            <CompareButton size="sm" item={{ id: p.id, slug: p.slug, name: p.name, photo: p.photo, category: p.category }} />
+          </div>
+        )}
       </div>
     </article>
   );
