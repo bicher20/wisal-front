@@ -27,11 +27,12 @@ const DATA_LABELS: Record<string, string> = {
   wantsFinancing: 'Financement souhaité',
 };
 const MAX_BYTES = 25 * 1024 * 1024;
+const MONEY = new Set(['montant', 'askingPrice', 'personalContribution']);
 
-function show(v: unknown): string | null {
+function show(v: unknown, key: string): string | null {
   if (v === null || v === undefined || v === '') return null;
   if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
-  if (typeof v === 'number') return new Intl.NumberFormat('fr-MA').format(v);
+  if (typeof v === 'number') return `${new Intl.NumberFormat('fr-FR').format(v)}${MONEY.has(key) ? ' MAD' : ''}`;
   if (typeof v === 'string') return v;
   return null;
 }
@@ -77,7 +78,7 @@ export default function RequestDetail() {
   const l = q.data;
   const st = LEAD_STATUS[l.status];
   const rows = Object.entries(DATA_LABELS)
-    .map(([k, label]) => ({ label, value: show(l.data[k]) }))
+    .map(([k, label]) => ({ label, value: show(l.data[k], k) }))
     .filter((r): r is { label: string; value: string } => r.value !== null);
 
   return (
