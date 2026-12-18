@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogSearchMetadata, classifySearch, knownParams } from '../seo/search-metadata';
+import { catalogSearchMetadata, classifySearch, knownParams, listSearchMetadata } from '../seo/search-metadata';
 
 const known = (slug: string) => ['fes', 'casablanca'].includes(slug);
 const KEYS = ['city', 'category', 'maxPrice', 'q', 'sort', 'page'] as const;
@@ -62,6 +62,25 @@ describe('catalogSearchMetadata (Supply)', () => {
       const r = m(sp);
       expect(r.robots).toEqual({ index: false, follow: true });
       expect(r.alternates).toBeUndefined();
+    }
+  });
+});
+
+describe('listSearchMetadata (Lab)', () => {
+  const base = { title: 'Laboratoires', description: 'd', alternates: { canonical: '/lab' }, openGraph: { title: 'Laboratoires', url: '/lab' } };
+  const keys = ['q', 'city', 'workType', 'page'] as const;
+  it('sans filtre ou avec filtres : page de base (canonical /lab), indexable', () => {
+    expect(listSearchMetadata('/lab', {}, keys, base)).toBe(base);
+    expect(listSearchMetadata('/lab', { city: 'Fès', workType: 'fixe' }, keys, base)).toBe(base);
+  });
+  it('pagination seule : canonical propre', () => {
+    expect(listSearchMetadata('/lab', { page: '2' }, keys, base).alternates?.canonical).toBe('/lab?page=2');
+  });
+  it('recherche libre et tri : noindex, follow, sans canonical', () => {
+    for (const sp of [{ q: 'zircone' }, { sort: 'recent' }, { city: 'Fès', tri: 'nom' }]) {
+      const m = listSearchMetadata('/lab', sp, keys, base);
+      expect(m.robots).toEqual({ index: false, follow: true });
+      expect(m.alternates).toBeUndefined();
     }
   });
 });
