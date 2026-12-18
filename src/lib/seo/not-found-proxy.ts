@@ -66,14 +66,17 @@ function safeDecode(s: string): string | null {
 
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
 const cache = new Map<string, { exists: boolean; until: number }>();
-/** Présent : 60 s ; absent : 15 s (une annonce qui vient d'être publiée apparaît vite). */
+/**
+ * Seule une ressource présente est mise en cache (60 s). Une absence ne l'est jamais : une annonce ou une formation
+ * consultée (ou préchargée par un lien) juste avant sa publication doit s'afficher dès qu'elle est publiée.
+ */
 const TTL_FOUND = 60_000;
-const TTL_MISSING = 15_000;
 const MAX_ENTRIES = 5000;
 
 function remember(key: string, exists: boolean, now: number) {
+  if (!exists) return;
   if (cache.size >= MAX_ENTRIES) cache.clear();
-  cache.set(key, { exists, until: now + (exists ? TTL_FOUND : TTL_MISSING) });
+  cache.set(key, { exists, until: now + TTL_FOUND });
 }
 
 /** Réponse de l'API : true existe, false 404/400, null indéterminé (API indisponible : on laisse passer). */

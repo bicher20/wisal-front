@@ -38,7 +38,7 @@ describe('checkFor (routes concernées par le vrai 404)', () => {
 
 describe('resourceExists', () => {
   beforeEach(clearNotFoundCache);
-  it('200 → existe, 404 → absent (mis en cache), API indisponible → on laisse passer', async () => {
+  it('200 → existe (mis en cache), 404 → absent (jamais mis en cache), API indisponible → on laisse passer', async () => {
     const calls: string[] = [];
     const fetcher = async (url: string, init: RequestInit) => {
       calls.push(url);
@@ -47,12 +47,14 @@ describe('resourceExists', () => {
     };
     const opts = { base: 'http://api.test', fetcher, now: 1000 };
     expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ok' }, opts)).toBe(true);
+    expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ok' }, opts)).toBe(true);
+    expect(calls.filter((c) => c.endsWith('/ok'))).toHaveLength(1);
+    expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ok' }, { ...opts, now: 1000 + 61_000 })).toBe(true);
+    expect(calls.filter((c) => c.endsWith('/ok'))).toHaveLength(2);
     expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ko' }, opts)).toBe(false);
     expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ko' }, opts)).toBe(false);
-    expect(calls.filter((c) => c.endsWith('/ko'))).toHaveLength(1);
-    expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/panne' }, opts)).toBe(true);
-    expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/ko' }, { ...opts, now: 1000 + 16_000 })).toBe(false);
     expect(calls.filter((c) => c.endsWith('/ko'))).toHaveLength(2);
+    expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/panne' }, opts)).toBe(true);
     expect(await resourceExists({ kind: 'api', path: '/x' }, { base: 'http://api.test', fetcher: async () => { throw new Error('réseau'); } })).toBe(true);
   });
   it('ville : présente dans les statistiques de l’API', async () => {
