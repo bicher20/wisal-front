@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import type { JobPosting, WithContext } from 'schema-dts';
 import { ApplyPanel } from '@/components/career/apply-panel';
 import { MobileApplyBar } from '@/components/career/mobile-apply-bar';
+import { SessionHintScript } from '@/components/career/session-hint-script';
 import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { getCareerMeta, getJob } from '@/lib/career/data';
@@ -152,6 +153,7 @@ async function Job({ params }: Props) {
           {j.publishedAt && <p className="mt-8 text-sm text-subtle-2">Publiée le {formatDate(j.publishedAt)}</p>}
         </article>
         <aside id="postuler" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
+          <SessionHintScript />
           <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
             <ApplyPanel jobId={j.id} slug={j.slug} statuses={meta.applicationStatuses} />
           </div>
