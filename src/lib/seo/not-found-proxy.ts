@@ -1,0 +1,119 @@
+import { LEGAL_SLUGS } from '../legal/slugs';
+import { citySlug, KNOWN_CITIES } from './site';
+
+/**
+ * Vrai statut HTTP 404 pour les adresses inconnues des routes dynamiques publiques (#42).
+ * Avec Cache Components, la coquille pré-rendue part en 200 avant que la page ne sache que la ressource n'existe pas
+ * (notFound() ajoute alors seulement noindex). Le proxy vérifie donc l'existence AVANT le rendu (doc Next :
+ * guides/streaming « The HTTP contract »). Règle de prudence : si l'API ne répond pas, la page est servie normalement.
+ */
+export type Check =
+  | { kind: 'static'; ok: boolean }
+  /** Ressource à vérifier auprès de l'API (GET public, sans cookie : même vue que le rendu mis en cache). */
+  | { kind: 'api'; path: string }
+  /** Page ville : ville connue, sinon présente dans les statistiques de l'API. */
+  | { kind: 'city'; rubric: 'immo' | 'transfer' | 'career'; slug: string };
+
+const SLUG = /^[a-z0-9][a-z0-9-]{0,199}$/i;
+const enc = encodeURIComponent;
+
+/** Routes dynamiques publiques → vérification (null : route non concernée, laissée au rendu normal). */
+const ROUTES: [RegExp, (v: string) => Check][] = [
+  [/^\/ar\/([^/]+)$/, (s) => ({ kind: 'static', ok: (LEGAL_SLUGS as readonly string[]).includes(s) })],
+  [/^\/immo\/annonce\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/immo/listings/${enc(s)}` })],
+  [/^\/transfer\/annonce\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/transfer/listings/${enc(s)}` })],
+  [/^\/career\/(?!ville$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/career/jobs/${enc(s)}` })],
+  [/^\/campus\/evenements\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/campus/events/${enc(s)}` })],
+  [/^\/academy\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/academy/courses/${enc(s)}` })],
+  [/^\/(?:design|build)\/pro\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/pros/${enc(s)}` })],
+  [/^\/equip\/(?!comparer$|occasion$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/equip/products/${enc(s)}` })],
+  [/^\/supply\/(?!commande$|panier$|suivi$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/supply/products/${enc(s)}` })],
+  [/^\/lab\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/lab/labs/${enc(s)}` })],
+  [/^\/media\/guides\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/media/articles/guide/${enc(s)}` })],
+  [/^\/media\/categorie\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/media/categories/${enc(s)}` })],
+  [/^\/media\/(?!guides$|categorie$|rss\.xml$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/media/articles/article/${enc(s)}` })],
+];
+
+/** Vérification à faire pour une adresse, ou null si la route n'est pas concernée. */
+export function checkFor(pathname: string): Check | null {
+  const path = pathname.length > 1 ? pathname.replace(/\/$/, '') : pathname;
+  const city = /^\/(immo|transfer|career)\/ville\/([^/]+)$/.exec(path);
+  if (city) {
+    const slug = safeDecode(city[2]!);
+    if (slug === null || !SLUG.test(slug)) return { kind: 'static', ok: false };
+    if (KNOWN_CITIES.some((c) => citySlug(c) === slug)) return { kind: 'static', ok: true };
+    return { kind: 'city', rubric: city[1] as 'immo' | 'transfer' | 'career', slug };
+  }
+  for (const [re, check] of ROUTES) {
+    const m = re.exec(path);
+    if (!m) continue;
+    const v = safeDecode(m[1]!);
+    if (v === null || !SLUG.test(v)) return { kind: 'static', ok: false };
+    return check(v);
+  }
+  return null;
+}
+
+function safeDecode(s: string): string | null {
+  try {
+    return decodeURIComponent(s);
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------- Résolution (avec cache mémoire court)
+
+type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
+const cache = new Map<string, { exists: boolean; until: number }>();
+/** Présent : 60 s ; absent : 15 s (une annonce qui vient d'être publiée apparaît vite). */
+const TTL_FOUND = 60_000;
+const TTL_MISSING = 15_000;
+const MAX_ENTRIES = 5000;
+
+function remember(key: string, exists: boolean, now: number) {
+  if (cache.size >= MAX_ENTRIES) cache.clear();
+  cache.set(key, { exists, until: now + (exists ? TTL_FOUND : TTL_MISSING) });
+}
+
+/** Réponse de l'API : true existe, false 404/400, null indéterminé (API indisponible : on laisse passer). */
+async function apiExists(base: string, path: string, fetcher: Fetcher, headers: Record<string, string>): Promise<boolean | null> {
+  try {
+    const res = await fetcher(new URL(path, base).toString(), { headers: { Accept: 'application/json', 'X-Wisal-Probe': '1', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+    if (res.ok) return true;
+    if (res.status === 404 || res.status === 400) return false;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** true : la ressource existe ou ne peut pas être vérifiée ; false : 404 certain. */
+export async function resourceExists(check: Check, opts: { base: string; fetcher?: Fetcher; internalToken?: string; now?: number }): Promise<boolean> {
+  if (check.kind === 'static') return check.ok;
+  const fetcher = opts.fetcher ?? fetch;
+  const headers: Record<string, string> = opts.internalToken ? { 'X-Wisal-Internal': opts.internalToken } : {};
+  const now = opts.now ?? Date.now();
+  const key = check.kind === 'api' ? check.path : `city:${check.rubric}:${check.slug}`;
+  const hit = cache.get(key);
+  if (hit && hit.until > now) return hit.exists;
+  let exists: boolean | null;
+  if (check.kind === 'api') {
+    exists = await apiExists(opts.base, check.path, fetcher, headers);
+  } else {
+    try {
+      const res = await fetcher(new URL('/api/seo/cities', opts.base).toString(), { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+      exists = res.ok ? ((await res.json()) as { items: { slug: string }[] }).items.some((c) => c.slug === check.slug) : null;
+    } catch {
+      exists = null;
+    }
+  }
+  if (exists === null) return true;
+  remember(key, exists, now);
+  return exists;
+}
+
+/** Tests uniquement. */
+export function clearNotFoundCache() {
+  cache.clear();
+}

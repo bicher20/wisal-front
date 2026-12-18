@@ -1,9 +1,9 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { ApiError, isApiUnavailable, serverGet } from '../api';
+import { LEGAL_SLUGS, type LegalSlug } from './slugs';
 
 /** Textes légaux servis par le CMS, mêmes adresses en français (racine) et en arabe (/ar/…). */
-export const LEGAL_SLUGS = ['mentions-legales', 'confidentialite', 'conditions', 'cookies', 'cgv'] as const;
-export type LegalSlug = (typeof LEGAL_SLUGS)[number];
+export { LEGAL_SLUGS, type LegalSlug };
 export type LegalLocale = 'fr' | 'ar';
 
 export const isLegalSlug = (s: string): s is LegalSlug => (LEGAL_SLUGS as readonly string[]).includes(s);
