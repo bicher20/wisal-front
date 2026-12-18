@@ -126,3 +126,20 @@ export function catalogSearchMetadata(
       return asNoindex(root);
   }
 }
+
+/**
+ * Liste filtrable sans pages villes ni catégories indexables (Lab) : filtres → canonical vers la page de base,
+ * page N ≥ 2 seule → canonical propre ; tri, recherche libre (?q=) et page invalide → noindex, follow.
+ */
+export function listSearchMetadata(path: string, sp: Params, keys: readonly string[], base: Metadata): Metadata {
+  const kind = classifySearch(knownParams(sp, [...keys, ...SORT_KEYS]), () => false, null);
+  switch (kind.kind) {
+    case 'base':
+    case 'filtered':
+      return base;
+    case 'page':
+      return asPage(base, path, kind.page);
+    default:
+      return asNoindex(base);
+  }
+}

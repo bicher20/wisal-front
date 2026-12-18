@@ -7,6 +7,7 @@ import { LabCard } from '@/components/lab/lab-card';
 import { formatNumber } from '@/lib/format';
 import { getLabMeta, searchLabs, type DirectoryFilters as Filters } from '@/lib/lab/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { listSearchMetadata } from '@/lib/seo/search-metadata';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -18,12 +19,13 @@ const BASE_METADATA: Metadata = {
   alternates: { canonical: '/lab' },
 };
 
-export function generateMetadata() {
-  return rubricMetadata('lab', BASE_METADATA);
-}
-
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const KEYS = ['q', 'city', 'workType', 'material', 'digital', 'verified', 'page'] as const;
+
+/** Même règle que les autres listes : filtres → canonical /lab ; tri et recherche libre (?q=) en noindex (src/lib/seo/search-metadata.ts). */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return listSearchMetadata('/lab', await searchParams, KEYS, await rubricMetadata('lab', BASE_METADATA));
+}
 
 function pick(sp: Record<string, string | string[] | undefined>): Filters {
   const out: Filters = {};

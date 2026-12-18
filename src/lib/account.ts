@@ -1,5 +1,5 @@
 import { RUBRICS } from './rubrics';
-export type MyLead = { id: string; reference: string; rubric: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
+export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
 
 /** Détail d'une demande (GET /api/leads/mine/:id). */
 export type MyLeadDetail = {
@@ -41,7 +41,12 @@ export const LEAD_TYPE: Record<string, string> = {
   demande_rappel: 'Demande de rappel',
 };
 
-export const RUBRIC_LABEL: Record<string, string> = Object.fromEntries(RUBRICS.map((r) => [r.key, r.label]));
+export const RUBRIC_LABEL: Record<string, string> = { account: 'Compte', ...Object.fromEntries(RUBRICS.map((r) => [r.key, r.label])) };
+
+/** Libellé de rubrique d'une demande : celui de l'API (« Compte » pour les crédits…), sinon table locale. */
+export function leadRubricLabel(lead: Pick<MyLead, 'rubric' | 'rubricLabel'>): string {
+  return lead.rubricLabel ?? RUBRIC_LABEL[lead.rubric] ?? lead.rubric;
+}
 
 export type Conversation = { id: string; subject: string; status: 'open' | 'closed'; userUnread: number; lastMessageAt: string; leadId: string | null };
 export type Message = { id: string; conversationId: string; authorId: string; fromStaff: boolean; body: string; createdAt: string };

@@ -4,10 +4,11 @@ import { Button, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@h
 import { CheckCircle, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import type { CandidateProfile, CvMeta } from '@/lib/career/types';
 import { loginHref, useMe } from '@/lib/session';
+import { restoreApplyAnchor } from '@/lib/career/apply-anchor';
 import { SKELETON_ATTR } from '@/lib/session-hint';
 
 const MAX_BYTES = 25 * 1024 * 1024;
@@ -52,6 +53,12 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
     },
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
   });
+
+  // Ouverture directe sur #postuler : défilement une fois le panneau à sa hauteur finale (session, profil et candidature lus)
+  const settled = !isPending && (!me || ((!mine.isPending && !profile.isPending) || apply.isSuccess));
+  useEffect(() => {
+    if (settled) restoreApplyAnchor();
+  }, [settled]);
 
   /*
    * Session en cours de lecture (et rendu serveur) : deux squelettes, un seul visible. Par défaut celui du visiteur
