@@ -1,6 +1,12 @@
 import type { NextConfig } from 'next';
+import { buildCsp } from './src/lib/csp';
 
 const mediaUrl = new URL(process.env.NEXT_PUBLIC_MEDIA_URL ?? 'http://localhost:4000/media');
+
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+/** Poste local ou environnement de test (http://localhost) : sources de développement autorisées, pas de passage forcé en https. */
+const local = process.env.NODE_ENV !== 'production' || ['localhost', '127.0.0.1'].includes(new URL(siteUrl).hostname);
+const csp = buildCsp({ siteUrl, apiUrl: process.env.NEXT_PUBLIC_API_URL, mediaUrl: process.env.NEXT_PUBLIC_MEDIA_URL, tilesUrl: process.env.NEXT_PUBLIC_TILES_URL, dev: local });
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -38,6 +44,8 @@ const nextConfig: NextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
+          { key: 'Content-Security-Policy', value: csp },
+          { key: 'Cross-Origin-Opener-Policy', value: 'same-origin-allow-popups' },
         ],
       },
     ];
