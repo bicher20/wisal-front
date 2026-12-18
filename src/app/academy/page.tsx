@@ -6,17 +6,23 @@ import { AcademyFilters, AcademySort } from '@/components/academy/catalog-filter
 import { CourseCard } from '@/components/academy/course-card';
 import { getAcademyMeta, searchCourses, type AcademyFilters as Filters } from '@/lib/academy/data';
 import { formatNumber } from '@/lib/format';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Formations continues pour dentistes et assistant(e)s au Maroc',
   description: 'Wisal Academy : formations en implantologie, endodontie, orthodontie, prothèse, hygiène et gestion du cabinet. Présentiel à Casablanca, Rabat, Marrakech… en ligne et e-learning.',
   alternates: { canonical: '/academy' },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('academy', BASE_METADATA);
+}
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v.slice(0, 100) : undefined);
 

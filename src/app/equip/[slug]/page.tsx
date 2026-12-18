@@ -12,6 +12,7 @@ import { QuoteForm } from '@/components/equip/quote-form';
 import { env } from '@/lib/env';
 import { getEquipProduct } from '@/lib/equip/data';
 import { CONDITION_LABEL, equipPrice, SERVICE_LABEL } from '@/lib/equip/labels';
+import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -63,6 +64,7 @@ async function ProductView({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Equip', path: '/equip' }, ...p.breadcrumb.map((c) => ({ name: c.name, path: `/equip?category=${c.slug}` })), { name: p.name, path: `/equip/${p.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 flex flex-wrap gap-x-1 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>
         <Link href={p.sellerType === 'practitioner' ? '/equip/occasion' : '/equip'} className="hover:text-ink">{p.sellerType === 'practitioner' ? 'Occasion vérifiée' : 'Equip'}</Link>

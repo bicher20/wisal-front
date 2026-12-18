@@ -11,6 +11,8 @@ import { ReportButton } from '@/components/immo/report-button';
 import { env } from '@/lib/env';
 import { formatDate, formatPrice } from '@/lib/format';
 import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
+import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { citySlug } from '@/lib/seo/site';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -70,6 +72,7 @@ async function Listing({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immo', path: '/immo' }, { name: l.city, path: `/immo/ville/${citySlug(l.city)}` }, { name: l.title, path: `/immo/annonce/${l.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
         <Link href="/immo" className="hover:text-ink">Immo</Link> <span aria-hidden>/</span>{' '}

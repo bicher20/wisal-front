@@ -7,6 +7,7 @@ import { JobFilters, JobSort } from '@/components/career/job-filters';
 import { getCareerMeta, searchJobs, type JobFilters as Filters } from '@/lib/career/data';
 import { label } from '@/lib/career/format';
 import { formatNumber } from '@/lib/format';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -23,11 +24,16 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
   return out;
 }
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Emplois et remplacements dentaires au Maroc',
   description: 'Offres d’emploi pour chirurgiens-dentistes, assistant(e)s, secrétaires et prothésistes : CDI, CDD, remplacements, vacations et stages dans les cabinets du Maroc. Candidature en ligne gratuite.',
   alternates: { canonical: '/career' },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('career', BASE_METADATA);
+}
 
 export default function CareerPage({ searchParams }: Props) {
   return (

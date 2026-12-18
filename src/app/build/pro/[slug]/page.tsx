@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { ProProfile } from '@/components/designbuild/pro-profile';
 import { getPro } from '@/lib/designbuild/data';
+import { breadcrumbLd, JsonLd, proCanonical, professionalServiceLd } from '@/lib/seo/jsonld';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -12,11 +13,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getPro(slug);
   if (!p) return { title: 'Professionnel introuvable', robots: { index: false } };
-  const main = p.rubrics.includes('build') ? 'build' : p.rubrics[0];
   return {
     title: `${p.name} — ${p.cities[0] ?? 'Maroc'}`,
     description: `${p.headline} Intervient à ${p.cities.join(', ')}. Profil vérifié sur Wisal.`.slice(0, 300),
-    alternates: { canonical: `/${main}/pro/${p.slug}` },
+    alternates: { canonical: proCanonical(p) },
     openGraph: { title: p.name, description: p.headline, images: p.photos[0] ? [{ url: p.photos[0].large, width: p.photos[0].width, height: p.photos[0].height }] : undefined },
   };
 }
@@ -31,5 +31,11 @@ export default function Page({ params }: Props) {
 
 async function Slug({ params }: Props) {
   const { slug } = await params;
-  return <ProProfile rubric="build" slug={slug} />;
+  const p = await getPro(slug);
+  return (
+    <>
+      {p && <JsonLd data={[professionalServiceLd(p, proCanonical(p), 'Travaux de cabinet dentaire'), breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Build', path: '/build' }, { name: p.name, path: proCanonical(p) }])]} />}
+      <ProProfile rubric="build" slug={slug} />
+    </>
+  );
 }

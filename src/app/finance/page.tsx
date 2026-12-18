@@ -8,15 +8,21 @@ import { FrLocale } from '@/components/finance/locale';
 import { Simulator } from '@/components/finance/simulator';
 import { getFinanceMeta } from '@/lib/finance/data';
 import { FALLBACK_META } from '@/lib/finance/types';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Financement pour dentistes : crédit et leasing',
   description: 'Simulez votre crédit ou votre leasing pour un local, la reprise d’un cabinet ou de l’équipement dentaire, calculez votre capacité d’emprunt et faites étudier votre dossier gratuitement par Wisal.',
   alternates: { canonical: '/finance' },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('finance', BASE_METADATA);
+}
 
 const OBJECT_ICONS = { premises: Buildings, transfer: Handshake, equipment: Tooth, works: Hammer, cash: Wallet } as const;
 

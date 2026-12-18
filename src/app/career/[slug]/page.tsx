@@ -10,6 +10,8 @@ import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { getCareerMeta, getJob } from '@/lib/career/data';
 import { formatSalary, label } from '@/lib/career/format';
+import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { citySlug } from '@/lib/seo/site';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -56,6 +58,9 @@ async function Job({ params }: Props) {
     description: j.description.replace(/\n/g, '<br>'),
     url: `${env.NEXT_PUBLIC_SITE_URL}/career/${j.slug}`,
     ...(j.publishedAt ? { datePosted: j.publishedAt } : {}),
+    // Recommandé par Google : date de fin (l'offre disparaît des résultats à expiration) et candidature directe sur la page
+    ...(j.expiresAt ? { validThrough: j.expiresAt } : {}),
+    directApply: true,
     employmentType: EMPLOYMENT[j.transaction] ?? 'OTHER',
     hiringOrganization: { '@type': 'Organization', name: j.publisher ?? 'Cabinet dentaire (recrutement via Wisal)' },
     jobLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: j.city, ...(j.district ? { addressRegion: j.district } : {}), addressCountry: 'MA' } },
@@ -75,6 +80,7 @@ async function Job({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1100px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Career', path: '/career' }, { name: j.city, path: `/career/ville/${citySlug(j.city)}` }, { name: j.title, path: `/career/${j.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
         <Link href="/career" className="hover:text-ink">Career</Link> <span aria-hidden>/</span>{' '}

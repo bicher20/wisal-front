@@ -6,15 +6,21 @@ import { DirectoryFilters } from '@/components/lab/directory-filters';
 import { LabCard } from '@/components/lab/lab-card';
 import { formatNumber } from '@/lib/format';
 import { getLabMeta, searchLabs, type DirectoryFilters as Filters } from '@/lib/lab/data';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Laboratoires de prothèse dentaire au Maroc',
   description: 'Annuaire Wisal Lab : laboratoires de prothèse vérifiés (fixe, amovible, orthodontie, CFAO). Envoyez vos bons de travail et empreintes numériques, suivez chaque étape.',
   alternates: { canonical: '/lab' },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('lab', BASE_METADATA);
+}
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 const KEYS = ['q', 'city', 'workType', 'material', 'digital', 'verified', 'page'] as const;

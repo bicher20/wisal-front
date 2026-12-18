@@ -5,15 +5,21 @@ import { Suspense } from 'react';
 import { EventCard } from '@/components/campus/event-card';
 import { JobCard } from '@/components/career/job-card';
 import { getCampusEvents, getCampusGuides, getCareerMeta, searchJobs } from '@/lib/career/data';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Wisal Campus : stages et premiers emplois dentaires',
   description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides pour s’installer et événements (salons, journées portes ouvertes) au Maroc.',
   alternates: { canonical: '/campus' },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('campus', BASE_METADATA);
+}
 
 /**
  * Campus réutilise Career (offres filtrées : stages et premiers emplois, profil candidat étudiant)

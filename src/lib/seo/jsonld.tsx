@@ -1,4 +1,4 @@
-import type { BreadcrumbList, ItemList, Organization, Thing, WebSite, WithContext } from 'schema-dts';
+import type { BreadcrumbList, ItemList, Organization, ProfessionalService, Thing, WebSite, WithContext } from 'schema-dts';
 import { SITE, siteUrl } from './site';
 
 /** Balise JSON-LD sûre : « < » échappé pour qu'aucun contenu ne puisse fermer la balise script. */
@@ -67,3 +67,26 @@ export function itemListLd(name: string, items: { name: string; path: string }[]
     itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl(it.path), name: it.name })),
   };
 }
+
+type ProLike = { slug: string; name: string; headline: string; description?: string; cities: string[]; services: string[]; website?: string | null; photos?: { large: string }[]; cover?: string | null };
+
+/** Architecte, designer ou entreprise de travaux : ProfessionalService avec zones desservies (LocalBusiness pour Google). */
+export function professionalServiceLd(p: ProLike, path: string, serviceLabel: string): WithContext<ProfessionalService> {
+  const image = p.photos?.length ? p.photos.slice(0, 6).map((ph) => ph.large) : p.cover ? [p.cover] : undefined;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ProfessionalService',
+    '@id': `${siteUrl(path)}#pro`,
+    name: p.name,
+    url: siteUrl(path),
+    description: (p.description || p.headline).slice(0, 500),
+    ...(image ? { image } : {}),
+    ...(p.cities[0] ? { address: { '@type': 'PostalAddress', addressLocality: p.cities[0], addressCountry: 'MA' } } : {}),
+    areaServed: p.cities.map((c) => ({ '@type': 'City', name: c })),
+    knowsAbout: [serviceLabel, ...p.services].slice(0, 10),
+    ...(p.website ? { sameAs: [p.website] } : {}),
+  };
+}
+
+/** Le même professionnel peut être en Design et en Build : une seule adresse canonique (Design en priorité). */
+export const proCanonical = (p: { slug: string; rubrics: string[] }) => `/${p.rubrics.includes('design') ? 'design' : (p.rubrics[0] ?? 'design')}/pro/${p.slug}`;

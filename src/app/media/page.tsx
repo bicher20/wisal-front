@@ -8,15 +8,21 @@ import { MediaSearch } from '@/components/media/media-search';
 import { NewsletterBox } from '@/components/media/newsletter-box';
 import { getCategories, listArticles } from '@/lib/media/data';
 import type { ListFilters } from '@/lib/media/types';
+import { rubricMetadata } from '@/lib/seo/rubric';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
-export const metadata: Metadata = {
+/** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+const BASE_METADATA: Metadata = {
   title: 'Wisal Media : actualités et guides du dentaire au Maroc',
   description: 'Actualités, guides pratiques et conseils pour s’installer, gérer son cabinet, s’équiper et se former : la rédaction Wisal au service des dentistes au Maroc.',
   alternates: { canonical: '/media', types: { 'application/rss+xml': '/media/rss.xml' } },
 };
+
+export function generateMetadata() {
+  return rubricMetadata('media', BASE_METADATA);
+}
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 

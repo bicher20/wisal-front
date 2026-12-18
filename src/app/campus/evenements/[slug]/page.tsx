@@ -6,6 +6,7 @@ import { Suspense } from 'react';
 import type { Event, WithContext } from 'schema-dts';
 import { formatEventDate } from '@/components/campus/event-card';
 import { getCampusEvent, getCareerMeta } from '@/lib/career/data';
+import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -45,6 +46,7 @@ async function EventView({ params }: Props) {
   return (
     <div className="mx-auto max-w-[800px] px-4 py-6 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Campus', path: '/campus' }, { name: e.title, path: `/campus/evenements/${e.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/campus" className="hover:text-ink">Campus</Link>
       </nav>
