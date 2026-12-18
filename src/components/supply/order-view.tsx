@@ -11,8 +11,9 @@ import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
-import { formatMad, ORDER_STATUS_LABEL, PAYMENT_STATE_LABEL } from '@/lib/supply/format';
+import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { OrderStatus, PaymentForm, SupplyOrder } from '@/lib/supply/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 const STEPS: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'delivered'];
 
@@ -73,6 +74,9 @@ async function downloadReceipt(code: string, email?: string) {
 }
 
 function Timeline({ order }: { order: SupplyOrder }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const ORDER_STATUS_LABEL = dictionary.record('statut.commande', ORDER_STATUS_LABEL_DEFAULT);
   if (order.status === 'cancelled')
     return (
       <p className="rounded-xl bg-page p-3 text-sm text-ink">
@@ -99,6 +103,11 @@ function Timeline({ order }: { order: SupplyOrder }) {
 
 /** Détail d'une commande : titulaire connecté, ou visiteur avec l'email de la commande. */
 export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boolean }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const PAYMENT_STATE_LABEL = dictionary.record('statut.paiement', PAYMENT_STATE_LABEL_DEFAULT);
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const ORDER_STATUS_LABEL = dictionary.record('statut.commande', ORDER_STATUS_LABEL_DEFAULT);
   const hydrated = useHydrated();
   const { data: me, isPending: mePending } = useMe();
   const qc = useQueryClient();

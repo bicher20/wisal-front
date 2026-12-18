@@ -1,8 +1,12 @@
 import Link from 'next/link';
-import { LEAD_STATUS, LEAD_TYPE, leadRubricLabel, type MyLead } from '@/lib/account';
+import { LEAD_STATUS as LEAD_STATUS_DEFAULT, LEAD_TYPE, leadRubricLabel, type MyLead } from '@/lib/account';
 import { formatDate } from '@/lib/format';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 export function LeadRow({ lead }: { lead: MyLead }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const LEAD_STATUS = dictionary.labels('statut.demande', LEAD_STATUS_DEFAULT);
   const st = LEAD_STATUS[lead.status];
   return (
     <li className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">

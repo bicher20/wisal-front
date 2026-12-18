@@ -8,8 +8,9 @@ import type { MyLead } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import type { MyAccessRequest } from '@/lib/transfer/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
-const ACCESS_STATUS: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
+const ACCESS_STATUS_DEFAULT: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
   requested: { label: 'En cours d’étude', tone: 'bg-page text-subtle' },
   prequalified: { label: 'Transmise au cédant', tone: 'bg-brand-soft text-brand-ink' },
   approved: { label: 'Dossier ouvert', tone: 'bg-ok-soft text-ok' },
@@ -17,6 +18,9 @@ const ACCESS_STATUS: Record<MyAccessRequest['status'], { label: string; tone: st
 };
 
 export default function Requests() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const ACCESS_STATUS = dictionary.labels('statut.acces_dossier', ACCESS_STATUS_DEFAULT);
   const q = useQuery({ queryKey: ['my-requests'], queryFn: () => clientFetch<{ items: MyLead[] }>('/api/leads/mine') });
   const access = useQuery({ queryKey: ['my-transfer-requests'], queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
   return (

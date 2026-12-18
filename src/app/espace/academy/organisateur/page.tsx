@@ -5,11 +5,15 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { useOrganizerContext } from '@/lib/academy/client';
-import { COURSE_STATUS, FORMAT_SHORT } from '@/lib/academy/format';
+import { COURSE_STATUS as COURSE_STATUS_DEFAULT, FORMAT_SHORT } from '@/lib/academy/format';
 import type { MyCourse } from '@/lib/academy/types';
 import { clientFetch } from '@/lib/api';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function OrganizerHome() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const COURSE_STATUS = dictionary.labels('statut.formation', COURSE_STATUS_DEFAULT);
   const { orgs, isStaff } = useOrganizerContext();
   const courses = useQuery({ queryKey: ['academy-my-courses'], queryFn: () => clientFetch<{ items: MyCourse[] }>('/api/academy/manage/courses') });
   const canPublish = isStaff || (orgs.data?.items.length ?? 0) > 0;

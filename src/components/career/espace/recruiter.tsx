@@ -14,8 +14,9 @@ import type { CvMeta, FullCandidate, JobDetail, ManagedJob, ReceivedApplication 
 import { formatDate } from '@/lib/format';
 import { JobForm } from './job-form';
 import { useCareerMeta } from './use-meta';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
-const LISTING_STATUS: Record<string, { label: string; tone: string }> = {
+const LISTING_STATUS_DEFAULT: Record<string, { label: string; tone: string }> = {
   draft: { label: 'Brouillon', tone: 'bg-page text-subtle' },
   pending_review: { label: 'En vérification', tone: 'bg-brand-soft text-brand-ink' },
   published: { label: 'En ligne', tone: 'bg-ok-soft text-ok' },
@@ -37,6 +38,9 @@ async function openSignedLink(path: string) {
 
 /** Liste des offres gérées (propres ou de la structure), avec compteurs de candidatures. */
 export function MyJobs() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
   const q = useQuery({ queryKey: ['career-my-jobs'], queryFn: () => clientFetch<{ items: ManagedJob[] }>('/api/career/my-jobs') });
   return (
     <>
@@ -98,6 +102,9 @@ export function NewJob() {
 
 /** Une offre : candidatures par étape (pipeline) et, pour l'éditeur, modification et cycle de vie. */
 export function ManageJob() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const meta = useCareerMeta();
   const qc = useQueryClient();

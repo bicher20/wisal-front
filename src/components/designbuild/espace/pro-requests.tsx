@@ -12,10 +12,14 @@ import { errorMessage, fieldErrors } from '@/lib/auth';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { ProRequestDetail, ProRequestItem } from '@/lib/designbuild/types';
 import { formatDate } from '@/lib/format';
-import { DocButton, Facts, FORWARD_STATUS, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
+import { DocButton, Facts, FORWARD_STATUS as FORWARD_STATUS_DEFAULT, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Demandes transmises par l'équipe Wisal au professionnel (jamais les autres). */
 export function ProRequests() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const FORWARD_STATUS = dictionary.labels('statut.transmission', FORWARD_STATUS_DEFAULT);
   const meta = useDesignBuildMeta();
   const q = useQuery({ queryKey: ['pro-requests'], queryFn: () => clientFetch<{ items: ProRequestItem[] }>('/api/pros/me/requests') });
   return (
@@ -54,6 +58,9 @@ export function ProRequests() {
 }
 
 export function ProRequestView() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const FORWARD_STATUS = dictionary.labels('statut.transmission', FORWARD_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const meta = useDesignBuildMeta();

@@ -4,11 +4,12 @@ import { Button, toast } from '@heroui/react';
 import { CalendarBlank, CheckCircle, Hourglass, LinkSimple, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { formatPriceMad, formatSessionDates, REG_STATUS } from '@/lib/academy/format';
+import { formatPriceMad, formatSessionDates, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { CourseDetail, PublicSession } from '@/lib/academy/types';
 import { ApiError, clientFetch } from '@/lib/api';
 import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 import { useMe } from '@/lib/session';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 const PAYMENT_NOTE = 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.';
 const CARD_NOTE = 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.';
@@ -23,6 +24,9 @@ function utm() {
  * une fois connecté, on recharge la fiche personnalisée (statut d'inscription, liens d'accès).
  */
 export function SessionsPanel({ initial }: { initial: CourseDetail }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
   const { data: me, isPending: mePending } = useMe();
   const qc = useQueryClient();
   const key = ['academy-course', initial.slug];

@@ -10,9 +10,13 @@ import { FeatureListing, usePromotionData } from '@/components/promotions/featur
 import { ApiError, clientFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import type { MyListing } from '@/lib/publish/api';
-import { STATUS } from '@/lib/publish/form';
+import { STATUS as STATUS_DEFAULT } from '@/lib/publish/form';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function MyListings() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const STATUS = Object.fromEntries(Object.entries(STATUS_DEFAULT).map(([k, v]) => [k, { ...v, label: dictionary.label('statut.annonce', k, v.label), hint: dictionary.description('statut.annonce', k, v.hint) }]));
   const qc = useQueryClient();
   const [confirmArchive, setConfirmArchive] = useState<string | null>(null);
   const q = useQuery({ queryKey: ['my-listings'], queryFn: () => clientFetch<{ items: MyListing[] }>('/api/immo/my-listings') });
