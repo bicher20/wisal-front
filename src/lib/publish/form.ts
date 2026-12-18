@@ -34,6 +34,10 @@ export type Draft = {
   addressPrivate: string;
   lat: number | null;
   lng: number | null;
+  /** Identifiant Google du lieu choisi (seule donnée Google conservée). */
+  placeId: string | null;
+  /** L'annonceur a confirmé l'épingle : condition pour envoyer lat/lng à l'API. */
+  locationConfirmed: boolean;
   title: string;
   description: string;
   surfaceM2: string;
@@ -56,6 +60,8 @@ export const EMPTY_DRAFT: Draft = {
   addressPrivate: '',
   lat: null,
   lng: null,
+  placeId: null,
+  locationConfirmed: false,
   title: '',
   description: '',
   surfaceM2: '',
@@ -92,6 +98,7 @@ export function validateStep(step: StepKey, d: Draft, photosCount = 0): Errors {
     if (d.city.trim().length < 2) e.city = 'Indiquez la ville.';
     if (d.district && d.district.trim().length < 2) e.district = 'Quartier trop court.';
     if (d.addressPrivate.length > 300) e.addressPrivate = '300 caractères maximum.';
+    if (d.lat !== null && !d.locationConfirmed) e.lat = 'Confirmez la position sur la carte, ou retirez le repère.';
   }
   if (step === 'details') {
     if (d.title.trim().length < 10) e.title = 'Titre trop court (10 caractères min.).';
@@ -159,9 +166,12 @@ export function toPayload(d: Draft, opts: { includeCoords: boolean }): Record<st
     out.price = price;
     out.priceUnit = d.priceUnit || defaultPriceUnit(d.transaction);
   }
-  if (opts.includeCoords && d.lat !== null && d.lng !== null) {
+  // Coordonnées envoyées uniquement après « Confirmer la position » (l'API refuse sinon)
+  if (opts.includeCoords && d.locationConfirmed && d.lat !== null && d.lng !== null) {
     out.lat = Math.round(d.lat * 1e6) / 1e6;
     out.lng = Math.round(d.lng * 1e6) / 1e6;
+    out.locationConfirmed = true;
+    if (d.placeId) out.placeId = d.placeId;
   }
   return out;
 }
@@ -175,6 +185,7 @@ export function fromListing(l: {
   addressPrivate?: string | null;
   lat: number | null;
   lng: number | null;
+  placeId?: string | null;
   title: string;
   description: string;
   surfaceM2: number | null;
@@ -193,6 +204,9 @@ export function fromListing(l: {
     addressPrivate: l.addressPrivate ?? '',
     lat: l.lat,
     lng: l.lng,
+    placeId: l.placeId ?? null,
+    // Position déjà enregistrée : elle a été confirmée (ou reprise de l'ancien formulaire)
+    locationConfirmed: l.lat !== null,
     title: l.title,
     description: l.description,
     surfaceM2: s(l.surfaceM2),
@@ -211,7 +225,7 @@ export function fromListing(l: {
 /** Champ de l'API (issue Zod) → étape du formulaire, pour y renvoyer l'utilisateur. */
 export function stepForField(field: string): StepKey {
   if (['transaction', 'category'].includes(field)) return 'bien';
-  if (['city', 'district', 'addressPrivate', 'lat', 'lng'].includes(field)) return 'localisation';
+  if (['city', 'district', 'addressPrivate', 'lat', 'lng', 'placeId', 'locationConfirmed'].includes(field)) return 'localisation';
   if (['price', 'priceUnit'].includes(field)) return 'prix';
   return 'details';
 }
