@@ -5,13 +5,13 @@ import { CheckCircle, FileArrowUp, MagnifyingGlass, Trash, WarningCircle } from 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useLabMeta } from '@/lib/lab/hooks';
 import { formatBytes } from '@/lib/lab/teeth';
-import type { Directory } from '@/lib/lab/types';
+import type { Directory, OrderListItem } from '@/lib/lab/types';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
 import { useMe } from '@/lib/session';
 import { ToothChart } from './tooth-chart';
@@ -34,6 +34,22 @@ export function OrderForm() {
     queryFn: () => clientFetch<Directory>(`/api/lab/labs?verified=true${search ? `&q=${encodeURIComponent(search)}` : ''}`),
   });
   const [labId, setLabId] = useState<string | null>(sp.get('lab'));
+  // Recherche au fil de la frappe (plus de bouton « Rechercher »)
+  useEffect(() => {
+    const t = setTimeout(() => setSearch(labQuery.trim()), 300);
+    return () => clearTimeout(t);
+  }, [labQuery]);
+  // Laboratoire habituel : celui du dernier bon envoyé est présélectionné (modifiable), comme « Racheter » chez Amazon
+  const last = useQuery({
+    queryKey: ['lab-orders', 'dentist', 'last'],
+    enabled: !sp.get('lab'),
+    queryFn: () => clientFetch<{ items: OrderListItem[] }>('/api/lab/orders?as=dentist'),
+  });
+  const lastLab = last.data?.items[0] ? { id: last.data.items[0].labOrganizationId, name: last.data.items[0].labName } : null;
+  useEffect(() => {
+    if (lastLab && !labId) setLabId(lastLab.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- présélection unique au chargement
+  }, [lastLab?.id]);
   const [workType, setWorkType] = useState<string | null>(null);
   const [teeth, setTeeth] = useState<number[]>([]);
   const [material, setMaterial] = useState<string | null>(null);
@@ -58,7 +74,7 @@ export function OrderForm() {
   if (!meta.data) return <p role="alert" className="text-sm text-danger">Impossible de charger le formulaire. Réessayez.</p>;
   const m = meta.data;
   const wt = workType ? m.workTypes[workType] : null;
-  const labOptions: [string, string][] = (labs.data?.items ?? []).map((l) => [l.id, `${l.name}${l.city ? ` (${l.city})` : ''}`]);
+  const labOptions: [string, string][] = (labs.data?.items ?? []).map((l) => [l.id, `${l.name}${l.city ? ` (${l.city})` : ''}${l.id === lastLab?.id ? ' · votre dernier laboratoire' : ''}`]);
   const preselected = labId && !labOptions.some(([id]) => id === labId);
 
   const addFiles = (list: FileList | File[]) => {
@@ -125,7 +141,7 @@ export function OrderForm() {
     >
       <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
         <h2 className="text-lg font-bold text-ink">1. Laboratoire et patient</h2>
-        <div role="search" className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+        <div role="search">
           <TextField value={labQuery} onChange={setLabQuery}>
             <Label>Rechercher un laboratoire vérifié</Label>
             <div className="relative">
@@ -142,15 +158,12 @@ export function OrderForm() {
               />
             </div>
           </TextField>
-          <Button type="button" variant="outline" className="h-11" onPress={() => setSearch(labQuery.trim())}>
-            Rechercher
-          </Button>
         </div>
         <FilterSelect
           label="Laboratoire destinataire"
           value={labId}
           onChange={setLabId}
-          options={preselected ? [[labId!, 'Laboratoire choisi depuis l’annuaire'], ...labOptions] : labOptions}
+          options={preselected ? [[labId!, lastLab?.id === labId ? `${lastLab.name} (votre dernier laboratoire)` : 'Laboratoire choisi depuis l’annuaire'], ...labOptions] : labOptions}
           allLabel={labs.isPending ? 'Chargement…' : 'Choisir un laboratoire'}
         />
         <p className="text-xs text-subtle">
