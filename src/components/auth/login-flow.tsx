@@ -36,11 +36,15 @@ function ResendButton({ onResend, startedAt }: { onResend: () => void; startedAt
 
 export function LoginFlow() {
   const router = useRouter();
-  const suite = useSearchParams().get('suite');
+  const params = useSearchParams();
+  const suite = params.get('suite');
   const next = safeNext(suite);
+  // Lien des e-mails de réactivation : adresse pré-remplie et connexion par code mise en avant (un clic, sans mot de passe)
+  const presetEmail = params.get('email') ?? '';
+  const quickCode = params.get('methode') === 'code' && looksLikeEmail(presetEmail);
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>({ kind: 'credentials' });
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(presetEmail);
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -166,6 +170,15 @@ export function LoginFlow() {
 
   return (
     <>
+      {quickCode && email === presetEmail && (
+        <section aria-labelledby="quick-code" className="mb-6 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="quick-code">
+          <h2 id="quick-code" className="font-semibold text-ink">Reconnectez-vous en un clic</h2>
+          <p className="mt-1 text-sm text-subtle">Recevez un code à <strong className="text-ink">{presetEmail}</strong>, sans mot de passe.</p>
+          <Button type="button" isPending={pending} onPress={() => void requestCode()} className="mt-3 h-12 w-full bg-brand font-semibold text-white">
+            Recevoir mon code
+          </Button>
+        </section>
+      )}
       <GoogleButton onCredential={onGoogle} />
       <Form
         className="flex flex-col gap-5"
