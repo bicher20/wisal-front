@@ -10,6 +10,7 @@ export const OFFLINE_CONFIG: ProviderConfig = {
   map: 'selfhosted',
   geocoder: 'none',
   google: null,
+  // rien-en-dur: mention d'attribution exigée par la licence des fonds de carte (texte imposé)
   selfhosted: { tilesUrl: null, attribution: '© OpenStreetMap contributors · Protomaps' },
   month: '',
 };

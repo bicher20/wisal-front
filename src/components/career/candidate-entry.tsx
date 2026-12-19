@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import Link from 'next/link';
 import { useMe } from '@/lib/session';
 
@@ -8,6 +9,7 @@ import { useMe } from '@/lib/session';
  * connecté → directement son profil candidat.
  */
 export function CandidateEntry(props: { profile: 'candidate' | 'student'; icon: React.ReactNode; title: string; text: string; browseHref: string; browseLabel: string }) {
+  const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const signup = `/inscription?profil=${props.profile}&suite=${encodeURIComponent('/espace/career/profil')}`;
   return (
@@ -20,7 +22,7 @@ export function CandidateEntry(props: { profile: 'candidate' | 'student'; icon: 
           <span className="h-11 flex-1 animate-pulse rounded-xl bg-page" aria-hidden />
         ) : (
           <Link href={me ? '/espace/career/profil' : signup} className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-white hover:bg-brand-ink">
-            {me ? 'Compléter mon profil' : props.profile === 'student' ? 'Créer mon profil étudiant' : 'Créer mon profil candidat'}
+            {me ? tf('site.emploi.completer_mon_profil', 'Compléter mon profil') : props.profile === 'student' ? tf('site.emploi.creer_mon_profil_etudiant', 'Créer mon profil étudiant') : tf('site.emploi.creer_mon_profil_candidat', 'Créer mon profil candidat')}
           </Link>
         )}
         <Link href={props.browseHref} className="flex h-11 flex-1 items-center justify-center rounded-xl border border-line px-4 font-semibold text-ink hover:bg-page">
@@ -29,7 +31,7 @@ export function CandidateEntry(props: { profile: 'candidate' | 'student'; icon: 
       </div>
       {!me && !isPending && (
         <p className="mt-3 text-xs text-subtle-2">
-          Déjà inscrit ? <Link href={`/connexion?suite=${encodeURIComponent('/espace/career')}`} className="font-semibold text-brand-ink hover:underline">Se connecter</Link>
+          {tf('site.emploi.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={`/connexion?suite=${encodeURIComponent('/espace/career')}`} className="font-semibold text-brand-ink hover:underline">{tf('site.emploi.se_connecter', 'Se connecter')}</Link>
         </p>
       )}
     </div>

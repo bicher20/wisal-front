@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { Star } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -26,11 +27,12 @@ const PROSE = '[&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:ps-5 [&_ol]:list-d
 const plain = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const p = await getSupplyProduct(slug);
-  if (!p) return { title: 'Produit introuvable', robots: { index: false } };
-  const price = p.priceFromCents !== null ? `${p.multiplePrices ? 'dès ' : ''}${formatMad(p.priceFromCents)}` : null;
-  const description = [`${p.name}${p.brand ? ` (${p.brand})` : ''}`, price, 'livraison partout au Maroc, paiement à la livraison ou par carte'].filter(Boolean).join(' : ');
+  if (!p) return { title: tMeta('site.fournitures.produit_introuvable', 'Produit introuvable'), robots: { index: false } };
+  const price = p.priceFromCents !== null ? `${p.multiplePrices ? tMeta('site.fournitures.meta_des', 'dès ') : ''}${formatMad(p.priceFromCents)}` : null;
+  const description = [`${p.name}${p.brand ? ` (${p.brand})` : ''}`, price, tMeta('site.fournitures.meta_livraison', 'livraison partout au Maroc, paiement à la livraison ou par carte')].filter(Boolean).join(' : ');
   return withExampleRobots(p.isExample, {
     title: p.name,
     description: description.slice(0, 160),
@@ -48,6 +50,7 @@ export default function SupplyProductPage({ params }: Props) {
 }
 
 async function ProductView({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [p, meta] = await Promise.all([getSupplyProduct(slug), getSupplyMeta()]);
   if (!p) notFound();
@@ -85,51 +88,50 @@ async function ProductView({ params }: Props) {
       <SupplyHeader title={p.name} crumbs={crumbs} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <ProductGallery photos={p.images} name={p.name} />
-        <section aria-label="Commander" className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+        <section aria-label={tf('site.fournitures.commander', 'Commander')} className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           <ExampleBadge show={p.isExample} className="self-start" />
           {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
           {p.rating && (
             <a href="#avis" className="flex items-center gap-1 text-sm text-subtle hover:text-ink">
-              <Star size={16} weight="fill" className="text-navy" aria-hidden /> {p.rating.avg.toFixed(1).replace('.', ',')} sur 5 · {p.rating.count} avis
-            </a>
+              <Star size={16} weight="fill" className="text-navy" aria-hidden /> {p.rating.avg.toFixed(1).replace('.', ',')}{' ' + tf('site.fournitures.sur_5', 'sur 5 ·') + ' '}{p.rating.count}{' ' + tf('site.fournitures.avis', 'avis')}</a>
           )}
           <div className="rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5">
             <BuyBox product={p} />
           </div>
           <p className="text-sm text-subtle">
-            Vendu et expédié par <strong className="text-ink">{meta.seller.name}</strong>
-            {meta.shipping.freeThresholdCents ? <> · livraison offerte dès {formatMad(meta.shipping.freeThresholdCents)}</> : null}
+            {tf('site.fournitures.vendu_et_expedie_par', 'Vendu et expédié par') + ' '}<strong className="text-ink">{meta.seller.name}</strong>
+            {meta.shipping.freeThresholdCents ? <>{' ' + tf('site.fournitures.livraison_offerte_des', '· livraison offerte dès') + ' '}{formatMad(meta.shipping.freeThresholdCents)}</> : null}
           </p>
         </section>
       </div>
 
       {p.description && (
         <section aria-labelledby="desc" className="max-w-3xl">
-          <h2 id="desc" className="text-xl font-bold text-ink">Description</h2>
+          <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.fournitures.description', 'Description')}</h2>
           <div className={PROSE} dangerouslySetInnerHTML={{ __html: p.description }} />
         </section>
       )}
 
       <section aria-labelledby="avis-titre" id="avis" className="max-w-3xl scroll-mt-24">
-        <h2 id="avis-titre" className="text-xl font-bold text-ink">Avis des acheteurs</h2>
-        <p className="mt-1 text-sm text-subtle">Seuls les clients dont la commande a été livrée peuvent laisser un avis.</p>
+        <h2 id="avis-titre" className="text-xl font-bold text-ink">{tf('site.fournitures.avis_des_acheteurs', 'Avis des acheteurs')}</h2>
+        <p className="mt-1 text-sm text-subtle">{tf('site.fournitures.seuls_les_clients_dont_la_commande_a_ete', 'Seuls les clients dont la commande a été livrée peuvent laisser un avis.')}</p>
         <ReviewForm slug={p.slug} />
         {p.reviews.length ? (
           <ul className="mt-4 divide-y divide-line">
             {p.reviews.map((r) => (
               <li key={r.id} className="py-4">
-                <p className="flex items-center gap-0.5 text-navy" aria-label={`${r.rating} sur 5`}>
+                <p className="flex items-center gap-0.5 text-navy" aria-label={tf('site.fournitures.rating_sur_5', '{rating} sur 5', { rating: r.rating })}>
                   {[1, 2, 3, 4, 5].map((n) => (
                     <Star key={n} size={16} weight={n <= r.rating ? 'fill' : 'regular'} aria-hidden />
                   ))}
                 </p>
                 {r.comment && <p className="mt-1 whitespace-pre-line text-ink">{r.comment}</p>}
-                <p className="mt-1 text-xs text-subtle">{r.author} · {formatDate(r.createdAt)} · Achat vérifié</p>
+                <p className="mt-1 text-xs text-subtle">{r.author} · {formatDate(r.createdAt)}{' ' + tf('site.fournitures.achat_verifie', '· Achat vérifié')}</p>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="mt-4 text-sm text-subtle">Pas encore d’avis sur ce produit.</p>
+          <p className="mt-4 text-sm text-subtle">{tf('site.fournitures.pas_encore_d_avis_sur_ce_produit', 'Pas encore d’avis sur ce produit.')}</p>
         )}
       </section>
     </div>

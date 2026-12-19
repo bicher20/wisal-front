@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SiteFooter } from '@/components/site-footer';
@@ -27,28 +28,32 @@ const lexend = localFont({
   display: 'swap',
 });
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await dict();
+  return {
   metadataBase: new URL(env.NEXT_PUBLIC_SITE_URL),
-  title: { default: 'Wisal.ma — L’écosystème dentaire au Maroc', template: '%s | Wisal.ma' },
-  description: 'Locaux pour cabinet, cession, financement et équipement dentaire au Maroc : annonces vérifiées et accompagnement par l’équipe Wisal.',
+  title: { default: t('site.commun.meta_titre_site', 'Wisal.ma — L’écosystème dentaire au Maroc'), template: t('site.commun.meta_gabarit_titre', '{page} | Wisal.ma', { page: '%s' }) },
+  description: t('site.commun.locaux_pour_cabinet_cession_financement', 'Locaux pour cabinet, cession, financement et équipement dentaire au Maroc : annonces vérifiées et accompagnement par l’équipe Wisal.'),
   applicationName: SITE.name,
   publisher: SITE.publisher.legalName,
+  // rien-en-dur: nom de marque (identité constante de l’entité pour les moteurs)
   openGraph: { siteName: 'Wisal.ma', locale: 'fr_MA', type: 'website' },
   twitter: { card: 'summary_large_image' },
-  alternates: { types: { 'application/rss+xml': [{ url: '/media/rss.xml', title: 'Actualités Wisal' }] } },
+  alternates: { types: { 'application/rss+xml': [{ url: '/media/rss.xml', title: t('site.commun.actualites_wisal', 'Actualités Wisal') }] } },
 };
+}
 
 export const viewport: Viewport = { themeColor: '#054a87' };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const { t: tf } = await dict();
   return (
     <html lang="fr" className={`${figtree.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
         {/* Entité Wisal.ma (éditeur ALL MEDICAL SARL AU) et site : reliées par @id aux données des autres pages */}
         <JsonLd data={[organizationLd(), websiteLd()]} />
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">
-          Aller au contenu
-        </a>
+          {tf('site.commun.aller_au_contenu', 'Aller au contenu')}</a>
         <Providers>
           <SiteHeader />
           <main id="contenu" className="min-h-[calc(100dvh-4rem)] flex-1">

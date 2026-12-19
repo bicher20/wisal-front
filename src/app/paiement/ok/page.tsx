@@ -3,7 +3,10 @@ import { Suspense } from 'react';
 import { PaymentResult } from '@/components/supply/payment-result';
 import { dict } from '@/lib/content/dictionary';
 
-export const metadata: Metadata = { title: 'Paiement', robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await dict();
+  return { title: t('site.paiement.paiement', 'Paiement'), robots: { index: false, follow: false } };
+}
 
 /** Retour du CMI : le statut est lu dans l'API, jamais dans l'adresse de retour. */
 export default async function Page() {

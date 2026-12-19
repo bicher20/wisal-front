@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 /**
  * Calculs Finance côté navigateur : mêmes formules que l'API (wisal-backend/src/modules/finance/finance.service.ts),
  * pour un résultat instantané pendant que l'utilisateur bouge les curseurs. Montants indicatifs.
@@ -58,5 +59,5 @@ export const formatMad = (v: number) => `${mad.format(Math.round(v))} MAD`;
 export const formatDuration = (months: number) => {
   const y = Math.floor(months / 12);
   const m = months % 12;
-  return [y ? `${y} an${y > 1 ? 's' : ''}` : '', m ? `${m} mois` : ''].filter(Boolean).join(' ') || '0 mois';
+  return [y ? (y > 1 ? ct('site.financement.duree_n_ans', '{n} ans', { n: y }) : ct('site.financement.duree_n_an', '{n} an', { n: y })) : '', m ? ct('site.financement.duree_n_mois', '{n} mois', { n: m }) : ''].filter(Boolean).join(' ') || ct('site.financement.duree_n_mois', '{n} mois', { n: 0 });
 };

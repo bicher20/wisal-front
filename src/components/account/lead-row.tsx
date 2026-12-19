@@ -4,6 +4,7 @@ import { formatDate } from '@/lib/format';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 export function LeadRow({ lead }: { lead: MyLead }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const LEAD_STATUS = dictionary.labels('statut.demande', LEAD_STATUS_DEFAULT);
@@ -17,7 +18,7 @@ export function LeadRow({ lead }: { lead: MyLead }) {
           </Link>
         </p>
         <p className="text-xs text-subtle">
-          {leadRubricLabel(lead)} · Réf. {lead.reference} · {formatDate(lead.createdAt)}
+          {leadRubricLabel(lead)}{' ' + tf('espace.menu.ref', '· Réf.') + ' '}{lead.reference} · {formatDate(lead.createdAt)}
         </p>
       </div>
       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>

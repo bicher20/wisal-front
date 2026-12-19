@@ -1,3 +1,4 @@
+import { dictRecord } from '@/lib/content/current';
 import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, serverGet } from '../api';
 import type { ImmoMeta, ListingDetail, SearchResult } from './types';
@@ -65,7 +66,8 @@ export async function getImmoMeta(): Promise<ImmoMeta> {
   }
 }
 
-export const DETAIL_LABELS: Record<string, string> = {
+// @dictionnaire option.details_immo
+export const DETAIL_LABELS: Record<string, string> = dictRecord('option.details_immo', {
   floor: 'Étage',
   elevator: 'Ascenseur',
   roomsPossible: 'Salles possibles',
@@ -79,4 +81,4 @@ export const DETAIL_LABELS: Record<string, string> = {
   availableFrom: 'Disponible à partir du',
   monthlyCharges: 'Charges mensuelles (MAD)',
   depositMonths: 'Caution (mois)',
-};
+});

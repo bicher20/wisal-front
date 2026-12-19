@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { useEffect, useState } from 'react';
 
@@ -6,7 +7,7 @@ import { useEffect, useState } from 'react';
  * Barre fixe en bas de l’offre sur mobile (salaire + « Postuler »), comme Indeed ou Welcome to the Jungle.
  * Elle s'efface quand le formulaire de contact est à l'écran pour ne pas le masquer.
  */
-export function MobileApplyBar({ price, targetId, cta = 'Postuler' }: { price: string; targetId: string; cta?: string }) {
+export function MobileApplyBar({ price, targetId, cta = ct('site.emploi.postuler', 'Postuler') }: { price: string; targetId: string; cta?: string }) {
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const el = document.getElementById(targetId);

@@ -41,6 +41,8 @@ Identité : terre cuite `#C2410C` (marque), vert `#0F766E` (accent), neutres zin
 ## Contenus
 Tous les contenus visibles (accueil et sections, blog, guides, FAQ, pages ville, textes et visuels) viennent du CMS et sont **modifiables par le client depuis l'admin**. Aucun texte marketing codé en dur hors libellés d'interface. Le HTML riche reçu du CMS est déjà nettoyé côté backend ; ne jamais l'injecter autrement que par le composant de rendu prévu.
 
+- **Rien en dur** (décision du 18/12/2026) : aucun texte visible écrit dans le code. Composant navigateur : `const { t: tf } = useDictionary()` ; composant serveur : `const { t: tf } = await dict()` ; tableau hors composant : `msg('clé', 'texte')` puis `tm()` ; fonction hors composant : `ct('clé', 'texte', { var })` ; table de libellés : `dictRecord` / `dictLabels`. Chaque clé est déclarée dans le registre de l'API (`content.registry.*.ts`) avec le même texte par défaut. Le test `src/lib/content/__tests__/rien-en-dur.test.ts` échoue sur tout texte en dur ; une exception se justifie par `// rien-en-dur: <raison>`.
+
 ## Sécurité côté front
 - Aucune donnée sensible dans les variables `NEXT_PUBLIC_*` ; variables d'environnement validées au build (échec explicite si manquante).
 - Authentification par cookies httpOnly gérés par l'API ; le middleware Next ne sert qu'à la navigation, la vraie vérification est côté API.

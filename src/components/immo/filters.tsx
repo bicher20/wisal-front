@@ -22,6 +22,7 @@ const parsers = {
 };
 
 /** Libellés courts (boutons) ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
+// @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 
 
@@ -30,6 +31,7 @@ const SHORT_TX_DEFAULT: Record<string, string> = { lease_transfer: 'Cession de b
  * la page serveur relit l'URL et renvoie les résultats. Sur mobile, les filtres s'ouvrent dans un panneau.
  */
 /** Budgets par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire budget.immo
 const BUDGETS_DEFAULT: [string, string][] = [['10000', '10 000 MAD'], ['20000', '20 000 MAD'], ['30000', '30 000 MAD'], ['1000000', '1 000 000 MAD'], ['3000000', '3 000 000 MAD']];
 
 export function ImmoFilters({ meta }: { meta: ImmoMeta }) {

@@ -21,6 +21,7 @@ const parsers = {
 };
 
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire budget.equip
 const BUDGETS_DEFAULT: [string, string][] = [
   ['10000', '10 000 MAD'],
   ['50000', '50 000 MAD'],

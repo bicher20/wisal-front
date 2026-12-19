@@ -140,6 +140,7 @@ export async function DesignBuildBlocks({ rubric, blocks, media, searchParams }:
 }
 
 async function Directory({ rubric, searchParams }: { rubric: Rubric; searchParams: SP }) {
+  const { t: tf } = await dict();
   const filters = pick(await searchParams);
   const [meta, result, { t }] = await Promise.all([getDesignBuildMeta(), searchPros(rubric, filters), dict()]);
   const n = result.total;
@@ -151,7 +152,7 @@ async function Directory({ rubric, searchParams }: { rubric: Rubric; searchParam
   };
   return (
     <>
-      <ProFilters services={services} serviceLabel={rubric === 'design' ? 'Prestation' : 'Corps de métier'} />
+      <ProFilters services={services} serviceLabel={rubric === 'design' ? tf('site.projets.prestation', 'Prestation') : tf('site.projets.corps_de_metier', 'Corps de métier')} />
       <p className="text-sm text-subtle" aria-live="polite">{n ? (n > 1 ? t('designbuild.total_n', '{n} professionnels', { n }) : t('designbuild.total_1', '{n} professionnel', { n })) : ''}</p>
       {result.items.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -169,7 +170,7 @@ async function Directory({ rubric, searchParams }: { rubric: Rubric; searchParam
         </div>
       )}
       {result.pages > 1 && (
-        <nav aria-label="Pagination" className="flex items-center justify-center gap-3 text-sm">
+        <nav aria-label={tf('site.projets.pagination', 'Pagination')} className="flex items-center justify-center gap-3 text-sm">
           {page > 1 && <Link href={qs(page - 1)} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold text-ink">{t('commun.precedent', 'Précédent')}</Link>}
           <span className="text-subtle">{t('commun.page', 'Page {page} sur {pages}', { page, pages: result.pages })}</span>
           {page < result.pages && <Link href={qs(page + 1)} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold text-ink">{t('commun.suivant', 'Suivant')}</Link>}

@@ -336,7 +336,8 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
   }
 }
 
-function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
+async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
+  const { t: tf } = await dict();
   const tiles = (b.tiles ?? []).map((k) => ctx.rubrics.find((r) => r.key === k)).filter((r): r is Rubric => Boolean(r));
   return (
     <section className="border-b border-line bg-card">
@@ -347,12 +348,12 @@ function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
           {b.subtitle && <p className="mt-5 max-w-xl text-lg text-subtle">{b.subtitle}</p>}
           {b.withSearch ? (
             <form action={b.ctaHref ?? '/immo'} className="mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-line bg-page p-2 sm:flex-row">
-              <label htmlFor="ville" className="sr-only">{b.searchLabel ?? 'Ville'}</label>
+              <label htmlFor="ville" className="sr-only">{b.searchLabel ?? tf('site.commun.ville', 'Ville')}</label>
               <div className="flex flex-1 items-center gap-2 px-3">
                 <MagnifyingGlass size={20} className="text-subtle-2" aria-hidden />
                 <input id="ville" name="city" placeholder={b.searchPlaceholder} className="h-12 w-full bg-transparent text-base text-ink outline-none placeholder:text-subtle-2" />
               </div>
-              <button className="h-12 rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brand-ink">{b.ctaLabel ?? 'Chercher'}</button>
+              <button className="h-12 rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brand-ink">{b.ctaLabel ?? tf('site.commun.chercher', 'Chercher')}</button>
             </form>
           ) : (
             b.ctaLabel &&

@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, Description, FieldError, Form, Input, Label, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -22,8 +23,9 @@ function num(v: string | null, min: number, max: number): number | undefined {
 }
 
 function SimpleSelect({ label, name, value, onChange, options, isRequired }: { label: string; name: string; value: string | null; onChange: (v: string) => void; options: [string, string][]; isRequired?: boolean }) {
+  const { t: tf } = useDictionary();
   return (
-    <Select value={value} onChange={(v) => v && onChange(String(v))} name={name} isRequired={isRequired} placeholder="Choisir" className="w-full">
+    <Select value={value} onChange={(v) => v && onChange(String(v))} name={name} isRequired={isRequired} placeholder={tf('site.financement.choisir', 'Choisir')} className="w-full">
       <Label>{label}</Label>
       <Select.Trigger className="h-12">
         <Select.Value />
@@ -46,6 +48,7 @@ function SimpleSelect({ label, name, value, onChange, options, isRequired }: { l
 
 /** Demande de financement en deux étapes : le projet, puis les pièces justificatives. */
 export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
+  const { t: tf } = useDictionary();
   const sp = useSearchParams();
   const pathname = usePathname();
   const { data: me, isPending } = useMe();
@@ -60,23 +63,20 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
     const months = num(sp.get('duree'), 6, 300);
     return (
       <div className="rounded-[var(--radius)] border border-line bg-card p-6">
-        <h2 className="text-xl font-bold text-ink">Créez votre compte pour déposer votre dossier</h2>
+        <h2 className="text-xl font-bold text-ink">{tf('site.financement.creez_votre_compte_pour_deposer_votre', 'Créez votre compte pour déposer votre dossier')}</h2>
         <p className="mt-2 text-sm text-subtle">
-          Un compte protège vos pièces justificatives (diplôme, relevés, bilans) : elles ne sont visibles que par vous et par le conseiller Wisal qui suit votre dossier. Deux minutes suffisent.
-        </p>
+          {tf('site.financement.un_compte_protege_vos_pieces', 'Un compte protège vos pièces justificatives (diplôme, relevés, bilans) : elles ne sont visibles que par vous et par le conseiller Wisal qui suit votre dossier. Deux minutes suffisent.')}</p>
         {amount && (
           <p className="mt-4 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">
-            Votre simulation est conservée : {formatMad(amount)}
+            {tf('site.financement.votre_simulation_est_conservee', 'Votre simulation est conservée :') + ' '}{formatMad(amount)}
             {months ? ` sur ${formatDuration(months)}` : ''}.
           </p>
         )}
         <div className="mt-5 flex flex-col gap-2 sm:flex-row">
           <Link href={`/inscription?suite=${encodeURIComponent(here)}`} className="flex h-12 items-center justify-center rounded-xl bg-brand sm:flex-1 font-semibold text-white hover:bg-brand-ink">
-            Créer un compte gratuit
-          </Link>
+            {tf('site.financement.creer_un_compte_gratuit', 'Créer un compte gratuit')}</Link>
           <Link href={loginHref(here)} className="flex h-12 items-center justify-center rounded-xl border sm:flex-1 border-line font-semibold text-ink hover:bg-page">
-            J’ai déjà un compte
-          </Link>
+            {tf('site.financement.j_ai_deja_un_compte', 'J’ai déjà un compte')}</Link>
         </div>
       </div>
     );
@@ -86,21 +86,20 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6" role="status">
         <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-xl font-bold text-ink">Dossier transmis</h2>
+        <h2 className="text-xl font-bold text-ink">{tf('site.financement.dossier_transmis', 'Dossier transmis')}</h2>
         <p className="text-sm text-subtle">
-          Référence <strong className="text-ink">{created.reference}</strong>. Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour faire le point et vous indiquer les pièces éventuellement manquantes.
-        </p>
+          {tf('site.financement.reference', 'Référence') + ' '}<strong className="text-ink">{created.reference}</strong>{tf('site.financement.un_conseiller_wisal_vous_rappelle_sous_2', '. Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour faire le point et vous indiquer les pièces éventuellement manquantes.')}</p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/espace/demandes" className="inline-flex h-11 items-center rounded-xl bg-brand px-5 font-semibold text-white">Suivre ma demande</Link>
-          <Link href="/finance" className="inline-flex h-11 items-center rounded-xl border border-line px-5 font-semibold text-ink">Retour au simulateur</Link>
+          <Link href="/espace/demandes" className="inline-flex h-11 items-center rounded-xl bg-brand px-5 font-semibold text-white">{tf('site.financement.suivre_ma_demande', 'Suivre ma demande')}</Link>
+          <Link href="/finance" className="inline-flex h-11 items-center rounded-xl border border-line px-5 font-semibold text-ink">{tf('site.financement.retour_au_simulateur', 'Retour au simulateur')}</Link>
         </div>
       </div>
     );
 
   return (
     <div className="flex flex-col gap-5">
-      <ol className="flex gap-2 text-sm" aria-label="Étapes">
-        {['Votre projet', 'Vos pièces'].map((s, i) => {
+      <ol className="flex gap-2 text-sm" aria-label={tf('site.financement.etapes', 'Étapes')}>
+        {[tf('site.financement.etape_projet', 'Votre projet'), tf('site.financement.etape_pieces', 'Vos pièces')].map((s, i) => {
           const active = (created ? 1 : 0) === i;
           const done = created && i === 0;
           return (
@@ -117,6 +116,7 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
 }
 
 function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Created) => void }) {
+  const { t: tf } = useDictionary();
   const sp = useSearchParams();
   const qc = useQueryClient();
   const initialType = sp.get('type');
@@ -166,12 +166,12 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
       }}
     >
       <div className="sm:col-span-2">
-        <SimpleSelect label="Que voulez-vous financer ?" name="object" value={object} onChange={setObject} options={Object.entries(meta.objects)} isRequired />
+        <SimpleSelect label={tf('site.financement.que_voulez_vous_financer', 'Que voulez-vous financer ?')} name="object" value={object} onChange={setObject} options={Object.entries(meta.objects)} isRequired />
       </div>
       <fieldset className="sm:col-span-2">
-        <legend className="mb-2 text-sm font-medium text-ink">Type de financement</legend>
-        <div role="radiogroup" aria-label="Type de financement" className="grid grid-cols-1 gap-2 sm:grid-cols-3">
-          {([['credit', 'Crédit bancaire'], ['leasing', 'Leasing'], ['unknown', 'Je ne sais pas encore']] as const).map(([v, l]) => (
+        <legend className="mb-2 text-sm font-medium text-ink">{tf('site.financement.type_de_financement', 'Type de financement')}</legend>
+        <div role="radiogroup" aria-label={tf('site.financement.type_de_financement', 'Type de financement')} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+          {([['credit', tf('site.financement.type_credit', 'Crédit bancaire')], ['leasing', tf('site.financement.type_leasing', 'Leasing')], ['unknown', tf('site.financement.type_inconnu', 'Je ne sais pas encore')]] as const).map(([v, l]) => (
             <button key={v} type="button" role="radio" aria-checked={type === v} onClick={() => setType(v)} className={`h-12 rounded-xl border px-3 text-sm font-medium transition-colors ${type === v ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line text-subtle hover:border-line-strong'}`}>
               {l}
             </button>
@@ -179,36 +179,36 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         </div>
       </fieldset>
       <NumberField value={amount} onChange={setAmount} minValue={10_000} maxValue={100_000_000} step={10_000} isRequired name="amount" formatOptions={{ maximumFractionDigits: 0 }}>
-        <Label>Montant à financer (MAD)</Label>
+        <Label>{tf('site.financement.montant_a_financer_mad', 'Montant à financer (MAD)')}</Label>
         <NumberField.Group className="h-12">
           <NumberField.Input />
         </NumberField.Group>
         <FieldError />
       </NumberField>
       <NumberField value={contribution ?? NaN} onChange={(v) => setContribution(Number.isFinite(v) ? v : undefined)} minValue={0} maxValue={100_000_000} step={5_000} name="personalContribution" formatOptions={{ maximumFractionDigits: 0 }}>
-        <Label>Apport personnel (MAD, facultatif)</Label>
+        <Label>{tf('site.financement.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
         <NumberField.Group className="h-12">
           <NumberField.Input />
         </NumberField.Group>
         <FieldError />
       </NumberField>
       <NumberField value={months ?? NaN} onChange={(v) => setMonths(Number.isFinite(v) ? v : undefined)} minValue={6} maxValue={300} step={6} name="durationMonths">
-        <Label>Durée souhaitée (mois, facultatif)</Label>
+        <Label>{tf('site.financement.duree_souhaitee_mois_facultatif', 'Durée souhaitée (mois, facultatif)')}</Label>
         <NumberField.Group className="h-12">
           <NumberField.Input />
         </NumberField.Group>
-        <Description>{months ? formatDuration(months) : 'Le conseiller vous proposera la durée adaptée.'}</Description>
+        <Description>{months ? formatDuration(months) : tf('site.financement.le_conseiller_vous_proposera_la_duree', 'Le conseiller vous proposera la durée adaptée.')}</Description>
         <FieldError />
       </NumberField>
-      <SimpleSelect label="Votre situation" name="situation" value={situation} onChange={(v) => setSituation(v as Situation)} options={Object.entries(meta.situations)} isRequired />
+      <SimpleSelect label={tf('site.financement.votre_situation', 'Votre situation')} name="situation" value={situation} onChange={(v) => setSituation(v as Situation)} options={Object.entries(meta.situations)} isRequired />
       <TextField name="city" maxLength={80} autoComplete="address-level2">
-        <Label>Ville du projet (facultatif)</Label>
-        <Input placeholder="Casablanca" />
+        <Label>{tf('site.financement.ville_du_projet_facultatif', 'Ville du projet (facultatif)')}</Label>
+        <Input placeholder={tf('site.financement.casablanca', 'Casablanca')} />
         <FieldError />
       </TextField>
       <TextField name="message" maxLength={3000} className="sm:col-span-2">
-        <Label>Précisions (facultatif)</Label>
-        <TextArea rows={3} placeholder="Ex. : reprise d’un cabinet de deux fauteuils, ouverture prévue en septembre." />
+        <Label>{tf('site.financement.precisions_facultatif', 'Précisions (facultatif)')}</Label>
+        <TextArea rows={3} placeholder={tf('site.financement.ex_reprise_d_un_cabinet_de_deux', 'Ex. : reprise d’un cabinet de deux fauteuils, ouverture prévue en septembre.')} />
         <FieldError />
       </TextField>
       <Checkbox isSelected={consent} onChange={setConsent} className="sm:col-span-2">
@@ -216,13 +216,11 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
           <Checkbox.Control className="mt-0.5">
             <Checkbox.Indicator />
           </Checkbox.Control>
-          J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.
-        </Checkbox.Content>
+          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}</Checkbox.Content>
       </Checkbox>
       <div className="sm:col-span-2">
         <Button type="submit" isPending={create.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:px-8">
-          Continuer vers les pièces
-        </Button>
+          {tf('site.financement.continuer_vers_les_pieces', 'Continuer vers les pièces')}</Button>
       </div>
     </Form>
   );
@@ -231,6 +229,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
 type UploadItem = { key: string; name: string; progress: number; status: 'uploading' | 'done' | 'error'; error?: string };
 
 function DocumentsStep({ request, onDone }: { request: Created; onDone: () => void }) {
+  const { t: tf } = useDictionary();
   const [items, setItems] = useState<UploadItem[]>([]);
   const [drag, setDrag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
@@ -260,8 +259,8 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section className="rounded-[var(--radius)] border border-line bg-card p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-ink">Ajoutez vos pièces justificatives</h2>
-        <p className="mt-1 text-sm text-subtle">Demande {request.reference} créée. Les pièces accélèrent l’étude ; si vous ne les avez pas toutes, le conseiller vous dira lesquelles manquent.</p>
+        <h2 className="text-lg font-bold text-ink">{tf('site.financement.ajoutez_vos_pieces_justificatives', 'Ajoutez vos pièces justificatives')}</h2>
+        <p className="mt-1 text-sm text-subtle">{tf('site.financement.demande', 'Demande') + ' '}{request.reference}{' ' + tf('site.financement.creee_les_pieces_accelerent_l_etude_si', 'créée. Les pièces accélèrent l’étude ; si vous ne les avez pas toutes, le conseiller vous dira lesquelles manquent.')}</p>
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -277,20 +276,19 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
         >
           <FilePlus size={36} className="text-brand" aria-hidden />
           <p className="font-semibold text-ink">
-            <span className="hidden sm:inline">Glissez vos fichiers ici</span>
-            <span className="sm:hidden">Ajoutez vos pièces depuis votre téléphone</span>
+            <span className="hidden sm:inline">{tf('site.financement.glissez_vos_fichiers_ici', 'Glissez vos fichiers ici')}</span>
+            <span className="sm:hidden">{tf('site.financement.ajoutez_vos_pieces_depuis_votre', 'Ajoutez vos pièces depuis votre téléphone')}</span>
           </p>
-          <p className="text-xs text-subtle">PDF, image (JPG, PNG, WebP), Word ou Excel — 25 Mo maximum par fichier. Chaque fichier est analysé par un antivirus.</p>
+          <p className="text-xs text-subtle">{tf('site.financement.pdf_image_jpg_png_webp_word_ou_excel_25', 'PDF, image (JPG, PNG, WebP), Word ou Excel — 25 Mo maximum par fichier. Chaque fichier est analysé par un antivirus.')}</p>
           <Button variant="outline" onPress={() => input.current?.click()} className="mt-2">
-            Choisir des fichiers
-          </Button>
+            {tf('site.financement.choisir_des_fichiers', 'Choisir des fichiers')}</Button>
           <input
             ref={input}
             type="file"
             multiple
             accept={ACCEPTED_TYPES}
             className="sr-only"
-            aria-label="Choisir des pièces justificatives"
+            aria-label={tf('site.financement.choisir_des_pieces_justificatives', 'Choisir des pièces justificatives')}
             onChange={(e) => {
               if (e.target.files?.length) addFiles(e.target.files);
               e.target.value = '';
@@ -305,26 +303,26 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-ink">{i.name}</span>
                   {i.status === 'uploading' && (
-                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-page" role="progressbar" aria-valuenow={i.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Envoi de ${i.name}`}>
+                    <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-page" role="progressbar" aria-valuenow={i.progress} aria-valuemin={0} aria-valuemax={100} aria-label={tf('site.financement.envoi_de_name', 'Envoi de {name}', { name: i.name })}>
                       <span className="block h-full bg-brand transition-[width]" style={{ width: `${i.progress}%` }} />
                     </span>
                   )}
                   {i.status === 'error' && <span className="block text-xs text-danger">{i.error}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-subtle">{i.status === 'done' ? 'Envoyé' : i.status === 'uploading' ? `${i.progress} %` : ''}</span>
+                <span className="shrink-0 text-xs text-subtle">{i.status === 'done' ? tf('site.financement.envoye', 'Envoyé') : i.status === 'uploading' ? `${i.progress} %` : ''}</span>
               </li>
             ))}
           </ul>
         )}
         <div className="mt-5 flex flex-wrap items-center gap-3">
           <Button isDisabled={uploading} onPress={onDone} className="h-12 bg-brand px-6 font-semibold text-white">
-            {done ? 'Envoyer mon dossier' : 'Terminer sans pièces pour l’instant'}
+            {done ? tf('site.financement.envoyer_mon_dossier', 'Envoyer mon dossier') : tf('site.financement.terminer_sans_pieces_pour_l_instant', 'Terminer sans pièces pour l’instant')}
           </Button>
-          {uploading && <span className="text-sm text-subtle">Envoi en cours…</span>}
+          {uploading && <span className="text-sm text-subtle">{tf('site.financement.envoi_en_cours', 'Envoi en cours…')}</span>}
         </div>
       </section>
       <aside className="rounded-[var(--radius)] border border-line bg-card p-5 lg:self-start">
-        <h3 className="font-semibold text-ink">Pièces à préparer</h3>
+        <h3 className="font-semibold text-ink">{tf('site.financement.pieces_a_preparer', 'Pièces à préparer')}</h3>
         {checklist.isPending ? (
           <div className="mt-3 h-32 animate-pulse rounded-xl bg-page" />
         ) : (
@@ -339,8 +337,7 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
         )}
         <p className="mt-4 flex gap-2 text-xs text-subtle">
           <ShieldCheck size={16} className="shrink-0 text-ok" aria-hidden />
-          Vos pièces ne sont visibles que par vous et par le conseiller qui suit votre dossier ; chaque consultation est enregistrée.
-        </p>
+          {tf('site.financement.vos_pieces_ne_sont_visibles_que_par_vous', 'Vos pièces ne sont visibles que par vous et par le conseiller qui suit votre dossier ; chaque consultation est enregistrée.')}</p>
       </aside>
     </div>
   );

@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { Description, Label, ListBox, Select } from '@heroui/react';
 
@@ -10,7 +11,7 @@ export function FieldSelect({
   options,
   description,
   isRequired = true,
-  placeholder = 'Choisir…',
+  placeholder = ct('site.commun.choisir', 'Choisir…'),
   name,
 }: {
   label: string;

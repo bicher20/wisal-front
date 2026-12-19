@@ -15,6 +15,7 @@ import { getRubrics } from '@/lib/content/rubrics';
 export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Campus : stages et premiers emplois dentaires',
   description: 'Étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse : stages, premiers emplois, guides d’installation et événements au Maroc.',
@@ -29,6 +30,7 @@ export function generateMetadata() {
  * Campus réutilise Career (offres filtrées : stages et premiers emplois, profil candidat étudiant)
  * et le CMS (guides), avec un agenda d'événements géré par l'équipe Wisal.
  */
+// @dictionnaire campus.avantages
 const ADVANTAGES = [
   { value: 'profil', label: 'Un profil, toutes les offres', description: 'Postulez en un clic à chaque stage ou poste avec votre CV.' },
   { value: 'visible', label: 'Visible par les bons recruteurs', description: 'Vous choisissez qui voit votre profil : candidatures seulement, ou la CVthèque des cabinets.' },
@@ -37,6 +39,7 @@ const ADVANTAGES = [
 
 /** Textes modifiables dans l'admin (Libellés et listes > Textes des pages de rubrique > Campus, États vides). */
 export default async function CampusPage() {
+  const { t: tf } = await dict();
   const [{ t, free }, rubrics] = await Promise.all([dict(), getRubrics()]);
   return (
     <>
@@ -44,7 +47,7 @@ export default async function CampusPage() {
         <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:py-14">
           <div>
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
-              <GraduationCap size={16} aria-hidden /> {rubrics.find((r) => r.key === 'campus')?.label ?? 'Campus'}
+              <GraduationCap size={16} aria-hidden /> {rubrics.find((r) => r.key === 'campus')?.label ?? tf('site.campus.campus', 'Campus')}
             </p>
             <h1 className="text-3xl font-bold leading-tight text-ink sm:text-5xl">{t('campus.titre', 'Votre premier pas dans le dentaire.')}</h1>
             <p className="mt-4 max-w-xl text-lg text-subtle">{t('campus.texte', 'Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.')}</p>

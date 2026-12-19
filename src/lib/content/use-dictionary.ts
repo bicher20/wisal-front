@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { clientFetch } from '../api';
 import { cityNames } from './cities';
+import { setCurrentDictionary } from './current';
 import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
 
 /**
@@ -10,7 +11,17 @@ import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
  * remplacés par ceux de l'admin dès la réponse de l'API (une requête par session, gardée 5 minutes).
  */
 export function useDictionary() {
-  const q = useQuery({ queryKey: ['content-dictionary'], queryFn: () => clientFetch<Dictionary>('/api/content/dictionary'), staleTime: 5 * 60_000, gcTime: 30 * 60_000, retry: 1 });
+  const q = useQuery({
+    queryKey: ['content-dictionary'],
+    queryFn: async () => {
+      const d = await clientFetch<Dictionary>('/api/content/dictionary');
+      setCurrentDictionary(d);
+      return d;
+    },
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    retry: 1,
+  });
   return dictTools(q.data ?? EMPTY_DICTIONARY);
 }
 

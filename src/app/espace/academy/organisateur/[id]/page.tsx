@@ -18,6 +18,7 @@ import { useNow } from '@/lib/academy/use-now';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function ManageCourse() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const COURSE_STATUS = dictionary.labels('statut.formation', COURSE_STATUS_DEFAULT);
@@ -37,7 +38,7 @@ export default function ManageCourse() {
   const update = useMutation({
     mutationFn: (p: CoursePayload) => clientFetch(`/api/academy/manage/courses/${id}`, { method: 'PATCH', body: p }),
     onSuccess: () => {
-      toast.success('Formation enregistrée.');
+      toast.success(tf('espace.formation.formation_enregistree', 'Formation enregistrée.'));
       refresh();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -45,14 +46,14 @@ export default function ManageCourse() {
   const action = useMutation({
     mutationFn: (a: 'submit' | 'archive') => clientFetch<{ status: string }>(`/api/academy/manage/courses/${id}/${a}`, { method: 'POST' }),
     onSuccess: (r) => {
-      toast.success(r.status === 'published' ? 'Formation publiée.' : r.status === 'pending_review' ? 'Envoyée à l’équipe Wisal pour vérification.' : 'Formation archivée.');
+      toast.success(r.status === 'published' ? tf('espace.formation.formation_publiee', 'Formation publiée.') : r.status === 'pending_review' ? tf('espace.formation.envoyee_a_l_equipe_wisal_pour', 'Envoyée à l’équipe Wisal pour vérification.') : tf('espace.formation.formation_archivee', 'Formation archivée.'));
       refresh();
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
 
   if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">Formation introuvable.</p>;
+  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.formation.formation_introuvable', 'Formation introuvable.')}</p>;
   const c = q.data;
   const st = COURSE_STATUS[c.status]!;
   const canSubmit = c.status === 'draft' || c.status === 'rejected';
@@ -61,8 +62,7 @@ export default function ManageCourse() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
         <Link href="/espace/academy/organisateur" className="inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
-          <ArrowLeft size={16} aria-hidden /> Mes formations
-        </Link>
+          <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.formation.mes_formations', 'Mes formations')}</Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h1 className="text-2xl font-bold text-ink sm:text-3xl">{c.title}</h1>
@@ -70,17 +70,16 @@ export default function ManageCourse() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href={`/academy/${c.slug}`} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
-              <Eye size={16} aria-hidden /> {c.status === 'published' ? 'Voir la page' : 'Aperçu'}
+              <Eye size={16} aria-hidden /> {c.status === 'published' ? tf('espace.formation.voir_la_page', 'Voir la page') : tf('espace.formation.apercu', 'Aperçu')}
             </Link>
             {canSubmit && (
               <Button isPending={action.isPending && action.variables === 'submit'} onPress={() => action.mutate('submit')} className="h-10 bg-brand font-semibold text-white">
-                {c.organizationId ? 'Envoyer en vérification' : 'Publier'}
+                {c.organizationId ? tf('espace.formation.envoyer_en_verification', 'Envoyer en vérification') : tf('espace.formation.publier', 'Publier')}
               </Button>
             )}
             {c.status !== 'archived' && (
               <Button variant="ghost" isPending={action.isPending && action.variables === 'archive'} onPress={() => action.mutate('archive')} className="h-10">
-                Archiver
-              </Button>
+                {tf('espace.formation.archiver', 'Archiver')}</Button>
             )}
             {mine && (
               <DeleteControl
@@ -101,17 +100,17 @@ export default function ManageCourse() {
         </div>
         {c.status === 'rejected' && c.rejectionReason && (
           <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-ink">
-            <strong>À corriger :</strong> {c.rejectionReason}
+            <strong>{tf('espace.formation.a_corriger', 'À corriger :')}</strong> {c.rejectionReason}
           </p>
         )}
-        {c.status === 'pending_review' && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">L’équipe Wisal vérifie votre formation, généralement sous 1 jour ouvré. Vous pouvez encore ajouter des sessions.</p>}
+        {c.status === 'pending_review' && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('espace.formation.l_equipe_wisal_verifie_votre_formation', 'L’équipe Wisal vérifie votre formation, généralement sous 1 jour ouvré. Vous pouvez encore ajouter des sessions.')}</p>}
       </div>
 
       {c.format === 'elearning' ? (
         <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">E-learning</h2>
+          <h2 className="text-lg font-bold text-ink">{tf('espace.formation.e_learning', 'E-learning')}</h2>
           <p className="mt-1 text-sm text-subtle">
-            {c.elearningEnrolled} inscrit{c.elearningEnrolled > 1 ? 's' : ''} · {formatPriceMad(c.elearningPrice)}
+            {c.elearningEnrolled}{' '}{c.elearningEnrolled > 1 ? tf('espace.formation.inscrit_pluriel', 'inscrits') : tf('espace.formation.inscrit', 'inscrit')} · {formatPriceMad(c.elearningPrice)}
           </p>
         </section>
       ) : (
@@ -121,14 +120,13 @@ export default function ManageCourse() {
       <Disclosure>
         <Disclosure.Heading>
           <Button slot="trigger" variant="outline" className="h-11 w-full justify-between bg-card font-semibold">
-            Modifier la description
-            <Disclosure.Indicator />
+            {tf('espace.formation.modifier_la_description', 'Modifier la description')}<Disclosure.Indicator />
           </Button>
         </Disclosure.Heading>
         <Disclosure.Content>
           <Disclosure.Body className="mt-3 rounded-[var(--radius)] border border-line bg-card p-5">
-            {c.status === 'published' && <p className="mb-4 rounded-xl bg-page p-3 text-sm text-subtle">La formation reste en ligne pendant vos modifications.</p>}
-            <CourseForm meta={meta.data} initial={c} submitLabel="Enregistrer les modifications" pending={update.isPending} error={update.error} onSubmit={(p) => update.mutate(p)} />
+            {c.status === 'published' && <p className="mb-4 rounded-xl bg-page p-3 text-sm text-subtle">{tf('espace.formation.la_formation_reste_en_ligne_pendant_vos', 'La formation reste en ligne pendant vos modifications.')}</p>}
+            <CourseForm meta={meta.data} initial={c} submitLabel={tf('espace.formation.enregistrer_les_modifications', 'Enregistrer les modifications')} pending={update.isPending} error={update.error} onSubmit={(p) => update.mutate(p)} />
           </Disclosure.Body>
         </Disclosure.Content>
       </Disclosure>
@@ -137,6 +135,7 @@ export default function ManageCourse() {
 }
 
 function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: () => void }) {
+  const { t: tf } = useDictionary();
   const [adding, setAdding] = useState(course.sessions.length === 0);
   const now = useNow();
   const upcoming = course.sessions.filter((s) => new Date(s.endsAt).getTime() > now);
@@ -144,11 +143,10 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">Sessions</h2>
+        <h2 className="text-lg font-bold text-ink">{tf('espace.formation.sessions', 'Sessions')}</h2>
         {!adding && (
           <Button variant="outline" onPress={() => setAdding(true)} className="h-10 bg-card font-semibold">
-            <CalendarPlus size={18} aria-hidden /> Ajouter une session
-          </Button>
+            <CalendarPlus size={18} aria-hidden />{' ' + tf('espace.formation.ajouter_une_session', 'Ajouter une session')}</Button>
         )}
       </div>
       {adding && (
@@ -161,13 +159,13 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
           onCancel={course.sessions.length ? () => setAdding(false) : undefined}
         />
       )}
-      {upcoming.length === 0 && !adding && <p className="rounded-xl bg-card p-4 text-sm text-subtle">Aucune session à venir.</p>}
+      {upcoming.length === 0 && !adding && <p className="rounded-xl bg-card p-4 text-sm text-subtle">{tf('espace.formation.aucune_session_a_venir', 'Aucune session à venir.')}</p>}
       {upcoming.map((s) => (
         <SessionCard key={s.id} session={s} onChange={onChange} />
       ))}
       {past.length > 0 && (
         <details className="rounded-[var(--radius)] border border-line bg-card p-4">
-          <summary className="cursor-pointer text-sm font-semibold text-ink">Sessions passées ({past.length})</summary>
+          <summary className="cursor-pointer text-sm font-semibold text-ink">{tf('espace.formation.sessions_passees', 'Sessions passées (')}{past.length})</summary>
           <div className="mt-3 flex flex-col gap-3">
             {past.map((s) => (
               <SessionCard key={s.id} session={s} onChange={onChange} />
@@ -180,11 +178,12 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
 }
 
 function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; onDone: () => void; onCancel?: (() => void) | undefined }) {
+  const { t: tf } = useDictionary();
   const online = course.format === 'live_online';
   const create = useMutation({
     mutationFn: (b: Record<string, unknown>) => clientFetch(`/api/academy/manage/courses/${course.id}/sessions`, { body: b }),
     onSuccess: () => {
-      toast.success('Session ajoutée.');
+      toast.success(tf('espace.formation.session_ajoutee', 'Session ajoutée.'));
       onDone();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -210,61 +209,60 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
         });
       }}
     >
-      <p className="text-sm font-semibold text-ink sm:col-span-2">Nouvelle session (heure du Maroc)</p>
+      <p className="text-sm font-semibold text-ink sm:col-span-2">{tf('espace.formation.nouvelle_session_heure_du_maroc', 'Nouvelle session (heure du Maroc)')}</p>
       <TextField name="startsAt" type="datetime-local" isRequired>
-        <Label>Début</Label>
+        <Label>{tf('espace.formation.debut', 'Début')}</Label>
         <Input />
         <FieldError />
       </TextField>
       <TextField name="endsAt" type="datetime-local" isRequired>
-        <Label>Fin</Label>
+        <Label>{tf('espace.formation.fin', 'Fin')}</Label>
         <Input />
         <FieldError />
       </TextField>
       {online ? (
         <TextField name="onlineUrl" type="url" className="sm:col-span-2">
-          <Label>Lien de la classe virtuelle</Label>
-          <Input placeholder="https://…" />
-          <Description>Communiqué aux seuls inscrits confirmés (page, espace et rappels).</Description>
+          <Label>{tf('espace.formation.lien_de_la_classe_virtuelle', 'Lien de la classe virtuelle')}</Label>
+          <Input placeholder={tf('espace.formation.https', 'https://…')} />
+          <Description>{tf('espace.formation.communique_aux_seuls_inscrits_confirmes', 'Communiqué aux seuls inscrits confirmés (page, espace et rappels).')}</Description>
           <FieldError />
         </TextField>
       ) : (
         <>
           <TextField name="city" isRequired>
-            <Label>Ville</Label>
-            <Input placeholder="Casablanca" />
+            <Label>{tf('espace.formation.ville', 'Ville')}</Label>
+            <Input placeholder={tf('espace.formation.casablanca', 'Casablanca')} />
             <FieldError />
           </TextField>
           <TextField name="venue">
-            <Label>Lieu</Label>
-            <Input placeholder="Nom et adresse du lieu" />
+            <Label>{tf('espace.formation.lieu', 'Lieu')}</Label>
+            <Input placeholder={tf('espace.formation.nom_et_adresse_du_lieu', 'Nom et adresse du lieu')} />
             <FieldError />
           </TextField>
         </>
       )}
       <TextField name="capacity" type="number">
-        <Label>Places</Label>
-        <Input inputMode="numeric" min={1} placeholder="Illimité si vide" />
-        <Description>Au-delà, liste d’attente automatique.</Description>
+        <Label>{tf('espace.formation.places', 'Places')}</Label>
+        <Input inputMode="numeric" min={1} placeholder={tf('espace.formation.illimite_si_vide', 'Illimité si vide')} />
+        <Description>{tf('espace.formation.au_dela_liste_d_attente_automatique', 'Au-delà, liste d’attente automatique.')}</Description>
         <FieldError />
       </TextField>
       <TextField name="price" type="number" isRequired>
-        <Label>Tarif (MAD)</Label>
-        <Input inputMode="numeric" min={0} placeholder="0 si gratuit" />
-        <Description>Réglé directement auprès de vous.</Description>
+        <Label>{tf('espace.formation.tarif_mad', 'Tarif (MAD)')}</Label>
+        <Input inputMode="numeric" min={0} placeholder={tf('espace.formation.0_si_gratuit', '0 si gratuit')} />
+        <Description>{tf('espace.formation.regle_directement_aupres_de_vous', 'Réglé directement auprès de vous.')}</Description>
         <FieldError />
       </TextField>
       <TextField name="registrationDeadline" type="datetime-local">
-        <Label>Clôture des inscriptions (facultatif)</Label>
+        <Label>{tf('espace.formation.cloture_des_inscriptions_facultatif', 'Clôture des inscriptions (facultatif)')}</Label>
         <Input />
         <FieldError />
       </TextField>
       <div className="flex gap-2 sm:col-span-2">
-        <Button type="submit" isPending={create.isPending} className="bg-brand font-semibold text-white">Ajouter la session</Button>
+        <Button type="submit" isPending={create.isPending} className="bg-brand font-semibold text-white">{tf('espace.formation.ajouter_la_session', 'Ajouter la session')}</Button>
         {onCancel && (
           <Button variant="secondary" onPress={onCancel}>
-            Annuler
-          </Button>
+            {tf('espace.formation.annuler', 'Annuler')}</Button>
         )}
       </div>
     </Form>
@@ -272,6 +270,7 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
 }
 
 function SessionCard({ session: s, onChange }: { session: ManagedSession; onChange: () => void }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
@@ -289,7 +288,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
   const saveCapacity = useMutation({
     mutationFn: () => clientFetch(`/api/academy/manage/sessions/${s.id}`, { method: 'PATCH', body: { capacity: capacity.trim() === '' ? null : Number.parseInt(capacity, 10) } }),
     onSuccess: () => {
-      toast.success('Capacité mise à jour.');
+      toast.success(tf('espace.formation.capacite_mise_a_jour', 'Capacité mise à jour.'));
       after();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -297,7 +296,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
   const cancel = useMutation({
     mutationFn: () => clientFetch(`/api/academy/manage/sessions/${s.id}/cancel`, { body: { reason: cancelReason } }),
     onSuccess: () => {
-      toast.success('Session annulée : les inscrits sont prévenus par email.');
+      toast.success(tf('espace.formation.session_annulee_les_inscrits_sont', 'Session annulée : les inscrits sont prévenus par email.'));
       after();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -317,22 +316,21 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
         <div className="flex min-w-0 flex-col gap-1 text-sm">
           <p className="font-semibold text-ink">{formatSessionDates(s.startsAt, s.endsAt)}</p>
           <p className="flex items-center gap-1.5 text-subtle">
-            {s.city ? <MapPin size={15} aria-hidden /> : <Video size={15} aria-hidden />} {s.city ? `${s.city}${s.venue ? `, ${s.venue}` : ''}` : 'En ligne'} · {formatPriceMad(s.price)}
+            {s.city ? <MapPin size={15} aria-hidden /> : <Video size={15} aria-hidden />} {s.city ? `${s.city}${s.venue ? `, ${s.venue}` : ''}` : tf('espace.formation.en_ligne', 'En ligne')} · {formatPriceMad(s.price)}
           </p>
           <p className="flex items-center gap-1.5 text-subtle">
             <Users size={15} aria-hidden /> {s.seatsTaken}
-            {s.capacity !== null ? ` / ${s.capacity}` : ''} confirmé{s.seatsTaken > 1 ? 's' : ''}
-            {s.waitlisted ? ` · ${s.waitlisted} en attente` : ''}
+            {s.capacity !== null ? ` / ${s.capacity}` : ''}{' '}{s.seatsTaken > 1 ? tf('espace.formation.confirme_pluriel', 'confirmés') : tf('espace.formation.confirme', 'confirmé')}
+            {s.waitlisted ? tf('espace.formation.waitlisted_en_attente', ' · {waitlisted} en attente', { waitlisted: s.waitlisted }) : ''}
           </p>
-          {cancelled && <p className="font-semibold text-danger">Annulée{s.cancelReason ? ` : ${s.cancelReason}` : ''}</p>}
+          {cancelled && <p className="font-semibold text-danger">{tf('espace.formation.annulee', 'Annulée')}{s.cancelReason ? ` : ${s.cancelReason}` : ''}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
           <Button size="sm" variant="outline" onPress={() => setOpen((o) => !o)} aria-expanded={open}>
-            {open ? 'Masquer les inscrits' : 'Voir les inscrits'}
+            {open ? tf('espace.formation.masquer_les_inscrits', 'Masquer les inscrits') : tf('espace.formation.voir_les_inscrits', 'Voir les inscrits')}
           </Button>
           <a href={`${env.NEXT_PUBLIC_API_URL}/api/academy/manage/sessions/${s.id}/registrations.csv`} className="inline-flex h-8 items-center gap-1 rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-page">
-            <DownloadSimple size={15} aria-hidden /> CSV
-          </a>
+            <DownloadSimple size={15} aria-hidden />{' ' + tf('espace.formation.csv', 'CSV')}</a>
         </div>
       </div>
 
@@ -365,23 +363,19 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
                       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
                       {r.status === 'waitlisted' && !cancelled && (
                         <Button size="sm" variant="outline" isPending={setStatus.isPending && setStatus.variables?.id === r.id} onPress={() => setStatus.mutate({ id: r.id, status: 'confirmed' })}>
-                          Confirmer
-                        </Button>
+                          {tf('espace.formation.confirmer', 'Confirmer')}</Button>
                       )}
                       {started && ['confirmed', 'attended', 'no_show'].includes(r.status) && (
                         <>
                           <Button size="sm" variant={r.status === 'attended' ? 'primary' : 'outline'} onPress={() => setStatus.mutate({ id: r.id, status: 'attended' })}>
-                            Présent
-                          </Button>
+                            {tf('espace.formation.present', 'Présent')}</Button>
                           <Button size="sm" variant={r.status === 'no_show' ? 'primary' : 'outline'} onPress={() => setStatus.mutate({ id: r.id, status: 'no_show' })}>
-                            Absent
-                          </Button>
+                            {tf('espace.formation.absent', 'Absent')}</Button>
                         </>
                       )}
                       {!started && (r.status === 'confirmed' || r.status === 'waitlisted') && (
                         <Button size="sm" variant="ghost" onPress={() => setStatus.mutate({ id: r.id, status: 'cancelled' })}>
-                          Annuler
-                        </Button>
+                          {tf('espace.formation.annuler', 'Annuler')}</Button>
                       )}
                     </div>
                   </li>
@@ -389,7 +383,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
               })}
             </ul>
           ) : (
-            <p className="text-sm text-subtle">Aucun inscrit pour l’instant.</p>
+            <p className="text-sm text-subtle">{tf('espace.formation.aucun_inscrit_pour_l_instant', 'Aucun inscrit pour l’instant.')}</p>
           )}
 
           {!cancelled && !started && (
@@ -402,12 +396,11 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
                 }}
               >
                 <TextField value={capacity} onChange={setCapacity} type="number" className="flex-1">
-                  <Label>Places</Label>
-                  <Input inputMode="numeric" min={1} placeholder="Illimité" />
+                  <Label>{tf('espace.formation.places', 'Places')}</Label>
+                  <Input inputMode="numeric" min={1} placeholder={tf('espace.formation.illimite', 'Illimité')} />
                 </TextField>
                 <Button type="submit" variant="outline" isPending={saveCapacity.isPending} className="h-11">
-                  Mettre à jour
-                </Button>
+                  {tf('espace.formation.mettre_a_jour', 'Mettre à jour')}</Button>
               </Form>
               {cancelling ? (
                 <Form
@@ -418,19 +411,18 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
                   }}
                 >
                   <TextField value={cancelReason} onChange={setCancelReason} isRequired minLength={3} maxLength={500}>
-                    <Label>Motif de l’annulation</Label>
-                    <TextArea rows={2} placeholder="Communiqué aux inscrits par email" />
+                    <Label>{tf('espace.formation.motif_de_l_annulation', 'Motif de l’annulation')}</Label>
+                    <TextArea rows={2} placeholder={tf('espace.formation.communique_aux_inscrits_par_email', 'Communiqué aux inscrits par email')} />
                   </TextField>
                   <div className="flex gap-2">
-                    <Button type="submit" variant="danger" isPending={cancel.isPending}>Annuler la session</Button>
-                    <Button variant="secondary" onPress={() => setCancelling(false)}>Retour</Button>
+                    <Button type="submit" variant="danger" isPending={cancel.isPending}>{tf('espace.formation.annuler_la_session', 'Annuler la session')}</Button>
+                    <Button variant="secondary" onPress={() => setCancelling(false)}>{tf('espace.formation.retour', 'Retour')}</Button>
                   </div>
                 </Form>
               ) : (
                 <div className="flex items-end">
                   <Button variant="danger-soft" onPress={() => setCancelling(true)}>
-                    Annuler cette session
-                  </Button>
+                    {tf('espace.formation.annuler_cette_session', 'Annuler cette session')}</Button>
                 </div>
               )}
             </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
@@ -16,6 +17,7 @@ function searchHref(a: Alert) {
 
 /** Alertes de recherche : email quotidien ou hebdomadaire des nouvelles annonces (créées depuis une liste vide ou une recherche). */
 export default function Alerts() {
+  const { t: tf } = useDictionary();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['alerts'], queryFn: () => clientFetch<{ items: Alert[] }>('/api/alerts') });
   const patch = useMutation({
@@ -28,7 +30,7 @@ export default function Alerts() {
   });
   return (
     <>
-      <PageTitle title="Alertes" subtitle="Un email vous prévient des nouvelles annonces qui correspondent à vos recherches." />
+      <PageTitle title={tf('espace.alertes.alertes', 'Alertes')} subtitle={tf('espace.alertes.un_email_vous_previent_des_nouvelles', 'Un email vous prévient des nouvelles annonces qui correspondent à vos recherches.')} />
       {q.isPending ? (
         <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.data?.items.length ? (
@@ -38,34 +40,33 @@ export default function Alerts() {
               <div className="min-w-0">
                 <Link href={searchHref(a)} className="font-semibold text-ink hover:underline">{a.name}</Link>
                 <p className="text-sm text-subtle">
-                  {rubricLabel(a.rubric)} · {a.active ? (a.frequency === 'daily' ? 'chaque jour' : 'chaque semaine') : 'en pause'}
+                  {rubricLabel(a.rubric)} · {a.active ? (a.frequency === 'daily' ? tf('espace.alertes.chaque_jour', 'chaque jour') : tf('espace.alertes.chaque_semaine', 'chaque semaine')) : tf('espace.alertes.en_pause', 'en pause')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2 text-sm">
                 <select
-                  aria-label={`Fréquence de l’alerte ${a.name}`}
+                  aria-label={tf('espace.alertes.frequence_de_l_alerte_name', 'Fréquence de l’alerte {name}', { name: a.name })}
                   value={a.frequency}
                   onChange={(e) => patch.mutate({ id: a.id, frequency: e.target.value as Alert['frequency'] })}
                   className="min-h-11 rounded-xl border border-line bg-card px-3"
                 >
-                  <option value="daily">Chaque jour</option>
-                  <option value="weekly">Chaque semaine</option>
+                  <option value="daily">{tf('espace.alertes.chaque_jour_2', 'Chaque jour')}</option>
+                  <option value="weekly">{tf('espace.alertes.chaque_semaine_2', 'Chaque semaine')}</option>
                 </select>
                 <button type="button" onClick={() => patch.mutate({ id: a.id, active: !a.active })} className="min-h-11 rounded-xl border border-line px-3 font-semibold text-ink hover:border-line-strong">
-                  {a.active ? 'Mettre en pause' : 'Réactiver'}
+                  {a.active ? tf('espace.alertes.mettre_en_pause', 'Mettre en pause') : tf('espace.alertes.reactiver', 'Réactiver')}
                 </button>
                 <button type="button" onClick={() => remove.mutate(a.id)} className="min-h-11 rounded-xl px-3 font-semibold text-danger hover:underline">
-                  Supprimer
-                </button>
+                  {tf('espace.alertes.supprimer', 'Supprimer')}</button>
               </div>
             </li>
           ))}
         </ul>
       ) : (
         <EmptyState
-          title="Aucune alerte"
-          text="Depuis une recherche d’offres d’emploi, de locaux ou de cabinets à reprendre, touchez « Créer une alerte » pour être prévenu(e) des nouvelles annonces."
-          action={<Link href="/career" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Voir les offres d’emploi</Link>}
+          title={tf('espace.alertes.aucune_alerte', 'Aucune alerte')}
+          text={tf('espace.alertes.depuis_une_recherche_d_offres_d_emploi', 'Depuis une recherche d’offres d’emploi, de locaux ou de cabinets à reprendre, touchez « Créer une alerte » pour être prévenu(e) des nouvelles annonces.')}
+          action={<Link href="/career" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.alertes.voir_les_offres_d_emploi', 'Voir les offres d’emploi')}</Link>}
         />
       )}
     </>

@@ -1,10 +1,13 @@
+import { ct } from '@/lib/content/current';
+import { clabel, dictArray, dictLabels } from '@/lib/content/current';
 /**
  * Formulaire de publication Immo : état, étapes et règles de validation (miroir de immo.schema.ts côté API).
  * Logique pure, testée unitairement ; l'API reste la seule source de vérité.
  */
 
 
-export const STEPS = [
+// @dictionnaire option.etapes_depot_immo
+const STEPS_DEFAULT = [
   { key: 'bien', label: 'Bien' },
   { key: 'localisation', label: 'Localisation' },
   { key: 'details', label: 'Détails' },
@@ -12,10 +15,13 @@ export const STEPS = [
   { key: 'prix', label: 'Prix et contact' },
   { key: 'recap', label: 'Récapitulatif' },
 ] as const;
-export type StepKey = (typeof STEPS)[number]['key'];
+/** Étapes du dépôt d'annonce : libellés de la liste « option.etapes_depot_immo » (ordre et clés fixés par le code). */
+export const STEPS = dictArray(STEPS_DEFAULT, (s) => ({ ...s, label: clabel('option.etapes_depot_immo', s.key, s.label) }) as (typeof STEPS_DEFAULT)[number]) as unknown as typeof STEPS_DEFAULT;
+export type StepKey = (typeof STEPS_DEFAULT)[number]['key'];
 
 /** Caractéristiques oui/non proposées (clés de immoDetailsSchema). */
-export const FLAGS: [string, string][] = [
+// @dictionnaire option.details_immo
+export const FLAGS: [string, string][] = dictArray<[string, string]>([
   ['waterAndDrainage', 'Arrivées d’eau et évacuations'],
   ['elevator', 'Ascenseur'],
   ['parking', 'Parking'],
@@ -23,7 +29,7 @@ export const FLAGS: [string, string][] = [
   ['airConditioning', 'Climatisation'],
   ['streetVisibility', 'Visibilité sur rue'],
   ['professionalUseAllowed', 'Usage professionnel autorisé'],
-];
+], ([k, l]) => [k, clabel('option.details_immo', k, l)]);
 
 export type Draft = {
   transaction: string;
@@ -90,40 +96,40 @@ export function defaultPriceUnit(transaction: string): string {
 export function validateStep(step: StepKey, d: Draft, photosCount = 0): Errors {
   const e: Errors = {};
   if (step === 'bien') {
-    if (!d.transaction) e.transaction = 'Choisissez le type de transaction.';
-    if (!d.category) e.category = 'Choisissez le type de bien.';
+    if (!d.transaction) e.transaction = ct('site.immo.choisissez_le_type_de_transaction', 'Choisissez le type de transaction.');
+    if (!d.category) e.category = ct('site.immo.choisissez_le_type_de_bien', 'Choisissez le type de bien.');
   }
   if (step === 'localisation') {
-    if (d.city.trim().length < 2) e.city = 'Indiquez la ville.';
-    if (d.district && d.district.trim().length < 2) e.district = 'Quartier trop court.';
-    if (d.addressPrivate.length > 300) e.addressPrivate = '300 caractères maximum.';
-    if (d.lat !== null && !d.locationConfirmed) e.lat = 'Confirmez la position sur la carte, ou retirez le repère.';
+    if (d.city.trim().length < 2) e.city = ct('site.immo.indiquez_la_ville', 'Indiquez la ville.');
+    if (d.district && d.district.trim().length < 2) e.district = ct('site.immo.quartier_trop_court', 'Quartier trop court.');
+    if (d.addressPrivate.length > 300) e.addressPrivate = ct('site.immo.300_caracteres_maximum', '300 caractères maximum.');
+    if (d.lat !== null && !d.locationConfirmed) e.lat = ct('site.immo.confirmez_la_position_sur_la_carte_ou', 'Confirmez la position sur la carte, ou retirez le repère.');
   }
   if (step === 'details') {
-    if (d.title.trim().length < 10) e.title = 'Titre trop court (10 caractères min.).';
-    else if (d.title.trim().length > 120) e.title = '120 caractères maximum.';
-    if (d.description.trim().length < 50) e.description = 'Décrivez le bien en 50 caractères minimum.';
-    else if (d.description.trim().length > 6000) e.description = '6 000 caractères maximum.';
+    if (d.title.trim().length < 10) e.title = ct('site.immo.titre_trop_court_10_caracteres_min', 'Titre trop court (10 caractères min.).');
+    else if (d.title.trim().length > 120) e.title = ct('site.immo.120_caracteres_maximum', '120 caractères maximum.');
+    if (d.description.trim().length < 50) e.description = ct('site.immo.decrivez_le_bien_en_50_caracteres', 'Décrivez le bien en 50 caractères minimum.');
+    else if (d.description.trim().length > 6000) e.description = ct('site.immo.6_000_caracteres_maximum', '6 000 caractères maximum.');
     const s = int(d.surfaceM2);
-    if (s === undefined || !isInt(d.surfaceM2) || s < 5 || s > 100_000) e.surfaceM2 = 'Surface entre 5 et 100 000 m².';
+    if (s === undefined || !isInt(d.surfaceM2) || s < 5 || s > 100_000) e.surfaceM2 = ct('site.immo.surface_entre_5_et_100_000_m', 'Surface entre 5 et 100 000 m².');
     const f = int(d.floor);
-    if (!isInt(d.floor) || (f !== undefined && (f < -2 || f > 60))) e.floor = 'Étage entre -2 et 60.';
+    if (!isInt(d.floor) || (f !== undefined && (f < -2 || f > 60))) e.floor = ct('site.immo.etage_entre_2_et_60', 'Étage entre -2 et 60.');
     const r = int(d.roomsPossible);
-    if (!isInt(d.roomsPossible) || (r !== undefined && (r < 1 || r > 30))) e.roomsPossible = 'Entre 1 et 30 salles.';
+    if (!isInt(d.roomsPossible) || (r !== undefined && (r < 1 || r > 30))) e.roomsPossible = ct('site.immo.entre_1_et_30_salles', 'Entre 1 et 30 salles.');
     const k = int(d.electricalPowerKva);
-    if (k !== undefined && (Number.isNaN(k) || k < 1 || k > 500)) e.electricalPowerKva = 'Entre 1 et 500 kVA.';
+    if (k !== undefined && (Number.isNaN(k) || k < 1 || k > 500)) e.electricalPowerKva = ct('site.immo.entre_1_et_500_kva', 'Entre 1 et 500 kVA.');
   }
-  if (step === 'photos' && photosCount < 1) e.photos = 'Ajoutez au moins une photo.';
+  if (step === 'photos' && photosCount < 1) e.photos = ct('site.immo.ajoutez_au_moins_une_photo', 'Ajoutez au moins une photo.');
   if (step === 'prix') {
     const p = int(d.price);
-    if (!isInt(d.price) || (p !== undefined && (p < 0 || p > 10_000_000_000))) e.price = 'Prix invalide (nombre entier en MAD).';
-    if (p !== undefined && !d.priceUnit) e.priceUnit = 'Précisez l’unité du prix.';
-    if (d.transaction === 'sale' && d.priceUnit && d.priceUnit !== 'total') e.priceUnit = 'Une vente s’affiche en prix total.';
+    if (!isInt(d.price) || (p !== undefined && (p < 0 || p > 10_000_000_000))) e.price = ct('site.immo.prix_invalide_nombre_entier_en_mad', 'Prix invalide (nombre entier en MAD).');
+    if (p !== undefined && !d.priceUnit) e.priceUnit = ct('site.immo.precisez_l_unite_du_prix', 'Précisez l’unité du prix.');
+    if (d.transaction === 'sale' && d.priceUnit && d.priceUnit !== 'total') e.priceUnit = ct('site.immo.une_vente_s_affiche_en_prix_total', 'Une vente s’affiche en prix total.');
     const c = int(d.monthlyCharges);
-    if (!isInt(d.monthlyCharges) || (c !== undefined && (c < 0 || c > 1_000_000))) e.monthlyCharges = 'Charges invalides.';
+    if (!isInt(d.monthlyCharges) || (c !== undefined && (c < 0 || c > 1_000_000))) e.monthlyCharges = ct('site.immo.charges_invalides', 'Charges invalides.');
     const dep = int(d.depositMonths);
-    if (!isInt(d.depositMonths) || (dep !== undefined && (dep < 0 || dep > 24))) e.depositMonths = 'Entre 0 et 24 mois.';
-    if (d.availableFrom && !/^\d{4}-\d{2}-\d{2}$/.test(d.availableFrom)) e.availableFrom = 'Date invalide.';
+    if (!isInt(d.depositMonths) || (dep !== undefined && (dep < 0 || dep > 24))) e.depositMonths = ct('site.immo.entre_0_et_24_mois', 'Entre 0 et 24 mois.');
+    if (d.availableFrom && !/^\d{4}-\d{2}-\d{2}$/.test(d.availableFrom)) e.availableFrom = ct('site.immo.date_invalide', 'Date invalide.');
   }
   return e;
 }
@@ -235,16 +241,17 @@ export const PHOTO_MAX_COUNT = 20;
 
 /** Contrôle côté navigateur avant envoi (le serveur revérifie le contenu réel). */
 export function checkPhoto(f: { type: string; size: number; name: string }): string | null {
-  if (!PHOTO_TYPES.includes(f.type)) return `${f.name} : format non accepté (JPEG, PNG, WebP ou AVIF).`;
-  if (f.size > PHOTO_MAX_BYTES) return `${f.name} : image trop lourde (10 Mo maximum).`;
+  if (!PHOTO_TYPES.includes(f.type)) return ct('site.immo.name_format_non_accepte_jpeg_png_webp_ou', '{name} : format non accepté (JPEG, PNG, WebP ou AVIF).', { name: f.name });
+  if (f.size > PHOTO_MAX_BYTES) return ct('site.immo.name_image_trop_lourde_10_mo_maximum', '{name} : image trop lourde (10 Mo maximum).', { name: f.name });
   return null;
 }
 
-export const STATUS: Record<string, { label: string; tone: string; hint: string }> = {
+// @dictionnaire statut.annonce
+export const STATUS: Record<string, { label: string; tone: string; hint: string }> = dictLabels('statut.annonce', {
   draft: { label: 'Brouillon', tone: 'bg-page text-subtle', hint: 'Terminez l’annonce et envoyez-la en vérification.' },
   pending_review: { label: 'En modération', tone: 'bg-brand-soft text-brand-ink', hint: 'L’équipe Wisal vérifie l’annonce, en général sous 24 heures ouvrées.' },
   published: { label: 'Publiée', tone: 'bg-ok-soft text-ok', hint: 'Visible par tous.' },
   rejected: { label: 'À corriger', tone: 'bg-danger/10 text-danger', hint: 'Corrigez l’annonce puis renvoyez-la.' },
   expired: { label: 'Expirée', tone: 'bg-page text-subtle-2', hint: 'Prolongez-la pour la remettre en ligne.' },
   archived: { label: 'Archivée', tone: 'bg-page text-subtle-2', hint: 'Retirée du site.' },
-};
+});

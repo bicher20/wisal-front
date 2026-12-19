@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CategoryPage } from '@/components/seo/category-page';
@@ -24,6 +25,7 @@ export default function Page({ params }: Props) {
 }
 
 async function Content({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const { category, all } = await findCategory('equip', slug);
   if (!category) notFound();
@@ -31,7 +33,7 @@ async function Content({ params }: Props) {
   return (
     <CategoryPage category={category} all={all} total={result.total} items={result.items.map((p) => ({ name: p.name, path: `/equip/${p.slug}` }))}>
       {result.items.length > 0 && (
-        <section aria-label="Produits" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        <section aria-label={tf('site.equipement.produits_2', 'Produits')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {result.items.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}
         </section>
       )}

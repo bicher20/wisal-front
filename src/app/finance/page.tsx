@@ -19,6 +19,7 @@ import { rubricMetadata } from '@/lib/seo/rubric';
 export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Financement pour dentistes : crédit et leasing',
   description: 'Simulez un crédit ou un leasing (local, reprise de cabinet, équipement dentaire), calculez votre capacité d’emprunt et faites étudier votre dossier sans frais.',
@@ -36,12 +37,14 @@ const OBJECT_ICONS = { premises: Buildings, transfer: Handshake, equipment: Toot
  * autour du contenu propre à la rubrique (simulateurs, ce que nous finançons), réordonnables dans l'admin.
  */
 export default async function FinancePage() {
+  const { t: tf } = await dict();
   const [page, rubrics, { t }] = await Promise.all([getBlockPage('rubrique-finance'), getRubrics(), dict()]);
   const { before, after } = splitAroundMain(page?.blocks.some((b) => b.type === 'main') ? page.blocks : DEFAULT_FINANCE);
+  // @dictionnaire rubriques
   const label = rubrics.find((r) => r.key === 'finance')?.label ?? 'Financement';
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
+      <nav aria-label={tf('site.financement.fil_d_ariane', 'Fil d’Ariane')} className="text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span> <span className="text-subtle">{label}</span>
       </nav>
 

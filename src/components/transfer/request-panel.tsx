@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -17,6 +18,7 @@ type Props = { listingId: string; slug: string; wanted: boolean; nda: Nda | null
  * Ensuite : validation du profil par l'équipe Wisal, puis ouverture du dossier par le cédant.
  */
 export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
+  const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const here = `/transfer/annonce/${slug}`;
 
@@ -40,25 +42,22 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
   if (wanted)
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">Vous cédez un cabinet qui correspond ?</h2>
-        <p className="text-sm text-subtle">Ce repreneur cherche un cabinet. L’équipe Wisal fait l’intermédiaire en toute confidentialité.</p>
+        <h2 className="text-lg font-bold text-ink">{tf('site.cession.vous_cedez_un_cabinet_qui_correspond', 'Vous cédez un cabinet qui correspond ?')}</h2>
+        <p className="text-sm text-subtle">{tf('site.cession.ce_repreneur_cherche_un_cabinet_l_equipe', 'Ce repreneur cherche un cabinet. L’équipe Wisal fait l’intermédiaire en toute confidentialité.')}</p>
         <Link href={me ? '/espace/messages' : loginHref('/espace/messages')} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-          Écrire à l’équipe Wisal
-        </Link>
+          {tf('site.cession.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal')}</Link>
       </div>
     );
 
   if (!me)
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">Recevoir le dossier complet</h2>
-        <p className="text-sm text-subtle">Identité du cabinet, adresse, chiffres détaillés et documents : réservés aux repreneurs identifiés qui acceptent l’engagement de confidentialité.</p>
+        <h2 className="text-lg font-bold text-ink">{tf('site.cession.recevoir_le_dossier_complet', 'Recevoir le dossier complet')}</h2>
+        <p className="text-sm text-subtle">{tf('site.cession.identite_du_cabinet_adresse_chiffres', 'Identité du cabinet, adresse, chiffres détaillés et documents : réservés aux repreneurs identifiés qui acceptent l’engagement de confidentialité.')}</p>
         <Link href={loginHref(here)} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-          Se connecter pour demander le dossier
-        </Link>
+          {tf('site.cession.se_connecter_pour_demander_le_dossier', 'Se connecter pour demander le dossier')}</Link>
         <Link href={`/inscription?suite=${encodeURIComponent(here)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
-          Créer un compte gratuit
-        </Link>
+          {tf('site.cession.creer_un_compte_gratuit', 'Créer un compte gratuit')}</Link>
       </div>
     );
 
@@ -66,11 +65,10 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
     return (
       <div className="flex flex-col items-start gap-3">
         <FolderOpen size={34} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">{room.data.role === 'editor' ? 'Votre annonce' : 'Accès au dossier accordé'}</h2>
-        <p className="text-sm text-subtle">{room.data.items.length} document{room.data.items.length > 1 ? 's' : ''} dans le dossier.</p>
+        <h2 className="text-lg font-bold text-ink">{room.data.role === 'editor' ? tf('site.cession.votre_annonce', 'Votre annonce') : tf('site.cession.acces_au_dossier_accorde', 'Accès au dossier accordé')}</h2>
+        <p className="text-sm text-subtle">{room.data.items.length}{' '}{room.data.items.length > 1 ? tf('site.cession.document_pluriel', 'documents') : tf('site.cession.document', 'document')}{' ' + tf('site.cession.dans_le_dossier', 'dans le dossier.')}</p>
         <Link href={`/transfer/dossier/${listingId}`} className="flex h-12 w-full items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-          Ouvrir le dossier
-        </Link>
+          {tf('site.cession.ouvrir_le_dossier', 'Ouvrir le dossier')}</Link>
       </div>
     );
 
@@ -78,6 +76,7 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
 }
 
 function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null }) {
+  const { t: tf } = useDictionary();
   const qc = useQueryClient();
   const [step, setStep] = useState<'project' | 'nda' | 'sent' | 'already'>('project');
   const [message, setMessage] = useState('');
@@ -106,40 +105,38 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">{step === 'sent' ? 'Demande envoyée' : 'Demande déjà envoyée'}</h2>
+        <h2 className="text-lg font-bold text-ink">{step === 'sent' ? tf('site.cession.demande_envoyee', 'Demande envoyée') : tf('site.cession.demande_deja_envoyee', 'Demande déjà envoyée')}</h2>
         <ol className="grid gap-2 text-sm text-subtle">
-          <li className="flex gap-2"><span className="font-semibold text-ok">1.</span> Engagement de confidentialité accepté{step === 'sent' && nda ? ` (version ${nda.version})` : ''}</li>
-          <li className="flex gap-2"><span className="font-semibold text-brand-ink">2.</span> L’équipe Wisal étudie votre profil et vous rappelle</li>
-          <li className="flex gap-2"><span className="font-semibold text-subtle-2">3.</span> Le cédant ouvre son dossier : vous êtes prévenu par notification</li>
+          <li className="flex gap-2"><span className="font-semibold text-ok">1.</span>{' ' + tf('site.cession.engagement_de_confidentialite_accepte', 'Engagement de confidentialité accepté')}{step === 'sent' && nda ? tf('site.cession.version_version', ' (version {version})', { version: nda.version }) : ''}</li>
+          <li className="flex gap-2"><span className="font-semibold text-brand-ink">2.</span>{' ' + tf('site.cession.l_equipe_wisal_etudie_votre_profil_et', 'L’équipe Wisal étudie votre profil et vous rappelle')}</li>
+          <li className="flex gap-2"><span className="font-semibold text-subtle-2">3.</span>{' ' + tf('site.cession.le_cedant_ouvre_son_dossier_vous_etes', 'Le cédant ouvre son dossier : vous êtes prévenu par notification')}</li>
         </ol>
-        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">Suivre mes demandes</Link>
+        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
       </div>
     );
 
   if (step === 'nda')
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="flex items-center gap-2 text-lg font-bold text-ink"><LockKey size={20} aria-hidden /> Engagement de confidentialité</h2>
+        <h2 className="flex items-center gap-2 text-lg font-bold text-ink"><LockKey size={20} aria-hidden />{' ' + tf('site.cession.engagement_de_confidentialite', 'Engagement de confidentialité')}</h2>
         {nda ? (
-          <div tabIndex={0} aria-label="Texte de l’engagement de confidentialité" className="max-h-72 overflow-y-auto whitespace-pre-line rounded-xl border border-line bg-page p-4 text-xs leading-relaxed text-ink">
+          <div tabIndex={0} aria-label={tf('site.cession.texte_de_l_engagement_de_confidentialite', 'Texte de l’engagement de confidentialité')} className="max-h-72 overflow-y-auto whitespace-pre-line rounded-xl border border-line bg-page p-4 text-xs leading-relaxed text-ink">
             {nda.text}
           </div>
         ) : (
-          <p role="alert" className="text-sm text-danger">Texte indisponible pour le moment. Réessayez dans un instant.</p>
+          <p role="alert" className="text-sm text-danger">{tf('site.cession.texte_indisponible_pour_le_moment', 'Texte indisponible pour le moment. Réessayez dans un instant.')}</p>
         )}
         <Checkbox isSelected={accepted} onChange={setAccepted} isDisabled={!nda}>
           <Checkbox.Content className="items-start text-sm text-ink">
             <Checkbox.Control className="mt-0.5">
               <Checkbox.Indicator />
             </Checkbox.Control>
-            J’ai lu et j’accepte l’engagement de confidentialité{nda ? ` (version ${nda.version})` : ''}. Mon acceptation est enregistrée et vaut signature.
-          </Checkbox.Content>
+            {tf('site.cession.j_ai_lu_et_j_accepte_l_engagement_de', 'J’ai lu et j’accepte l’engagement de confidentialité')}{nda ? tf('site.cession.version_version', ' (version {version})', { version: nda.version }) : ''}{tf('site.cession.mon_acceptation_est_enregistree_et_vaut', '. Mon acceptation est enregistrée et vaut signature.')}</Checkbox.Content>
         </Checkbox>
         <div className="flex gap-2">
-          <Button variant="secondary" onPress={() => setStep('project')}>Retour</Button>
+          <Button variant="secondary" onPress={() => setStep('project')}>{tf('site.cession.retour', 'Retour')}</Button>
           <Button isPending={send.isPending} isDisabled={!accepted || !nda} onPress={() => send.mutate()} className="flex-1 bg-brand font-semibold text-white">
-            Accepter et envoyer
-          </Button>
+            {tf('site.cession.accepter_et_envoyer', 'Accepter et envoyer')}</Button>
         </div>
       </div>
     );
@@ -153,14 +150,14 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
         setStep('nda');
       }}
     >
-      <h2 className="text-lg font-bold text-ink">Demander le dossier</h2>
-      <p className="text-sm text-subtle">Étape 1 sur 2 — présentez votre projet de reprise : il est lu par l’équipe Wisal avant toute transmission au cédant.</p>
+      <h2 className="text-lg font-bold text-ink">{tf('site.cession.demander_le_dossier', 'Demander le dossier')}</h2>
+      <p className="text-sm text-subtle">{tf('site.cession.etape_1_sur_2_presentez_votre_projet_de', 'Étape 1 sur 2 — présentez votre projet de reprise : il est lu par l’équipe Wisal avant toute transmission au cédant.')}</p>
       <TextField name="message" value={message} onChange={setMessage} isRequired minLength={20} maxLength={3000}>
-        <Label>Votre projet</Label>
-        <TextArea rows={5} placeholder="Votre parcours, votre calendrier, votre financement (apport, banque)…" />
+        <Label>{tf('site.cession.votre_projet', 'Votre projet')}</Label>
+        <TextArea rows={5} placeholder={tf('site.cession.votre_parcours_votre_calendrier_votre', 'Votre parcours, votre calendrier, votre financement (apport, banque)…')} />
         <FieldError />
       </TextField>
-      <Button type="submit" className="h-12 w-full bg-brand font-semibold text-white">Continuer</Button>
+      <Button type="submit" className="h-12 w-full bg-brand font-semibold text-white">{tf('site.cession.continuer', 'Continuer')}</Button>
       <FinanceLink listingId={listingId} />
     </Form>
   );
@@ -168,6 +165,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
 
 /** « Financer cette reprise » : lead Finance prérempli pour l'équipe Wisal. */
 function FinanceLink({ listingId }: { listingId: string }) {
+  const { t: tf } = useDictionary();
   const [open, setOpen] = useState(false);
   const [contribution, setContribution] = useState('');
   const [done, setDone] = useState<string | null>(null);
@@ -176,20 +174,19 @@ function FinanceLink({ listingId }: { listingId: string }) {
     onSuccess: (r) => setDone(r.reference),
     onError: (e) => toast.danger(errorMessage(e)),
   });
-  if (done) return <p className="text-sm text-ok" role="status">Demande de financement {done} envoyée : l’équipe Wisal vous rappelle.</p>;
+  if (done) return <p className="text-sm text-ok" role="status">{tf('site.cession.demande_de_financement', 'Demande de financement') + ' '}{done}{' ' + tf('site.cession.envoyee_l_equipe_wisal_vous_rappelle', 'envoyée : l’équipe Wisal vous rappelle.')}</p>;
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)} className="self-start text-sm font-semibold text-brand-ink hover:underline">
-        Besoin d’un financement pour cette reprise ?
-      </button>
+        {tf('site.cession.besoin_d_un_financement_pour_cette', 'Besoin d’un financement pour cette reprise ?')}</button>
     );
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line p-3">
       <TextField value={contribution} onChange={setContribution} inputMode="numeric">
-        <Label>Apport personnel (MAD, facultatif)</Label>
-        <Input placeholder="Ex. 300 000" />
+        <Label>{tf('site.cession.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
+        <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
-      <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>Être rappelé pour le financement</Button>
+      <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>
   );
 }

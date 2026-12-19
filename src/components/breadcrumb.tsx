@@ -11,10 +11,11 @@ export type Crumb = { rubric?: string; t?: [string, string]; label?: string; hre
 
 /** Fil d'Ariane des pages publiques : « Accueil » et noms modifiables dans l'admin (Libellés et listes). */
 export async function Breadcrumb({ items, className = 'text-sm text-subtle-2' }: { items: Crumb[]; className?: string }) {
+  const { t: tf } = await dict();
   const [{ t }, rubrics] = await Promise.all([dict(), getRubrics()]);
   const text = (c: Crumb) => (c.rubric ? (rubrics.find((r) => r.key === c.rubric)?.label ?? c.rubric) : c.t ? t(c.t[0], c.t[1]) : (c.label ?? ''));
   return (
-    <nav aria-label="Fil d’Ariane" className={className}>
+    <nav aria-label={tf('site.commun.fil_d_ariane', 'Fil d’Ariane')} className={className}>
       <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link>
       {items.map((c, i) => (
         <Fragment key={i}>

@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { Description, FieldError, Input, Label, ListBox, Select, TextArea, TextField } from '@heroui/react';
 
@@ -63,7 +64,7 @@ export function Choice({
   error,
   hint,
   required,
-  placeholder = 'Choisir',
+  placeholder = ct('site.commun.choisir_court', 'Choisir'),
 }: {
   label: string;
   value: string;

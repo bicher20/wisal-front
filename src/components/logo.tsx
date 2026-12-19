@@ -1,9 +1,11 @@
+import { dict } from '@/lib/content/dictionary';
 import Link from 'next/link';
 
 /** Logo officiel Wisal.ma (charte du client), version vectorielle sans slogan pour l'en-tête. */
-export function Logo({ className = '', variant = 'couleur' }: { className?: string; variant?: 'couleur' | 'blanc' }) {
+export async function Logo({ className = '', variant = 'couleur' }: { className?: string; variant?: 'couleur' | 'blanc' }) {
+  const { t: tf } = await dict();
   return (
-    <Link href="/" aria-label="Wisal.ma, accueil" className={`inline-flex shrink-0 items-center ${className}`}>
+    <Link href="/" aria-label={tf('site.commun.wisal_ma_accueil', 'Wisal.ma, accueil')} className={`inline-flex shrink-0 items-center ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique, net à toutes les tailles */}
       <img
         src={variant === 'blanc' ? '/brand/wisal-logo-compact-blanc.svg' : '/brand/wisal-logo-compact.svg'}

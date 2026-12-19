@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { NewJob } from '@/components/career/espace/recruiter';
 
-export const metadata: Metadata = { title: 'Publier une offre' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await dict();
+  return { title: t('espace.emploi.publier_une_offre', 'Publier une offre') };
+}
 
 export default function Page() {
   return (

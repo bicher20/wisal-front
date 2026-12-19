@@ -17,6 +17,7 @@ export const instant = true;
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Formations continues pour dentistes et assistant(e)s au Maroc',
   description: 'Formations dentaires en implantologie, endodontie, orthodontie, prothèse et gestion du cabinet, en présentiel au Maroc ou en ligne.',
@@ -60,6 +61,7 @@ export default function AcademyPage({ searchParams }: { searchParams: SearchPara
 }
 
 async function Results({ searchParams }: { searchParams: SearchParams }) {
+  const { t: tf } = await dict();
   const sp = await searchParams;
   const filters = toFilters(sp);
   const [meta, result, { t }] = await Promise.all([getAcademyMeta(), searchCourses(filters), dict()]);
@@ -89,7 +91,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
           <p className="mt-1 text-sm text-subtle">{t('vide.academy.texte', 'Élargissez la période ou le thème. Vous êtes un organisme de formation ? Publiez vos formations depuis votre espace.')}</p>
         </div>
       ) : (
-        <section aria-label="Formations" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <section aria-label={tf('site.formation.formations', 'Formations')} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((c) => (
             <CourseCard key={c.id} course={c} themes={meta.themes} />
           ))}

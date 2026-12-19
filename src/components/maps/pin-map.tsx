@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { useEffect, useRef } from 'react';
 import type { LatLng } from '@/lib/geo/types';
@@ -19,7 +20,8 @@ function pinElement() {
   const el = document.createElement('div');
   el.className = 'cursor-grab active:cursor-grabbing';
   el.dataset.pin = 'true';
-  el.title = 'Position du bien (déplaçable)';
+  el.title = ct('site.commun.position_du_bien', 'Position du bien (déplaçable)');
+  // rien-en-dur: forme du repère (HTML et styles, aucun texte)
   el.innerHTML = '<span style="display:block;width:28px;height:28px;border-radius:50% 50% 50% 0;transform:rotate(-45deg) translate(-2px,2px);background:var(--accent);border:3px solid var(--surface);box-shadow:var(--shadow-card)"></span>';
   return el;
 }

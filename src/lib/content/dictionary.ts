@@ -1,5 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { serverGet } from '../api';
+import { setCurrentDictionary } from './current';
 import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
 
 /** Étiquette de cache revalidée par l'API à chaque modification dans l'admin. */
@@ -26,5 +27,7 @@ export async function getDictionary(): Promise<Dictionary> {
 
 /** Outils de lecture côté serveur : `const { t, label } = await dict();`. */
 export async function dict() {
-  return dictTools(await getDictionary());
+  const d = await getDictionary();
+  setCurrentDictionary(d);
+  return dictTools(d);
 }

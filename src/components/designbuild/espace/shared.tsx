@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { toast } from '@heroui/react';
 import { FileText } from '@phosphor-icons/react/dist/ssr';
@@ -17,15 +18,15 @@ export function useDesignBuildMeta() {
 export function projectFacts(details: Record<string, unknown>, meta: DesignBuildMeta | undefined): [string, string][] {
   const d = details as Record<string, number | string | boolean | string[] | undefined>;
   const out: [string, string][] = [];
-  if (d.surfaceM2) out.push(['Surface', `${d.surfaceM2} m²`]);
-  if (d.chairs) out.push(['Fauteuils', String(d.chairs)]);
-  if (typeof d.budgetMad === 'number') out.push(['Budget indicatif', mad(d.budgetMad)]);
-  if (typeof d.timeline === 'string') out.push(['Démarrage', meta?.timelines[d.timeline] ?? d.timeline]);
-  if (typeof d.premises === 'string') out.push(['Local', meta?.premises[d.premises] ?? d.premises]);
+  if (d.surfaceM2) out.push([ct('espace.projets.fait_surface', 'Surface'), ct('espace.projets.fait_surface_valeur', '{surface} m²', { surface: String(d.surfaceM2) })]);
+  if (d.chairs) out.push([ct('espace.projets.fait_fauteuils', 'Fauteuils'), String(d.chairs)]);
+  if (typeof d.budgetMad === 'number') out.push([ct('espace.projets.fait_budget', 'Budget indicatif'), mad(d.budgetMad)]);
+  if (typeof d.timeline === 'string') out.push([ct('espace.projets.fait_demarrage', 'Démarrage'), meta?.timelines[d.timeline] ?? d.timeline]);
+  if (typeof d.premises === 'string') out.push([ct('espace.projets.fait_local', 'Local'), meta?.premises[d.premises] ?? d.premises]);
   const list = (Array.isArray(d.services) ? d.services : Array.isArray(d.trades) ? d.trades : []) as string[];
-  if (list.length) out.push([Array.isArray(d.trades) ? 'Corps de métier' : 'Prestations', list.map((s) => meta?.designServices[s] ?? meta?.buildTrades[s] ?? s).join(', ')]);
-  if (d.needsRadiology === true) out.push(['Radiologie', 'Oui']);
-  if (d.hasPlans === true) out.push(['Plans', 'Déjà disponibles']);
+  if (list.length) out.push([Array.isArray(d.trades) ? ct('espace.projets.fait_corps_de_metier', 'Corps de métier') : ct('espace.projets.fait_prestations', 'Prestations'), list.map((s) => meta?.designServices[s] ?? meta?.buildTrades[s] ?? s).join(', ')]);
+  if (d.needsRadiology === true) out.push([ct('espace.projets.fait_radiologie', 'Radiologie'), ct('espace.projets.oui', 'Oui')]);
+  if (d.hasPlans === true) out.push([ct('espace.projets.fait_plans', 'Plans'), ct('espace.projets.plans_disponibles', 'Déjà disponibles')]);
   return out;
 }
 
@@ -59,6 +60,7 @@ export function DocButton({ id, label, open }: { id: string; label: string; open
   );
 }
 
+// @dictionnaire statut.transmission
 export const FORWARD_STATUS: Record<string, { label: string; tone: string }> = {
   sent: { label: 'Nouvelle', tone: 'bg-brand text-white' },
   viewed: { label: 'À traiter', tone: 'bg-brand-soft text-brand-ink' },
@@ -66,6 +68,7 @@ export const FORWARD_STATUS: Record<string, { label: string; tone: string }> = {
   declined: { label: 'Déclinée', tone: 'bg-page text-subtle-2' },
 };
 
+// @dictionnaire statut.profil_pro
 export const PROFILE_STATUS: Record<string, { label: string; tone: string }> = {
   draft: { label: 'Brouillon', tone: 'bg-page text-subtle' },
   pending: { label: 'En vérification', tone: 'bg-brand-soft text-brand-ink' },

@@ -16,6 +16,7 @@ import { rubricMetadata } from '@/lib/seo/rubric';
 export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Actualités et guides du dentaire au Maroc',
   description: 'Actualités, guides pratiques et conseils pour s’installer, gérer son cabinet, s’équiper et se former : la rédaction Wisal au service des dentistes au Maroc.',
@@ -46,6 +47,7 @@ export default function MediaHome({ searchParams }: Props) {
 }
 
 async function Content({ searchParams }: Props) {
+  const { t: tf } = await dict();
   const filters = pick(await searchParams);
   const filtered = Boolean(filters.q || filters.tag || filters.type);
   const firstPage = !filters.page || filters.page === '1';
@@ -80,7 +82,7 @@ async function Content({ searchParams }: Props) {
         </div>
       )}
 
-      <section aria-label="Articles" className="mt-8">
+      <section aria-label={tf('site.actualites.articles', 'Articles')} className="mt-8">
         {items.length === 0 && !hero ? (
           <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
             <p className="font-semibold text-ink">{filtered ? t('vide.media.recherche', 'Aucun contenu ne correspond à votre recherche.') : t('vide.media.titre', 'Les premiers articles arrivent bientôt.')}</p>

@@ -7,6 +7,7 @@ export type SupplyFilters = { q?: string; categorie?: string; marque?: string; p
 export const FILTER_KEYS = ['q', 'categorie', 'marque', 'prixMax', 'enStock', 'promo', 'tag', 'tri', 'page'] as const;
 
 const EMPTY: SupplyCatalog = { items: [], total: 0, page: 1, pages: 0 };
+// @dictionnaire statut.commande (repli de /api/supply/meta : vendeur réglé dans l'admin)
 const EMPTY_META: SupplyMeta = {
   categories: [],
   brands: [],

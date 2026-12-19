@@ -33,6 +33,7 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
 }
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Locaux pour cabinet dentaire à louer ou à vendre',
   description: 'Plateaux médicaux, locaux nus et cabinets équipés pour dentistes partout au Maroc. Annonces vérifiées et contact accompagné par l’équipe Wisal.',
@@ -59,6 +60,7 @@ export default function ImmoPage({ searchParams }: Props) {
 }
 
 async function Results({ searchParams }: Props) {
+  const { t: tf } = await dict();
   const filters = pick(await searchParams);
   const [meta, result, { t }] = await Promise.all([getImmoMeta(), searchImmo(filters), dict()]);
   // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
@@ -80,7 +82,7 @@ async function Results({ searchParams }: Props) {
       <ImmoFilters meta={meta} />
       <MapSyncProvider>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <section aria-label="Résultats" className="flex flex-col gap-3">
+        <section aria-label={tf('site.immo.resultats', 'Résultats')} className="flex flex-col gap-3">
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
           <FeaturedBlock items={featured} priorityFirst />
           {result.items.length === 0 ? (
@@ -99,7 +101,7 @@ async function Results({ searchParams }: Props) {
           )}
           {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
-        <aside aria-label="Carte" className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
+        <aside aria-label={tf('site.immo.carte', 'Carte')} className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
           <MapPanel listings={result.items} />
         </aside>
       </div>

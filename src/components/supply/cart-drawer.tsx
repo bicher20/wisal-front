@@ -1,5 +1,8 @@
 "use client";
 
+import { dictRecord } from '@/lib/content/current';
+import { useDictionary } from '@/lib/content/use-dictionary';
+
 import { Button, Drawer } from "@heroui/react";
 import {
   Minus,
@@ -14,14 +17,16 @@ import { formatMad } from "@/lib/supply/format";
 import type { CartLine } from "@/lib/supply/types";
 import { useCart } from "./cart-context";
 
-const PROBLEM: Record<NonNullable<CartLine["problem"]>, string> = {
+// @dictionnaire option.problemes_panier
+const PROBLEM: Record<NonNullable<CartLine["problem"]>, string> = dictRecord('option.problemes_panier', {
   unavailable: "Produit plus disponible : retirez-le pour commander.",
   out_of_stock: "Rupture de stock : retirez-le pour commander.",
   insufficient_stock: "Stock insuffisant pour cette quantité.",
-};
+});
 
 /** Bouton panier (avec nombre d'articles) : ouvre le tiroir. */
 export function CartButton() {
+  const { t: tf } = useDictionary();
   const { cart, setOpen } = useCart();
   const n = cart?.count ?? 0;
   return (
@@ -29,10 +34,9 @@ export function CartButton() {
       variant="outline"
       onPress={() => setOpen(true)}
       className="h-11 bg-card font-semibold"
-      aria-label={n ? `Panier, ${n} article${n > 1 ? "s" : ""}` : "Panier vide"}
+      aria-label={n ? (n > 1 ? tf('site.fournitures.panier_articles_n', 'Panier, {n} articles', { n: n }) : tf('site.fournitures.panier_articles_1', 'Panier, {n} article', { n: n })) : tf('site.fournitures.panier_vide', 'Panier vide')}
     >
-      <ShoppingCart size={20} aria-hidden /> Panier
-      {n > 0 && (
+      <ShoppingCart size={20} aria-hidden />{' ' + tf('site.fournitures.panier', 'Panier')}{n > 0 && (
         <span className="rounded-full bg-brand px-1.5 text-xs font-bold text-white">
           {n}
         </span>
@@ -54,6 +58,7 @@ export function QtyStepper({
   disabled?: boolean;
   label: string;
 }) {
+  const { t: tf } = useDictionary();
   return (
     <div
       className="inline-flex h-10 items-center rounded-xl border border-line-strong bg-card"
@@ -65,7 +70,7 @@ export function QtyStepper({
         className="flex h-full w-10 items-center justify-center text-ink disabled:opacity-40"
         onClick={() => onChange(value - 1)}
         disabled={disabled || value <= 1}
-        aria-label="Diminuer la quantité"
+        aria-label={tf('site.fournitures.diminuer_la_quantite', 'Diminuer la quantité')}
       >
         <Minus size={16} aria-hidden />
       </button>
@@ -80,7 +85,7 @@ export function QtyStepper({
         className="flex h-full w-10 items-center justify-center text-ink disabled:opacity-40"
         onClick={() => onChange(value + 1)}
         disabled={disabled || value >= max}
-        aria-label="Augmenter la quantité"
+        aria-label={tf('site.fournitures.augmenter_la_quantite', 'Augmenter la quantité')}
       >
         <Plus size={16} aria-hidden />
       </button>
@@ -89,6 +94,7 @@ export function QtyStepper({
 }
 
 export function CartLines({ compact = false }: { compact?: boolean }) {
+  const { t: tf } = useDictionary();
   const { cart, setQty, pending } = useCart();
   if (!cart?.items.length) return null;
   return (
@@ -114,7 +120,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
               {l.productName}
             </Link>
             <p className="text-xs text-subtle">
-              {l.variantLabel} · Réf. {l.sku}
+              {l.variantLabel}{' ' + tf('site.fournitures.ref', '· Réf.') + ' '}{l.sku}
             </p>
             {l.problem && (
               <p className="mt-1 text-xs font-semibold text-danger">
@@ -130,7 +136,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
                   max={Math.max(l.maxQty, 1)}
                   disabled={pending}
                   onChange={(n) => void setQty(l.variantId, n)}
-                  label={`Quantité de ${l.productName}`}
+                  label={tf('site.fournitures.quantite_de_productname', 'Quantité de {productName}', { productName: l.productName })}
                 />
               )}
               <div className="flex items-center gap-2">
@@ -142,7 +148,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
                   onClick={() => void setQty(l.variantId, 0)}
                   disabled={pending}
                   className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page hover:text-danger"
-                  aria-label={`Retirer ${l.productName}`}
+                  aria-label={tf('site.fournitures.retirer_productname', 'Retirer {productName}', { productName: l.productName })}
                 >
                   <Trash size={18} aria-hidden />
                 </button>
@@ -150,8 +156,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
             </div>
             {!compact && l.qty > 1 && (
               <p className="mt-1 text-xs text-subtle">
-                {formatMad(l.unitPriceCents)} l’unité
-              </p>
+                {formatMad(l.unitPriceCents)}{' ' + tf('site.fournitures.l_unite', 'l’unité')}</p>
             )}
           </div>
         </li>
@@ -161,6 +166,7 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
 }
 
 export function FreeShippingHint() {
+  const { t: tf } = useDictionary();
   const { cart } = useCart();
   if (!cart?.items.length || !cart.freeShippingThresholdCents) return null;
   const left = cart.remainingForFreeShippingCents;
@@ -174,11 +180,9 @@ export function FreeShippingHint() {
         <Truck size={18} aria-hidden className="text-brand" />
         {left > 0 ? (
           <>
-            Plus que <strong>{formatMad(left)}</strong> pour la livraison
-            offerte
-          </>
+            {tf('site.fournitures.plus_que', 'Plus que') + ' '}<strong>{formatMad(left)}</strong>{' ' + tf('site.fournitures.pour_la_livraison_offerte', 'pour la livraison offerte')}</>
         ) : (
-          <strong>Livraison offerte</strong>
+          <strong>{tf('site.fournitures.livraison_offerte', 'Livraison offerte')}</strong>
         )}
       </p>
       <div
@@ -196,16 +200,17 @@ export function FreeShippingHint() {
 
 /** Tiroir du panier (droite sur ordinateur, bas sur mobile géré par la largeur). */
 export function CartDrawer() {
+  const { t: tf } = useDictionary();
   const { cart, open, setOpen } = useCart();
   const hasBlocking = !!cart?.items.some((i) => i.problem);
   return (
     <Drawer.Backdrop isOpen={open} onOpenChange={setOpen}>
       <Drawer.Content placement="right">
         <Drawer.Dialog className="flex h-dvh w-full max-w-md flex-col">
-          <Drawer.CloseTrigger aria-label="Fermer le panier" />
+          <Drawer.CloseTrigger aria-label={tf('site.fournitures.fermer_le_panier', 'Fermer le panier')} />
           <Drawer.Header>
             <Drawer.Heading>
-              Panier{cart?.count ? ` (${cart.count})` : ""}
+              {tf('site.fournitures.panier', 'Panier')}{cart?.count ? ` (${cart.count})` : ""}
             </Drawer.Heading>
           </Drawer.Header>
           <Drawer.Body className="flex-1 overflow-y-auto">
@@ -216,32 +221,29 @@ export function CartDrawer() {
               </div>
             ) : (
               <div className="py-10 text-center">
-                <p className="font-semibold text-ink">Votre panier est vide.</p>
+                <p className="font-semibold text-ink">{tf('site.fournitures.votre_panier_est_vide', 'Votre panier est vide.')}</p>
                 <p className="mt-1 text-sm text-subtle">
-                  Ajoutez des consommables depuis le catalogue.
-                </p>
+                  {tf('site.fournitures.ajoutez_des_consommables_depuis_le', 'Ajoutez des consommables depuis le catalogue.')}</p>
               </div>
             )}
           </Drawer.Body>
           {!!cart?.items.length && (
             <Drawer.Footer className="flex-col items-stretch gap-3 border-t border-line">
               <div className="flex items-center justify-between text-base">
-                <span className="text-subtle">Sous-total</span>
+                <span className="text-subtle">{tf('site.fournitures.sous_total', 'Sous-total')}</span>
                 <strong className="tabular-nums text-ink">
                   {formatMad(cart.subtotalCents)}
                 </strong>
               </div>
               <p className="text-xs text-subtle">
-                Livraison et code promo calculés à l’étape suivante.
-              </p>
+                {tf('site.fournitures.livraison_et_code_promo_calcules_a_l', 'Livraison et code promo calculés à l’étape suivante.')}</p>
               <Link
                 href="/supply/panier"
                 onClick={() => setOpen(false)}
                 aria-disabled={hasBlocking}
                 className={`flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white ${hasBlocking ? "pointer-events-none opacity-50" : ""}`}
               >
-                Commander
-              </Link>
+                {tf('site.fournitures.commander', 'Commander')}</Link>
             </Drawer.Footer>
           )}
         </Drawer.Dialog>

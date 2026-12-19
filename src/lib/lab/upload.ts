@@ -1,5 +1,6 @@
 'use client';
 
+import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
 
@@ -16,8 +17,8 @@ export const LAB_ACCEPT = '.stl,.ply,.pdf,.jpg,.jpeg,.png,.webp,model/stl,applic
 
 /** Contrôle avant envoi (le serveur revérifie le contenu réel du fichier). */
 export function checkLabFile(f: File): string | null {
-  if (f.size > LAB_MAX_BYTES) return `« ${f.name} » dépasse 50 Mo.`;
-  if (!/\.(stl|ply|pdf|jpe?g|png|webp)$/i.test(f.name)) return `« ${f.name} » : format non accepté (STL, PLY, PDF, JPG, PNG, WebP).`;
+  if (f.size > LAB_MAX_BYTES) return ct('site.labo.name_depasse_50_mo', '« {name} » dépasse 50 Mo.', { name: f.name });
+  if (!/\.(stl|ply|pdf|jpe?g|png|webp)$/i.test(f.name)) return ct('site.labo.name_format_non_accepte_stl_ply_pdf_jpg', '« {name} » : format non accepté (STL, PLY, PDF, JPG, PNG, WebP).', { name: f.name });
   return null;
 }
 
@@ -39,9 +40,9 @@ export async function uploadLabFile(orderId: string, file: File, onProgress: (pc
         body = null;
       }
       if (xhr.status >= 200 && xhr.status < 300 && body?.id) resolve({ id: body.id, filename: body.filename ?? file.name });
-      else reject(new ApiError(xhr.status, body?.code ?? 'UPLOAD_FAILED', xhr.status === 413 ? 'Fichier trop volumineux (50 Mo maximum).' : (body?.message ?? 'Envoi impossible. Réessayez.')));
+      else reject(new ApiError(xhr.status, body?.code ?? 'UPLOAD_FAILED', xhr.status === 413 ? ct('site.labo.fichier_trop_volumineux_50_mo_maximum', 'Fichier trop volumineux (50 Mo maximum).') : (body?.message ?? ct('site.commun.envoi_fichier_impossible', 'Envoi impossible. Réessayez.'))));
     };
-    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', 'Connexion perdue pendant l’envoi. Réessayez.'));
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', ct('site.commun.connexion_perdue_envoi', 'Connexion perdue pendant l’envoi. Réessayez.')));
     const fd = new FormData();
     fd.append('file', file);
     xhr.send(fd);

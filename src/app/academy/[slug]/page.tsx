@@ -1,3 +1,5 @@
+import { ct } from '@/lib/content/current';
+import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, Clock, GraduationCap, SealCheck, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -22,11 +24,12 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const c = await getCourse(slug);
-  if (!c) return { title: 'Formation introuvable', robots: { index: false } };
+  if (!c) return { title: tMeta('site.formation.formation_introuvable', 'Formation introuvable'), robots: { index: false } };
   return withExampleRobots(c.isExample, {
-    title: `${c.title} — formation ${FORMAT_SHORT[c.format]?.toLowerCase() ?? ''}`,
+    title: ct('site.formation.title_formation_v', '{title} — formation {format}', { title: c.title, format: FORMAT_SHORT[c.format]?.toLowerCase() ?? '' }),
     description: c.summary,
     alternates: { canonical: `/academy/${c.slug}` },
     openGraph: { title: c.title, description: c.summary, type: 'website' },
@@ -41,6 +44,7 @@ export default function CoursePage({ params }: Props) {
   );
 }
 
+// rien-en-dur: valeurs schema.org des données structurées (non affichées)
 const MODE: Record<string, string> = { in_person: 'Onsite', live_online: 'Online', elearning: 'Online' };
 
 /** Données structurées : Course + sessions (CourseInstance) et événements de formation pour les sessions datées. */
@@ -90,6 +94,7 @@ function paragraphs(text: string) {
 }
 
 async function CourseView({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [c, meta] = await Promise.all([getCourse(slug), getAcademyMeta()]);
   if (!c) notFound();
@@ -114,8 +119,8 @@ async function CourseView({ params }: Props) {
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{c.title}</h1>
           <p className="mt-3 text-lg text-subtle">{c.summary}</p>
           <p className="mt-4 flex items-center gap-1.5 text-sm text-ink">
-            {c.organization.verified && <SealCheck size={18} weight="fill" className="text-ok" aria-label="Organisme vérifié" />}
-            Proposée par <strong>{c.organization.name}</strong>
+            {c.organization.verified && <SealCheck size={18} weight="fill" className="text-ok" aria-label={tf('site.formation.organisme_verifie', 'Organisme vérifié')} />}
+            {tf('site.formation.proposee_par', 'Proposée par') + ' '}<strong>{c.organization.name}</strong>
             {c.organization.city ? <span className="text-subtle"> · {c.organization.city}</span> : null}
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
@@ -125,11 +130,11 @@ async function CourseView({ params }: Props) {
               </li>
             ))}
           </ul>
-          {c.accreditation && <p className="mt-4 rounded-xl bg-page p-3 text-sm text-subtle">Accréditation déclarée par l’organisme : <span className="text-ink">{c.accreditation}</span></p>}
+          {c.accreditation && <p className="mt-4 rounded-xl bg-page p-3 text-sm text-subtle">{tf('site.formation.accreditation_declaree_par_l_organisme', 'Accréditation déclarée par l’organisme :') + ' '}<span className="text-ink">{c.accreditation}</span></p>}
 
           {c.objectives.length > 0 && (
             <section className="mt-8" aria-labelledby="objectifs">
-              <h2 id="objectifs" className="text-xl font-bold text-ink">Objectifs</h2>
+              <h2 id="objectifs" className="text-xl font-bold text-ink">{tf('site.formation.objectifs', 'Objectifs')}</h2>
               <ul className="mt-3 grid gap-2">
                 {c.objectives.map((o) => (
                   <li key={o} className="flex gap-2 text-ink">
@@ -141,7 +146,7 @@ async function CourseView({ params }: Props) {
           )}
 
           <section className="mt-8" aria-labelledby="programme">
-            <h2 id="programme" className="text-xl font-bold text-ink">Programme</h2>
+            <h2 id="programme" className="text-xl font-bold text-ink">{tf('site.formation.programme', 'Programme')}</h2>
             <div className="mt-3 flex max-w-[68ch] flex-col gap-3 leading-relaxed text-ink/90">
               {paragraphs(c.description).map((p, i) => (
                 <p key={i} className="whitespace-pre-line">{p}</p>
@@ -151,16 +156,16 @@ async function CourseView({ params }: Props) {
 
           {c.trainers && (
             <section className="mt-8" aria-labelledby="formateurs">
-              <h2 id="formateurs" className="text-xl font-bold text-ink">Formateur{c.trainers.includes(',') ? 's' : ''}</h2>
+              <h2 id="formateurs" className="text-xl font-bold text-ink">{c.trainers.includes(',') ? tf('site.formation.formateur_pluriel', 'Formateurs') : tf('site.formation.formateur', 'Formateur')}</h2>
               <p className="mt-2 text-ink">{c.trainers}</p>
             </section>
           )}
 
           {c.tags?.length ? (
             <section className="mt-8" aria-labelledby="sujets">
-              <h2 id="sujets" className="text-xl font-bold text-ink">Sujets</h2>
+              <h2 id="sujets" className="text-xl font-bold text-ink">{tf('site.formation.sujets', 'Sujets')}</h2>
               <div className="mt-3">
-                <TagChips tags={c.tags} hrefFor={(t) => `/academy?tag=${t}`} label="Sujets de la formation" />
+                <TagChips tags={c.tags} hrefFor={(t) => `/academy?tag=${t}`} label={tf('site.formation.sujets_de_la_formation', 'Sujets de la formation')} />
               </div>
             </section>
           ) : null}
@@ -177,13 +182,13 @@ async function CourseView({ params }: Props) {
           <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
             <SessionsPanel initial={c} />
           </div>
-          <p className="mt-3 px-1 text-xs text-subtle">Wisal référence les formations et transmet votre inscription à l’organisateur. Le contenu et l’accréditation relèvent de l’organisme.</p>
+          <p className="mt-3 px-1 text-xs text-subtle">{tf('site.formation.wisal_reference_les_formations_et', 'Wisal référence les formations et transmet votre inscription à l’organisateur. Le contenu et l’accréditation relèvent de l’organisme.')}</p>
         </aside>
       </div>
 
       {c.format !== 'elearning' && c.sessions.length > 0 && (
         <a href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white shadow-card lg:hidden">
-          Voir les dates et s’inscrire · {formatPriceMad(Math.min(...c.sessions.map((s) => s.price)))}
+          {tf('site.formation.voir_les_dates_et_s_inscrire', 'Voir les dates et s’inscrire ·') + ' '}{formatPriceMad(Math.min(...c.sessions.map((s) => s.price)))}
         </a>
       )}
     </div>

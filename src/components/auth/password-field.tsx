@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Description, FieldError, Input, Label, TextField } from '@heroui/react';
@@ -11,7 +12,7 @@ import { useState, type ReactNode } from 'react';
  */
 export function PasswordField({
   name = 'password',
-  label = 'Mot de passe',
+  label = ct('site.compte.mot_de_passe', 'Mot de passe'),
   autoComplete,
   minLength,
   description,

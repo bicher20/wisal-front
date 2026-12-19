@@ -7,7 +7,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
-import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext } from '@/lib/auth';
+import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
 import { EmailField } from './email-field';
@@ -28,7 +28,7 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
       </Select.Trigger>
       <Select.Popover>
         <ListBox>
-          {ACCOUNT_TYPES.map((t) => (
+          {visibleAccountTypes().map((t) => (
             <ListBox.Item key={t.value} id={t.value} textValue={t.label}>
               <span className="flex flex-col py-0.5">
                 <span className="text-sm font-semibold text-ink">{t.label}</span>

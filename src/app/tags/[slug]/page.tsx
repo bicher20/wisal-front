@@ -1,3 +1,5 @@
+import { ct } from '@/lib/content/current';
+import { dict } from '@/lib/content/dictionary';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -27,12 +29,13 @@ const ORDER: PublicTarget[] = ['listing', 'course', 'page', 'product', 'inspirat
 const isPage = (d: Awaited<ReturnType<typeof getTagPage>>): d is TagPageData => !!d && 'tag' in d;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const d = await getTagPage(slug);
-  if (!isPage(d)) return { title: 'Tag introuvable', robots: { index: false } };
-  const description = d.tag.description ?? `${d.tag.label} : offres d’emploi, formations, articles et fournitures dentaires au Maroc, réunis sur Wisal.`;
+  if (!isPage(d)) return { title: tMeta('site.commun.tag_introuvable', 'Tag introuvable'), robots: { index: false } };
+  const description = d.tag.description ?? tMeta('site.commun.meta_description_tag', '{tag} : offres d’emploi, formations, articles et fournitures dentaires au Maroc, réunis sur Wisal.', { tag: d.tag.label });
   return {
-    title: `${d.tag.label} — Wisal`,
+    title: ct('site.commun.label_wisal', '{label} — Wisal', { label: d.tag.label }),
     description,
     alternates: { canonical: `/tags/${d.tag.slug}` },
     // Page indexable seulement avec au moins 3 contenus publiés (comme les pages villes)
@@ -51,6 +54,7 @@ export default function TagPage(props: Props) {
 }
 
 async function Content({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const d = await getTagPage(slug);
   if (d && 'redirectTo' in d) permanentRedirect(`/tags/${d.redirectTo}`);
@@ -75,7 +79,7 @@ async function Content({ params }: Props) {
                   </h2>
                   {g.total > g.items.length ? (
                     <Link href={LIST_HREF[t](d.tag.slug)} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-ink underline-offset-2 hover:underline">
-                      Voir les {g.total}
+                      {tf('site.commun.voir_les', 'Voir les') + ' '}{g.total}
                     </Link>
                   ) : null}
                 </div>
@@ -101,7 +105,7 @@ async function Content({ params }: Props) {
         </div>
       ) : (
         <p className="mt-8 rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center text-subtle">
-          Aucun contenu publié pour l’instant. <Link href="/" className="font-semibold text-brand-ink underline underline-offset-2">Explorer Wisal</Link>
+          {tf('site.commun.aucun_contenu_publie_pour_l_instant', 'Aucun contenu publié pour l’instant.') + ' '}<Link href="/" className="font-semibold text-brand-ink underline underline-offset-2">{tf('site.commun.explorer_wisal', 'Explorer Wisal')}</Link>
         </p>
       )}
     </>

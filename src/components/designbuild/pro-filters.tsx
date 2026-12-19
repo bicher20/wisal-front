@@ -9,6 +9,7 @@ const parsers = { city: parseAsString, service: parseAsString, verified: parseAs
 
 /** Filtres de l'annuaire écrits dans l'URL (partageables), même composant que les autres rubriques. */
 export function ProFilters({ services, serviceLabel }: { services: Record<string, string>; serviceLabel: string }) {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
@@ -18,13 +19,12 @@ export function ProFilters({ services, serviceLabel }: { services: Record<string
   const active = [q.city, q.service, q.verified].filter(Boolean).length;
   return (
     <div aria-busy={pending} className="grid gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:grid-cols-3">
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
-      <FilterSelect label={serviceLabel} value={q.service} onChange={(v) => set({ service: v })} options={Object.entries(services)} allLabel="Tout" />
-      <FilterSelect label="Profil" value={q.verified} onChange={(v) => set({ verified: v })} options={[['true', 'Vérifiés uniquement']]} allLabel="Tous les profils" />
+      <FilterSelect label={tf('site.projets.ville', 'Ville')} value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
+      <FilterSelect label={serviceLabel} value={q.service} onChange={(v) => set({ service: v })} options={Object.entries(services)} allLabel={tf('site.projets.tout', 'Tout')} />
+      <FilterSelect label={tf('site.projets.profil', 'Profil')} value={q.verified} onChange={(v) => set({ verified: v })} options={[['true', tf('site.projets.verifies_uniquement', 'Vérifiés uniquement')]]} allLabel={tf('site.projets.tous_les_profils', 'Tous les profils')} />
       {active > 0 && (
         <button type="button" onClick={() => set({ city: null, service: null, verified: null })} className="h-11 justify-self-start px-1 text-sm font-semibold text-brand-ink hover:underline sm:col-span-3">
-          Effacer les filtres
-        </button>
+          {tf('site.projets.effacer_les_filtres', 'Effacer les filtres')}</button>
       )}
     </div>
   );

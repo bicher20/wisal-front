@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import Link from 'next/link';
 import type { TagChip } from '@/lib/tags/types';
 
@@ -5,7 +6,7 @@ import type { TagChip } from '@/lib/tags/types';
  * Puces de tags cliquables. `hrefFor` : liste filtrée de la rubrique (ex. `/career?tag=…`) ;
  * par défaut la page du tag, commune à toutes les rubriques. Cible tactile ≥ 44 px (zone de clic étendue).
  */
-export function TagChips({ tags, hrefFor, label = 'Tags', max }: { tags: TagChip[]; hrefFor?: (slug: string) => string; label?: string; max?: number }) {
+export function TagChips({ tags, hrefFor, label = ct('site.commun.tags', 'Tags'), max }: { tags: TagChip[]; hrefFor?: (slug: string) => string; label?: string; max?: number }) {
   if (!tags.length) return null;
   const shown = max ? tags.slice(0, max) : tags;
   return (

@@ -26,10 +26,11 @@ type Props = { params: Promise<{ slug: string }> };
 const SERVICE_ICON: Record<string, typeof Truck> = { installation: Truck, training: GraduationCap, maintenance: Wrench, extended_warranty: Certificate, financing: CurrencyCircleDollar };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const p = await getEquipProduct(slug);
-  if (!p) return { title: 'Produit introuvable', robots: { index: false } };
-  const description = `${p.name}${p.brand ? ` (${p.brand})` : ''} : ${CONDITION_LABEL[p.condition].toLowerCase()}, ${equipPrice(p.priceMode, p.price).toLowerCase()}. Devis, installation et formation par Wisal.`;
+  if (!p) return { title: tMeta('site.equipement.produit_introuvable', 'Produit introuvable'), robots: { index: false } };
+  const description = tMeta('site.equipement.meta_description', '{produit} : {etat}, {prix}. Devis, installation et formation par Wisal.', { produit: `${p.name}${p.brand ? ` (${p.brand})` : ''}`, etat: CONDITION_LABEL[p.condition].toLowerCase(), prix: equipPrice(p.priceMode, p.price).toLowerCase() });
   return withExampleRobots(p.isExample, {
     title: p.name,
     description,
@@ -47,6 +48,7 @@ export default function ProductPage({ params }: Props) {
 }
 
 async function ProductView({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [p, { t }, rubrics] = await Promise.all([getEquipProduct(slug), dict(), getRubrics()]);
   if (!p) notFound();
@@ -70,9 +72,9 @@ async function ProductView({ params }: Props) {
       {/* Prix sur devis : pas de balisage Product (Google exige offers, review ou aggregateRating) ; le fil d'Ariane reste */}
       {jsonLd.offers && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Équipement', path: '/equip' }, ...p.breadcrumb.map((c) => ({ name: c.name, path: `/equip?category=${c.slug}` })), { name: p.name, path: `/equip/${p.slug}` }])} />
-      <nav aria-label="Fil d’Ariane" className="mb-4 flex flex-wrap gap-x-1 text-sm text-subtle-2">
+      <nav aria-label={tf('site.equipement.fil_d_ariane', 'Fil d’Ariane')} className="mb-4 flex flex-wrap gap-x-1 text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span>
-        <Link href={p.sellerType === 'practitioner' ? '/equip/occasion' : '/equip'} className="hover:text-ink">{p.sellerType === 'practitioner' ? t('ariane.occasion', 'Occasion vérifiée') : (rubrics.find((r) => r.key === 'equip')?.label ?? 'Équipement')}</Link>
+        <Link href={p.sellerType === 'practitioner' ? '/equip/occasion' : '/equip'} className="hover:text-ink">{p.sellerType === 'practitioner' ? t('ariane.occasion', 'Occasion vérifiée') : (rubrics.find((r) => r.key === 'equip')?.label ?? tf('site.equipement.equipement', 'Équipement'))}</Link>
         {p.breadcrumb.map((c) => (
           <span key={c.slug} className="contents">
             <span aria-hidden>/</span>
@@ -88,10 +90,9 @@ async function ProductView({ params }: Props) {
             <span className="rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-ink">{CONDITION_LABEL[p.condition]}</span>
             {p.verifiedByWisal && (
               <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok">
-                <SealCheck size={14} weight="fill" aria-hidden /> Vérifié par Wisal
-              </span>
+                <SealCheck size={14} weight="fill" aria-hidden />{' ' + tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</span>
             )}
-            {p.sellerType === 'practitioner' && <span className="text-xs text-subtle">Vendu par un praticien</span>}
+            {p.sellerType === 'practitioner' && <span className="text-xs text-subtle">{tf('site.equipement.vendu_par_un_praticien', 'Vendu par un praticien')}</span>}
           </div>
           <div>
             {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}{p.model ? ` · ${p.model}` : ''}</p>}
@@ -99,7 +100,7 @@ async function ProductView({ params }: Props) {
             <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-3xl">{p.name}</h1>
           </div>
           <PriceTag priceMode={p.priceMode} price={p.price} size="lg" />
-          {p.priceMode !== 'quote' && p.sellerType === 'wisal' && <p className="-mt-2 text-xs text-subtle">Prix indicatif hors installation ; le devis précise livraison et options.</p>}
+          {p.priceMode !== 'quote' && p.sellerType === 'wisal' && <p className="-mt-2 text-xs text-subtle">{tf('site.equipement.prix_indicatif_hors_installation_le', 'Prix indicatif hors installation ; le devis précise livraison et options.')}</p>}
           <div className="flex flex-wrap gap-2">
             {leaf && <CompareButton item={{ id: p.id, slug: p.slug, name: p.name, photo: p.photo, category: leaf }} />}
           </div>
@@ -107,8 +108,7 @@ async function ProductView({ params }: Props) {
             <ul className="grid gap-2 sm:grid-cols-2">
               {p.warrantyMonths ? (
                 <li className="flex items-center gap-2 text-sm text-ink">
-                  <ShieldCheck size={20} className="text-ok" aria-hidden /> Garantie {p.warrantyMonths} mois
-                </li>
+                  <ShieldCheck size={20} className="text-ok" aria-hidden />{' ' + tf('site.equipement.garantie', 'Garantie') + ' '}{p.warrantyMonths}{' ' + tf('site.equipement.mois', 'mois')}</li>
               ) : null}
               {p.services.map((s) => {
                 const Icon = SERVICE_ICON[s] ?? ArrowsClockwise;
@@ -129,7 +129,7 @@ async function ProductView({ params }: Props) {
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {specs.length > 0 && (
           <section aria-labelledby="carac">
-            <h2 id="carac" className="text-xl font-bold text-ink">Caractéristiques</h2>
+            <h2 id="carac" className="text-xl font-bold text-ink">{tf('site.equipement.caracteristiques', 'Caractéristiques')}</h2>
             <table className="mt-3 w-full overflow-hidden rounded-[var(--radius)] border border-line bg-card text-sm">
               <tbody>
                 {specs.map(([k, v]) => (
@@ -144,7 +144,7 @@ async function ProductView({ params }: Props) {
         )}
         {p.description && (
           <section aria-labelledby="desc">
-            <h2 id="desc" className="text-xl font-bold text-ink">Description</h2>
+            <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.equipement.description', 'Description')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{p.description}</p>
           </section>
         )}
@@ -152,7 +152,7 @@ async function ProductView({ params }: Props) {
 
       {p.related.length > 0 && (
         <section className="mt-12" aria-labelledby="similaires">
-          <h2 id="similaires" className="mb-4 text-xl font-bold text-ink">Produits similaires</h2>
+          <h2 id="similaires" className="mb-4 text-xl font-bold text-ink">{tf('site.equipement.produits_similaires', 'Produits similaires')}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {p.related.map((r) => (
               <li key={r.id}>

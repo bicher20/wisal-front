@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { ProRequests } from '@/components/designbuild/espace/pro-requests';
 
-export const metadata: Metadata = { title: 'Demandes reçues' };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await dict();
+  return { title: t('espace.projets.demandes_recues', 'Demandes reçues') };
+}
 
 export default function Page() {
   return (

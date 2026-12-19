@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -25,7 +26,8 @@ function Cta({ href, label }: { href: string; label: string }) {
   );
 }
 
-export function ArticleBody({ blocks }: { blocks: Block[] }) {
+export async function ArticleBody({ blocks }: { blocks: Block[] }) {
+  const { t: tf } = await dict();
   return (
     <div className="max-w-[68ch]">
       {blocks.map((b, i) => {
@@ -46,7 +48,7 @@ export function ArticleBody({ blocks }: { blocks: Block[] }) {
             return (
               <section key={i} className="my-10" aria-labelledby={`faq-${i}`}>
                 <h2 id={`faq-${i}`} className="mb-4 font-display text-2xl font-bold text-ink">
-                  {f.title ?? 'Questions fréquentes'}
+                  {f.title ?? tf('site.actualites.questions_frequentes', 'Questions fréquentes')}
                 </h2>
                 <div className="divide-y divide-line rounded-[var(--radius)] border border-line bg-card">
                   {f.items.map((q, j) => (

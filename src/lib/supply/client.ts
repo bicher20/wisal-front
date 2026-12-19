@@ -1,5 +1,6 @@
 'use client';
 
+import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
 
@@ -31,14 +32,14 @@ async function csrf(): Promise<string> {
   if (csrfToken) return csrfToken;
   const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' });
   const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.csrfToken) throw new ApiError(res.status, 'CSRF', 'Connexion au serveur impossible. Réessayez.');
+  if (!res.ok || !body?.csrfToken) throw new ApiError(res.status, 'CSRF', ct('site.commun.connexion_serveur_impossible_court', 'Connexion au serveur impossible. Réessayez.'));
   csrfToken = body.csrfToken as string;
   return csrfToken;
 }
 
 async function parse<T>(res: Response): Promise<T> {
   const body = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? 'Une erreur est survenue. Réessayez.', body?.details);
+  if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? ct('site.commun.erreur_generique', 'Une erreur est survenue. Réessayez.'), body?.details);
   return body as T;
 }
 

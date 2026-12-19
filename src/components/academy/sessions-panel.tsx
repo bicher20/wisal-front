@@ -11,8 +11,6 @@ import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 import { useMe } from '@/lib/session';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
-const PAYMENT_NOTE = 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.';
-const CARD_NOTE = 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.';
 
 function utm() {
   const p = new URLSearchParams(window.location.search);
@@ -24,6 +22,7 @@ function utm() {
  * une fois connecté, on recharge la fiche personnalisée (statut d'inscription, liens d'accès).
  */
 export function SessionsPanel({ initial }: { initial: CourseDetail }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
@@ -40,73 +39,69 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     onSuccess: (r) => {
       if (r.payment) {
         // Place réservée : direction la page de paiement de la banque
-        toast('Place réservée : redirection vers le paiement sécurisé…');
+        toast(tf('site.formation.place_reservee_redirection_vers_le', 'Place réservée : redirection vers le paiement sécurisé…'));
         submitPaymentForm(r.payment.form);
         return;
       }
-      toast.success(r.status === 'waitlisted' ? 'Vous êtes sur la liste d’attente : nous vous prévenons si une place se libère.' : 'Inscription confirmée. L’organisateur vous contacte.');
+      toast.success(r.status === 'waitlisted' ? tf('site.formation.vous_etes_sur_la_liste_d_attente_nous', 'Vous êtes sur la liste d’attente : nous vous prévenons si une place se libère.') : tf('site.formation.inscription_confirmee_l_organisateur', 'Inscription confirmée. L’organisateur vous contacte.'));
       void qc.invalidateQueries({ queryKey: key });
       void qc.invalidateQueries({ queryKey: ['academy-my-registrations'] });
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Inscription impossible. Réessayez.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.formation.inscription_impossible_reessayez', 'Inscription impossible. Réessayez.')),
   });
   const pay = useMutation({
     mutationFn: (registrationId: string) => clientFetch<PaymentStart>(`/api/academy/registrations/${registrationId}/pay`, { method: 'POST' }),
     onSuccess: (r) => submitPaymentForm(r.form),
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Paiement impossible. Réessayez.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.formation.paiement_impossible_reessayez', 'Paiement impossible. Réessayez.')),
   });
   const cancel = useMutation({
     mutationFn: (registrationId: string) => clientFetch(`/api/academy/registrations/${registrationId}/cancel`, { method: 'POST' }),
     onSuccess: () => {
-      toast('Inscription annulée.');
+      toast(tf('site.formation.inscription_annulee', 'Inscription annulée.'));
       void qc.invalidateQueries({ queryKey: key });
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Annulation impossible.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.formation.annulation_impossible', 'Annulation impossible.')),
   });
 
   const signupLink = (
     <div className="flex flex-col gap-2">
       <Link href={`/inscription?suite=${encodeURIComponent(next)}`} className="flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
-        Créer un compte pour s’inscrire
-      </Link>
+        {tf('site.formation.creer_un_compte_pour_s_inscrire', 'Créer un compte pour s’inscrire')}</Link>
       <Link href={`/connexion?suite=${encodeURIComponent(next)}`} className="text-center text-sm font-semibold text-brand-ink hover:underline">
-        Déjà inscrit sur Wisal ? Se connecter
-      </Link>
+        {tf('site.formation.deja_inscrit_sur_wisal_se_connecter', 'Déjà inscrit sur Wisal ? Se connecter')}</Link>
     </div>
   );
 
   const paidOnline = (price: number | null | undefined) => !!course.cardPayment && !!price && price > 0;
-  const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? CARD_NOTE : PAYMENT_NOTE);
+  const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? tf('site.formation.note_paiement_carte', 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.') : tf('site.formation.note_paiement_organisateur', 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.'));
   const action = (s: PublicSession | null) => {
     const reg = s ? s.myRegistration : course.myRegistration;
-    if (course.canManage) return <p className="text-sm text-subtle">Vous gérez cette formation.</p>;
+    if (course.canManage) return <p className="text-sm text-subtle">{tf('site.formation.vous_gerez_cette_formation', 'Vous gérez cette formation.')}</p>;
     if (reg) {
       const st = REG_STATUS[reg.status] ?? { label: reg.status, tone: 'bg-page text-subtle' };
       return (
         <div className="flex flex-wrap items-center gap-2">
           <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>
             {reg.status === 'waitlisted' ? <Hourglass size={14} aria-hidden /> : <CheckCircle size={14} weight="fill" aria-hidden />}
-            {reg.status === 'waitlisted' ? 'Vous êtes sur la liste d’attente' : reg.status === 'pending_payment' ? 'Place réservée, en attente de paiement' : `Inscription ${st.label.toLowerCase()}`}
+            {reg.status === 'waitlisted' ? tf('site.formation.vous_etes_sur_la_liste_d_attente', 'Vous êtes sur la liste d’attente') : reg.status === 'pending_payment' ? tf('site.formation.place_reservee_en_attente_de_paiement', 'Place réservée, en attente de paiement') : tf('site.formation.inscription_statut', 'Inscription {statut}', { statut: st.label.toLowerCase() })}
           </span>
           {reg.status === 'pending_payment' && (
             <Button size="sm" className="bg-brand font-semibold text-white" isPending={pay.isPending && pay.variables === reg.id} onPress={() => pay.mutate(reg.id)}>
-              Payer par carte
-            </Button>
+              {tf('site.formation.payer_par_carte', 'Payer par carte')}</Button>
           )}
           {(reg.status === 'confirmed' || reg.status === 'waitlisted' || reg.status === 'pending_payment') && (
             <Button size="sm" variant="ghost" isPending={cancel.isPending && cancel.variables === reg.id} onPress={() => cancel.mutate(reg.id)}>
-              Annuler mon inscription
-            </Button>
+              {tf('site.formation.annuler_mon_inscription', 'Annuler mon inscription')}</Button>
           )}
         </div>
       );
     }
-    if (s && !s.registrationOpen) return <p className="text-sm font-medium text-subtle">{s.status === 'cancelled' ? 'Session annulée' : 'Inscriptions closes'}</p>;
+    if (s && !s.registrationOpen) return <p className="text-sm font-medium text-subtle">{s.status === 'cancelled' ? tf('site.formation.session_annulee', 'Session annulée') : tf('site.formation.inscriptions_closes', 'Inscriptions closes')}</p>;
     if (mePending) return <div className="h-11 w-40 animate-pulse rounded-xl bg-page" />;
     if (!me) return signupLink;
     return (
       <Button isPending={register.isPending && register.variables === (s?.id ?? null)} onPress={() => register.mutate(s?.id ?? null)} className={`h-11 font-semibold ${s?.full ? '' : 'bg-brand text-white'}`} variant={s?.full ? 'outline' : 'primary'}>
-        {s?.full ? 'Rejoindre la liste d’attente' : paidOnline(s ? s.price : course.elearningPrice) ? 'S’inscrire et payer' : course.format === 'elearning' ? 'Accéder à la formation' : 'S’inscrire'}
+        {s?.full ? tf('site.formation.rejoindre_la_liste_d_attente', 'Rejoindre la liste d’attente') : paidOnline(s ? s.price : course.elearningPrice) ? tf('site.formation.s_inscrire_et_payer', 'S’inscrire et payer') : course.format === 'elearning' ? tf('site.formation.acceder_a_la_formation', 'Accéder à la formation') : tf('site.formation.s_inscrire', 'S’inscrire')}
       </Button>
     );
   };
@@ -114,13 +109,12 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   if (course.format === 'elearning') {
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-ink">E-learning, à votre rythme</h2>
+        <h2 className="text-lg font-bold text-ink">{tf('site.formation.e_learning_a_votre_rythme', 'E-learning, à votre rythme')}</h2>
         <p className="font-display text-3xl font-bold text-ink">{formatPriceMad(course.elearningPrice)}</p>
         {action(null)}
         {course.elearningUrl && (
           <a href={course.elearningUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink hover:underline">
-            <LinkSimple size={16} aria-hidden /> Ouvrir la formation
-          </a>
+            <LinkSimple size={16} aria-hidden />{' ' + tf('site.formation.ouvrir_la_formation', 'Ouvrir la formation')}</a>
         )}
         <p className="text-xs text-subtle-2">{note([course.elearningPrice])}</p>
       </div>
@@ -130,9 +124,9 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const upcoming = course.sessions;
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-bold text-ink">{upcoming.length > 1 ? `${upcoming.length} sessions à venir` : 'Prochaine session'}</h2>
+      <h2 className="text-lg font-bold text-ink">{upcoming.length > 1 ? tf('site.formation.length_sessions_a_venir', '{length} sessions à venir', { length: upcoming.length }) : tf('site.formation.prochaine_session', 'Prochaine session')}</h2>
       {upcoming.length === 0 ? (
-        <p className="text-sm text-subtle">Aucune session programmée pour le moment.</p>
+        <p className="text-sm text-subtle">{tf('site.formation.aucune_session_programmee_pour_le_moment', 'Aucune session programmée pour le moment.')}</p>
       ) : (
         <ul className="flex flex-col gap-3">
           {upcoming.map((s) => (
@@ -142,22 +136,21 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
                   <span className="flex items-center gap-1.5 font-semibold text-ink"><CalendarBlank size={16} aria-hidden /> {formatSessionDates(s.startsAt, s.endsAt)}</span>
                   <span className="flex items-center gap-1.5 text-subtle">
                     {s.city ? <MapPin size={16} aria-hidden /> : <Video size={16} aria-hidden />}
-                    {s.city ? `${s.city}${s.venue ? `, ${s.venue}` : ''}` : 'En ligne, en direct'}
+                    {s.city ? `${s.city}${s.venue ? `, ${s.venue}` : ''}` : tf('site.formation.en_ligne_en_direct', 'En ligne, en direct')}
                   </span>
                   {s.capacity !== null && s.status === 'scheduled' && (
                     <span className={`flex items-center gap-1.5 ${s.full ? 'text-danger' : s.seatsLeft !== null && s.seatsLeft <= 3 ? 'text-brand-ink' : 'text-subtle'}`}>
-                      <Users size={16} aria-hidden /> {s.full ? 'Complet — liste d’attente ouverte' : `${s.seatsLeft} place${s.seatsLeft === 1 ? '' : 's'} restante${s.seatsLeft === 1 ? '' : 's'}`}
+                      <Users size={16} aria-hidden /> {s.full ? tf('site.formation.complet_liste_d_attente_ouverte', 'Complet — liste d’attente ouverte') : (s.seatsLeft !== 1 ? tf('site.formation.places_restantes_n', '{n} places restantes', { n: s.seatsLeft ?? 0 }) : tf('site.formation.places_restantes_1', '{n} place restante', { n: s.seatsLeft ?? 0 }))}
                     </span>
                   )}
-                  {s.status === 'cancelled' && <span className="font-semibold text-danger">Annulée{s.cancelReason ? ` : ${s.cancelReason}` : ''}</span>}
+                  {s.status === 'cancelled' && <span className="font-semibold text-danger">{tf('site.formation.annulee', 'Annulée')}{s.cancelReason ? ` : ${s.cancelReason}` : ''}</span>}
                 </div>
                 <p className="font-display text-xl font-bold text-ink">{formatPriceMad(s.price)}</p>
               </div>
               {action(s)}
               {s.onlineUrl && (
                 <a href={s.onlineUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink hover:underline">
-                  <LinkSimple size={16} aria-hidden /> Lien de la classe virtuelle
-                </a>
+                  <LinkSimple size={16} aria-hidden />{' ' + tf('site.formation.lien_de_la_classe_virtuelle', 'Lien de la classe virtuelle')}</a>
               )}
             </li>
           ))}

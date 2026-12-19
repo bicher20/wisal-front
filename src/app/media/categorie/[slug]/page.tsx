@@ -1,3 +1,5 @@
+import { ct } from '@/lib/content/current';
+import { dict } from '@/lib/content/dictionary';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -13,13 +15,14 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const c = await getCategory(slug);
-  if (!c) return { title: 'Rubrique introuvable', robots: { index: false } };
+  if (!c) return { title: tMeta('site.actualites.rubrique_introuvable', 'Rubrique introuvable'), robots: { index: false } };
   if (c.redirectTo) return { alternates: { canonical: `/media/categorie/${c.redirectTo}` } };
   return {
-    title: `${c.name} — Actualités Wisal`,
-    description: c.description ?? `Les articles et guides « ${c.name} » des actualités Wisal, pour les dentistes au Maroc.`,
+    title: ct('site.actualites.name_actualites_wisal', '{name} — Actualités Wisal', { name: c.name }),
+    description: c.description ?? ct('site.actualites.les_articles_et_guides_name_des', 'Les articles et guides « {name} » des actualités Wisal, pour les dentistes au Maroc.', { name: c.name }),
     alternates: { canonical: `/media/categorie/${c.slug}` },
   };
 }
@@ -35,6 +38,7 @@ export default function CategoryPage(props: Props) {
 }
 
 async function Content({ params, searchParams }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const sp = await searchParams;
   const page = typeof sp.page === 'string' ? sp.page.slice(0, 4) : undefined;
@@ -50,11 +54,11 @@ async function Content({ params, searchParams }: Props) {
       <div className="mt-6">
         <CategoryNav categories={categories} current={category.slug} />
       </div>
-      <section aria-label="Articles" className="mt-8">
+      <section aria-label={tf('site.actualites.articles', 'Articles')} className="mt-8">
         {list.items.length ? (
           <ArticleGrid list={list} basePath={`/media/categorie/${category.slug}`} filters={{ page }} />
         ) : (
-          <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center text-subtle">Aucun article dans cette rubrique pour l’instant.</p>
+          <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center text-subtle">{tf('site.actualites.aucun_article_dans_cette_rubrique_pour_l', 'Aucun article dans cette rubrique pour l’instant.')}</p>
         )}
       </section>
     </>

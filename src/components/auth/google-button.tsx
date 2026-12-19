@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { useEffect, useRef, useState } from 'react';
 import { env } from '@/lib/env';
 
@@ -34,6 +35,7 @@ function loadGis(): Promise<void> {
  * Masqué tant que l'identifiant client n'est pas configuré.
  */
 export function GoogleButton({ onCredential, text = 'continue_with' }: { onCredential: (credential: string) => void; text?: 'continue_with' | 'signup_with' | 'signin_with' }) {
+  const { t: tf } = useDictionary();
   const ref = useRef<HTMLDivElement>(null);
   const cb = useRef(onCredential);
   // Rien n'est affiché tant que le bouton Google n'est pas réellement rendu (script bloqué, hors ligne…)
@@ -63,7 +65,7 @@ export function GoogleButton({ onCredential, text = 'continue_with' }: { onCrede
     <>
       <div ref={ref} className={ready ? 'flex min-h-11 w-full justify-center' : 'h-0 overflow-hidden'} />
       <div className={ready ? 'my-6 flex items-center gap-3 text-xs text-subtle-2' : 'hidden'}>
-        <span className="h-px flex-1 bg-line" /> ou avec votre email <span className="h-px flex-1 bg-line" />
+        <span className="h-px flex-1 bg-line" />{' ' + tf('site.compte.ou_avec_votre_email', 'ou avec votre email') + ' '}<span className="h-px flex-1 bg-line" />
       </div>
     </>
   );

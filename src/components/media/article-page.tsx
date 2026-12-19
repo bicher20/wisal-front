@@ -1,3 +1,5 @@
+import { msg } from '@/lib/content/shared';
+import { dict } from '@/lib/content/dictionary';
 import { Clock } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -24,7 +26,7 @@ const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
 
 export async function articleMetadata(type: MediaType, slug: string): Promise<Metadata> {
   const a = await getArticle(type, slug);
-  if (!a) return { title: 'Article introuvable', robots: { index: false } };
+  if (!a) return { title: (await dict()).t('site.actualites.article_introuvable', 'Article introuvable'), robots: { index: false } };
   const description = a.seo.description ?? a.excerpt ?? undefined;
   return withExampleRobots(a.isExample, {
     title: a.seo.title ?? a.title,
@@ -62,6 +64,7 @@ function structuredData(a: Article) {
     citation: a.sources.length ? a.sources.map((s) => s.url) : undefined,
   };
   const article: WithContext<NewsArticle> | WithContext<SchemaArticle> = a.type === 'guide' ? { '@context': 'https://schema.org', '@type': 'Article', ...base } : { '@context': 'https://schema.org', '@type': 'NewsArticle', ...base };
+  // rien-en-dur: fil d'Ariane des données structurées (JSON-LD), non affiché
   const trail: [string, string][] = [
     ['Accueil', site],
     ['Actualités', `${site}/media`],
@@ -82,6 +85,7 @@ function structuredData(a: Article) {
 
 /** Page de lecture d'un article ou d'un guide des actualités Wisal. */
 export async function ArticlePage({ type, slug }: { type: MediaType; slug: string }) {
+  const { t: tf } = await dict();
   const a = await getArticle(type, slug);
   if (!a) notFound();
   const url = `${env.NEXT_PUBLIC_SITE_URL}${a.path}`;
@@ -94,7 +98,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
 
       <article>
         <header className="max-w-[68ch]">
-          <p className="text-sm font-semibold uppercase tracking-wide text-brand-ink">{a.type === 'guide' ? 'Guide pratique' : (a.category?.name ?? 'Article')}</p>
+          <p className="text-sm font-semibold uppercase tracking-wide text-brand-ink">{a.type === 'guide' ? tf('site.actualites.guide_pratique', 'Guide pratique') : (a.category?.name ?? tf('site.actualites.article', 'Article'))}</p>
           <ExampleBadge show={a.isExample} className="self-start" />
           <h1 className="mt-2 text-3xl font-bold leading-tight text-ink sm:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-4 text-lg text-subtle">{a.excerpt}</p>}
@@ -108,8 +112,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
             )}
             <span aria-hidden>·</span>
             <span className="inline-flex items-center gap-1">
-              <Clock size={15} aria-hidden /> {a.readingMinutes} min de lecture
-            </span>
+              <Clock size={15} aria-hidden /> {a.readingMinutes}{' ' + tf('site.actualites.min_de_lecture', 'min de lecture')}</span>
           </div>
         </header>
 
@@ -125,7 +128,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
 
             {a.sources.length > 0 && (
               <section aria-labelledby="sources" className="mt-10 max-w-[68ch] border-t border-line pt-6">
-                <h2 id="sources" className="text-base font-bold text-ink">Sources</h2>
+                <h2 id="sources" className="text-base font-bold text-ink">{tf('site.actualites.sources', 'Sources')}</h2>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-subtle">
                   {a.sources.map((s) => (
                     <li key={s.url}>
@@ -138,10 +141,10 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
 
             {a.tagItems?.length ? (
               <div className="mt-8 max-w-[68ch]">
-                <TagChips tags={a.tagItems} hrefFor={(t) => `/tags/${t}`} label="Sujets" />
+                <TagChips tags={a.tagItems} hrefFor={(t) => `/tags/${t}`} label={tf('site.actualites.sujets', 'Sujets')} />
               </div>
             ) : a.tags.length > 0 ? (
-              <ul aria-label="Mots-clés" className="mt-8 flex max-w-[68ch] flex-wrap gap-2">
+              <ul aria-label={tf('site.actualites.mots_cles', 'Mots-clés')} className="mt-8 flex max-w-[68ch] flex-wrap gap-2">
                 {a.tags.map((t) => (
                   <li key={t}>
                     <Link href={`/media?tag=${encodeURIComponent(t)}`} className="inline-flex rounded-full bg-page px-3 py-1 text-sm text-subtle hover:text-ink">#{t}</Link>
@@ -158,7 +161,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
             {a.related.length > 0 && (
               <section aria-labelledby="related">
-                <h2 id="related" className="mb-4 text-lg font-bold text-ink">À lire aussi</h2>
+                <h2 id="related" className="mb-4 text-lg font-bold text-ink">{tf('site.actualites.a_lire_aussi', 'À lire aussi')}</h2>
                 <div className="flex flex-col gap-4">
                   {a.related.map((r) => (
                     <ArticleLink key={r.path} article={r} />

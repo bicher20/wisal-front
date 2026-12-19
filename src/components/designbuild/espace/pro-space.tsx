@@ -17,23 +17,23 @@ import { useCities } from '@/lib/content/use-dictionary';
 
 /** Espace professionnel : profil d'annuaire (création, modification, réalisations, envoi en vérification). */
 export function ProSpace() {
+  const { t: tf } = useDictionary();
   const qc = useQueryClient();
   const meta = useDesignBuildMeta();
   const q = useQuery({ queryKey: ['my-pro-profiles'], queryFn: () => clientFetch<{ items: MyProfile[] }>('/api/pros/me/profiles') });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['my-pro-profiles'] });
   if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">Chargement impossible. Réessayez dans un instant.</p>;
+  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>;
   const profile = q.data.items[0];
   return (
     <div className="flex flex-col gap-6">
       <PageTitle
-        title="Espace professionnel"
-        subtitle="Architectes, designers et entreprises de travaux : votre profil dans l’annuaire Aménagement et Travaux de Wisal."
+        title={tf('espace.projets.espace_professionnel', 'Espace professionnel')}
+        subtitle={tf('espace.projets.architectes_designers_et_entreprises_de', 'Architectes, designers et entreprises de travaux : votre profil dans l’annuaire Aménagement et Travaux de Wisal.')}
         action={
           profile && (
             <Link href="/espace/pro/demandes" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
-              <Tray size={18} aria-hidden /> Demandes reçues
-            </Link>
+              <Tray size={18} aria-hidden />{' ' + tf('espace.projets.demandes_recues', 'Demandes reçues')}</Link>
           )
         }
       />
@@ -43,6 +43,7 @@ export function ProSpace() {
 }
 
 function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; meta: DesignBuildMeta; onChange: () => void }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const PROFILE_STATUS = dictionary.labels('statut.profil_pro', PROFILE_STATUS_DEFAULT);
@@ -50,7 +51,7 @@ function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; m
   const submit = useMutation({
     mutationFn: () => clientFetch(`/api/pros/me/profiles/${p.id}/submit`, { method: 'POST' }),
     onSuccess: () => {
-      toast.success('Profil envoyé à l’équipe Wisal pour vérification.');
+      toast.success(tf('espace.projets.profil_envoye_a_l_equipe_wisal_pour', 'Profil envoyé à l’équipe Wisal pour vérification.'));
       onChange();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -67,26 +68,24 @@ function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; m
           <div className="flex flex-wrap gap-2">
             {p.status === 'published' && (
               <Link href={`/${p.rubrics[0]}/pro/${p.slug}`} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page">
-                <Eye size={16} aria-hidden /> Voir ma page
-              </Link>
+                <Eye size={16} aria-hidden />{' ' + tf('espace.projets.voir_ma_page', 'Voir ma page')}</Link>
             )}
             {canSubmit && (
               <Button isPending={submit.isPending} onPress={() => submit.mutate()} className="h-10 bg-brand font-semibold text-white">
-                Envoyer en vérification
-              </Button>
+                {tf('espace.projets.envoyer_en_verification', 'Envoyer en vérification')}</Button>
             )}
           </div>
         </div>
         {p.status === 'rejected' && p.rejectionReason && (
-          <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-ink"><strong>À corriger :</strong> {p.rejectionReason}</p>
+          <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-ink"><strong>{tf('espace.projets.a_corriger', 'À corriger :')}</strong> {p.rejectionReason}</p>
         )}
-        {p.status === 'pending' && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">L’équipe Wisal vérifie votre profil. Vous êtes prévenu par email dès sa mise en ligne.</p>}
-        {p.status === 'draft' && <p className="text-sm text-subtle">Ajoutez au moins une photo de réalisation, puis envoyez votre profil en vérification.</p>}
-        {p.status === 'published' && <p className="text-sm text-subtle">Toute modification repasse en vérification avant d’être visible.</p>}
+        {p.status === 'pending' && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('espace.projets.l_equipe_wisal_verifie_votre_profil_vous', 'L’équipe Wisal vérifie votre profil. Vous êtes prévenu par email dès sa mise en ligne.')}</p>}
+        {p.status === 'draft' && <p className="text-sm text-subtle">{tf('espace.projets.ajoutez_au_moins_une_photo_de', 'Ajoutez au moins une photo de réalisation, puis envoyez votre profil en vérification.')}</p>}
+        {p.status === 'published' && <p className="text-sm text-subtle">{tf('espace.projets.toute_modification_repasse_en', 'Toute modification repasse en vérification avant d’être visible.')}</p>}
       </section>
       <Photos profile={p} onChange={onChange} />
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">Informations du profil</h2>
+        <h2 className="text-lg font-bold text-ink">{tf('espace.projets.informations_du_profil', 'Informations du profil')}</h2>
         <ProfileForm meta={meta} initial={p} onSaved={onChange} />
       </section>
     </>
@@ -94,6 +93,7 @@ function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; m
 }
 
 function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => void }) {
+  const { t: tf } = useDictionary();
   const ref = useRef<HTMLInputElement>(null);
   const add = useMutation({
     mutationFn: (files: File[]) => {
@@ -112,14 +112,14 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
   return (
     <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">Réalisations ({p.photos.length}/20)</h2>
+        <h2 className="text-lg font-bold text-ink">{tf('espace.projets.realisations', 'Réalisations (')}{p.photos.length}/20)</h2>
         <input
           ref={ref}
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
           className="sr-only"
-          aria-label="Ajouter des photos de réalisations"
+          aria-label={tf('espace.projets.ajouter_des_photos_de_realisations', 'Ajouter des photos de réalisations')}
           onChange={(e) => {
             const files = Array.from(e.target.files ?? []).slice(0, 10);
             if (files.length) add.mutate(files);
@@ -127,16 +127,15 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
           }}
         />
         <Button variant="outline" isPending={add.isPending} onPress={() => ref.current?.click()} className="h-10 bg-card">
-          <ImageSquare size={18} aria-hidden /> Ajouter des photos
-        </Button>
+          <ImageSquare size={18} aria-hidden />{' ' + tf('espace.projets.ajouter_des_photos', 'Ajouter des photos')}</Button>
       </div>
-      <p className="text-xs text-subtle-2">Uniquement vos propres réalisations de cabinets, sans patient ni donnée personnelle visible.</p>
+      <p className="text-xs text-subtle-2">{tf('espace.projets.uniquement_vos_propres_realisations_de', 'Uniquement vos propres réalisations de cabinets, sans patient ni donnée personnelle visible.')}</p>
       {p.photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {p.photos.map((ph) => (
             <li key={ph.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-page">
               <Image src={ph.small} alt="" fill sizes="200px" className="object-cover" />
-              <button type="button" onClick={() => del.mutate(ph.id)} aria-label="Supprimer la photo" className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-danger">
+              <button type="button" onClick={() => del.mutate(ph.id)} aria-label={tf('espace.projets.supprimer_la_photo', 'Supprimer la photo')} className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-danger">
                 <Trash size={16} aria-hidden />
               </button>
             </li>
@@ -151,6 +150,7 @@ const num = (v: FormDataEntryValue | undefined) => (v === undefined || String(v)
 const txt = (v: FormDataEntryValue | undefined) => (v === undefined || String(v).trim() === '' ? null : String(v).trim());
 
 function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initial?: MyProfile; onSaved: () => void }) {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const [rubrics, setRubrics] = useState<string[]>(initial?.rubrics ?? ['design']);
@@ -160,7 +160,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
   const save = useMutation({
     mutationFn: (b: Record<string, unknown>) => (initial ? clientFetch(`/api/pros/me/profiles/${initial.id}`, { method: 'PATCH', body: b }) : clientFetch('/api/pros/me/profiles', { body: b })),
     onSuccess: () => {
-      toast.success(initial ? 'Profil enregistré.' : 'Profil créé. Ajoutez vos réalisations puis envoyez-le en vérification.');
+      toast.success(initial ? tf('espace.projets.profil_enregistre', 'Profil enregistré.') : tf('espace.projets.profil_cree_ajoutez_vos_realisations', 'Profil créé. Ajoutez vos réalisations puis envoyez-le en vérification.'));
       onSaved();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -199,15 +199,15 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
     >
       {!initial && (
         <TextField name="organizationName" isRequired minLength={2} maxLength={160} className="sm:col-span-2">
-          <Label>Nom de votre cabinet ou entreprise</Label>
+          <Label>{tf('espace.projets.nom_de_votre_cabinet_ou_entreprise', 'Nom de votre cabinet ou entreprise')}</Label>
           <Input />
           <FieldError />
         </TextField>
       )}
       <CheckboxGroup value={rubrics} onChange={setRubrics} isRequired className="sm:col-span-2">
-        <Label>Activité</Label>
+        <Label>{tf('espace.projets.activite', 'Activité')}</Label>
         <div className="mt-1 flex flex-wrap gap-x-6 gap-y-2">
-          {([['design', 'Conception (architecte, designer)'], ['build', 'Travaux (entreprise, artisan)']] as const).map(([v, l]) => (
+          {([['design', tf('espace.projets.activite_conception', 'Conception (architecte, designer)')], ['build', tf('espace.projets.activite_travaux', 'Travaux (entreprise, artisan)')]] as const).map(([v, l]) => (
             <Checkbox key={v} value={v}>
               <Checkbox.Content className="text-sm text-ink">
                 <Checkbox.Control><Checkbox.Indicator /></Checkbox.Control>
@@ -218,18 +218,18 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         </div>
       </CheckboxGroup>
       <TextField name="headline" isRequired minLength={10} maxLength={160} defaultValue={initial?.headline} className="sm:col-span-2">
-        <Label>Accroche</Label>
-        <Input placeholder="Architecte d’intérieur spécialisé cabinets dentaires depuis 2012" />
+        <Label>{tf('espace.projets.accroche', 'Accroche')}</Label>
+        <Input placeholder={tf('espace.projets.architecte_d_interieur_specialise', 'Architecte d’intérieur spécialisé cabinets dentaires depuis 2012')} />
         <FieldError />
       </TextField>
       <TextField name="description" maxLength={5000} defaultValue={initial?.description} className="sm:col-span-2">
-        <Label>Présentation</Label>
-        <TextArea rows={5} placeholder="Votre approche, vos références de cabinets, votre zone d’intervention…" />
+        <Label>{tf('espace.projets.presentation', 'Présentation')}</Label>
+        <TextArea rows={5} placeholder={tf('espace.projets.votre_approche_vos_references_de', 'Votre approche, vos références de cabinets, votre zone d’intervention…')} />
         <FieldError />
       </TextField>
       {offered.length > 0 && (
         <CheckboxGroup value={services} onChange={setServices} className="sm:col-span-2">
-          <Label>Prestations et corps de métier</Label>
+          <Label>{tf('espace.projets.prestations_et_corps_de_metier', 'Prestations et corps de métier')}</Label>
           <div className="mt-1 grid gap-2 sm:grid-cols-2">
             {offered.map(([v, l]) => (
               <Checkbox key={v} value={v}>
@@ -243,7 +243,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         </CheckboxGroup>
       )}
       <CheckboxGroup value={cities} onChange={setCities} isRequired className="sm:col-span-2">
-        <Label>Villes desservies</Label>
+        <Label>{tf('espace.projets.villes_desservies', 'Villes desservies')}</Label>
         <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {CITIES.map((c) => (
             <Checkbox key={c} value={c}>
@@ -256,33 +256,33 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         </div>
       </CheckboxGroup>
       <TextField name="priceMinMad" type="number" defaultValue={initial?.priceMinMad?.toString()}>
-        <Label>Tarif indicatif minimum (MAD)</Label>
+        <Label>{tf('espace.projets.tarif_indicatif_minimum_mad', 'Tarif indicatif minimum (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="priceMaxMad" type="number" defaultValue={initial?.priceMaxMad?.toString()}>
-        <Label>Tarif indicatif maximum (MAD)</Label>
+        <Label>{tf('espace.projets.tarif_indicatif_maximum_mad', 'Tarif indicatif maximum (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
-      <FieldSelect label="Unité du tarif" value={unit} onChange={setUnit} options={Object.entries(meta.priceUnits)} isRequired={false} placeholder="Aucune" />
+      <FieldSelect label={tf('espace.projets.unite_du_tarif', 'Unité du tarif')} value={unit} onChange={setUnit} options={Object.entries(meta.priceUnits)} isRequired={false} placeholder={tf('espace.projets.aucune', 'Aucune')} />
       <TextField name="yearsExperience" type="number" defaultValue={initial?.yearsExperience?.toString()}>
-        <Label>Années d’expérience</Label>
+        <Label>{tf('espace.projets.annees_d_experience', 'Années d’expérience')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="dentalProjectsCount" type="number" defaultValue={initial?.dentalProjectsCount?.toString()}>
-        <Label>Cabinets dentaires réalisés</Label>
+        <Label>{tf('espace.projets.cabinets_dentaires_realises', 'Cabinets dentaires réalisés')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="website" type="url" defaultValue={initial?.website ?? undefined}>
-        <Label>Site web (facultatif)</Label>
-        <Input placeholder="https://" />
+        <Label>{tf('espace.projets.site_web_facultatif', 'Site web (facultatif)')}</Label>
+        <Input placeholder={tf('espace.projets.https', 'https://')} />
         <FieldError />
       </TextField>
       <div className="sm:col-span-2">
-        <Button type="submit" isPending={save.isPending} className="h-11 bg-brand font-semibold text-white">{initial ? 'Enregistrer' : 'Créer mon profil'}</Button>
+        <Button type="submit" isPending={save.isPending} className="h-11 bg-brand font-semibold text-white">{initial ? tf('espace.projets.enregistrer', 'Enregistrer') : tf('espace.projets.creer_mon_profil', 'Créer mon profil')}</Button>
       </div>
     </Form>
   );

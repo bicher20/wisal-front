@@ -1,50 +1,51 @@
+import { msg, type Msg } from '@/lib/content/shared';
 /**
  * Actions rapides de l'espace connecté, selon le profil choisi à l'inscription (simplification UX 18/12).
  * Benchmark : tableau de bord hôte Airbnb (« Terminez votre annonce »), Malt et LinkedIn (profil à compléter),
  * Leboncoin (« Déposer une annonce » toujours à portée) : un nouveau compte voit tout de suite quoi faire.
  * La première action est l'action principale du profil.
  */
-export type QuickAction = { label: string; hint: string; href: string };
+export type QuickAction = { label: Msg; hint: Msg; href: string };
 
-const PUBLISH: QuickAction = { label: 'Publier une annonce', hint: 'Local, cabinet ou plateau médical', href: '/immo/publier' };
-const MY_LISTINGS: QuickAction = { label: 'Suivre mes annonces', hint: 'Brouillons, vérification, demandes reçues', href: '/espace/annonces' };
-const WRITE_TEAM: QuickAction = { label: 'Écrire à l’équipe Wisal', hint: 'Une question, un partenariat', href: '/espace/messages' };
+const PUBLISH: QuickAction = { label: msg('espace.apercu.publier_une_annonce', 'Publier une annonce'), hint: msg('espace.apercu.local_cabinet_ou_plateau_medical', 'Local, cabinet ou plateau médical'), href: '/immo/publier' };
+const MY_LISTINGS: QuickAction = { label: msg('espace.apercu.suivre_mes_annonces', 'Suivre mes annonces'), hint: msg('espace.apercu.brouillons_verification_demandes_recues', 'Brouillons, vérification, demandes reçues'), href: '/espace/annonces' };
+const WRITE_TEAM: QuickAction = { label: msg('espace.apercu.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal'), hint: msg('espace.apercu.une_question_un_partenariat', 'Une question, un partenariat'), href: '/espace/messages' };
 
 export const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   practitioner: [
-    { label: 'Trouver un local', hint: 'Locaux et cabinets à louer ou à vendre', href: '/immo' },
-    { label: 'Demander un financement', hint: 'Simulation puis dossier en ligne', href: '/finance' },
-    { label: 'Envoyer un bon au laboratoire', hint: 'Laboratoires vérifiés, suivi en direct', href: '/espace/lab/nouveau' },
-    { label: 'Commander des consommables', hint: 'Livraison partout au Maroc', href: '/supply' },
-    { label: 'Recruter', hint: 'Publier une offre d’emploi', href: '/espace/career/offres/nouvelle' },
-    { label: 'Se former', hint: 'Formations continues', href: '/academy' },
+    { label: msg('espace.apercu.trouver_un_local', 'Trouver un local'), hint: msg('espace.apercu.locaux_et_cabinets_a_louer_ou_a_vendre', 'Locaux et cabinets à louer ou à vendre'), href: '/immo' },
+    { label: msg('espace.apercu.demander_un_financement', 'Demander un financement'), hint: msg('espace.apercu.simulation_puis_dossier_en_ligne', 'Simulation puis dossier en ligne'), href: '/finance' },
+    { label: msg('espace.apercu.envoyer_un_bon_au_laboratoire', 'Envoyer un bon au laboratoire'), hint: msg('espace.apercu.laboratoires_verifies_suivi_en_direct', 'Laboratoires vérifiés, suivi en direct'), href: '/espace/lab/nouveau' },
+    { label: msg('espace.apercu.commander_des_consommables', 'Commander des consommables'), hint: msg('espace.apercu.livraison_partout_au_maroc', 'Livraison partout au Maroc'), href: '/supply' },
+    { label: msg('espace.apercu.recruter', 'Recruter'), hint: msg('espace.apercu.publier_une_offre_d_emploi', 'Publier une offre d’emploi'), href: '/espace/career/offres/nouvelle' },
+    { label: msg('espace.apercu.se_former', 'Se former'), hint: msg('espace.apercu.formations_continues', 'Formations continues'), href: '/academy' },
   ],
   owner: [PUBLISH, MY_LISTINGS, WRITE_TEAM],
   agency: [PUBLISH, MY_LISTINGS, WRITE_TEAM],
   lab: [
-    { label: 'Compléter ma fiche laboratoire', hint: 'Indispensable pour recevoir des bons', href: '/espace/lab/fiche' },
-    { label: 'Voir les bons reçus', hint: 'Accuser réception, suivre la fabrication', href: '/espace/lab' },
+    { label: msg('espace.apercu.completer_ma_fiche_laboratoire', 'Compléter ma fiche laboratoire'), hint: msg('espace.apercu.indispensable_pour_recevoir_des_bons', 'Indispensable pour recevoir des bons'), href: '/espace/lab/fiche' },
+    { label: msg('espace.apercu.voir_les_bons_recus', 'Voir les bons reçus'), hint: msg('espace.apercu.accuser_reception_suivre_la_fabrication', 'Accuser réception, suivre la fabrication'), href: '/espace/lab' },
     WRITE_TEAM,
   ],
   training_org: [
-    { label: 'Proposer une formation', hint: 'Vérifiée par l’équipe avant publication', href: '/espace/academy/organisateur/nouvelle' },
-    { label: 'Gérer mes formations', hint: 'Sessions et inscrits', href: '/espace/academy/organisateur' },
+    { label: msg('espace.apercu.proposer_une_formation', 'Proposer une formation'), hint: msg('espace.apercu.verifiee_par_l_equipe_avant_publication', 'Vérifiée par l’équipe avant publication'), href: '/espace/academy/organisateur/nouvelle' },
+    { label: msg('espace.apercu.gerer_mes_formations', 'Gérer mes formations'), hint: msg('espace.apercu.sessions_et_inscrits', 'Sessions et inscrits'), href: '/espace/academy/organisateur' },
     WRITE_TEAM,
   ],
   buyer: [
-    { label: 'Cabinets à reprendre', hint: 'Cessions vérifiées partout au Maroc', href: '/transfer' },
-    { label: 'Estimer un cabinet', hint: 'Fourchette de valeur en deux minutes', href: '/transfer/estimation' },
-    { label: 'Financer une reprise', hint: 'Crédit ou leasing', href: '/finance' },
+    { label: msg('espace.apercu.cabinets_a_reprendre', 'Cabinets à reprendre'), hint: msg('espace.apercu.cessions_verifiees_partout_au_maroc', 'Cessions vérifiées partout au Maroc'), href: '/transfer' },
+    { label: msg('espace.apercu.estimer_un_cabinet', 'Estimer un cabinet'), hint: msg('espace.apercu.fourchette_de_valeur_en_deux_minutes', 'Fourchette de valeur en deux minutes'), href: '/transfer/estimation' },
+    { label: msg('espace.apercu.financer_une_reprise', 'Financer une reprise'), hint: msg('espace.apercu.credit_ou_leasing', 'Crédit ou leasing'), href: '/finance' },
   ],
-  supplier: [WRITE_TEAM, { label: 'Voir le catalogue d’équipement', hint: 'Équipements présentés aux dentistes', href: '/equip' }],
-  advertiser: [WRITE_TEAM, { label: 'Lire les actualités', hint: 'Actualités et guides du dentaire', href: '/media' }],
+  supplier: [WRITE_TEAM, { label: msg('espace.apercu.voir_le_catalogue_d_equipement', 'Voir le catalogue d’équipement'), hint: msg('espace.apercu.equipements_presentes_aux_dentistes', 'Équipements présentés aux dentistes'), href: '/equip' }],
+  advertiser: [WRITE_TEAM, { label: msg('espace.apercu.lire_les_actualites', 'Lire les actualités'), hint: msg('espace.apercu.actualites_et_guides_du_dentaire', 'Actualités et guides du dentaire'), href: '/media' }],
   candidate: [
-    { label: 'Compléter mon profil candidat', hint: 'Les cabinets vous trouvent dans la CVthèque', href: '/espace/career/profil' },
-    { label: 'Voir les offres d’emploi', hint: 'Assistant(e), secrétaire, prothésiste…', href: '/career' },
+    { label: msg('espace.apercu.completer_mon_profil_candidat', 'Compléter mon profil candidat'), hint: msg('espace.apercu.les_cabinets_vous_trouvent_dans_la', 'Les cabinets vous trouvent dans la CVthèque'), href: '/espace/career/profil' },
+    { label: msg('espace.apercu.voir_les_offres_d_emploi', 'Voir les offres d’emploi'), hint: msg('espace.apercu.assistant_e_secretaire_prothesiste', 'Assistant(e), secrétaire, prothésiste…'), href: '/career' },
   ],
   student: [
-    { label: 'Compléter mon profil', hint: 'Stages et premiers postes', href: '/espace/career/profil' },
-    { label: 'Découvrir le Campus', hint: 'Stages, événements, premier emploi', href: '/campus' },
+    { label: msg('espace.apercu.completer_mon_profil', 'Compléter mon profil'), hint: msg('espace.apercu.stages_et_premiers_postes', 'Stages et premiers postes'), href: '/espace/career/profil' },
+    { label: msg('espace.apercu.decouvrir_le_campus', 'Découvrir le Campus'), hint: msg('espace.apercu.stages_evenements_premier_emploi', 'Stages, événements, premier emploi'), href: '/campus' },
   ],
 };
 

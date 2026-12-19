@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { BellRinging, Check } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -15,6 +16,7 @@ type Props = { rubric: 'immo' | 'transfer' | 'career'; filters: Record<string, s
  * Visiteur : connexion puis retour sur la page avec `?alerte=1`, qui crée l'alerte sans second clic.
  */
 export function CreateAlertButton({ rubric, filters, name, className }: Props) {
+  const { t: tf } = useDictionary();
   const me = useMe();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -31,7 +33,7 @@ export function CreateAlertButton({ rubric, filters, name, className }: Props) {
       setState('done');
     } catch (e) {
       setState('error');
-      setMessage(e instanceof ApiError ? e.message : 'Alerte non créée. Réessayez.');
+      setMessage(e instanceof ApiError ? e.message : tf('site.commun.alerte_non_creee_reessayez', 'Alerte non créée. Réessayez.'));
     }
   };
 
@@ -47,23 +49,20 @@ export function CreateAlertButton({ rubric, filters, name, className }: Props) {
   if (state === 'done')
     return (
       <p role="status" className={`${base} bg-ok-soft text-ok`} data-testid="alert-created">
-        <Check size={18} aria-hidden /> Alerte créée : vous recevrez un email à chaque nouvelle annonce.
-      </p>
+        <Check size={18} aria-hidden />{' ' + tf('site.commun.alerte_creee_vous_recevrez_un_email_a', 'Alerte créée : vous recevrez un email à chaque nouvelle annonce.')}</p>
     );
   if (!me.isPending && !me.data) {
     const back = new URLSearchParams(sp.toString());
     back.set('alerte', '1');
     return (
       <Link href={loginHref(`${pathname}?${back.toString()}`)} className={`${base} bg-brand text-white hover:bg-brand-ink`} data-testid="create-alert">
-        <BellRinging size={18} aria-hidden /> Créer une alerte
-      </Link>
+        <BellRinging size={18} aria-hidden />{' ' + tf('site.commun.creer_une_alerte', 'Créer une alerte')}</Link>
     );
   }
   return (
     <span className="inline-flex flex-col items-center gap-1">
       <button type="button" onClick={() => void create()} disabled={state === 'pending' || me.isPending} className={`${base} bg-brand text-white hover:bg-brand-ink disabled:opacity-60`} data-testid="create-alert">
-        <BellRinging size={18} aria-hidden /> Créer une alerte
-      </button>
+        <BellRinging size={18} aria-hidden />{' ' + tf('site.commun.creer_une_alerte', 'Créer une alerte')}</button>
       {message && <span role="alert" className="text-sm text-danger">{message}</span>}
     </span>
   );

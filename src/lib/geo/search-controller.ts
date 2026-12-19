@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import type { GeoResponse } from './client';
 
 export const MIN_QUERY_LENGTH = 3;
@@ -48,7 +49,7 @@ export function createAddressSearch(opts: {
           })
           .catch((err: unknown) => {
             if ((err as Error)?.name === 'AbortError' || id !== seq) return;
-            opts.onUpdate({ state: 'done', query: q, response: { status: 'error', message: 'Recherche impossible.' } });
+            opts.onUpdate({ state: 'done', query: q, response: { status: 'error', message: ct('site.commun.recherche_impossible', 'Recherche impossible.') } });
           });
       }, debounceMs);
     },

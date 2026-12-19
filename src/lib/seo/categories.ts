@@ -25,6 +25,7 @@ export type CategoryPageData = {
  * Textes par défaut (repli si l'API ne répond pas) : identiques au registre du dictionnaire
  * (wisal-backend/src/modules/content/content.registry.categories.ts), modifiables dans l'admin.
  */
+// @dictionnaire categorie.immo.titre (modèles categorie.<rubrique>.*)
 export const CATEGORY_TEXTS: Record<CategoryRubric, { titre: string; aucune: string; une: string; plusieurs: string; seo: string }> = {
   immo: {
     titre: '{categorie} pour cabinet dentaire',
@@ -101,7 +102,7 @@ export async function categoryTexts(c: CategoryPageData, total = c.count) {
 /** Métadonnées : titre et description de la catégorie (écran « Catégories ») sinon modèles ; noindex sous le seuil. */
 export async function categoryMetadata(rubric: CategoryRubric, slug: string): Promise<Metadata> {
   const { category } = await findCategory(rubric, slug);
-  if (!category) return { title: 'Catégorie introuvable', robots: { index: false } };
+  if (!category) return { title: (await dict()).t('site.commun.categorie_introuvable', 'Catégorie introuvable'), robots: { index: false } };
   const texts = await categoryTexts(category);
   return pageMetadata({
     title: category.seoTitle ?? texts.h1,

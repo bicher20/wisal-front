@@ -1,3 +1,5 @@
+import { ct } from '@/lib/content/current';
+import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, Clock, Globe, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Image from 'next/image';
@@ -18,11 +20,12 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const lab = await getLab(slug);
-  if (!lab) return { title: 'Laboratoire introuvable', robots: { index: false } };
-  const description = `${lab.name}, laboratoire de prothèse dentaire${lab.city ? ` à ${lab.city}` : ''}. ${lab.description.slice(0, 140)}`;
-  return withExampleRobots(lab.isExample, { title: `${lab.name} — laboratoire de prothèse${lab.city ? ` à ${lab.city}` : ''}`, description, alternates: { canonical: `/lab/${lab.slug}` } });
+  if (!lab) return { title: tMeta('site.labo.laboratoire_introuvable', 'Laboratoire introuvable'), robots: { index: false } };
+  const description = tMeta('site.labo.meta_description', '{nom}, laboratoire de prothèse dentaire{lieu}. {presentation}', { nom: lab.name, lieu: lab.city ? ` à ${lab.city}` : '', presentation: lab.description.slice(0, 140) });
+  return withExampleRobots(lab.isExample, { title: tMeta('site.labo.meta_titre', '{nom} — laboratoire de prothèse{lieu}', { nom: lab.name, lieu: lab.city ? ` à ${lab.city}` : '' }), description, alternates: { canonical: `/lab/${lab.slug}` } });
 }
 
 export default function LabProfilePage({ params }: Props) {
@@ -34,6 +37,7 @@ export default function LabProfilePage({ params }: Props) {
 }
 
 async function Profile({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [lab, meta] = await Promise.all([getLab(slug), getLabMeta()]);
   if (!lab) notFound();
@@ -41,7 +45,7 @@ async function Profile({ params }: Props) {
     ? Object.entries(meta.workCategories)
         .map(([cat, label]) => ({ label, items: lab.workTypes.filter((k) => meta.workTypes[k]?.category === cat).map((k) => meta.workTypes[k]!.label) }))
         .filter((g) => g.items.length > 0)
-    : [{ label: 'Travaux', items: lab.workTypes }];
+    : [{ label: tf('site.labo.travaux', 'Travaux'), items: lab.workTypes }];
   const jsonLd: WithContext<LocalBusiness> = {
     '@context': 'https://schema.org',
     '@type': 'LocalBusiness',
@@ -62,12 +66,11 @@ async function Profile({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             {lab.verified ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden /> Laboratoire vérifié par Wisal
-              </span>
+                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.labo.laboratoire_verifie_par_wisal', 'Laboratoire vérifié par Wisal')}</span>
             ) : (
-              <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">En cours de vérification</span>
+              <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
             )}
-            {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Accepte les empreintes numériques (STL, PLY)</span>}
+            {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.labo.accepte_les_empreintes_numeriques_stl', 'Accepte les empreintes numériques (STL, PLY)')}</span>}
           </div>
           <ExampleBadge show={lab.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">{lab.name}</h1>
@@ -79,25 +82,24 @@ async function Profile({ params }: Props) {
             )}
             {lab.turnaroundDays && (
               <span className="inline-flex items-center gap-1">
-                <Clock size={18} aria-hidden /> Délai habituel : environ {lab.turnaroundDays} jours
-              </span>
+                <Clock size={18} aria-hidden />{' ' + tf('site.labo.delai_habituel_environ', 'Délai habituel : environ') + ' '}{lab.turnaroundDays}{' ' + tf('site.labo.jours', 'jours')}</span>
             )}
           </p>
           {lab.photos.length > 0 && (
             <div className="-mx-4 mt-5 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
               {lab.photos.map((p, i) => (
                 <div key={p.large} className="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-72">
-                  <Image src={p.large} alt={`${lab.name} — photo ${i + 1}`} fill sizes="(min-width: 640px) 288px, 80vw" className="object-cover" priority={i === 0} />
+                  <Image src={p.large} alt={tf('site.labo.name_photo_v', '{name} — photo {numero}', { name: lab.name, numero: i + 1 })} fill sizes="(min-width: 640px) 288px, 80vw" className="object-cover" priority={i === 0} />
                 </div>
               ))}
             </div>
           )}
           <section className="mt-6" aria-labelledby="presentation">
-            <h2 id="presentation" className="text-xl font-bold text-ink">Présentation</h2>
+            <h2 id="presentation" className="text-xl font-bold text-ink">{tf('site.labo.presentation', 'Présentation')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{lab.description}</p>
           </section>
           <section className="mt-8" aria-labelledby="travaux">
-            <h2 id="travaux" className="text-xl font-bold text-ink">Travaux réalisés</h2>
+            <h2 id="travaux" className="text-xl font-bold text-ink">{tf('site.labo.travaux_realises', 'Travaux réalisés')}</h2>
             <div className="mt-3 grid gap-4 sm:grid-cols-2">
               {byCategory.map((g) => (
                 <div key={g.label}>
@@ -113,7 +115,7 @@ async function Profile({ params }: Props) {
           </section>
           {lab.materials.length > 0 && (
             <section className="mt-8" aria-labelledby="materiaux">
-              <h2 id="materiaux" className="text-xl font-bold text-ink">Matériaux</h2>
+              <h2 id="materiaux" className="text-xl font-bold text-ink">{tf('site.labo.materiaux', 'Matériaux')}</h2>
               <ul className="mt-3 flex flex-wrap gap-1.5">
                 {lab.materials.map((m) => (
                   <li key={m} className="rounded-lg bg-card px-2.5 py-1 text-sm text-ink ring-1 ring-line">{meta?.materials[m] ?? m}</li>
@@ -121,21 +123,20 @@ async function Profile({ params }: Props) {
               </ul>
             </section>
           )}
-          {lab.citiesServed.length > 0 && <p className="mt-6 text-sm text-subtle">Villes desservies : {lab.citiesServed.join(', ')}.</p>}
+          {lab.citiesServed.length > 0 && <p className="mt-6 text-sm text-subtle">{tf('site.labo.villes_desservies', 'Villes desservies :') + ' '}{lab.citiesServed.join(', ')}.</p>}
         </article>
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
-            <h2 className="text-lg font-bold text-ink">Envoyer un bon de travail</h2>
+            <h2 className="text-lg font-bold text-ink">{tf('site.labo.envoyer_un_bon_de_travail', 'Envoyer un bon de travail')}</h2>
             {lab.verified ? (
               <>
-                <p className="mt-1 text-sm text-subtle">Schéma dentaire, teinte, date souhaitée et fichiers STL : le laboratoire reçoit tout et vous tenez informé à chaque étape.</p>
+                <p className="mt-1 text-sm text-subtle">{tf('site.labo.schema_dentaire_teinte_date_souhaitee_et', 'Schéma dentaire, teinte, date souhaitée et fichiers STL : le laboratoire reçoit tout et vous tenez informé à chaque étape.')}</p>
                 <Link href={`/espace/lab/nouveau?lab=${lab.id}`} className="mt-4 flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-                  Créer un bon de travail
-                </Link>
-                <p className="mt-2 text-xs text-subtle-2">Compte praticien requis. Le règlement des travaux se fait directement avec le laboratoire.</p>
+                  {tf('site.labo.creer_un_bon_de_travail', 'Créer un bon de travail')}</Link>
+                <p className="mt-2 text-xs text-subtle-2">{tf('site.labo.compte_praticien_requis_le_reglement_des', 'Compte praticien requis. Le règlement des travaux se fait directement avec le laboratoire.')}</p>
               </>
             ) : (
-              <p className="mt-1 text-sm text-subtle">Ce laboratoire est en cours de vérification par l’équipe Wisal. Les bons de travail seront possibles après validation.</p>
+              <p className="mt-1 text-sm text-subtle">{tf('site.labo.ce_laboratoire_est_en_cours_de', 'Ce laboratoire est en cours de vérification par l’équipe Wisal. Les bons de travail seront possibles après validation.')}</p>
             )}
             {(lab.phone || lab.website) && (
               <ul className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
@@ -146,7 +147,7 @@ async function Profile({ params }: Props) {
                 )}
                 {lab.website && (
                   <li>
-                    <a href={lab.website} rel="nofollow noopener" target="_blank" className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"><Globe size={18} aria-hidden /> Site du laboratoire</a>
+                    <a href={lab.website} rel="nofollow noopener" target="_blank" className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"><Globe size={18} aria-hidden />{' ' + tf('site.labo.site_du_laboratoire', 'Site du laboratoire')}</a>
                   </li>
                 )}
               </ul>

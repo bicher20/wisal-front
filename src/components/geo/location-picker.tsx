@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Collection, ComboBox, EmptyState, Input, Label, ListBox, Select, Spinner, TextField } from '@heroui/react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle, MapPin, PencilSimple } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
@@ -48,6 +49,7 @@ const MOROCCO_CENTER: LatLng = { lat: 31.8, lng: -7.1 };
  * Une adresse Google ne fournit qu'une position PROPOSÉE : c'est l'épingle confirmée qui est enregistrée.
  */
 export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange, defaultCity, controlled, neighborhoodsEndpoint, lang = 'fr' }: LocationPickerProps) {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin ; une ville sans centre connu centre la carte sur le Maroc
   const cities = useCities();
   const [s, dispatch] = useReducer(locationReducer, initialLocation(value, controlled?.city ?? defaultCity));
@@ -143,7 +145,7 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
         dispatch({ type: 'pickResult', label: d.data.label || r.label, district: d.data.components.district, pin: d.data.proposedLocation, placeId: d.data.placeId });
       } else {
         dispatch({ type: 'addressText', address: r.label });
-        setNotice('Position de cette adresse indisponible : placez le repère sur la carte.');
+        setNotice(tf('site.commun.position_de_cette_adresse_indisponible', 'Position de cette adresse indisponible : placez le repère sur la carte.'));
       }
     } finally {
       setDetailsLoading(false);
@@ -178,17 +180,15 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
     return (
       <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4" role="status" data-location-confirmed="true">
         <p className="flex items-center gap-2 font-semibold text-ink">
-          <CheckCircle size={20} weight="fill" className="text-ok" aria-hidden /> Position confirmée
-        </p>
+          <CheckCircle size={20} weight="fill" className="text-ok" aria-hidden />{' ' + tf('site.commun.position_confirmee', 'Position confirmée')}</p>
         <p className="text-sm text-subtle">
           {[s.confirmed.address, s.confirmed.district, s.confirmed.city].filter(Boolean).join(' · ')}
           <span className="block text-xs text-subtle-2">
-            {s.confirmed.method === 'manual' ? 'Repère placé à la main' : 'Adresse trouvée par la recherche, repère vérifié'} — {s.confirmed.lat.toFixed(5)}, {s.confirmed.lng.toFixed(5)}
+            {s.confirmed.method === 'manual' ? tf('site.commun.repere_place_a_la_main', 'Repère placé à la main') : tf('site.commun.adresse_trouvee_par_la_recherche_repere', 'Adresse trouvée par la recherche, repère vérifié')} — {s.confirmed.lat.toFixed(5)}, {s.confirmed.lng.toFixed(5)}
           </span>
         </p>
         <Button variant="outline" size="sm" className="self-start" onPress={() => dispatch({ type: 'edit' })}>
-          <PencilSimple size={16} aria-hidden /> Modifier la position
-        </Button>
+          <PencilSimple size={16} aria-hidden />{' ' + tf('site.commun.modifier_la_position', 'Modifier la position')}</Button>
       </div>
     );
   }
@@ -199,8 +199,8 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
     <div className="flex flex-col gap-4">
       {!controlled && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Select value={s.city ?? null} onChange={(v) => dispatch({ type: 'city', city: v ? String(v) : null })} isRequired placeholder="Choisir la ville" className="w-full">
-            <Label>Ville</Label>
+          <Select value={s.city ?? null} onChange={(v) => dispatch({ type: 'city', city: v ? String(v) : null })} isRequired placeholder={tf('site.commun.choisir_la_ville', 'Choisir la ville')} className="w-full">
+            <Label>{tf('site.commun.ville', 'Ville')}</Label>
             <Select.Trigger className="h-11">
               <Select.Value />
               <Select.Indicator />
@@ -218,8 +218,8 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
           </Select>
 
           {neighborhoods ? (
-            <Select value={s.district || null} onChange={(v) => dispatch({ type: 'district', district: v ? String(v) : '' })} isDisabled={!s.city} placeholder="Choisir le quartier" className="w-full">
-              <Label>Quartier</Label>
+            <Select value={s.district || null} onChange={(v) => dispatch({ type: 'district', district: v ? String(v) : '' })} isDisabled={!s.city} placeholder={tf('site.commun.choisir_le_quartier', 'Choisir le quartier')} className="w-full">
+              <Label>{tf('site.commun.quartier', 'Quartier')}</Label>
               <Select.Trigger className="h-11">
                 <Select.Value />
                 <Select.Indicator />
@@ -237,8 +237,8 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
             </Select>
           ) : (
             <TextField value={s.district} onChange={(v) => dispatch({ type: 'district', district: v })} isDisabled={!s.city} maxLength={80} className="w-full">
-              <Label>Quartier</Label>
-              <Input placeholder="Ex. : Maârif, Agdal, Guéliz…" className="h-11" />
+              <Label>{tf('site.commun.quartier', 'Quartier')}</Label>
+              <Input placeholder={tf('site.commun.ex_maarif_agdal_gueliz', 'Ex. : Maârif, Agdal, Guéliz…')} className="h-11" />
             </TextField>
           )}
         </div>
@@ -260,14 +260,14 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
         }}
         className="relative w-full"
       >
-        <Label>Rechercher l’adresse du bien</Label>
+        <Label>{tf('site.commun.rechercher_l_adresse_du_bien', 'Rechercher l’adresse du bien')}</Label>
         <ComboBox.InputGroup>
-          <Input placeholder={s.city ? `Rue, numéro, immeuble… à ${s.city}` : 'Choisissez d’abord la ville'} className="h-11" />
-          <ComboBox.Trigger aria-label="Afficher les adresses trouvées" />
+          <Input placeholder={s.city ? tf('site.commun.rue_numero_immeuble_a_city', 'Rue, numéro, immeuble… à {city}', { city: s.city }) : tf('site.commun.choisissez_d_abord_la_ville', 'Choisissez d’abord la ville')} className="h-11" />
+          <ComboBox.Trigger aria-label={tf('site.commun.afficher_les_adresses_trouvees', 'Afficher les adresses trouvées')} />
         </ComboBox.InputGroup>
-        {(search.state === 'loading' || detailsLoading) && <Spinner size="sm" aria-label="Recherche en cours" className="absolute end-11 top-9" />}
+        {(search.state === 'loading' || detailsLoading) && <Spinner size="sm" aria-label={tf('site.commun.recherche_en_cours', 'Recherche en cours')} className="absolute end-11 top-9" />}
         <ComboBox.Popover>
-          <ListBox renderEmptyState={() => <EmptyState>{search.state === 'loading' ? 'Recherche…' : 'Aucune adresse trouvée : placez le repère sur la carte.'}</EmptyState>}>
+          <ListBox renderEmptyState={() => <EmptyState>{search.state === 'loading' ? tf('site.commun.recherche', 'Recherche…') : tf('site.commun.aucune_adresse_trouvee_placez_le_repere', 'Aucune adresse trouvée : placez le repère sur la carte.')}</EmptyState>}>
             <Collection items={results}>
               {(r) => (
                 <ListBox.Item id={r.id} textValue={r.label}>
@@ -285,32 +285,31 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
         </ComboBox.Popover>
       </ComboBox>
       <p className="-mt-2 text-xs text-subtle-2" aria-live="polite">
-        {notice ?? unavailable ?? `Tapez au moins ${MIN_QUERY_LENGTH} caractères, ou cliquez directement sur la carte pour placer le repère.`}
-        {attribution && <span className="ms-1">Résultats : {attribution === 'Google' ? 'Google' : attribution}.</span>}
+        {notice ?? unavailable ?? tf('site.commun.tapez_au_moins_min_query_length', 'Tapez au moins {MIN_QUERY_LENGTH} caractères, ou cliquez directement sur la carte pour placer le repère.', { MIN_QUERY_LENGTH })}
+        {attribution && <span className="ms-1">{tf('site.commun.resultats', 'Résultats :') + ' '}{attribution === 'Google' ? tf('site.commun.google', 'Google') : attribution}.</span>}
       </p>
 
       {s.city && (
         <div className="flex flex-col gap-2">
           <div className="relative h-72 overflow-hidden rounded-[var(--radius)] border border-line sm:h-80" data-testid="pin-map">
-            <PinMap center={center} zoom={zoom} pin={s.pin} onPinChange={onPinChange} label={`Carte de ${s.city} : cliquez pour placer le repère du bien`} />
+            <PinMap center={center} zoom={zoom} pin={s.pin} onPinChange={onPinChange} label={tf('site.commun.carte_de_city_cliquez_pour_placer_le', 'Carte de {city} : cliquez pour placer le repère du bien', { city: s.city })} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-xs text-subtle">
-              {s.pin ? 'Vérifiez le repère et faites-le glisser sur l’entrée du bâtiment si besoin.' : 'Cliquez sur la carte pour placer le repère.'}
+              {s.pin ? tf('site.commun.verifiez_le_repere_et_faites_le_glisser', 'Vérifiez le repère et faites-le glisser sur l’entrée du bâtiment si besoin.') : tf('site.commun.cliquez_sur_la_carte_pour_placer_le', 'Cliquez sur la carte pour placer le repère.')}
             </p>
-            <div className="flex items-center gap-1" role="group" aria-label="Ajuster le repère (environ 10 m)">
-              <Button isIconOnly size="sm" variant="ghost" aria-label="Déplacer vers le nord" onPress={() => nudge(NUDGE_DEG, 0)}><ArrowUp size={16} /></Button>
-              <Button isIconOnly size="sm" variant="ghost" aria-label="Déplacer vers le sud" onPress={() => nudge(-NUDGE_DEG, 0)}><ArrowDown size={16} /></Button>
-              <Button isIconOnly size="sm" variant="ghost" aria-label="Déplacer vers l’ouest" onPress={() => nudge(0, -NUDGE_DEG)}><ArrowLeft size={16} /></Button>
-              <Button isIconOnly size="sm" variant="ghost" aria-label="Déplacer vers l’est" onPress={() => nudge(0, NUDGE_DEG)}><ArrowRight size={16} /></Button>
+            <div className="flex items-center gap-1" role="group" aria-label={tf('site.commun.ajuster_le_repere_environ_10_m', 'Ajuster le repère (environ 10 m)')}>
+              <Button isIconOnly size="sm" variant="ghost" aria-label={tf('site.commun.deplacer_vers_le_nord', 'Déplacer vers le nord')} onPress={() => nudge(NUDGE_DEG, 0)}><ArrowUp size={16} /></Button>
+              <Button isIconOnly size="sm" variant="ghost" aria-label={tf('site.commun.deplacer_vers_le_sud', 'Déplacer vers le sud')} onPress={() => nudge(-NUDGE_DEG, 0)}><ArrowDown size={16} /></Button>
+              <Button isIconOnly size="sm" variant="ghost" aria-label={tf('site.commun.deplacer_vers_l_ouest', 'Déplacer vers l’ouest')} onPress={() => nudge(0, -NUDGE_DEG)}><ArrowLeft size={16} /></Button>
+              <Button isIconOnly size="sm" variant="ghost" aria-label={tf('site.commun.deplacer_vers_l_est', 'Déplacer vers l’est')} onPress={() => nudge(0, NUDGE_DEG)}><ArrowRight size={16} /></Button>
             </div>
           </div>
           {suggestion && !s.address && (
             <p className="text-sm text-subtle">
-              Adresse la plus proche : <span className="text-ink">{suggestion}</span>{' '}
+              {tf('site.commun.adresse_la_plus_proche', 'Adresse la plus proche :') + ' '}<span className="text-ink">{suggestion}</span>{' '}
               <button type="button" className="font-semibold text-brand-ink hover:underline" onClick={() => dispatch({ type: 'suggestAddress', address: suggestion })}>
-                Utiliser
-              </button>
+                {tf('site.commun.utiliser', 'Utiliser')}</button>
             </p>
           )}
         </div>
@@ -318,8 +317,7 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
 
       {s.error && <p role="alert" className="text-sm font-medium text-danger">{s.error}</p>}
       <Button onPress={() => dispatch({ type: 'confirm' })} isDisabled={!s.city || !s.pin} className="h-11 self-start bg-brand font-semibold text-white">
-        Confirmer la position
-      </Button>
+        {tf('site.commun.confirmer_la_position', 'Confirmer la position')}</Button>
     </div>
   );
 }

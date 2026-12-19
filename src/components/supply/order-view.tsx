@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { Button, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react';
 import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -19,6 +20,7 @@ const STEPS: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'delivered'];
 
 /** Formulaire d'accès sans compte : numéro de commande + email de la commande. */
 export function OrderLookup({ initialCode = '', onFound }: { initialCode?: string; onFound?: (code: string, email: string) => void }) {
+  const { t: tf } = useDictionary();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -45,17 +47,17 @@ export function OrderLookup({ initialCode = '', onFound }: { initialCode?: strin
       }}
     >
       <TextField name="code" isRequired defaultValue={initialCode} isReadOnly={!!initialCode} pattern="[Ss]-[A-Za-z0-9]{10}" autoComplete="off">
-        <Label>Numéro de commande</Label>
-        <Input placeholder="S-XXXXXXXXXX" className="uppercase" />
-        <FieldError>Format attendu : S- suivi de 10 caractères.</FieldError>
+        <Label>{tf('site.fournitures.numero_de_commande', 'Numéro de commande')}</Label>
+        <Input placeholder={tf('site.fournitures.s_xxxxxxxxxx', 'S-XXXXXXXXXX')} className="uppercase" />
+        <FieldError>{tf('site.fournitures.format_attendu_s_suivi_de_10_caracteres', 'Format attendu : S- suivi de 10 caractères.')}</FieldError>
       </TextField>
       <TextField name="email" type="email" isRequired autoComplete="email">
-        <Label>Email utilisé pour la commande</Label>
+        <Label>{tf('site.fournitures.email_utilise_pour_la_commande', 'Email utilisé pour la commande')}</Label>
         <Input />
         <FieldError />
       </TextField>
       {error && <p role="alert" className="text-sm text-danger">{error}</p>}
-      <Button type="submit" isPending={pending} className="h-12 bg-brand font-semibold text-white">Voir la commande</Button>
+      <Button type="submit" isPending={pending} className="h-12 bg-brand font-semibold text-white">{tf('site.fournitures.voir_la_commande', 'Voir la commande')}</Button>
     </Form>
   );
 }
@@ -64,7 +66,7 @@ async function downloadReceipt(code: string, email?: string) {
   const url = new URL(`${env.NEXT_PUBLIC_API_URL}/api/supply/orders/${code}/recu.pdf`);
   if (email) url.searchParams.set('email', email);
   const res = await fetch(url, { credentials: 'include' });
-  if (!res.ok) throw new ApiError(res.status, 'PDF', 'Téléchargement impossible. Réessayez.');
+  if (!res.ok) throw new ApiError(res.status, 'PDF', ct('site.fournitures.telechargement_impossible', 'Téléchargement impossible. Réessayez.'));
   const blob = await res.blob();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -74,18 +76,19 @@ async function downloadReceipt(code: string, email?: string) {
 }
 
 function Timeline({ order }: { order: SupplyOrder }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const ORDER_STATUS_LABEL = dictionary.record('statut.commande', ORDER_STATUS_LABEL_DEFAULT);
   if (order.status === 'cancelled')
     return (
       <p className="rounded-xl bg-page p-3 text-sm text-ink">
-        Commande annulée{order.cancelReason ? ` : ${order.cancelReason}` : ''}.
+        {tf('site.fournitures.commande_annulee', 'Commande annulée')}{order.cancelReason ? ` : ${order.cancelReason}` : ''}.
       </p>
     );
   const at = STEPS.indexOf(order.status);
   return (
-    <ol className="grid grid-cols-4 gap-2" aria-label="Avancement de la commande">
+    <ol className="grid grid-cols-4 gap-2" aria-label={tf('site.fournitures.avancement_de_la_commande', 'Avancement de la commande')}>
       {STEPS.map((s, i) => {
         const done = i <= at;
         const when = order.history.find((h) => h.status === s)?.at;
@@ -103,6 +106,7 @@ function Timeline({ order }: { order: SupplyOrder }) {
 
 /** Détail d'une commande : titulaire connecté, ou visiteur avec l'email de la commande. */
 export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boolean }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const PAYMENT_STATE_LABEL = dictionary.record('statut.paiement', PAYMENT_STATE_LABEL_DEFAULT);
@@ -123,7 +127,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
     mutationFn: () => supplyFetch<SupplyOrder>(`/api/supply/orders/${code}/cancel`, { body: { email: email ?? undefined } }),
     onSuccess: (o) => {
       qc.setQueryData(['supply-order', code, me?.id, email], o);
-      toast.success('Commande annulée.');
+      toast.success(tf('site.fournitures.commande_annulee_2', 'Commande annulée.'));
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
@@ -143,7 +147,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
     return (
       <div className="flex flex-col gap-3">
         {notMine && <p role="alert" className="text-sm text-danger">{q.error?.message}</p>}
-        <p className="text-sm text-subtle">Saisissez l’email utilisé pour la commande {code}.</p>
+        <p className="text-sm text-subtle">{tf('site.fournitures.saisissez_l_email_utilise_pour_la', 'Saisissez l’email utilisé pour la commande') + ' '}{code}.</p>
         <OrderLookup initialCode={code} onFound={(_, e) => setEmail(e)} />
       </div>
     );
@@ -156,21 +160,21 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
           <div role="status" className="flex items-start gap-3 rounded-[var(--radius)] border border-ok bg-ok-soft p-4 text-ink">
             <CheckCircle size={24} weight="fill" className="shrink-0 text-ok" aria-hidden />
             <div>
-              <p className="font-semibold">Commande {o.code} enregistrée</p>
-              <p className="text-sm">Un email de confirmation a été envoyé à {o.contact.email}. Gardez le numéro de commande pour la suivre sans compte.</p>
+              <p className="font-semibold">{tf('site.fournitures.commande', 'Commande') + ' '}{o.code}{' ' + tf('site.fournitures.enregistree', 'enregistrée')}</p>
+              <p className="text-sm">{tf('site.fournitures.un_email_de_confirmation_a_ete_envoye_a', 'Un email de confirmation a été envoyé à') + ' '}{o.contact.email}{tf('site.fournitures.gardez_le_numero_de_commande_pour_la', '. Gardez le numéro de commande pour la suivre sans compte.')}</p>
             </div>
           </div>
         )}
         <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold text-ink">Commande {o.code}</h2>
-            <span className="text-sm text-subtle">Passée le {formatDate(o.createdAt)}</span>
+            <h2 className="text-lg font-bold text-ink">{tf('site.fournitures.commande', 'Commande') + ' '}{o.code}</h2>
+            <span className="text-sm text-subtle">{tf('site.fournitures.passee_le', 'Passée le') + ' '}{formatDate(o.createdAt)}</span>
           </div>
           <Timeline order={o} />
-          {o.shipping.trackingNumber && <p className="mt-3 text-sm text-ink">Numéro de suivi transporteur : <strong>{o.shipping.trackingNumber}</strong></p>}
+          {o.shipping.trackingNumber && <p className="mt-3 text-sm text-ink">{tf('site.fournitures.numero_de_suivi_transporteur', 'Numéro de suivi transporteur :') + ' '}<strong>{o.shipping.trackingNumber}</strong></p>}
         </section>
         <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5" aria-labelledby="articles">
-          <h2 id="articles" className="text-lg font-bold text-ink">Articles</h2>
+          <h2 id="articles" className="text-lg font-bold text-ink">{tf('site.fournitures.articles', 'Articles')}</h2>
           <ul className="mt-2 divide-y divide-line">
             {o.items.map((i) => (
               <li key={i.sku} className="flex justify-between gap-3 py-3 text-sm">
@@ -184,50 +188,49 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
           </ul>
         </section>
         <section className="rounded-[var(--radius)] border border-line bg-card p-4 text-sm sm:p-5" aria-labelledby="adresse">
-          <h2 id="adresse" className="text-lg font-bold text-ink">Livraison</h2>
+          <h2 id="adresse" className="text-lg font-bold text-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
           <p className="mt-2 text-ink">{o.contact.firstName} {o.contact.lastName} · {o.contact.phone}</p>
           <p className="text-subtle">{o.shipping.address}, {o.shipping.postalCode ? `${o.shipping.postalCode} ` : ''}{o.shipping.city}</p>
         </section>
       </div>
       <aside className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5 lg:sticky lg:top-24">
         <p className="text-sm text-subtle">
-          {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? 'Paiement à la livraison' : 'Carte bancaire'} · <strong className="text-ink">{PAYMENT_STATE_LABEL[o.paymentState]}</strong>
+          {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? tf('site.fournitures.paiement_a_la_livraison', 'Paiement à la livraison') : tf('site.fournitures.carte_bancaire', 'Carte bancaire')} · <strong className="text-ink">{PAYMENT_STATE_LABEL[o.paymentState]}</strong>
         </p>
         <div className="flex flex-col gap-1.5 border-t border-line pt-3 text-sm">
-          <div className="flex justify-between text-subtle"><span>Sous-total</span><span className="tabular-nums">{formatMad(o.subtotalCents)}</span></div>
-          {o.discountCents > 0 && <div className="flex justify-between text-subtle"><span>Remise {o.promoCode}</span><span className="tabular-nums">− {formatMad(o.discountCents)}</span></div>}
-          <div className="flex justify-between text-subtle"><span>Livraison</span><span className="tabular-nums">{o.shippingCents ? formatMad(o.shippingCents) : 'Offerte'}</span></div>
-          <div className="flex justify-between text-base font-bold text-ink"><span>Total TTC</span><span className="tabular-nums">{formatMad(o.totalCents)}</span></div>
+          <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.sous_total', 'Sous-total')}</span><span className="tabular-nums">{formatMad(o.subtotalCents)}</span></div>
+          {o.discountCents > 0 && <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.remise', 'Remise') + ' '}{o.promoCode}</span><span className="tabular-nums">− {formatMad(o.discountCents)}</span></div>}
+          <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.livraison', 'Livraison')}</span><span className="tabular-nums">{o.shippingCents ? formatMad(o.shippingCents) : tf('site.fournitures.offerte', 'Offerte')}</span></div>
+          <div className="flex justify-between text-base font-bold text-ink"><span>{tf('site.fournitures.total_ttc', 'Total TTC')}</span><span className="tabular-nums">{formatMad(o.totalCents)}</span></div>
           {o.vat && (
             <>
-              <div className="flex justify-between text-subtle"><span>Total HT</span><span className="tabular-nums">{formatMad(o.vat.totalHtCents)}</span></div>
+              <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.total_ht', 'Total HT')}</span><span className="tabular-nums">{formatMad(o.vat.totalHtCents)}</span></div>
               {o.vat.rates.map((r) => (
-                <div key={r.rateBp} className="flex justify-between text-subtle"><span>TVA {r.rateBp / 100} %</span><span className="tabular-nums">{formatMad(r.vatCents)}</span></div>
+                <div key={r.rateBp} className="flex justify-between text-subtle"><span>{tf('site.fournitures.tva', 'TVA') + ' '}{r.rateBp / 100} %</span><span className="tabular-nums">{formatMad(r.vatCents)}</span></div>
               ))}
             </>
           )}
         </div>
         {o.canPay && (
           <Button isPending={pay.isPending} onPress={() => pay.mutate()} className="h-12 bg-brand font-semibold text-white">
-            {o.paymentState === 'failed' ? 'Réessayer le paiement' : 'Payer par carte'}
+            {o.paymentState === 'failed' ? tf('site.fournitures.reessayer_le_paiement', 'Réessayer le paiement') : tf('site.fournitures.payer_par_carte', 'Payer par carte')}
           </Button>
         )}
         <Button variant="outline" onPress={() => downloadReceipt(o.code, email ?? undefined).catch((e) => toast.danger(errorMessage(e)))} className="h-11">
-          <DownloadSimple size={18} aria-hidden /> Reçu PDF
-        </Button>
+          <DownloadSimple size={18} aria-hidden />{' ' + tf('site.fournitures.recu_pdf', 'Reçu PDF')}</Button>
         {o.canCancel &&
           (confirmCancel ? (
             <div className="rounded-xl bg-page p-3 text-sm">
-              <p className="text-ink">Annuler la commande {o.code} ? Les articles seront remis en stock.</p>
+              <p className="text-ink">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande') + ' '}{o.code}{' ' + tf('site.fournitures.les_articles_seront_remis_en_stock', '? Les articles seront remis en stock.')}</p>
               <div className="mt-2 flex gap-2">
-                <Button size="sm" isPending={cancel.isPending} onPress={() => cancel.mutate()} className="bg-danger font-semibold text-white">Oui, annuler</Button>
-                <Button size="sm" variant="ghost" onPress={() => setConfirmCancel(false)}>Non</Button>
+                <Button size="sm" isPending={cancel.isPending} onPress={() => cancel.mutate()} className="bg-danger font-semibold text-white">{tf('site.fournitures.oui_annuler', 'Oui, annuler')}</Button>
+                <Button size="sm" variant="ghost" onPress={() => setConfirmCancel(false)}>{tf('site.fournitures.non', 'Non')}</Button>
               </div>
             </div>
           ) : (
-            <button type="button" onClick={() => setConfirmCancel(true)} className="h-11 text-sm font-semibold text-subtle hover:text-danger">Annuler la commande</button>
+            <button type="button" onClick={() => setConfirmCancel(true)} className="h-11 text-sm font-semibold text-subtle hover:text-danger">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande')}</button>
           ))}
-        <p className="text-xs text-subtle">Vendu par {o.seller}. Le reçu et chaque étape de la livraison vous sont aussi envoyés par email.</p>
+        <p className="text-xs text-subtle">{tf('site.fournitures.vendu_par', 'Vendu par') + ' '}{o.seller}{tf('site.fournitures.le_recu_et_chaque_etape_de_la_livraison', '. Le reçu et chaque étape de la livraison vous sont aussi envoyés par email.')}</p>
       </aside>
     </div>
   );
