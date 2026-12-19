@@ -15,7 +15,8 @@ export async function getBlockPage(slug: string): Promise<{ title: string; block
     return p;
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) cacheLife('minutes');
-    else cacheLife('seconds');
+    // API injoignable : contenu par défaut une minute (« seconds » serait dynamique au pré-rendu, voir dictionary.ts)
+    else cacheLife('minutes');
     return null;
   }
 }

@@ -50,7 +50,9 @@ export async function getMenuRaw(key: MenuKey): Promise<MenuLinkRaw[]> {
     cacheLife('hours');
     return m.exists === false ? DEFAULT_MENUS[key] : m.items;
   } catch {
-    cacheLife('seconds');
+    // API injoignable : textes par défaut gardés une minute. Pas « seconds » : un cache aussi court est traité comme
+    // donnée dynamique au pré-rendu et casserait le build (en-tête et pied de page sont dans la mise en page racine).
+    cacheLife('minutes');
     return DEFAULT_MENUS[key];
   }
 }

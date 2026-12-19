@@ -7,7 +7,7 @@ export const CONTENT_TAG = 'content-dictionary';
 
 /**
  * Dictionnaire du site (une requête, mis en cache et revalidé aussitôt par l'API après une modification).
- * API injoignable (build en CI, panne) : dictionnaire vide quelques secondes, donc textes par défaut du code.
+ * API injoignable (build en CI, panne) : dictionnaire vide une minute, donc textes par défaut du code.
  */
 export async function getDictionary(): Promise<Dictionary> {
   'use cache';
@@ -17,7 +17,9 @@ export async function getDictionary(): Promise<Dictionary> {
     cacheLife('hours');
     return { texts: d.texts ?? {}, lists: d.lists ?? {} };
   } catch {
-    cacheLife('seconds');
+    // API injoignable : textes par défaut gardés une minute. Pas « seconds » : un cache aussi court est traité comme
+    // donnée dynamique au pré-rendu et casserait le build (en-tête et pied de page sont dans la mise en page racine).
+    cacheLife('minutes');
     return EMPTY_DICTIONARY;
   }
 }
