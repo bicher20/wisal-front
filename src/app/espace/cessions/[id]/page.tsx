@@ -12,7 +12,7 @@ import { FormSelect, Toggle } from '@/components/career/espace/form-bits';
 import { PhotoManager } from '@/components/publish/photo-manager';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
-import { CITIES } from '@/lib/transfer/labels';
+import { useCities } from '@/lib/content/use-dictionary';
 import type { TransferDetail, TransferMeta } from '@/lib/transfer/types';
 
 type Own = TransferDetail & { status: string; rejectionReason: string | null; ownerPrice?: number | null };
@@ -66,6 +66,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
   const qc = useQueryClient();
   const meta = useQuery({ queryKey: ['transfer-meta'], queryFn: () => clientFetch<TransferMeta>('/api/transfer/meta'), staleTime: 3_600_000 });
   const [d, setD] = useState<Draft>(() => toDraft(l));
+  // Villes : liste unique gérée dans l'admin
+  const CITIES = useCities();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const save = useMutation({
