@@ -15,6 +15,7 @@ import { ArticleBody } from './article-body';
 import { ArticleLink } from './article-card';
 import { NewsletterBox } from './newsletter-box';
 import { ShareButtons } from './share-buttons';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -109,6 +110,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
       <article>
         <header className="max-w-[68ch]">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-ink">{a.type === 'guide' ? 'Guide pratique' : (a.category?.name ?? 'Article')}</p>
+          <ExampleBadge show={a.isExample} className="self-start" />
           <h1 className="mt-2 text-3xl font-bold leading-tight text-ink sm:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-4 text-lg text-subtle">{a.excerpt}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-subtle">

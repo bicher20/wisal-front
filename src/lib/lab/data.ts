@@ -24,7 +24,7 @@ export async function searchLabs(filters: DirectoryFilters): Promise<Directory> 
 export async function getLab(slug: string): Promise<LabDetail | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`lab-${slug}`);
+  cacheTag('lab-directory', `lab-${slug}`);
   try {
     return await serverGet<LabDetail>(`/api/lab/labs/${encodeURIComponent(slug)}`);
   } catch (err) {

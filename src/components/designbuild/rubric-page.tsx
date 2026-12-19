@@ -9,6 +9,7 @@ import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ProCard } from './pro-card';
 import { ProFilters } from './pro-filters';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const KEYS = ['city', 'service', 'verified', 'page'] as const;
@@ -171,6 +172,7 @@ async function Inspirations({ rubric }: { rubric: Rubric }) {
                 <Image src={i.image!.large} alt={i.title} fill sizes="(min-width: 640px) 380px, 288px" className="object-cover" />
               </div>
               <figcaption className="flex flex-col gap-1 p-3">
+                <ExampleBadge show={i.isExample} className="self-start" />
                 <span className="font-semibold text-ink">{i.title}</span>
                 {i.description && <span className="line-clamp-2 text-sm text-subtle">{i.description}</span>}
               </figcaption>

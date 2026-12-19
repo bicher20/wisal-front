@@ -12,6 +12,7 @@ import { formatDate } from '@/lib/format';
 import { getSupplyMeta, getSupplyProduct } from '@/lib/supply/data';
 import { formatMad } from '@/lib/supply/format';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -84,6 +85,7 @@ async function ProductView({ params }: Props) {
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-10">
         <ProductGallery photos={p.images} name={p.name} />
         <section aria-label="Commander" className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+          <ExampleBadge show={p.isExample} className="self-start" />
           {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
           {p.rating && (
             <a href="#avis" className="flex items-center gap-1 text-sm text-subtle hover:text-ink">

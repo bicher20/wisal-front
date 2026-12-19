@@ -3,6 +3,8 @@ export type Dict = Record<string, string>;
 export type AcademyMeta = { themes: Dict; formats: Dict; audiences: Dict; levels: Dict; languages: Dict; cities: string[] };
 
 export type CourseCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   title: string;
@@ -50,6 +52,8 @@ export type PublicSession = {
 export type CourseDetail = {
   /** Tags communs (spécialités, thèmes, compétences). */
   tags?: import('../tags/types').TagChip[];
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   status: string;

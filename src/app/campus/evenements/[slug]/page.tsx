@@ -7,6 +7,7 @@ import type { Event, WithContext } from 'schema-dts';
 import { formatEventDate } from '@/components/campus/event-card';
 import { getCampusEvent, getCareerMeta } from '@/lib/career/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -51,6 +52,7 @@ async function EventView({ params }: Props) {
         <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/campus" className="hover:text-ink">Campus</Link>
       </nav>
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.campusEventKinds[e.kind] ?? e.kind}</p>
+      <ExampleBadge show={e.isExample} className="self-start" />
       <h1 className="mt-1 text-3xl font-bold text-ink">{e.title}</h1>
       <ul className="mt-4 grid gap-2 text-ink">
         <li className="flex items-center gap-2"><CalendarBlank size={20} className="text-brand" aria-hidden /> {formatEventDate(e)}</li>

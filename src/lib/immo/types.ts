@@ -1,4 +1,6 @@
 export type ListingCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   rubric: string;

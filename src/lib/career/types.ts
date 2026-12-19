@@ -22,6 +22,8 @@ import type { TagChip } from '../tags/types';
 export type JobCard = {
   /** Tags communs (spécialités, compétences). */
   tags?: TagChip[];
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   transaction: string;
@@ -156,6 +158,8 @@ export type CandidateView =
   | { access: 'unlocked' | 'applicant'; profile: FullCandidate; contact: { firstName: string; lastName: string; email: string; phone: string }; cv: CvMeta };
 
 export type CampusEvent = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   id: string;
   slug: string;
   title: string;

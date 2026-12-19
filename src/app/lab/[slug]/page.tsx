@@ -8,6 +8,7 @@ import type { LocalBusiness, WithContext } from 'schema-dts';
 import { env } from '@/lib/env';
 import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -69,6 +70,7 @@ async function Profile({ params }: Props) {
             )}
             {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Accepte les empreintes numériques (STL, PLY)</span>}
           </div>
+          <ExampleBadge show={lab.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">{lab.name}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-subtle">
             {lab.city && (

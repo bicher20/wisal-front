@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { formatMad } from '@/lib/supply/format';
 import type { SupplyCard } from '@/lib/supply/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte produit du catalogue Supply. */
 export function SupplyProductCard({ product: p, priority = false }: { product: SupplyCard; priority?: boolean }) {
@@ -21,6 +22,7 @@ export function SupplyProductCard({ product: p, priority = false }: { product: S
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
         {p.brand && <p className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
+        <ExampleBadge show={p.isExample} className="self-start" />
         <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/supply/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {p.name}

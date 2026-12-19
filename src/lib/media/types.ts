@@ -3,6 +3,8 @@ export type MediaType = 'article' | 'guide';
 export type MediaCategory = { slug: string; name: string; description?: string | null; count?: number };
 
 export type ArticleCard = {
+  /** Donnée d'exemple (démo) : badge « Exemple ». */
+  isExample?: boolean;
   type: MediaType;
   slug: string;
   path: string;

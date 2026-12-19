@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { SHORT_TX } from '@/lib/transfer/labels';
 import type { TransferCard as Card } from '@/lib/transfer/types';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
 export function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
@@ -31,6 +32,7 @@ export function TransferCard({ listing, practiceTypes, revenueRanges = {}, prior
             <LockKey size={13} weight="bold" aria-hidden /> Confidentielle
           </span>
         </div>
+        <ExampleBadge show={listing.isExample} className="self-start" />
         <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/transfer/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}

@@ -13,6 +13,7 @@ import { getNda, getTransferListing, getTransferMeta } from '@/lib/transfer/data
 import { PATIENTS, PREMISES, REASON, TIMELINE } from '@/lib/transfer/labels';
 import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -99,6 +100,7 @@ async function Teaser({ params }: Props) {
               <LockKey size={13} weight="bold" aria-hidden /> Annonce confidentielle
             </span>
           </div>
+          <ExampleBadge show={l.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 text-subtle">
             <MapPin size={18} className="mr-1 inline-block align-[-3px]" aria-hidden />

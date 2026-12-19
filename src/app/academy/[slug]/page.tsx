@@ -12,6 +12,7 @@ import { FORMAT_SHORT, formatPriceMad } from '@/lib/academy/format';
 import type { CourseDetail } from '@/lib/academy/types';
 import { env } from '@/lib/env';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -111,6 +112,7 @@ async function CourseView({ params }: Props) {
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <article className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.themes[c.theme] ?? c.theme} · {meta.levels[c.level] ?? c.level}</p>
+          <ExampleBadge show={c.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{c.title}</h1>
           <p className="mt-3 text-lg text-subtle">{c.summary}</p>
           <p className="mt-4 flex items-center gap-1.5 text-sm text-ink">

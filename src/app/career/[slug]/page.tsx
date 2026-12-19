@@ -16,6 +16,7 @@ import { getCareerMeta, getJob } from '@/lib/career/data';
 import { formatSalary, label } from '@/lib/career/format';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -108,6 +109,7 @@ async function Job({ params }: Props) {
               </span>
             )}
           </div>
+          <ExampleBadge show={j.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{j.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-subtle">
             {j.publisher && <span className="font-medium text-ink">{j.publisher}</span>}

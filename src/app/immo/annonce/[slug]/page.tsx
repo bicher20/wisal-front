@@ -14,6 +14,7 @@ import { formatDate, formatPrice } from '@/lib/format';
 import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
+import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -94,6 +95,7 @@ async function Listing({ params }: Props) {
               </span>
             )}
           </div>
+          <ExampleBadge show={l.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
             <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">— position approximative</span>
