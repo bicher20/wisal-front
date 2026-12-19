@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, ProgressBar, toast } from '@heroui/react';
 import { ArrowLeft, ArrowRight, ImageSquare, Trash, UploadSimple, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
@@ -28,6 +29,7 @@ export function PhotoManager({
   /** Adresse de l'objet côté API (défaut : annonce Immo) ; mêmes routes photos, photos/order et photos/:id. */
   endpoint?: string;
 }) {
+  const { t: tf } = useDictionary();
   const base = endpoint ?? `/api/immo/my-listings/${listingId}`;
   const [pending, setPending] = useState<Pending[]>([]);
   const [order, setOrder] = useState<ServerPhoto[]>(photos);
@@ -59,14 +61,14 @@ export function PhotoManager({
   async function addFiles(list: FileList | File[]) {
     const files = Array.from(list);
     const room = PHOTO_MAX_COUNT - order.length;
-    if (room <= 0) return void toast.warning(`${PHOTO_MAX_COUNT} photos maximum par annonce.`);
+    if (room <= 0) return void toast.warning(tf('site.commun.photo_max_count_photos_maximum_par', '{PHOTO_MAX_COUNT} photos maximum par annonce.', { PHOTO_MAX_COUNT }));
     const accepted: File[] = [];
     for (const f of files.slice(0, room)) {
       const err = checkPhoto(f);
       if (err) toast.danger(err);
       else accepted.push(f);
     }
-    if (files.length > room) toast.warning(`Seules ${room} photo(s) de plus peuvent être ajoutées.`);
+    if (files.length > room) toast.warning(tf('site.commun.seules_room_photo_s_de_plus_peuvent_etre', 'Seules {room} photo(s) de plus peuvent être ajoutées.', { room }));
     if (!accepted.length) return;
     const items: Pending[] = accepted.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, preview: URL.createObjectURL(f), state: 'queued' }));
     items.forEach((it) => previews.current.add(it.preview));
@@ -82,7 +84,7 @@ export function PhotoManager({
         await onChanged();
         drop(key);
       } catch (e) {
-        setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError ? e.message : 'Envoi impossible.' } : x)));
+        setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError ? e.message : tf('site.commun.envoi_impossible', 'Envoi impossible.') } : x)));
       }
     }
     setBusy(false);
@@ -96,7 +98,7 @@ export function PhotoManager({
       await onChanged();
     } catch (e) {
       setOrder(previous);
-      toast.danger(e instanceof ApiError ? e.message : 'Ordre non enregistré.');
+      toast.danger(e instanceof ApiError ? e.message : tf('site.commun.ordre_non_enregistre', 'Ordre non enregistré.'));
     }
   }
 
@@ -113,7 +115,7 @@ export function PhotoManager({
       await clientFetch(`${base}/photos/${id}`, { method: 'DELETE' });
       await onChanged();
     } catch (e) {
-      toast.danger(e instanceof ApiError ? e.message : 'Suppression impossible.');
+      toast.danger(e instanceof ApiError ? e.message : tf('site.commun.suppression_impossible', 'Suppression impossible.'));
     }
   }
 
@@ -136,18 +138,17 @@ export function PhotoManager({
         className={`flex flex-col items-center justify-center gap-3 rounded-[var(--radius)] border-2 border-dashed p-8 text-center transition-colors ${dragOver ? 'border-brand bg-brand-soft' : error ? 'border-danger/60 bg-card' : 'border-line-strong bg-card'}`}
       >
         <UploadSimple size={32} className="text-brand" aria-hidden />
-        <p className="font-semibold text-ink">Glissez vos photos ici</p>
-        <p className="text-sm text-subtle">JPEG, PNG, WebP ou AVIF · 10 Mo maximum par photo · {PHOTO_MAX_COUNT} photos maximum</p>
+        <p className="font-semibold text-ink">{tf('site.commun.glissez_vos_photos_ici', 'Glissez vos photos ici')}</p>
+        <p className="text-sm text-subtle">{tf('site.commun.jpeg_png_webp_ou_avif_10_mo_maximum_par', 'JPEG, PNG, WebP ou AVIF · 10 Mo maximum par photo ·') + ' '}{PHOTO_MAX_COUNT}{' ' + tf('site.commun.photos_maximum', 'photos maximum')}</p>
         <Button variant="outline" onPress={() => input.current?.click()} isDisabled={done >= PHOTO_MAX_COUNT}>
-          <ImageSquare size={18} aria-hidden /> Choisir des photos
-        </Button>
+          <ImageSquare size={18} aria-hidden />{' ' + tf('site.commun.choisir_des_photos', 'Choisir des photos')}</Button>
         <input
           ref={input}
           type="file"
           accept={PHOTO_TYPES.join(',')}
           multiple
           className="sr-only"
-          aria-label="Choisir des photos"
+          aria-label={tf('site.commun.choisir_des_photos', 'Choisir des photos')}
           onChange={(e) => {
             if (e.target.files) void addFiles(e.target.files);
             e.target.value = '';
@@ -161,9 +162,9 @@ export function PhotoManager({
       )}
 
       {busy && total > 0 && (
-        <ProgressBar aria-label="Envoi des photos" value={total ? (sent / total) * 100 : 0} className="w-full">
+        <ProgressBar aria-label={tf('site.commun.envoi_des_photos', 'Envoi des photos')} value={total ? (sent / total) * 100 : 0} className="w-full">
           <div className="flex justify-between text-sm text-subtle">
-            <span>Envoi des photos…</span>
+            <span>{tf('site.commun.envoi_des_photos_2', 'Envoi des photos…')}</span>
             <span>
               {sent} / {total}
             </span>
@@ -177,9 +178,8 @@ export function PhotoManager({
       {(order.length > 0 || pending.length > 0) && (
         <>
           <p className="text-sm text-subtle">
-            {done} photo{done > 1 ? 's' : ''} · la première est la photo principale. Glissez une photo ou utilisez les flèches pour changer l’ordre.
-          </p>
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label="Photos de l’annonce">
+            {done}{' '}{done > 1 ? tf('site.commun.photo_pluriel', 'photos') : tf('site.commun.photo', 'photo')}{' ' + tf('site.commun.la_premiere_est_la_photo_principale', '· la première est la photo principale. Glissez une photo ou utilisez les flèches pour changer l’ordre.')}</p>
+          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={tf('site.commun.photos_de_l_annonce', 'Photos de l’annonce')}>
             {order.map((p, i) => (
               <li
                 key={p.id}
@@ -201,19 +201,19 @@ export function PhotoManager({
                 className={`group relative overflow-hidden rounded-xl border bg-page ${dragIndex === i ? 'opacity-50' : ''} ${i === 0 ? 'border-brand' : 'border-line'}`}
               >
                 <div className="relative aspect-[4/3]">
-                  <Image src={p.small} alt={`Photo ${i + 1}`} fill sizes="(min-width: 1024px) 220px, 45vw" className="object-cover" />
+                  <Image src={p.small} alt={tf('site.commun.photo_v', 'Photo {numero}', { numero: i + 1 })} fill sizes="(min-width: 1024px) 220px, 45vw" className="object-cover" />
                 </div>
-                {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">Photo principale</span>}
+                {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">{tf('site.commun.photo_principale', 'Photo principale')}</span>}
                 <div className="flex items-center justify-between gap-1 border-t border-line bg-card p-1">
                   <div className="flex">
-                    <button type="button" aria-label={`Déplacer la photo ${i + 1} vers la gauche`} disabled={i === 0} onClick={() => move(i, i - 1)} className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page disabled:opacity-30">
+                    <button type="button" aria-label={tf('site.commun.deplacer_la_photo_v_vers_la_gauche', 'Déplacer la photo {numero} vers la gauche', { numero: i + 1 })} disabled={i === 0} onClick={() => move(i, i - 1)} className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page disabled:opacity-30">
                       <ArrowLeft size={16} />
                     </button>
-                    <button type="button" aria-label={`Déplacer la photo ${i + 1} vers la droite`} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page disabled:opacity-30">
+                    <button type="button" aria-label={tf('site.commun.deplacer_la_photo_v_vers_la_droite', 'Déplacer la photo {numero} vers la droite', { numero: i + 1 })} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page disabled:opacity-30">
                       <ArrowRight size={16} />
                     </button>
                   </div>
-                  <button type="button" aria-label={`Supprimer la photo ${i + 1}`} onClick={() => void remove(p.id)} className="flex size-9 items-center justify-center rounded-lg text-danger hover:bg-danger/10">
+                  <button type="button" aria-label={tf('site.commun.supprimer_la_photo_v', 'Supprimer la photo {numero}', { numero: i + 1 })} onClick={() => void remove(p.id)} className="flex size-9 items-center justify-center rounded-lg text-danger hover:bg-danger/10">
                     <Trash size={16} />
                   </button>
                 </div>
@@ -224,14 +224,13 @@ export function PhotoManager({
                 <div className="relative aspect-[4/3]">
                   {/* eslint-disable-next-line @next/next/no-img-element -- aperçu local (blob:) avant envoi */}
                   <img src={p.preview} alt="" className={`h-full w-full object-cover ${p.state === 'error' ? 'opacity-40' : 'opacity-60'}`} />
-                  {p.state !== 'error' && <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-ink">{p.state === 'uploading' ? 'Envoi…' : 'En attente'}</span>}
+                  {p.state !== 'error' && <span className="absolute inset-0 flex items-center justify-center text-sm font-semibold text-ink">{p.state === 'uploading' ? tf('site.commun.envoi', 'Envoi…') : tf('site.commun.en_attente', 'En attente')}</span>}
                 </div>
                 {p.state === 'error' && (
                   <div className="flex items-start justify-between gap-1 border-t border-line bg-card p-2 text-xs text-danger">
                     <span>{p.error}</span>
-                    <button type="button" aria-label={`Retirer ${p.name}`} onClick={() => drop(p.key)} className="shrink-0 font-semibold underline">
-                      Retirer
-                    </button>
+                    <button type="button" aria-label={tf('site.commun.retirer_name', 'Retirer {name}', { name: p.name })} onClick={() => drop(p.key)} className="shrink-0 font-semibold underline">
+                      {tf('site.commun.retirer', 'Retirer')}</button>
                   </div>
                 )}
               </li>

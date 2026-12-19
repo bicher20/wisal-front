@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
 import { CheckCircle, Heart, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -16,8 +17,9 @@ type Props = { listingId: string; slug: string; title: string; contactMode: 'wis
  * Connexion obligatoire : chaque demande est rattachée à un compte vérifié (moins de spam, suivi dans l'espace).
  */
 export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
+  const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
-  const [message, setMessage] = useState(`Bonjour, je suis intéressé(e) par « ${title} ». Pouvez-vous me recontacter pour organiser une visite ?`);
+  const [message, setMessage] = useState(() => tf('site.immo.message_defaut', 'Bonjour, je suis intéressé(e) par « {titre} ». Pouvez-vous me recontacter pour organiser une visite ?', { titre: title }));
   const [consent, setConsent] = useState(false);
   const [phone, setPhone] = useState<string | null>(null);
   const qc = useQueryClient();
@@ -25,13 +27,13 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
   const send = useMutation({
     mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/contact`, { body: { message, partnerConsent: consent, source: utm() } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['my-requests'] }),
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   const revealPhone = useMutation({
     mutationFn: () => clientFetch<{ phone: string }>(`/api/immo/listings/${listingId}/phone`),
     onSuccess: (r) => setPhone(r.phone),
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Numéro indisponible.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.numero_indisponible', 'Numéro indisponible.')),
   });
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
@@ -42,9 +44,9 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">Demande envoyée</h2>
-        <p className="text-sm text-subtle">{contactMode === 'wisal' ? 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées.' : 'L’annonceur a reçu votre message.'} Vous suivez l’échange dans votre espace.</p>
-        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">Voir mes demandes</Link>
+        <h2 className="text-lg font-bold text-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
+        <p className="text-sm text-subtle">{contactMode === 'wisal' ? tf('site.immo.un_conseiller_wisal_vous_rappelle_sous_2', 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées.') : tf('site.immo.l_annonceur_a_recu_votre_message', 'L’annonceur a reçu votre message.')}{' ' + tf('site.immo.vous_suivez_l_echange_dans_votre_espace', 'Vous suivez l’échange dans votre espace.')}</p>
+        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.immo.voir_mes_demandes', 'Voir mes demandes')}</Link>
       </div>
     );
 
@@ -56,9 +58,9 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
         send.mutate();
       }}
     >
-      <h2 className="text-lg font-bold text-ink">{contactMode === 'wisal' ? 'Être rappelé par Wisal' : 'Contacter l’annonceur'}</h2>
+      <h2 className="text-lg font-bold text-ink">{contactMode === 'wisal' ? tf('site.immo.etre_rappele_par_wisal', 'Être rappelé par Wisal') : tf('site.immo.contacter_l_annonceur', 'Contacter l’annonceur')}</h2>
       <TextField value={message} onChange={setMessage} isRequired minLength={10} maxLength={3000} className="w-full">
-        <Label>Votre message</Label>
+        <Label>{tf('site.immo.votre_message', 'Votre message')}</Label>
         <TextArea rows={5} className="w-full" />
       </TextField>
       <Checkbox isSelected={consent} onChange={setConsent} className="items-start">
@@ -66,12 +68,10 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
           <Checkbox.Control className="mt-0.5">
             <Checkbox.Indicator />
           </Checkbox.Control>
-          J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).
-        </Checkbox.Content>
+          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}</Checkbox.Content>
       </Checkbox>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
-        Envoyer ma demande
-      </Button>
+        {tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       {contactMode === 'direct' &&
         (phone ? (
           <a href={`tel:${phone}`} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line font-semibold text-ink">
@@ -79,15 +79,15 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
           </a>
         ) : (
           <Button variant="outline" isPending={revealPhone.isPending} onPress={() => revealPhone.mutate()} className="h-12 w-full">
-            <Phone size={18} aria-hidden /> Afficher le numéro
-          </Button>
+            <Phone size={18} aria-hidden />{' ' + tf('site.immo.afficher_le_numero', 'Afficher le numéro')}</Button>
         ))}
-      <p className="text-xs text-subtle-2">Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur de ce bien.</p>
+      <p className="text-xs text-subtle-2">{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a', 'Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur de ce bien.')}</p>
     </form>
   );
 }
 
 export function FavoriteButton({ listingId, slug }: { listingId: string; slug: string }) {
+  const { t: tf } = useDictionary();
   const { data: me } = useMe();
   const qc = useQueryClient();
   const favs = useQuery({ queryKey: ['favorites'], enabled: !!me, queryFn: () => clientFetch<{ items: { id: string }[] }>('/api/favorites') });
@@ -99,19 +99,18 @@ export function FavoriteButton({ listingId, slug }: { listingId: string; slug: s
     },
     onSuccess: (now) => {
       void qc.invalidateQueries({ queryKey: ['favorites'] });
-      toast(now ? 'Ajouté à vos favoris' : 'Retiré de vos favoris');
+      toast(now ? tf('site.immo.ajoute_a_vos_favoris', 'Ajouté à vos favoris') : tf('site.immo.retire_de_vos_favoris', 'Retiré de vos favoris'));
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Action impossible.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.action_impossible', 'Action impossible.')),
   });
   if (!me)
     return (
       <Link href={loginHref(`/immo/annonce/${slug}`)} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
-        <Heart size={18} aria-hidden /> Sauvegarder
-      </Link>
+        <Heart size={18} aria-hidden />{' ' + tf('site.immo.sauvegarder', 'Sauvegarder')}</Link>
     );
   return (
     <Button variant="outline" size="sm" aria-pressed={on} isPending={toggle.isPending} onPress={() => toggle.mutate()} className="h-10">
-      <Heart size={18} weight={on ? 'fill' : 'regular'} className={on ? 'text-brand' : ''} aria-hidden /> {on ? 'Sauvegardé' : 'Sauvegarder'}
+      <Heart size={18} weight={on ? 'fill' : 'regular'} className={on ? 'text-brand' : ''} aria-hidden /> {on ? tf('site.immo.sauvegarde', 'Sauvegardé') : tf('site.immo.sauvegarder', 'Sauvegarder')}
     </Button>
   );
 }
@@ -126,6 +125,7 @@ function utm() {
  * Le champ « website » est un piège à robots invisible ; la création du compte est proposée après l'envoi.
  */
 function GuestContact({ listingId, slug, title, contactMode }: Props) {
+  const { t: tf } = useDictionary();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [consent, setConsent] = useState(false);
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -133,7 +133,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
     mutationFn: (b: Record<string, unknown>) => clientFetch('/api/immo/listings/' + listingId + '/contact', { body: b }),
     onError: (e) => {
       setErrors(fieldErrors(e));
-      toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.');
+      toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
     },
   });
 
@@ -141,11 +141,10 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">Demande envoyée</h2>
-        <p className="text-sm text-subtle">{contactMode === 'wisal' ? 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées.' : 'L’annonceur a reçu votre message.'} Une confirmation part à {sentTo}.</p>
+        <h2 className="text-lg font-bold text-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
+        <p className="text-sm text-subtle">{contactMode === 'wisal' ? tf('site.immo.un_conseiller_wisal_vous_rappelle_sous_2', 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées.') : tf('site.immo.l_annonceur_a_recu_votre_message', 'L’annonceur a reçu votre message.')}{' ' + tf('site.immo.une_confirmation_part_a', 'Une confirmation part à') + ' '}{sentTo}.</p>
         <Link href={`/inscription?suite=${encodeURIComponent(`/immo/annonce/${slug}`)}`} className="flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
-          Créer un compte pour suivre ma demande
-        </Link>
+          {tf('site.immo.creer_un_compte_pour_suivre_ma_demande', 'Créer un compte pour suivre ma demande')}</Link>
       </div>
     );
 
@@ -162,32 +161,31 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
         );
       }}
     >
-      <h2 className="text-lg font-bold text-ink">{contactMode === 'wisal' ? 'Être rappelé par Wisal' : 'Contacter l’annonceur'}</h2>
+      <h2 className="text-lg font-bold text-ink">{contactMode === 'wisal' ? tf('site.immo.etre_rappele_par_wisal', 'Être rappelé par Wisal') : tf('site.immo.contacter_l_annonceur', 'Contacter l’annonceur')}</h2>
       <TextField name="name" isRequired minLength={2} maxLength={120} autoComplete="name">
-        <Label>Nom complet</Label>
+        <Label>{tf('site.immo.nom_complet', 'Nom complet')}</Label>
         <Input />
         <FieldError />
       </TextField>
       <TextField name="phone" type="tel" isRequired autoComplete="tel">
-        <Label>Téléphone</Label>
-        <Input placeholder="Ex. : 06 12 34 56 78" />
+        <Label>{tf('site.immo.telephone', 'Téléphone')}</Label>
+        <Input placeholder={tf('site.immo.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
         <FieldError />
       </TextField>
       <TextField name="email" type="email" isRequired autoComplete="email">
-        <Label>Email</Label>
-        <Input placeholder="vous@exemple.ma" />
+        <Label>{tf('site.immo.email', 'Email')}</Label>
+        <Input placeholder={tf('site.immo.vous_exemple_ma', 'vous@exemple.ma')} />
         <FieldError />
       </TextField>
-      <TextField name="message" isRequired minLength={10} maxLength={3000} defaultValue={`Bonjour, je suis intéressé(e) par « ${title} ». Pouvez-vous me recontacter pour organiser une visite ?`}>
-        <Label>Message</Label>
+      <TextField name="message" isRequired minLength={10} maxLength={3000} defaultValue={tf('site.immo.message_defaut', 'Bonjour, je suis intéressé(e) par « {titre} ». Pouvez-vous me recontacter pour organiser une visite ?', { titre: title })}>
+        <Label>{tf('site.immo.message', 'Message')}</Label>
         <TextArea rows={4} />
         <FieldError />
       </TextField>
       {/* Piège à robots : invisible et ignoré par les lecteurs d'écran */}
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Site web
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          {tf('site.immo.site_web', 'Site web')}<input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
       <Checkbox isSelected={consent} onChange={setConsent}>
@@ -195,13 +193,11 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
           <Checkbox.Control className="mt-0.5">
             <Checkbox.Indicator />
           </Checkbox.Control>
-          J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).
-        </Checkbox.Content>
+          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}</Checkbox.Content>
       </Checkbox>
-      <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">Envoyer ma demande</Button>
+      <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">{tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       <p className="text-xs text-subtle-2">
-        Déjà inscrit ? <Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">Se connecter</Link>. Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur.
-      </p>
+        {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a_2', '. Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur.')}</p>
     </Form>
   );
 }

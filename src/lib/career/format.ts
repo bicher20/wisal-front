@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import type { JobCard, Labels } from './types';
 
 // fr-FR et non fr-MA : fr-MA groupe les milliers avec un point (« 5.000 ») alors que le site écrit « 5 000 »
@@ -8,10 +9,10 @@ export function formatSalary(job: Pick<JobCard, 'price' | 'priceUnit'> & { job?:
   const min = job.price;
   const top = max ?? job.job?.salaryMax ?? null;
   if (min === null && top === null) return null;
-  if (job.priceUnit === 'percent') return `${min ?? top} % des honoraires`;
-  const unit = job.priceUnit === 'day' ? ' / jour' : ' / mois';
-  if (min !== null && top !== null && top > min) return `${nf.format(min)} à ${nf.format(top)} MAD${unit}`;
-  return `${nf.format((min ?? top)!)} MAD${unit}`;
+  if (job.priceUnit === 'percent') return ct('site.emploi.montant_des_honoraires', '{montant} % des honoraires', { montant: (min ?? top)! });
+  const unit = job.priceUnit === 'day' ? ct('site.emploi.unite_jour', ' / jour') : ct('site.emploi.unite_mois', ' / mois');
+  if (min !== null && top !== null && top > min) return ct('site.emploi.montant_a_v2_madunit', '{montant} à {montant_max} MAD{unit}', { montant: nf.format(min), montant_max: nf.format(top), unit });
+  return ct('site.emploi.montant_madunit', '{montant} MAD{unit}', { montant: nf.format((min ?? top)!), unit });
 }
 
 export const label = (labels: Labels, key: string | null | undefined) => (key ? (labels[key] ?? key) : '');

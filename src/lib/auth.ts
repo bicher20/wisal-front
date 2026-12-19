@@ -1,3 +1,4 @@
+import { cdescription, clabel, corder, ct, cvisible, dictArray } from '@/lib/content/current';
 import { ApiError } from './api';
 
 /** Redirection après connexion : chemin interne uniquement (jamais « //site » ni une URL externe). */
@@ -28,10 +29,11 @@ export function fieldErrors(e: unknown): Record<string, string> {
 }
 
 export function errorMessage(e: unknown): string {
-  return e instanceof ApiError ? e.message : 'Connexion au serveur impossible. Vérifiez votre réseau et réessayez.';
+  return e instanceof ApiError ? e.message : ct('site.commun.connexion_serveur_impossible', 'Connexion au serveur impossible. Vérifiez votre réseau et réessayez.');
 }
 
-export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: string }[] = [
+// @dictionnaire option.type_compte (libellé, aide) et inscription.organisation.<type>
+export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: string }[] = dictArray<{ value: string; label: string; hint: string; org?: string }>([
   { value: 'practitioner', label: 'Chirurgien-dentiste', hint: 'Je cherche un local, un cabinet, du matériel ou un financement', org: 'Nom du cabinet' },
   { value: 'student', label: 'Étudiant ou jeune diplômé', hint: 'Je cherche un stage, un premier emploi ou je prépare mon installation' },
   { value: 'owner', label: 'Propriétaire', hint: 'Je loue ou vends un local' },
@@ -42,4 +44,12 @@ export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: 
   { value: 'candidate', label: 'Candidat à un emploi', hint: 'Assistant(e), secrétaire, prothésiste, hygiéniste… je cherche un poste' },
   { value: 'buyer', label: 'Repreneur', hint: 'Je veux reprendre un cabinet' },
   { value: 'advertiser', label: 'Annonceur', hint: 'Je veux communiquer auprès des dentistes', org: 'Nom de la société' },
-];
+], (t) => ({
+  ...t,
+  label: clabel('option.type_compte', t.value, t.label),
+  hint: cdescription('option.type_compte', t.value, t.hint),
+  ...(t.org ? { org: ct(`inscription.organisation.${t.value}`, t.org) } : {}),
+}));
+
+/** Types de compte proposés à l'inscription (l'équipe peut en masquer dans Libellés et listes). */
+export const visibleAccountTypes = () => corder('option.type_compte', ACCOUNT_TYPES.filter((t) => cvisible('option.type_compte', t.value)), (t) => t.value);

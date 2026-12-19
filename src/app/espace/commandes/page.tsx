@@ -26,6 +26,7 @@ const STATUS_TONE: Record<MyOrder['status'], string> = {
 
 /** Mes commandes Supply, ma liste d'envies et mes devis. */
 export default function MyOrdersPage() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const PAYMENT_STATE_LABEL = dictionary.record('statut.paiement', PAYMENT_STATE_LABEL_DEFAULT);
@@ -37,13 +38,13 @@ export default function MyOrdersPage() {
 
   return (
     <>
-      <PageTitle title="Commandes" subtitle="Vos achats de fournitures, votre liste d’envies et vos devis." action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Boutique Supply</Link>} />
+      <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Boutique Supply')}</Link>} />
       <section aria-labelledby="cmd" className="flex flex-col gap-3">
-        <h2 id="cmd" className="sr-only">Mes commandes</h2>
+        <h2 id="cmd" className="sr-only">{tf('espace.commandes.mes_commandes', 'Mes commandes')}</h2>
         {orders.isPending ? (
           <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
         ) : orders.isError ? (
-          <p role="alert" className="text-sm text-danger">Impossible de charger vos commandes.</p>
+          <p role="alert" className="text-sm text-danger">{tf('espace.commandes.impossible_de_charger_vos_commandes', 'Impossible de charger vos commandes.')}</p>
         ) : orders.data.items.length ? (
           <ul className="flex flex-col gap-2">
             {orders.data.items.map((o) => (
@@ -51,7 +52,7 @@ export default function MyOrdersPage() {
                 <Link href={`/supply/commande/${o.code}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4 hover:border-line-strong">
                   <div>
                     <p className="font-semibold text-ink">{o.code}</p>
-                    <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount} article{o.itemsCount > 1 ? 's' : ''} · {o.paymentMethod === 'cod' ? 'à la livraison' : 'carte'}</p>
+                    <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount}{' '}{o.itemsCount > 1 ? tf('espace.commandes.article_pluriel', 'articles') : tf('espace.commandes.article', 'article')} · {o.paymentMethod === 'cod' ? tf('espace.commandes.a_la_livraison', 'à la livraison') : 'carte'}</p>
                   </div>
                   <div className="flex items-center gap-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
@@ -63,12 +64,12 @@ export default function MyOrdersPage() {
             ))}
           </ul>
         ) : (
-          <EmptyState title="Aucune commande" text="Vos commandes de consommables apparaîtront ici, avec leur suivi et leur reçu." />
+          <EmptyState title={tf('espace.commandes.aucune_commande', 'Aucune commande')} text={tf('espace.commandes.vos_commandes_de_consommables', 'Vos commandes de consommables apparaîtront ici, avec leur suivi et leur reçu.')} />
         )}
       </section>
 
       <section aria-labelledby="envies" className="mt-10">
-        <h2 id="envies" className="mb-3 text-lg font-bold text-ink">Liste d’envies</h2>
+        <h2 id="envies" className="mb-3 text-lg font-bold text-ink">{tf('espace.commandes.liste_d_envies', 'Liste d’envies')}</h2>
         {wishes.data?.items.length ? (
           <ul className="grid gap-2 sm:grid-cols-2">
             {wishes.data.items.map((p) => (
@@ -77,35 +78,34 @@ export default function MyOrdersPage() {
                   <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-page">{p.image && <Image src={p.image.small} alt="" fill sizes="56px" className="object-cover" />}</div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{p.name}</p>
-                    <p className="text-sm text-subtle">{p.priceFromCents !== null ? formatMad(p.priceFromCents) : '—'}{p.inStock ? '' : ' · rupture'}</p>
+                    <p className="text-sm text-subtle">{p.priceFromCents !== null ? formatMad(p.priceFromCents) : '—'}{p.inStock ? '' : tf('espace.commandes.rupture', ' · rupture')}</p>
                   </div>
                 </Link>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-subtle">{wishes.isPending ? 'Chargement…' : 'Aucun produit pour l’instant : touchez « Ajouter à ma liste d’envies » sur une fiche produit.'}</p>
+          <p className="text-sm text-subtle">{wishes.isPending ? tf('espace.commandes.chargement', 'Chargement…') : tf('espace.commandes.aucun_produit_pour_l_instant_touchez', 'Aucun produit pour l’instant : touchez « Ajouter à ma liste d’envies » sur une fiche produit.')}</p>
         )}
       </section>
 
       <section aria-labelledby="devis" className="mt-10">
-        <h2 id="devis" className="mb-3 text-lg font-bold text-ink">Devis</h2>
+        <h2 id="devis" className="mb-3 text-lg font-bold text-ink">{tf('espace.commandes.devis', 'Devis')}</h2>
         {quotes.data?.items.length ? (
           <ul className="divide-y divide-line rounded-[var(--radius)] border border-line bg-card">
             {quotes.data.items.map((q) => (
               <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <div>
                   <p className="font-semibold text-ink">{q.number}</p>
-                  <p className="text-sm text-subtle">{formatMad(q.subtotalCents)} · valable jusqu’au {formatDate(q.validUntil)}</p>
+                  <p className="text-sm text-subtle">{formatMad(q.subtotalCents)}{' ' + tf('espace.commandes.valable_jusqu_au', '· valable jusqu’au') + ' '}{formatDate(q.validUntil)}</p>
                 </div>
                 <Button variant="outline" size="sm" onPress={() => downloadQuote(q.id, q.number).catch((e) => toast.danger(errorMessage(e)))}>
-                  <DownloadSimple size={16} aria-hidden /> PDF
-                </Button>
+                  <DownloadSimple size={16} aria-hidden />{' ' + tf('espace.commandes.pdf', 'PDF')}</Button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-subtle">{quotes.isPending ? 'Chargement…' : 'Générez un devis PDF depuis votre panier de fournitures.'}</p>
+          <p className="text-sm text-subtle">{quotes.isPending ? tf('espace.commandes.chargement', 'Chargement…') : tf('espace.commandes.generez_un_devis_pdf_depuis_votre_panier', 'Générez un devis PDF depuis votre panier de fournitures.')}</p>
         )}
       </section>
     </>

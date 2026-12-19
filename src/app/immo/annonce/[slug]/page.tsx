@@ -1,3 +1,5 @@
+import { ct } from '@/lib/content/current';
+import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, MapPin, Ruler, ShieldCheck, X } from '@phosphor-icons/react/dist/ssr';
 import { AreaMap } from '@/components/maps';
 import type { Metadata } from 'next';
@@ -24,10 +26,11 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const l = await getImmoListing(slug);
-  if (!l) return { title: 'Annonce introuvable', robots: { index: false } };
-  const description = `${l.title} à ${l.district ? `${l.district}, ` : ''}${l.city}. ${formatPrice(l.price, l.priceUnit)}${l.surfaceM2 ? `, ${l.surfaceM2} m²` : ''}. Annonce immobilière Wisal pour dentistes.`;
+  if (!l) return { title: tMeta('site.immo.annonce_introuvable', 'Annonce introuvable'), robots: { index: false } };
+  const description = tMeta('site.immo.meta_description', '{titre} à {lieu}. {prix}{surface}. Annonce immobilière Wisal pour dentistes.', { titre: l.title, lieu: `${l.district ? `${l.district}, ` : ''}${l.city}`, prix: formatPrice(l.price, l.priceUnit), surface: l.surfaceM2 ? `, ${l.surfaceM2} m²` : '' });
   return withExampleRobots(l.isExample, {
     title: `${l.title} — ${l.city}`,
     description,
@@ -45,8 +48,8 @@ export default function ListingPage({ params }: Props) {
 }
 
 function fmt(v: unknown): string | null {
-  if (v === true) return 'Oui';
-  if (v === false) return 'Non';
+  if (v === true) return ct('site.immo.oui', 'Oui');
+  if (v === false) return ct('site.immo.non', 'Non');
   if (typeof v === 'number') return new Intl.NumberFormat('fr-MA').format(v);
   if (typeof v === 'string' && v) return /^\d{4}-\d{2}-\d{2}/.test(v) ? formatDate(v) : v;
   if (Array.isArray(v) && v.length) return v.join(', ');
@@ -54,6 +57,7 @@ function fmt(v: unknown): string | null {
 }
 
 async function Listing({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [l, meta] = await Promise.all([getImmoListing(slug), getImmoMeta()]);
   if (!l) notFound();
@@ -89,14 +93,13 @@ async function Listing({ params }: Props) {
             <span className="text-xs font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
             {l.verified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden /> Annonceur vérifié
-              </span>
+                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.immo.annonceur_verifie', 'Annonceur vérifié')}</span>
             )}
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
-            <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">— position approximative</span>
+            <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">{tf('site.immo.position_approximative', '— position approximative')}</span>
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
             <div className="flex items-baseline gap-4">
@@ -107,23 +110,23 @@ async function Listing({ params }: Props) {
           </div>
 
           <section className="mt-6" aria-labelledby="desc">
-            <h2 id="desc" className="text-xl font-bold text-ink">Description</h2>
+            <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.immo.description', 'Description')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
           </section>
 
           {l.lat !== null && l.lng !== null && (
             <section className="mt-8" aria-labelledby="situation">
-              <h2 id="situation" className="text-xl font-bold text-ink">Situation</h2>
-              <p className="mt-1 text-sm text-subtle">Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.</p>
+              <h2 id="situation" className="text-xl font-bold text-ink">{tf('site.immo.situation', 'Situation')}</h2>
+              <p className="mt-1 text-sm text-subtle">{tf('site.immo.zone_approximative_environ_600_m_l', 'Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.')}</p>
               <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
-                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={`Zone approximative du bien à ${l.city}`} />
+                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={tf('site.immo.zone_approximative_du_bien_a_city', 'Zone approximative du bien à {city}', { city: l.city })} />
               </div>
             </section>
           )}
 
           {facts.length > 0 && (
             <section className="mt-8" aria-labelledby="carac">
-              <h2 id="carac" className="text-xl font-bold text-ink">Caractéristiques</h2>
+              <h2 id="carac" className="text-xl font-bold text-ink">{tf('site.immo.caracteristiques', 'Caractéristiques')}</h2>
               <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
                 {facts.map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm">
@@ -140,7 +143,7 @@ async function Listing({ params }: Props) {
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-2">
             <span>
-              {l.publisher ? `Publié par ${l.publisher}` : 'Publié par un particulier'}
+              {l.publisher ? tf('site.immo.publie_par_publisher', 'Publié par {publisher}', { publisher: l.publisher }) : tf('site.immo.publie_par_un_particulier', 'Publié par un particulier')}
               {l.publishedAt ? ` · ${formatDate(l.publishedAt)}` : ''}
             </span>
             <ReportButton listingId={l.id} />
@@ -153,8 +156,7 @@ async function Listing({ params }: Props) {
           </div>
           <p className="mt-3 flex items-start gap-2 px-1 text-xs text-subtle">
             <ShieldCheck size={16} className="mt-px shrink-0 text-ok" aria-hidden />
-            Ne versez jamais d’argent avant d’avoir visité le local et vérifié les documents.
-          </p>
+            {tf('site.immo.ne_versez_jamais_d_argent_avant_d_avoir', 'Ne versez jamais d’argent avant d’avoir visité le local et vérifié les documents.')}</p>
         </aside>
       </div>
       <MobileContactBar price={formatPrice(l.price, l.priceUnit)} targetId="contact" />

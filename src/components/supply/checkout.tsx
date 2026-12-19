@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, FieldError, Form, Input, Label, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ import { downloadQuote } from './quote';
 
 /** Devis PDF nominatif du panier (prix garantis pendant la durée de validité réglée par l'équipe). */
 function QuoteButton({ days }: { days: number }) {
+  const { t: tf } = useDictionary();
   const m = useMutation({
     mutationFn: () => supplyFetch<{ id: string; number: string }>('/api/supply/quotes', { method: 'POST' }),
     onSuccess: (q) => downloadQuote(q.id, q.number).catch((e) => toast.danger(errorMessage(e))),
@@ -23,8 +25,7 @@ function QuoteButton({ days }: { days: number }) {
   });
   return (
     <Button variant="ghost" isPending={m.isPending} onPress={() => m.mutate()} className="h-11 font-semibold text-brand-ink">
-      Télécharger un devis PDF (valable {days} jours)
-    </Button>
+      {tf('site.fournitures.telecharger_un_devis_pdf_valable', 'Télécharger un devis PDF (valable') + ' '}{days}{' ' + tf('site.fournitures.jours', 'jours)')}</Button>
   );
 }
 
@@ -41,6 +42,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 
 /** Panier + commande avec ou sans compte : adresse, ville (frais de livraison), code promo, paiement à la livraison ou par carte. */
 export function Checkout({ meta }: { meta: SupplyMeta }) {
+  const { t: tf } = useDictionary();
   const { cart, loading } = useCart();
   const { data: me } = useMe();
   const router = useRouter();
@@ -94,13 +96,13 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   if (!cart?.items.length)
     return (
       <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-        <p className="font-semibold text-ink">Votre panier est vide.</p>
-        <Link href="/supply" className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">Voir le catalogue</Link>
+        <p className="font-semibold text-ink">{tf('site.fournitures.votre_panier_est_vide', 'Votre panier est vide.')}</p>
+        <Link href="/supply" className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
       </div>
     );
 
   const blocking = cart.items.some((i) => i.problem);
-  const cityOptions: [string, string][] = [...meta.shipping.cities.map((c) => [c.city, `${c.city} · ${c.feeCents ? formatMad(c.feeCents) : 'livraison offerte'}`] as [string, string]), ...(canOtherCity ? [[OTHER, `Autre ville · ${formatMad(meta.shipping.defaultFeeCents!)}`] as [string, string]] : [])];
+  const cityOptions: [string, string][] = [...meta.shipping.cities.map((c) => [c.city, `${c.city} · ${c.feeCents ? formatMad(c.feeCents) : tf('site.fournitures.livraison_offerte_ville', 'livraison offerte')}`] as [string, string]), ...(canOtherCity ? [[OTHER, tf('site.fournitures.autre_ville', 'Autre ville · {montant}', { montant: formatMad(meta.shipping.defaultFeeCents!) })] as [string, string]] : [])];
 
   return (
     <Form
@@ -108,7 +110,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!city) return setErrors({ city: 'Choisissez votre ville de livraison.' });
+        if (!city) return setErrors({ city: tf('site.fournitures.choisissez_ville_livraison', 'Choisissez votre ville de livraison.') });
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         setErrors({});
         place.mutate({
@@ -128,7 +130,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
     >
       <div className="flex flex-col gap-6">
         <section aria-labelledby="panier-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="panier-titre" className="text-lg font-bold text-ink">Panier ({cart.count})</h2>
+          <h2 id="panier-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.panier_2', 'Panier (')}{cart.count})</h2>
           <div className="mt-3 flex flex-col gap-3">
             <FreeShippingHint />
             <CartLines />
@@ -136,42 +138,41 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
         </section>
 
         <section aria-labelledby="livraison-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="livraison-titre" className="text-lg font-bold text-ink">Livraison</h2>
+          <h2 id="livraison-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
           {!me && (
             <p className="mt-1 text-sm text-subtle">
-              Commande sans compte possible. <Link href="/connexion?suite=/supply/panier" className="font-semibold text-brand-ink underline">Se connecter</Link> pour retrouver vos commandes dans votre espace.
-            </p>
+              {tf('site.fournitures.commande_sans_compte_possible', 'Commande sans compte possible.') + ' '}<Link href="/connexion?suite=/supply/panier" className="font-semibold text-brand-ink underline">{tf('site.fournitures.se_connecter', 'Se connecter')}</Link>{' ' + tf('site.fournitures.pour_retrouver_vos_commandes_dans_votre', 'pour retrouver vos commandes dans votre espace.')}</p>
           )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <TextField name="firstName" isRequired minLength={2} maxLength={60} autoComplete="given-name" defaultValue={me?.firstName}>
-              <Label>Prénom</Label>
+              <Label>{tf('site.fournitures.prenom', 'Prénom')}</Label>
               <Input />
               <FieldError />
             </TextField>
             <TextField name="lastName" isRequired minLength={2} maxLength={60} autoComplete="family-name" defaultValue={me?.lastName}>
-              <Label>Nom</Label>
+              <Label>{tf('site.fournitures.nom', 'Nom')}</Label>
               <Input />
               <FieldError />
             </TextField>
             <TextField name="email" type="email" isRequired maxLength={200} autoComplete="email" defaultValue={me?.email}>
-              <Label>Email</Label>
-              <Input placeholder="vous@exemple.ma" />
+              <Label>{tf('site.fournitures.email', 'Email')}</Label>
+              <Input placeholder={tf('site.fournitures.vous_exemple_ma', 'vous@exemple.ma')} />
               <FieldError />
             </TextField>
             <TextField name="phone" type="tel" isRequired autoComplete="tel" defaultValue={me?.phone ?? undefined}>
-              <Label>Téléphone</Label>
-              <Input placeholder="Ex. : 06 12 34 56 78" />
+              <Label>{tf('site.fournitures.telephone', 'Téléphone')}</Label>
+              <Input placeholder={tf('site.fournitures.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
               <FieldError />
             </TextField>
             <TextField name="address" isRequired minLength={5} maxLength={300} autoComplete="street-address" className="sm:col-span-2">
-              <Label>Adresse</Label>
-              <Input placeholder="N°, rue, quartier, cabinet…" />
+              <Label>{tf('site.fournitures.adresse', 'Adresse')}</Label>
+              <Input placeholder={tf('site.fournitures.n_rue_quartier_cabinet', 'N°, rue, quartier, cabinet…')} />
               <FieldError />
             </TextField>
             <Select value={citySel ?? undefined} onChange={(v) => setCitySel(v ? String(v) : null)} isRequired isInvalid={!!errors.city} className="w-full" name="citySelect">
-              <Label>Ville</Label>
+              <Label>{tf('site.fournitures.ville', 'Ville')}</Label>
               <Select.Trigger className="h-11">
-                <Select.Value>{({ isPlaceholder, defaultChildren }) => (isPlaceholder ? 'Choisir la ville' : defaultChildren)}</Select.Value>
+                <Select.Value>{({ isPlaceholder, defaultChildren }) => (isPlaceholder ? tf('site.fournitures.choisir_la_ville', 'Choisir la ville') : defaultChildren)}</Select.Value>
                 <Select.Indicator />
               </Select.Trigger>
               <Select.Popover>
@@ -187,26 +188,26 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
               {errors.city && <p className="text-xs text-danger">{errors.city}</p>}
             </Select>
             <TextField name="postalCode" maxLength={10} autoComplete="postal-code">
-              <Label>Code postal (facultatif)</Label>
+              <Label>{tf('site.fournitures.code_postal_facultatif', 'Code postal (facultatif)')}</Label>
               <Input inputMode="numeric" />
             </TextField>
             {citySel === OTHER && (
               <TextField value={otherCity} onChange={setOtherCity} isRequired minLength={2} maxLength={80} autoComplete="address-level2" className="sm:col-span-2">
-                <Label>Nom de la ville</Label>
+                <Label>{tf('site.fournitures.nom_de_la_ville', 'Nom de la ville')}</Label>
                 <Input />
               </TextField>
             )}
             <TextField name="note" maxLength={500} className="sm:col-span-2">
-              <Label>Instructions de livraison (facultatif)</Label>
-              <TextArea rows={2} placeholder="Horaires du cabinet, étage…" />
+              <Label>{tf('site.fournitures.instructions_de_livraison_facultatif', 'Instructions de livraison (facultatif)')}</Label>
+              <TextArea rows={2} placeholder={tf('site.fournitures.horaires_du_cabinet_etage', 'Horaires du cabinet, étage…')} />
             </TextField>
           </div>
         </section>
 
         <section aria-labelledby="paiement-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="paiement-titre" className="text-lg font-bold text-ink">Paiement</h2>
+          <h2 id="paiement-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.paiement', 'Paiement')}</h2>
           <RadioGroup value={method} onChange={(v) => setMethod(v as 'cod' | 'cmi')} name="paymentMethod" className="mt-3 gap-2">
-            <Label className="sr-only">Mode de paiement</Label>
+            <Label className="sr-only">{tf('site.fournitures.mode_de_paiement', 'Mode de paiement')}</Label>
             {meta.paymentMethods.cod && (
               <Radio value="cod" className="rounded-xl border border-line p-3 data-[selected=true]:border-brand data-[selected=true]:bg-brand-soft">
                 <Radio.Content>
@@ -214,8 +215,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
                     <Radio.Indicator />
                   </Radio.Control>
                   <span>
-                    <span className="block font-semibold text-ink">Paiement à la livraison</span>
-                    <span className="text-sm text-subtle">En espèces ou par chèque, à la réception du colis.</span>
+                    <span className="block font-semibold text-ink">{tf('site.fournitures.paiement_a_la_livraison', 'Paiement à la livraison')}</span>
+                    <span className="text-sm text-subtle">{tf('site.fournitures.en_especes_ou_par_cheque_a_la_reception', 'En espèces ou par chèque, à la réception du colis.')}</span>
                   </span>
                 </Radio.Content>
               </Radio>
@@ -227,8 +228,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
                     <Radio.Indicator />
                   </Radio.Control>
                   <span>
-                    <span className="block font-semibold text-ink">Carte bancaire</span>
-                    <span className="text-sm text-subtle">Paiement sécurisé 3-D Secure sur la page du CMI. Vos données de carte ne transitent pas par Wisal.</span>
+                    <span className="block font-semibold text-ink">{tf('site.fournitures.carte_bancaire', 'Carte bancaire')}</span>
+                    <span className="text-sm text-subtle">{tf('site.fournitures.paiement_securise_3_d_secure_sur_la_page', 'Paiement sécurisé 3-D Secure sur la page du CMI. Vos données de carte ne transitent pas par Wisal.')}</span>
                   </span>
                 </Radio.Content>
               </Radio>
@@ -238,10 +239,10 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       </div>
 
       <aside aria-labelledby="recap-titre" className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5 lg:sticky lg:top-24">
-        <h2 id="recap-titre" className="text-lg font-bold text-ink">Récapitulatif</h2>
+        <h2 id="recap-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.recapitulatif', 'Récapitulatif')}</h2>
         <div className="flex items-end gap-2">
           <TextField value={promoInput} onChange={setPromoInput} maxLength={40} className="flex-1">
-            <Label className="text-sm">Code promo</Label>
+            <Label className="text-sm">{tf('site.fournitures.code_promo', 'Code promo')}</Label>
             <Input className="h-11 uppercase" autoComplete="off" />
           </TextField>
           <Button
@@ -250,22 +251,21 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
             isDisabled={!promoInput.trim() || !city}
             onPress={() => setPromo(promoInput.trim().toUpperCase())}
           >
-            Appliquer
-          </Button>
+            {tf('site.fournitures.appliquer', 'Appliquer')}</Button>
         </div>
-        {!city && promoInput && <p className="text-xs text-subtle">Choisissez d’abord la ville pour appliquer le code.</p>}
+        {!city && promoInput && <p className="text-xs text-subtle">{tf('site.fournitures.choisissez_d_abord_la_ville_pour', 'Choisissez d’abord la ville pour appliquer le code.')}</p>}
         {totalsError && (
           <p role="alert" className="text-sm text-danger">
             {totalsError}{' '}
-            {promo && <button type="button" className="font-semibold underline" onClick={() => setPromo(undefined)}>Retirer le code</button>}
+            {promo && <button type="button" className="font-semibold underline" onClick={() => setPromo(undefined)}>{tf('site.fournitures.retirer_le_code', 'Retirer le code')}</button>}
           </p>
         )}
         <div className="flex flex-col gap-2 border-t border-line pt-3" aria-live="polite">
-          <Row label="Sous-total" value={formatMad(totals?.subtotalCents ?? cart.subtotalCents)} />
-          {totals && totals.discountCents > 0 && <Row label={`Remise ${totals.promoCode ?? ''}`} value={`− ${formatMad(totals.discountCents)}`} />}
-          <Row label="Livraison" value={totals ? (totals.shippingCents ? formatMad(totals.shippingCents) : 'Offerte') : 'Selon la ville'} />
-          <Row label="Total TTC" value={formatMad(totals?.totalCents ?? cart.subtotalCents)} strong />
-          {totals?.vat && totals.vat.totalVatCents > 0 && <Row label={`dont TVA (${totals.vat.rates.map((r) => `${r.rateBp / 100} %`).join(', ')})`} value={formatMad(totals.vat.totalVatCents)} />}
+          <Row label={tf('site.fournitures.sous_total', 'Sous-total')} value={formatMad(totals?.subtotalCents ?? cart.subtotalCents)} />
+          {totals && totals.discountCents > 0 && <Row label={tf('site.fournitures.remise_v', 'Remise {code}', { code: totals.promoCode ?? '' })} value={`− ${formatMad(totals.discountCents)}`} />}
+          <Row label={tf('site.fournitures.livraison', 'Livraison')} value={totals ? (totals.shippingCents ? formatMad(totals.shippingCents) : tf('site.fournitures.offerte', 'Offerte')) : tf('site.fournitures.selon_la_ville', 'Selon la ville')} />
+          <Row label={tf('site.fournitures.total_ttc', 'Total TTC')} value={formatMad(totals?.totalCents ?? cart.subtotalCents)} strong />
+          {totals?.vat && totals.vat.totalVatCents > 0 && <Row label={tf('site.fournitures.dont_tva_v', 'dont TVA ({taux})', { taux: totals.vat.rates.map((r) => `${r.rateBp / 100} %`).join(', ') })} value={formatMad(totals.vat.totalVatCents)} />}
         </div>
         <Checkbox isSelected={terms} onChange={setTerms} isRequired>
           <Checkbox.Content className="items-start text-sm text-subtle">
@@ -273,17 +273,17 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
               <Checkbox.Indicator />
             </Checkbox.Control>
             <span>
-              J’accepte les <Link href="/cgv" target="_blank" className="font-semibold text-ink underline">conditions générales de vente</Link>.
+              {tf('site.fournitures.j_accepte_les', 'J’accepte les') + ' '}<Link href="/cgv" target="_blank" className="font-semibold text-ink underline">{tf('site.fournitures.conditions_generales_de_vente', 'conditions générales de vente')}</Link>.
             </span>
           </Checkbox.Content>
         </Checkbox>
         {errors.acceptTerms && <p className="text-xs text-danger">{errors.acceptTerms}</p>}
         <Button type="submit" isDisabled={blocking || !terms} isPending={place.isPending || redirecting} className="h-12 w-full bg-brand font-semibold text-white">
-          {method === 'cmi' ? 'Payer par carte' : 'Valider la commande'}
+          {method === 'cmi' ? tf('site.fournitures.payer_par_carte', 'Payer par carte') : tf('site.fournitures.valider_la_commande', 'Valider la commande')}
         </Button>
-        {blocking && <p className="text-xs text-danger">Retirez les articles indisponibles pour commander.</p>}
+        {blocking && <p className="text-xs text-danger">{tf('site.fournitures.retirez_les_articles_indisponibles_pour', 'Retirez les articles indisponibles pour commander.')}</p>}
         {me && <QuoteButton days={meta.quoteValidityDays} />}
-        <p className="text-xs text-subtle">Vendu par {meta.seller.name}. Vous recevez la confirmation et le suivi par email.</p>
+        <p className="text-xs text-subtle">{tf('site.fournitures.vendu_par', 'Vendu par') + ' '}{meta.seller.name}{tf('site.fournitures.vous_recevez_la_confirmation_et_le_suivi', '. Vous recevez la confirmation et le suivi par email.')}</p>
       </aside>
     </Form>
   );

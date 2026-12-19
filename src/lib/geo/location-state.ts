@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import { insideMorocco } from './cities';
 import type { ConfirmedLocation, LatLng } from './types';
 
@@ -48,7 +49,7 @@ export function locationReducer(s: LocationState, a: LocationAction): LocationSt
       // Nouvelle saisie : l'adresse Google choisie auparavant ne correspond plus
       return { ...s, address: a.address, placeId: null, confirmed: null };
     case 'pickResult': {
-      if (!insideMorocco(a.pin)) return { ...s, error: 'Ce résultat est en dehors du Maroc.' };
+      if (!insideMorocco(a.pin)) return { ...s, error: ct('site.commun.ce_resultat_est_en_dehors_du_maroc', 'Ce résultat est en dehors du Maroc.') };
       return {
         ...s,
         address: a.label,
@@ -61,15 +62,15 @@ export function locationReducer(s: LocationState, a: LocationAction): LocationSt
       };
     }
     case 'movePin':
-      if (!insideMorocco(a.pin)) return { ...s, error: 'Placez le repère au Maroc.' };
+      if (!insideMorocco(a.pin)) return { ...s, error: ct('site.commun.placez_le_repere_au_maroc', 'Placez le repère au Maroc.') };
       // Repère ajusté à la main : c'est la position de l'annonceur qui compte ; le place_id (adresse choisie) reste
       return { ...s, pin: a.pin, method: s.method ?? 'manual', confirmed: null, error: null };
     case 'suggestAddress':
       return s.address ? s : { ...s, address: a.address };
     case 'confirm': {
-      if (!s.city) return { ...s, error: 'Choisissez la ville.' };
-      if (!s.pin || !s.method) return { ...s, error: 'Placez le repère sur la carte ou choisissez une adresse.' };
-      if (!insideMorocco(s.pin)) return { ...s, error: 'Placez le repère au Maroc.' };
+      if (!s.city) return { ...s, error: ct('site.commun.choisissez_la_ville', 'Choisissez la ville.') };
+      if (!s.pin || !s.method) return { ...s, error: ct('site.commun.placez_le_repere_sur_la_carte_ou', 'Placez le repère sur la carte ou choisissez une adresse.') };
+      if (!insideMorocco(s.pin)) return { ...s, error: ct('site.commun.placez_le_repere_au_maroc', 'Placez le repère au Maroc.') };
       return {
         ...s,
         error: null,

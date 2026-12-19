@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CategoryPage } from '@/components/seo/category-page';
@@ -24,6 +25,7 @@ export default function Page({ params }: Props) {
 }
 
 async function Content({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const { category, all } = await findCategory('career', slug);
   if (!category) notFound();
@@ -31,7 +33,7 @@ async function Content({ params }: Props) {
   return (
     <CategoryPage category={category} all={all} total={result.total} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (
-        <section aria-label="Offres d’emploi" className="flex flex-col gap-3">
+        <section aria-label={tf('site.emploi.offres_d_emploi', 'Offres d’emploi')} className="flex flex-col gap-3">
           {result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}
         </section>
       )}

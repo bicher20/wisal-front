@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Description, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -60,6 +61,7 @@ const num = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/[^\d
 
 /** Formulaire d'offre (création et modification), sur une page, sections comme Welcome to the Jungle. */
 export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const router = useRouter();
@@ -110,7 +112,7 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
     onSuccess: (r) => {
       setErrors({});
       void qc.invalidateQueries({ queryKey: ['career-my-jobs'] });
-      toast.success(r.status === 'published' ? 'Offre publiée' : r.status === 'pending_review' ? 'Offre envoyée en vérification : publication sous 24 h ouvrées' : 'Brouillon enregistré');
+      toast.success(r.status === 'published' ? tf('espace.emploi.offre_publiee', 'Offre publiée') : r.status === 'pending_review' ? tf('espace.emploi.offre_envoyee_en_verification', 'Offre envoyée en vérification : publication sous 24 h ouvrées') : tf('espace.emploi.brouillon_enregistre', 'Brouillon enregistré'));
       router.push(`/espace/career/offres/${r.id}`);
     },
     onError: (e) => {
@@ -130,96 +132,95 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
       }}
     >
       <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">Le poste</h2>
+        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.le_poste', 'Le poste')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
-            <Label>Intitulé</Label>
-            <Input placeholder="Ex. : Assistante dentaire confirmée — Maârif" />
+            <Label>{tf('espace.emploi.intitule', 'Intitulé')}</Label>
+            <Input placeholder={tf('espace.emploi.ex_assistante_dentaire_confirmee_maarif', 'Ex. : Assistante dentaire confirmée — Maârif')} />
             <FieldError />
           </TextField>
-          <FormSelect label="Métier" value={d.category || null} onChange={(v) => set('category', v)} options={Object.entries(meta.professions)} isRequired />
-          <FormSelect label="Type de contrat" value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
-          <FormSelect label="Expérience demandée" value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
-          <FormSelect label="Temps de travail" value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
-          <FormSelect label="Ville" value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <FormSelect label={tf('espace.emploi.metier', 'Métier')} value={d.category || null} onChange={(v) => set('category', v)} options={Object.entries(meta.professions)} isRequired />
+          <FormSelect label={tf('espace.emploi.type_de_contrat', 'Type de contrat')} value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
+          <FormSelect label={tf('espace.emploi.experience_demandee', 'Expérience demandée')} value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
+          <FormSelect label={tf('espace.emploi.temps_de_travail', 'Temps de travail')} value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
+          <FormSelect label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
           <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
-            <Label>Quartier (facultatif)</Label>
-            <Input placeholder="Ex. : Maârif" />
+            <Label>{tf('espace.emploi.quartier_facultatif', 'Quartier (facultatif)')}</Label>
+            <Input placeholder={tf('espace.emploi.ex_maarif', 'Ex. : Maârif')} />
           </TextField>
           {datesUseful && (
             <>
               <TextField value={d.details.startDate} onChange={(v) => setDet('startDate', v)} type="date">
-                <Label>Début</Label>
+                <Label>{tf('espace.emploi.debut', 'Début')}</Label>
                 <Input />
               </TextField>
               <TextField value={d.details.endDate} onChange={(v) => setDet('endDate', v)} type="date">
-                <Label>Fin</Label>
+                <Label>{tf('espace.emploi.fin', 'Fin')}</Label>
                 <Input />
               </TextField>
             </>
           )}
           <TextField value={d.description} onChange={(v) => set('description', v)} name="description" isRequired minLength={80} maxLength={8000} className="sm:col-span-2">
-            <Label>Description</Label>
-            <TextArea rows={8} placeholder="Missions, profil recherché, présentation du cabinet, horaires…" />
-            <Description>80 caractères minimum. Les offres claires reçoivent plus de candidatures.</Description>
+            <Label>{tf('espace.emploi.description', 'Description')}</Label>
+            <TextArea rows={8} placeholder={tf('espace.emploi.missions_profil_recherche_presentation', 'Missions, profil recherché, présentation du cabinet, horaires…')} />
+            <Description>{tf('espace.emploi.80_caracteres_minimum_les_offres_claires', '80 caractères minimum. Les offres claires reçoivent plus de candidatures.')}</Description>
             <FieldError />
           </TextField>
         </div>
       </section>
 
       <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">Rémunération</h2>
+        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.remuneration', 'Rémunération')}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormSelect label="Unité" value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
+          <FormSelect label={tf('espace.emploi.unite', 'Unité')} value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
           <TextField value={d.price} onChange={(v) => set('price', v)} name="price" inputMode="numeric">
-            <Label>{d.details.salaryPeriod === 'percent' ? 'Pourcentage' : 'Minimum (MAD)'}</Label>
+            <Label>{d.details.salaryPeriod === 'percent' ? tf('espace.emploi.pourcentage', 'Pourcentage') : tf('espace.emploi.minimum_mad', 'Minimum (MAD)')}</Label>
             <Input />
             <FieldError />
           </TextField>
           {d.details.salaryPeriod !== 'percent' && (
             <TextField value={d.details.salaryMax} onChange={(v) => setDet('salaryMax', v)} inputMode="numeric">
-              <Label>Maximum (MAD, facultatif)</Label>
+              <Label>{tf('espace.emploi.maximum_mad_facultatif', 'Maximum (MAD, facultatif)')}</Label>
               <Input />
             </TextField>
           )}
         </div>
         <div className="mt-4">
-          <Toggle isSelected={d.details.salaryVisible} onChange={(v) => setDet('salaryVisible', v)}>Afficher la rémunération sur l’offre (recommandé : plus de candidatures)</Toggle>
+          <Toggle isSelected={d.details.salaryVisible} onChange={(v) => setDet('salaryVisible', v)}>{tf('espace.emploi.afficher_la_remuneration_sur_l_offre', 'Afficher la rémunération sur l’offre (recommandé : plus de candidatures)')}</Toggle>
         </div>
       </section>
 
       <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">Précisions</h2>
+        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.precisions', 'Précisions')}</h2>
         <div className="grid gap-5">
-          {dentistJob && <ChipChoice label="Activités du cabinet" options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
-          <TagPicker label="Compétences recherchées" description="Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont." facets={['skill']} value={skills} onChange={setSkills} />
-          <ChipChoice label="Langues utiles" options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
-          <ChipChoice label="Avantages" options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
+          {dentistJob && <ChipChoice label={tf('espace.emploi.activites_du_cabinet', 'Activités du cabinet')} options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
+          <TagPicker label={tf('espace.emploi.competences_recherchees', 'Compétences recherchées')} description={tf('espace.emploi.choisies_dans_la_liste_commune_votre', 'Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont.')} facets={['skill']} value={skills} onChange={setSkills} />
+          <ChipChoice label={tf('espace.emploi.langues_utiles', 'Langues utiles')} options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
+          <ChipChoice label={tf('espace.emploi.avantages', 'Avantages')} options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
           <div className="grid gap-4 sm:grid-cols-3">
             <TextField value={String(d.details.positions)} onChange={(v) => setDet('positions', Math.max(1, Math.min(50, Number(v.replace(/\D/g, '')) || 1)))} inputMode="numeric">
-              <Label>Nombre de postes</Label>
+              <Label>{tf('espace.emploi.nombre_de_postes', 'Nombre de postes')}</Label>
               <Input />
             </TextField>
             <TextField value={d.details.daysPerWeek} onChange={(v) => setDet('daysPerWeek', v.replace(/\D/g, '').slice(0, 1))} inputMode="numeric">
-              <Label>Jours par semaine (facultatif)</Label>
+              <Label>{tf('espace.emploi.jours_par_semaine_facultatif', 'Jours par semaine (facultatif)')}</Label>
               <Input />
             </TextField>
           </div>
-          <Toggle isSelected={d.details.urgent} onChange={(v) => setDet('urgent', v)}>Recrutement urgent</Toggle>
+          <Toggle isSelected={d.details.urgent} onChange={(v) => setDet('urgent', v)}>{tf('espace.emploi.recrutement_urgent', 'Recrutement urgent')}</Toggle>
         </div>
       </section>
 
       <div className="flex flex-wrap gap-2">
         <Button type="submit" isPending={save.isPending && save.variables === canSubmitForReview} className="h-12 bg-brand px-6 font-semibold text-white">
-          {canSubmitForReview ? 'Publier l’offre' : 'Enregistrer les modifications'}
+          {canSubmitForReview ? tf('espace.emploi.publier_l_offre', 'Publier l’offre') : tf('espace.emploi.enregistrer_les_modifications', 'Enregistrer les modifications')}
         </Button>
         {canSubmitForReview && (
           <Button variant="outline" className="h-12 px-6" isPending={save.isPending && save.variables === false} onPress={() => save.mutate(false)}>
-            Enregistrer en brouillon
-          </Button>
+            {tf('espace.emploi.enregistrer_en_brouillon', 'Enregistrer en brouillon')}</Button>
         )}
       </div>
-      <p className="text-xs text-subtle-2">Chaque offre est vérifiée par l’équipe Wisal avant publication (immédiate pour les structures vérifiées). Elle reste en ligne 60 jours, prolongeable.</p>
+      <p className="text-xs text-subtle-2">{tf('espace.emploi.chaque_offre_est_verifiee_par_l_equipe', 'Chaque offre est vérifiée par l’équipe Wisal avant publication (immédiate pour les structures vérifiées). Elle reste en ligne 60 jours, prolongeable.')}</p>
     </Form>
   );
 }

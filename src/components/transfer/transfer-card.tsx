@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { LockKey, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -7,12 +8,13 @@ import type { TransferCard as Card } from '@/lib/transfer/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
-export function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
+export async function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
+  const { t: tf } = await dict();
   const k = listing.keyFigures;
   const figures = [
-    k?.revenueRange ? { label: 'CA', value: revenueRanges[k.revenueRange] ?? k.revenueRange } : null,
-    k?.chairs ? { label: 'Fauteuils', value: String(k.chairs) } : null,
-    k?.yearsActive ? { label: 'Ancienneté', value: `${k.yearsActive} ans` } : null,
+    k?.revenueRange ? { label: tf('site.cession.ca', 'CA'), value: revenueRanges[k.revenueRange] ?? k.revenueRange } : null,
+    k?.chairs ? { label: tf('site.cession.fauteuils', 'Fauteuils'), value: String(k.chairs) } : null,
+    k?.yearsActive ? { label: tf('site.cession.anciennete', 'Ancienneté'), value: tf('site.cession.annees', '{n} ans', { n: k.yearsActive }) } : null,
   ].filter((x): x is { label: string; value: string } => x !== null);
   return (
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
@@ -20,7 +22,7 @@ export function TransferCard({ listing, practiceTypes, revenueRanges = {}, prior
         {listing.photo ? (
           <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">Photo non communiquée</div>
+          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2 py-1 sm:pr-2">
@@ -29,8 +31,7 @@ export function TransferCard({ listing, practiceTypes, revenueRanges = {}, prior
           <span className="text-xs text-subtle-2">·</span>
           <span className="text-xs font-medium text-subtle">{practiceTypes[listing.category] ?? listing.category}</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-subtle">
-            <LockKey size={13} weight="bold" aria-hidden /> Confidentielle
-          </span>
+            <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.confidentielle', 'Confidentielle')}</span>
         </div>
         <ExampleBadge show={listing.isExample} className="self-start" />
         <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
@@ -53,7 +54,7 @@ export function TransferCard({ listing, practiceTypes, revenueRanges = {}, prior
             ))}
           </dl>
         )}
-        <p className="mt-auto pt-2 font-display text-xl font-bold text-ink">{listing.price === null ? 'Prix communiqué sur dossier' : formatPrice(listing.price, listing.priceUnit)}</p>
+        <p className="mt-auto pt-2 font-display text-xl font-bold text-ink">{listing.price === null ? tf('site.cession.prix_communique_sur_dossier', 'Prix communiqué sur dossier') : formatPrice(listing.price, listing.priceUnit)}</p>
       </div>
     </article>
   );

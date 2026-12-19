@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -12,14 +13,15 @@ import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 
 export default function Messages() {
+  const { t: tf } = useDictionary();
   const [composing, setComposing] = useState(false);
   const q = useQuery({ queryKey: ['conversations'], refetchInterval: 30_000, queryFn: () => clientFetch<{ items: Conversation[] }>('/api/chat') });
   return (
     <>
       <PageTitle
-        title="Messages"
-        subtitle="Échangez avec l’équipe Wisal : questions, demande de crédits, suivi d’un dossier."
-        action={!composing && <Button onPress={() => setComposing(true)} className="bg-brand font-semibold text-white">Nouveau message</Button>}
+        title={tf('espace.messages.messages', 'Messages')}
+        subtitle={tf('espace.messages.echangez_avec_l_equipe_wisal_questions', 'Échangez avec l’équipe Wisal : questions, demande de crédits, suivi d’un dossier.')}
+        action={!composing && <Button onPress={() => setComposing(true)} className="bg-brand font-semibold text-white">{tf('espace.messages.nouveau_message', 'Nouveau message')}</Button>}
       />
       {composing && <NewConversation onCancel={() => setComposing(false)} />}
       {q.isPending ? (
@@ -33,7 +35,7 @@ export default function Messages() {
                   <span className={`block truncate ${c.userUnread ? 'font-bold text-ink' : 'font-medium text-ink'}`}>{c.subject}</span>
                   <span className="text-xs text-subtle">
                     {formatDate(c.lastMessageAt)}
-                    {c.status === 'closed' ? ' · Clôturée' : ''}
+                    {c.status === 'closed' ? tf('espace.messages.cloturee', ' · Clôturée') : ''}
                   </span>
                 </span>
                 {c.userUnread > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{c.userUnread}</span>}
@@ -42,13 +44,14 @@ export default function Messages() {
           ))}
         </ul>
       ) : (
-        !composing && <EmptyState title="Aucune conversation" text="Une question ? Écrivez à l’équipe Wisal, réponse sous 2 heures ouvrées." />
+        !composing && <EmptyState title={tf('espace.messages.aucune_conversation', 'Aucune conversation')} text={tf('espace.messages.une_question_ecrivez_a_l_equipe_wisal', 'Une question ? Écrivez à l’équipe Wisal, réponse sous 2 heures ouvrées.')} />
       )}
     </>
   );
 }
 
 function NewConversation({ onCancel }: { onCancel: () => void }) {
+  const { t: tf } = useDictionary();
   const router = useRouter();
   const qc = useQueryClient();
   const create = useMutation({
@@ -69,18 +72,18 @@ function NewConversation({ onCancel }: { onCancel: () => void }) {
       }}
     >
       <TextField name="subject" isRequired minLength={3} maxLength={120}>
-        <Label>Objet</Label>
-        <Input placeholder="Ex. : question sur une annonce" />
+        <Label>{tf('espace.messages.objet', 'Objet')}</Label>
+        <Input placeholder={tf('espace.messages.ex_question_sur_une_annonce', 'Ex. : question sur une annonce')} />
         <FieldError />
       </TextField>
       <TextField name="body" isRequired minLength={1} maxLength={4000}>
-        <Label>Message</Label>
+        <Label>{tf('espace.messages.message', 'Message')}</Label>
         <TextArea rows={4} />
         <FieldError />
       </TextField>
       <div className="flex justify-end gap-2">
-        <Button variant="secondary" onPress={onCancel}>Annuler</Button>
-        <Button type="submit" isPending={create.isPending} className="bg-brand font-semibold text-white">Envoyer</Button>
+        <Button variant="secondary" onPress={onCancel}>{tf('espace.messages.annuler', 'Annuler')}</Button>
+        <Button type="submit" isPending={create.isPending} className="bg-brand font-semibold text-white">{tf('espace.messages.envoyer', 'Envoyer')}</Button>
       </div>
     </Form>
   );

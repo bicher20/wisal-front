@@ -21,6 +21,7 @@ const POLL_MAX = 20;
  * jamais déduit de l'adresse de retour. Tant que le rappel n'est pas arrivé, la page interroge l'API quelques secondes.
  */
 export function PaymentResult() {
+  const { t: tf } = useDictionary();
   // Textes modifiables dans l'admin (Libellés et listes > Paiement)
   const { t } = useDictionary();
   const sp = useSearchParams();
@@ -41,7 +42,7 @@ export function PaymentResult() {
     refetchInterval: (query) => (query.state.data?.status === 'created' && polls < POLL_MAX ? POLL_MS : false),
   });
 
-  if (!valid) return <Box tone="neutral" title="Référence de paiement manquante" text="Ouvrez le lien depuis votre email de confirmation ou depuis votre espace." />;
+  if (!valid) return <Box tone="neutral" title={tf('site.fournitures.reference_de_paiement_manquante', 'Référence de paiement manquante')} text={tf('site.fournitures.ouvrez_le_lien_depuis_votre_email_de', 'Ouvrez le lien depuis votre email de confirmation ou depuis votre espace.')} />;
   if (!hydrated || mePending || (q.isPending && (me || email))) return <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!q.data) {
     const notFound = q.error instanceof ApiError && q.error.status === 404;
@@ -57,26 +58,32 @@ export function PaymentResult() {
           }
         }}
       >
-        {notFound && <p role="alert" className="text-sm text-danger">Paiement introuvable pour cet email.</p>}
-        <label className="text-sm font-semibold text-ink" htmlFor="pay-email">Email utilisé pour la commande</label>
+        {notFound && <p role="alert" className="text-sm text-danger">{tf('site.fournitures.paiement_introuvable_pour_cet_email', 'Paiement introuvable pour cet email.')}</p>}
+        <label className="text-sm font-semibold text-ink" htmlFor="pay-email">{tf('site.fournitures.email_utilise_pour_la_commande', 'Email utilisé pour la commande')}</label>
         <input id="pay-email" name="email" type="email" required autoComplete="email" className="h-11 rounded-[var(--field-radius)] border border-line-strong bg-card px-3" />
-        <button type="submit" className="h-11 rounded-xl bg-brand font-semibold text-white">Voir le statut du paiement</button>
+        <button type="submit" className="h-11 rounded-xl bg-brand font-semibold text-white">{tf('site.fournitures.voir_le_statut_du_paiement', 'Voir le statut du paiement')}</button>
       </form>
     );
   }
   const p = q.data;
   const next =
     p.payableType === 'supply_order' && p.order
-      ? { href: `/supply/commande/${p.order.code}`, label: `Voir la commande ${p.order.code}` }
+      ? { href: `/supply/commande/${p.order.code}`, label: tf('site.fournitures.voir_la_commande_code', 'Voir la commande {code}', { code: p.order.code }) }
       : p.payableType === 'credit_pack'
-        ? { href: '/espace/credits', label: 'Voir mes crédits' }
+        ? { href: '/espace/credits', label: tf('site.fournitures.voir_mes_credits', 'Voir mes crédits') }
         : p.payableType === 'academy_registration'
-          ? { href: '/espace/academy', label: 'Voir mes formations' }
+          ? { href: '/espace/academy', label: tf('site.fournitures.voir_mes_formations', 'Voir mes formations') }
           : p.payableType === 'promotion'
-            ? { href: '/espace/annonces', label: 'Voir mes annonces' }
-            : { href: '/espace', label: 'Aller à mon espace' };
+            ? { href: '/espace/annonces', label: tf('site.fournitures.voir_mes_annonces', 'Voir mes annonces') }
+            : { href: '/espace', label: tf('site.fournitures.aller_a_mon_espace', 'Aller à mon espace') };
   // Ce qui a été payé, en clair
-  const what = p.registration ? `Inscription : ${p.registration.courseTitle}. ` : p.promotion ? `À la une ${p.promotion.label} : ${p.promotion.listingTitle}. ` : p.creditPack ? `Pack ${p.creditPack.label} (${p.creditPack.credits} crédits). ` : '';
+  const what = p.registration
+    ? t('site.paiement.objet_inscription', 'Inscription : {formation}. ', { formation: p.registration.courseTitle })
+    : p.promotion
+      ? t('site.paiement.objet_une', 'À la une {formule} : {annonce}. ', { formule: p.promotion.label, annonce: p.promotion.listingTitle })
+      : p.creditPack
+        ? t('site.paiement.objet_pack', 'Pack {pack} ({credits} crédits). ', { pack: p.creditPack.label, credits: p.creditPack.credits })
+        : '';
 
   if (p.status === 'paid')
     return (
@@ -95,17 +102,17 @@ export function PaymentResult() {
       ? `${p.failureReason ?? t('paiement.echec_texte', 'Le paiement n’a pas abouti.')} ${t('paiement.aucun_debit', 'Aucun montant n’a été débité.')}`
       : p.status === 'expired'
         ? p.payableType === 'supply_order'
-          ? 'Le délai de paiement est dépassé. Les articles ont été remis en vente.'
+          ? t('site.paiement.expire_commande', 'Le délai de paiement est dépassé. Les articles ont été remis en vente.')
           : p.payableType === 'academy_registration'
-            ? 'Le délai de paiement est dépassé. Si la place est encore réservée, vous pouvez payer depuis « Mes formations ».'
-            : 'Le délai de paiement est dépassé. Vous pouvez recommencer depuis votre espace.'
+            ? t('site.paiement.expire_formation', 'Le délai de paiement est dépassé. Si la place est encore réservée, vous pouvez payer depuis « Mes formations ».')
+            : t('site.paiement.expire', 'Le délai de paiement est dépassé. Vous pouvez recommencer depuis votre espace.')
         : p.status === 'refunded'
-          ? 'Ce paiement a été remboursé.'
-          : 'Ce paiement a été annulé.';
+          ? t('site.paiement.rembourse_texte', 'Ce paiement a été remboursé.')
+          : t('site.paiement.annule_texte', 'Ce paiement a été annulé.');
   return (
-    <Box tone="ko" title={p.status === 'refunded' ? t('paiement.rembourse', 'Paiement remboursé') : t('paiement.echec', 'Paiement non abouti')} text={`${text} Référence ${p.reference}.`}>
+    <Box tone="ko" title={p.status === 'refunded' ? t('paiement.rembourse', 'Paiement remboursé') : t('paiement.echec', 'Paiement non abouti')} text={tf('site.fournitures.text_reference_reference', '{text} Référence {reference}.', { text, reference: p.reference })}>
       <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
-        {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? 'Réessayer depuis la commande' : 'Réessayer depuis mes formations') : next.label}
+        {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? tf('site.fournitures.reessayer_depuis_la_commande', 'Réessayer depuis la commande') : tf('site.fournitures.reessayer_depuis_mes_formations', 'Réessayer depuis mes formations')) : next.label}
       </Link>
     </Box>
   );

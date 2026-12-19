@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { Clock } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -5,22 +6,23 @@ import { formatDate } from '@/lib/format';
 import type { ArticleCard as Card } from '@/lib/media/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 
-function Meta({ a }: { a: Card }) {
+async function Meta({ a }: { a: Card }) {
+  const { t: tf } = await dict();
   return (
     <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
       {a.publishedAt && <time dateTime={a.publishedAt}>{formatDate(a.publishedAt)}</time>}
       <span aria-hidden>·</span>
       <span className="inline-flex items-center gap-1">
-        <Clock size={13} aria-hidden /> {a.readingMinutes} min de lecture
-      </span>
+        <Clock size={13} aria-hidden /> {a.readingMinutes}{' ' + tf('site.actualites.min_de_lecture', 'min de lecture')}</span>
     </p>
   );
 }
 
-function Kicker({ a }: { a: Card }) {
+async function Kicker({ a }: { a: Card }) {
+  const { t: tf } = await dict();
   return (
     <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">
-      {a.type === 'guide' ? 'Guide' : (a.category?.name ?? 'Article')}
+      {a.type === 'guide' ? tf('site.actualites.guide', 'Guide') : (a.category?.name ?? tf('site.actualites.article', 'Article'))}
     </span>
   );
 }
@@ -50,14 +52,15 @@ export function ArticleCard({ article: a, priority = false }: { article: Card; p
 }
 
 /** Article à la une : grande image à gauche (ordinateur), titre en grand. */
-export function FeaturedArticle({ article: a }: { article: Card }) {
+export async function FeaturedArticle({ article: a }: { article: Card }) {
+  const { t: tf } = await dict();
   return (
     <article className="group relative grid overflow-hidden rounded-[var(--radius)] border border-line bg-card md:grid-cols-[1.25fr_1fr]">
       <div className="relative aspect-[16/9] bg-page md:aspect-auto md:min-h-80">
         {a.cover && <Image src={a.cover.large} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" priority />}
       </div>
       <div className="flex flex-col justify-center gap-3 p-6 lg:p-8">
-        <span className="inline-flex w-fit rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">À la une</span>
+        <span className="inline-flex w-fit rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">{tf('site.actualites.a_la_une', 'À la une')}</span>
         <Kicker a={a} />
         <ExampleBadge show={a.isExample} className="self-start" />
         <h2 className="text-2xl font-bold leading-tight text-ink lg:text-3xl">
@@ -73,7 +76,8 @@ export function FeaturedArticle({ article: a }: { article: Card }) {
 }
 
 /** Lien compact (articles liés, barre latérale). */
-export function ArticleLink({ article: a }: { article: Card }) {
+export async function ArticleLink({ article: a }: { article: Card }) {
+  const { t: tf } = await dict();
   return (
     <article className="group relative flex gap-3">
       <div className="relative aspect-[4/3] w-24 shrink-0 overflow-hidden rounded-xl bg-page">
@@ -86,7 +90,7 @@ export function ArticleLink({ article: a }: { article: Card }) {
             {a.title}
           </Link>
         </h3>
-        <p className="mt-0.5 text-xs text-subtle">{a.readingMinutes} min</p>
+        <p className="mt-0.5 text-xs text-subtle">{a.readingMinutes}{' ' + tf('site.actualites.min', 'min')}</p>
       </div>
     </article>
   );

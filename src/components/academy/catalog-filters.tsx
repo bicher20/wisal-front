@@ -22,6 +22,7 @@ const parsers = {
 };
 
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire budget.formation
 const PRICES_DEFAULT: [string, string][] = [
   ['gratuit', 'Gratuites'],
   ['1000', 'Jusqu’à 1 000 MAD'],

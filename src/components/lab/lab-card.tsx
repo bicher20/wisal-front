@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, Clock, Cube, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -5,7 +6,8 @@ import type { LabCard as Card, LabMeta } from '@/lib/lab/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'un laboratoire dans l'annuaire. */
-export function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
+export async function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
+  const { t: tf } = await dict();
   const works = lab.workTypes.slice(0, 4).map((k) => meta?.workTypes[k]?.label ?? k);
   return (
     <article className="relative flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card transition-colors hover:border-line-strong sm:flex-row">
@@ -22,12 +24,11 @@ export function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
         <div className="flex flex-wrap items-center gap-2">
           {lab.verified ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <CheckCircle size={14} weight="bold" aria-hidden /> Vérifié
-            </span>
+              <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.labo.verifie', 'Vérifié')}</span>
           ) : (
-            <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">En cours de vérification</span>
+            <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
           )}
-          {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">Empreintes numériques</span>}
+          {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.labo.empreintes_numeriques', 'Empreintes numériques')}</span>}
         </div>
         <ExampleBadge show={lab.isExample} className="self-start" />
         <h2 className="text-lg font-semibold leading-snug text-ink">
@@ -39,17 +40,17 @@ export function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
           {lab.city && (
             <span className="inline-flex items-center gap-1">
               <MapPin size={16} aria-hidden /> {lab.city}
-              {lab.citiesServed.length > 0 && <span className="text-subtle-2"> · livre {lab.citiesServed.slice(0, 3).join(', ')}{lab.citiesServed.length > 3 ? '…' : ''}</span>}
+              {lab.citiesServed.length > 0 && <span className="text-subtle-2">{' ' + tf('site.labo.livre', '· livre') + ' '}{lab.citiesServed.slice(0, 3).join(', ')}{lab.citiesServed.length > 3 ? '…' : ''}</span>}
             </span>
           )}
           {lab.turnaroundDays && (
             <span className="inline-flex items-center gap-1">
-              <Clock size={16} aria-hidden /> environ {lab.turnaroundDays} j
+              <Clock size={16} aria-hidden />{' ' + tf('site.labo.environ', 'environ') + ' '}{lab.turnaroundDays} j
             </span>
           )}
         </p>
         {works.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Travaux proposés">
+          <ul className="flex flex-wrap gap-1.5" aria-label={tf('site.labo.travaux_proposes', 'Travaux proposés')}>
             {works.map((w) => (
               <li key={w} className="rounded-lg bg-page px-2 py-1 text-xs text-ink">
                 {w}

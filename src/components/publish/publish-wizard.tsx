@@ -22,6 +22,7 @@ import { useCities } from '@/lib/content/use-dictionary';
 
 const LOCAL_KEY = 'wisal:publier:brouillon';
 /** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
+// @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
 
@@ -448,7 +449,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               <Text label={tf('form.immo.surface', 'Surface')} required inputMode="numeric" suffix="m²" value={draft.surfaceM2} onChange={(v) => set('surfaceM2', v)} error={errors.surfaceM2} />
               <Text label={tf('form.immo.etage', 'Étage')} inputMode="numeric" value={draft.floor} onChange={(v) => set('floor', v)} error={errors.floor} hint={tf('form.immo.0_rez_de_chaussee', '0 = rez-de-chaussée')} />
               <Text label={tf('form.immo.salles_possibles', 'Salles possibles')} inputMode="numeric" value={draft.roomsPossible} onChange={(v) => set('roomsPossible', v)} error={errors.roomsPossible} />
-              <Text label={tf('form.immo.puissance_electrique', 'Puissance électrique')} inputMode="decimal" suffix="kVA" value={draft.electricalPowerKva} onChange={(v) => set('electricalPowerKva', v)} error={errors.electricalPowerKva} />
+              <Text label={tf('form.immo.puissance_electrique', 'Puissance électrique')} inputMode="decimal" suffix={tf('site.commun.kva', 'kVA')} value={draft.electricalPowerKva} onChange={(v) => set('electricalPowerKva', v)} error={errors.electricalPowerKva} />
             </div>
             <fieldset>
               <legend className="mb-2 text-sm font-medium text-ink">{tf('form.immo.caracteristiques', 'Caractéristiques')}</legend>
@@ -477,13 +478,13 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         {key === 'prix' && (
           <div className="flex flex-col gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Text label={tf('form.immo.prix', 'Prix')} inputMode="numeric" suffix="MAD" value={draft.price} onChange={(v) => set('price', v)} error={errors.price} hint={tf('form.immo.laissez_vide_pour_prix_sur_demande', 'Laissez vide pour « Prix sur demande ».')} />
+              <Text label={tf('form.immo.prix', 'Prix')} inputMode="numeric" suffix={tf('site.commun.mad', 'MAD')} value={draft.price} onChange={(v) => set('price', v)} error={errors.price} hint={tf('form.immo.laissez_vide_pour_prix_sur_demande', 'Laissez vide pour « Prix sur demande ».')} />
               <Choice label={tf('form.immo.unite_du_prix', 'Unité du prix')} value={draft.priceUnit || defaultPriceUnit(draft.transaction)} onChange={(v) => set('priceUnit', v)} options={unitOptions} error={errors.priceUnit} />
             </div>
             {draft.transaction === 'rent' && (
               <div className="grid gap-5 sm:grid-cols-2">
-                <Text label={tf('form.immo.charges_mensuelles', 'Charges mensuelles')} inputMode="numeric" suffix="MAD" value={draft.monthlyCharges} onChange={(v) => set('monthlyCharges', v)} error={errors.monthlyCharges} />
-                <Text label={tf('form.immo.caution', 'Caution')} inputMode="numeric" suffix="mois" value={draft.depositMonths} onChange={(v) => set('depositMonths', v)} error={errors.depositMonths} />
+                <Text label={tf('form.immo.charges_mensuelles', 'Charges mensuelles')} inputMode="numeric" suffix={tf('site.commun.mad', 'MAD')} value={draft.monthlyCharges} onChange={(v) => set('monthlyCharges', v)} error={errors.monthlyCharges} />
+                <Text label={tf('form.immo.caution', 'Caution')} inputMode="numeric" suffix={tf('site.commun.mois', 'mois')} value={draft.depositMonths} onChange={(v) => set('depositMonths', v)} error={errors.depositMonths} />
               </div>
             )}
             <div className="sm:max-w-xs">

@@ -9,6 +9,7 @@ import { getRubrics } from '@/lib/content/rubrics';
 /** Icônes des étapes : elles suivent la position (la 1re étape garde l'icône « profil »…). */
 const STEP_ICONS = [FileText, MagnifyingGlass, Briefcase, CheckCircle];
 
+// @dictionnaire candidats.profils
 const PROFILES = {
   candidate: { title: 'Je cherche un emploi', text: 'Chirurgien-dentiste, assistant(e), secrétaire médicale, prothésiste, hygiéniste : CDI, CDD, remplacements et vacations.', link: 'Voir les offres d’emploi' },
   student: { title: 'Je cherche un stage ou un premier emploi', text: 'Étudiants et jeunes diplômés : stages, premiers postes, événements et guides pour démarrer avec le Campus Wisal.', link: 'Découvrir le Campus' },

@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import Link from 'next/link';
 import { dictTools } from '@/lib/content/shared';
 import { getMenus } from '@/lib/content/menus';
@@ -7,6 +8,7 @@ import { MobileNav } from './mobile-nav';
 
 /** En-tête : menus modifiables dans l'admin (Contenus > Menus : rubriques principales, « Plus », boutons). */
 export async function SiteHeader() {
+  const { t: tf } = await dict();
   const { header, more, actions, dictionary } = await getMenus();
   const { t } = dictTools(dictionary);
   // Boutons : le dernier est le bouton principal, les autres des liens discrets
@@ -16,7 +18,7 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-8 px-4 sm:px-6 lg:px-8">
         <Logo />
-        <nav aria-label="Rubriques principales" className="hidden items-center gap-4 lg:flex xl:gap-6">
+        <nav aria-label={tf('site.commun.rubriques_principales', 'Rubriques principales')} className="hidden items-center gap-4 lg:flex xl:gap-6">
           {header.map((r) => (
             <Link key={r.key} href={r.href} title={r.title} className="whitespace-nowrap py-2 text-sm font-medium text-subtle transition-colors hover:text-ink">
               {r.label}

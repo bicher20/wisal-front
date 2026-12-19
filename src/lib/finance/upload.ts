@@ -1,5 +1,6 @@
 'use client';
 
+import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
 
@@ -32,9 +33,9 @@ export async function uploadFinanceDocument(requestId: string, file: File, onPro
         body = null;
       }
       if (xhr.status >= 200 && xhr.status < 300 && body?.id) resolve({ id: body.id, filename: body.filename ?? file.name });
-      else reject(new ApiError(xhr.status, body?.code ?? 'UPLOAD_FAILED', xhr.status === 413 ? 'Fichier trop volumineux (25 Mo maximum).' : body?.message ?? 'Envoi impossible. Réessayez.'));
+      else reject(new ApiError(xhr.status, body?.code ?? 'UPLOAD_FAILED', xhr.status === 413 ? ct('site.financement.fichier_trop_volumineux_25_mo_maximum', 'Fichier trop volumineux (25 Mo maximum).') : body?.message ?? ct('site.commun.envoi_fichier_impossible', 'Envoi impossible. Réessayez.')));
     };
-    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', 'Connexion perdue pendant l’envoi. Réessayez.'));
+    xhr.onerror = () => reject(new ApiError(0, 'NETWORK', ct('site.commun.connexion_perdue_envoi', 'Connexion perdue pendant l’envoi. Réessayez.')));
     const fd = new FormData();
     fd.append('file', file);
     xhr.send(fd);
@@ -44,7 +45,7 @@ export async function uploadFinanceDocument(requestId: string, file: File, onPro
 export const ACCEPTED_TYPES = '.pdf,.jpg,.jpeg,.png,.webp,.docx,.xlsx,application/pdf,image/jpeg,image/png,image/webp';
 export const MAX_BYTES = 25 * 1024 * 1024;
 export function checkFile(f: File): string | null {
-  if (f.size > MAX_BYTES) return 'Fichier trop volumineux (25 Mo maximum).';
-  if (!/\.(pdf|jpe?g|png|webp|docx|xlsx)$/i.test(f.name)) return 'Format non accepté : PDF, image (JPG, PNG, WebP), Word ou Excel.';
+  if (f.size > MAX_BYTES) return ct('site.financement.fichier_trop_volumineux_25_mo_maximum', 'Fichier trop volumineux (25 Mo maximum).');
+  if (!/\.(pdf|jpe?g|png|webp|docx|xlsx)$/i.test(f.name)) return ct('site.financement.format_non_accepte_pdf_image_jpg_png', 'Format non accepté : PDF, image (JPG, PNG, WebP), Word ou Excel.');
   return null;
 }

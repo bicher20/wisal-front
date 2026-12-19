@@ -17,6 +17,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Demandes transmises par l'équipe Wisal au professionnel (jamais les autres). */
 export function ProRequests() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const FORWARD_STATUS = dictionary.labels('statut.transmission', FORWARD_STATUS_DEFAULT);
@@ -25,13 +26,12 @@ export function ProRequests() {
   return (
     <>
       <Link href="/espace/pro" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
-        <ArrowLeft size={16} aria-hidden /> Espace professionnel
-      </Link>
-      <PageTitle title="Demandes reçues" subtitle="Projets que l’équipe Wisal vous a transmis. Répondez par un devis PDF ou déclinez." />
+        <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.espace_professionnel', 'Espace professionnel')}</Link>
+      <PageTitle title={tf('espace.projets.demandes_recues', 'Demandes reçues')} subtitle={tf('espace.projets.projets_que_l_equipe_wisal_vous_a', 'Projets que l’équipe Wisal vous a transmis. Répondez par un devis PDF ou déclinez.')} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.isError ? (
-        <p role="alert" className="text-sm text-danger">Chargement impossible. Réessayez dans un instant.</p>
+        <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
           {q.data.items.map((r) => {
@@ -43,7 +43,7 @@ export function ProRequests() {
                   <Link href={`/espace/pro/demandes/${r.forwardId}`} className="font-semibold text-ink after:absolute after:inset-0 after:content-['']">
                     {RUBRIC_COPY[r.rubric].short} · {r.city} · {r.reference}
                   </Link>
-                  <p className="text-sm text-subtle">{facts} · reçue le {formatDate(r.forwardedAt)}</p>
+                  <p className="text-sm text-subtle">{facts}{' ' + tf('espace.projets.recue_le', '· reçue le') + ' '}{formatDate(r.forwardedAt)}</p>
                 </div>
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
               </li>
@@ -51,13 +51,14 @@ export function ProRequests() {
           })}
         </ul>
       ) : (
-        <EmptyState title="Aucune demande pour l’instant" text="Dès que l’équipe Wisal vous transmet un projet, vous êtes prévenu par email et il apparaît ici. Un profil complet, avec des photos de réalisations, est sélectionné plus souvent." action={<Link href="/espace/pro" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Compléter mon profil</Link>} />
+        <EmptyState title={tf('espace.projets.aucune_demande_pour_l_instant', 'Aucune demande pour l’instant')} text={tf('espace.projets.des_que_l_equipe_wisal_vous_transmet_un', 'Dès que l’équipe Wisal vous transmet un projet, vous êtes prévenu par email et il apparaît ici. Un profil complet, avec des photos de réalisations, est sélectionné plus souvent.')} action={<Link href="/espace/pro" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.completer_mon_profil', 'Compléter mon profil')}</Link>} />
       )}
     </>
   );
 }
 
 export function ProRequestView() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const FORWARD_STATUS = dictionary.labels('statut.transmission', FORWARD_STATUS_DEFAULT);
@@ -72,38 +73,37 @@ export function ProRequestView() {
     void qc.invalidateQueries({ queryKey: ['pro-requests'] });
   };
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? 'Demande introuvable.' : 'Chargement impossible.'}</p>;
+  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.demande_introuvable', 'Demande introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</p>;
   const r = q.data;
   const st = FORWARD_STATUS[r.status]!;
   const closed = r.projectStatus === 'cancelled' || r.projectStatus === 'completed';
   return (
     <div className="flex flex-col gap-6">
       <Link href="/espace/pro/demandes" className="inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
-        <ArrowLeft size={16} aria-hidden /> Demandes reçues
-      </Link>
+        <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.demandes_recues', 'Demandes reçues')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">{RUBRIC_COPY[r.rubric].name} · {r.city}</h1>
-          <p className="mt-1 text-sm text-subtle">Demande {r.reference}, transmise le {formatDate(r.forwardedAt)}</p>
+          <p className="mt-1 text-sm text-subtle">{tf('espace.projets.demande', 'Demande') + ' '}{r.reference}{tf('espace.projets.transmise_le', ', transmise le') + ' '}{formatDate(r.forwardedAt)}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
       </header>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
         <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">Le projet</h2>
+          <h2 className="text-lg font-bold text-ink">{tf('espace.projets.le_projet', 'Le projet')}</h2>
           <Facts items={projectFacts(r.details, meta.data)} />
           {r.message && <p className="whitespace-pre-line border-t border-line pt-3 text-sm text-ink">{r.message}</p>}
-          {r.noteFromWisal && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink"><strong>Note de l’équipe Wisal :</strong> {r.noteFromWisal}</p>}
+          {r.noteFromWisal && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink"><strong>{tf('espace.projets.note_de_l_equipe_wisal', 'Note de l’équipe Wisal :')}</strong> {r.noteFromWisal}</p>}
           {r.documents.length > 0 && (
             <div className="flex flex-col gap-1 border-t border-line pt-3">
-              <h3 className="text-sm font-semibold text-ink">Plans et photos du demandeur</h3>
+              <h3 className="text-sm font-semibold text-ink">{tf('espace.projets.plans_et_photos_du_demandeur', 'Plans et photos du demandeur')}</h3>
               {r.documents.map((d) => <DocButton key={d.id} id={d.id} label={d.filename} open={openDoc} />)}
             </div>
           )}
         </section>
         <aside className="flex flex-col gap-4 self-start">
           <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">Contact</h2>
+            <h2 className="text-lg font-bold text-ink">{tf('espace.projets.contact', 'Contact')}</h2>
             {r.contact ? (
               <div className="mt-2 flex flex-col gap-1 text-sm">
                 <p className="font-semibold text-ink">{r.contact.name}</p>
@@ -111,21 +111,21 @@ export function ProRequestView() {
                 {r.contact.email && <a href={`mailto:${r.contact.email}`} className="inline-flex items-center gap-1.5 text-brand-ink hover:underline"><Envelope size={16} aria-hidden /> {r.contact.email}</a>}
               </div>
             ) : (
-              <p className="mt-2 text-sm text-subtle">Le demandeur n’a pas souhaité partager ses coordonnées. Envoyez votre devis : il le reçoit dans son espace Wisal et revient vers vous.</p>
+              <p className="mt-2 text-sm text-subtle">{tf('espace.projets.le_demandeur_n_a_pas_souhaite_partager', 'Le demandeur n’a pas souhaité partager ses coordonnées. Envoyez votre devis : il le reçoit dans son espace Wisal et revient vers vous.')}</p>
             )}
           </section>
           {r.quote ? (
             <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-              <h2 className="text-lg font-bold text-ink">Votre devis</h2>
-              <p className="mt-2 font-display text-xl font-bold text-ink">{r.quote.amountMad !== null ? mad(r.quote.amountMad) : 'Montant dans le PDF'}</p>
-              {r.quote.delayWeeks && <p className="text-sm text-subtle">Délai : {r.quote.delayWeeks} semaines</p>}
+              <h2 className="text-lg font-bold text-ink">{tf('espace.projets.votre_devis', 'Votre devis')}</h2>
+              <p className="mt-2 font-display text-xl font-bold text-ink">{r.quote.amountMad !== null ? mad(r.quote.amountMad) : tf('espace.projets.montant_dans_le_pdf', 'Montant dans le PDF')}</p>
+              {r.quote.delayWeeks && <p className="text-sm text-subtle">{tf('espace.projets.delai', 'Délai :') + ' '}{r.quote.delayWeeks}{' ' + tf('espace.projets.semaines', 'semaines')}</p>}
               <p className="mt-2 whitespace-pre-line text-sm text-ink">{r.quote.message}</p>
-              {r.quote.documentId && <div className="mt-2"><DocButton id={r.quote.documentId} label="Devis PDF" open={openDoc} /></div>}
+              {r.quote.documentId && <div className="mt-2"><DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} /></div>}
             </section>
           ) : r.status === 'declined' ? (
-            <p className="rounded-xl bg-card p-4 text-sm text-subtle">Vous avez décliné cette demande.</p>
+            <p className="rounded-xl bg-card p-4 text-sm text-subtle">{tf('espace.projets.vous_avez_decline_cette_demande', 'Vous avez décliné cette demande.')}</p>
           ) : closed ? (
-            <p className="rounded-xl bg-card p-4 text-sm text-subtle">Ce projet est clôturé.</p>
+            <p className="rounded-xl bg-card p-4 text-sm text-subtle">{tf('espace.projets.ce_projet_est_cloture', 'Ce projet est clôturé.')}</p>
           ) : (
             <QuoteForm forwardId={r.forwardId} onDone={refresh} />
           )}
@@ -136,11 +136,12 @@ export function ProRequestView() {
 }
 
 function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => void }) {
+  const { t: tf } = useDictionary();
   const [declining, setDeclining] = useState(false);
   const send = useMutation({
     mutationFn: (form: FormData) => clientFetch(`/api/pros/me/requests/${forwardId}/quote`, { form }),
     onSuccess: () => {
-      toast.success('Devis envoyé. Le demandeur est prévenu.');
+      toast.success(tf('espace.projets.devis_envoye_le_demandeur_est_prevenu', 'Devis envoyé. Le demandeur est prévenu.'));
       onDone();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -160,12 +161,12 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
         }}
       >
         <TextField name="reason" isRequired minLength={3} maxLength={500}>
-          <Label>Motif (lu par l’équipe Wisal)</Label>
-          <TextArea rows={3} placeholder="Planning complet, hors zone…" />
+          <Label>{tf('espace.projets.motif_lu_par_l_equipe_wisal', 'Motif (lu par l’équipe Wisal)')}</Label>
+          <TextArea rows={3} placeholder={tf('espace.projets.planning_complet_hors_zone', 'Planning complet, hors zone…')} />
         </TextField>
         <div className="flex gap-2">
-          <Button type="submit" variant="danger" isPending={decline.isPending}>Décliner</Button>
-          <Button variant="secondary" onPress={() => setDeclining(false)}>Retour</Button>
+          <Button type="submit" variant="danger" isPending={decline.isPending}>{tf('espace.projets.decliner', 'Décliner')}</Button>
+          <Button variant="secondary" onPress={() => setDeclining(false)}>{tf('espace.projets.retour', 'Retour')}</Button>
         </div>
       </Form>
     );
@@ -187,34 +188,34 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
         send.mutate(form);
       }}
     >
-      <h2 className="text-lg font-bold text-ink">Répondre par un devis</h2>
+      <h2 className="text-lg font-bold text-ink">{tf('espace.projets.repondre_par_un_devis', 'Répondre par un devis')}</h2>
       <TextField name="amountMad" type="number">
-        <Label>Montant TTC (MAD)</Label>
+        <Label>{tf('espace.projets.montant_ttc_mad', 'Montant TTC (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="delayWeeks" type="number">
-        <Label>Délai de réalisation (semaines)</Label>
+        <Label>{tf('espace.projets.delai_de_realisation_semaines', 'Délai de réalisation (semaines)')}</Label>
         <Input inputMode="numeric" min={1} max={260} />
         <FieldError />
       </TextField>
       <TextField name="validUntil" type="date">
-        <Label>Valable jusqu’au</Label>
+        <Label>{tf('espace.projets.valable_jusqu_au', 'Valable jusqu’au')}</Label>
         <Input />
         <FieldError />
       </TextField>
       <TextField name="message" isRequired minLength={10} maxLength={3000}>
-        <Label>Message au demandeur</Label>
-        <TextArea rows={4} placeholder="Ce que comprend votre proposition, les prochaines étapes…" />
+        <Label>{tf('espace.projets.message_au_demandeur', 'Message au demandeur')}</Label>
+        <TextArea rows={4} placeholder={tf('espace.projets.ce_que_comprend_votre_proposition_les', 'Ce que comprend votre proposition, les prochaines étapes…')} />
         <FieldError />
       </TextField>
       <div className="flex flex-col gap-1">
-        <label htmlFor="quote-file" className="text-sm font-medium text-ink">Devis PDF</label>
+        <label htmlFor="quote-file" className="text-sm font-medium text-ink">{tf('espace.projets.devis_pdf', 'Devis PDF')}</label>
         <input id="quote-file" name="file" type="file" accept="application/pdf" className="text-sm text-subtle file:mr-3 file:rounded-lg file:border file:border-line file:bg-card file:px-3 file:py-2 file:text-sm file:font-semibold file:text-ink" />
-        <p className="text-xs text-subtle-2">PDF uniquement, analysé avant d’être transmis.</p>
+        <p className="text-xs text-subtle-2">{tf('espace.projets.pdf_uniquement_analyse_avant_d_etre', 'PDF uniquement, analysé avant d’être transmis.')}</p>
       </div>
-      <Button type="submit" isPending={send.isPending} className="h-11 bg-brand font-semibold text-white">Envoyer le devis</Button>
-      <Button variant="ghost" onPress={() => setDeclining(true)} className="text-subtle">Décliner la demande</Button>
+      <Button type="submit" isPending={send.isPending} className="h-11 bg-brand font-semibold text-white">{tf('espace.projets.envoyer_le_devis', 'Envoyer le devis')}</Button>
+      <Button variant="ghost" onPress={() => setDeclining(true)} className="text-subtle">{tf('espace.projets.decliner_la_demande', 'Décliner la demande')}</Button>
     </Form>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { msg } from '@/lib/content/shared';
 import { Bell, BellRinging, Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Handshake, Heart, Package, Tooth, Tray, UserCircle, Wrench } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -11,27 +12,28 @@ import { termsHref } from '@/components/auth/terms-acceptance';
 import { loginHref, useMe } from '@/lib/session';
 
 const NAV = [
-  { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
-  { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
-  { href: '/espace/annonces', label: 'Mes annonces', icon: Buildings },
-  // Annonceurs de Cession (praticien, repreneur) et revendeurs de matériel (praticien) : libellés du dictionnaire
-  { href: '/espace/cessions', label: 'Mes cessions', icon: Handshake, dict: 'espace.cessions.menu' as const, for: ['practitioner', 'buyer'] },
-  { href: '/espace/reventes', label: 'Mes reventes', icon: Wrench, dict: 'espace.reventes.menu' as const, for: ['practitioner'] },
-  { href: '/espace/projets', label: 'Aménagement et travaux', icon: Compass },
-  { href: '/espace/career', label: 'Emploi', icon: Briefcase },
-  { href: '/espace/academy', label: 'Formations', icon: GraduationCap },
-  { href: '/espace/lab', label: 'Laboratoire', icon: Tooth },
-  { href: '/espace/messages', label: 'Messages', icon: ChatCircleText, badge: 'chat' as const },
-  { href: '/espace/commandes', label: 'Commandes', icon: Package },
-  { href: '/espace/favoris', label: 'Favoris', icon: Heart },
-  { href: '/espace/alertes', label: 'Alertes', icon: BellRinging },
-  { href: '/espace/credits', label: 'Crédits', icon: Coins },
-  { href: '/espace/notifications', label: 'Notifications', icon: Bell },
-  { href: '/espace/profil', label: 'Profil et sécurité', icon: UserCircle },
+  { href: '/espace', label: msg('espace.menu.apercu', 'Aperçu'), icon: Gauge, exact: true },
+  { href: '/espace/demandes', label: msg('espace.menu.mes_demandes', 'Mes demandes'), icon: Tray },
+  { href: '/espace/annonces', label: msg('espace.menu.mes_annonces', 'Mes annonces'), icon: Buildings },
+  // Annonceurs de Cession (praticien, repreneur) et revendeurs de matériel (praticien)
+  { href: '/espace/cessions', label: msg('espace.cessions.menu', 'Mes cessions'), icon: Handshake, for: ['practitioner', 'buyer'] },
+  { href: '/espace/reventes', label: msg('espace.reventes.menu', 'Mes reventes'), icon: Wrench, for: ['practitioner'] },
+  { href: '/espace/projets', label: msg('espace.menu.amenagement_et_travaux', 'Aménagement et travaux'), icon: Compass },
+  { href: '/espace/career', label: msg('espace.menu.emploi', 'Emploi'), icon: Briefcase },
+  { href: '/espace/academy', label: msg('espace.menu.formations', 'Formations'), icon: GraduationCap },
+  { href: '/espace/lab', label: msg('espace.menu.laboratoire', 'Laboratoire'), icon: Tooth },
+  { href: '/espace/messages', label: msg('espace.menu.messages', 'Messages'), icon: ChatCircleText, badge: 'chat' as const },
+  { href: '/espace/commandes', label: msg('espace.menu.commandes', 'Commandes'), icon: Package },
+  { href: '/espace/favoris', label: msg('espace.menu.favoris', 'Favoris'), icon: Heart },
+  { href: '/espace/alertes', label: msg('espace.menu.alertes', 'Alertes'), icon: BellRinging },
+  { href: '/espace/credits', label: msg('espace.menu.credits', 'Crédits'), icon: Coins },
+  { href: '/espace/notifications', label: msg('espace.menu.notifications', 'Notifications'), icon: Bell },
+  { href: '/espace/profil', label: msg('espace.menu.profil_et_securite', 'Profil et sécurité'), icon: UserCircle },
 ];
 
 /** Espace personnel : menu latéral sur ordinateur, onglets défilants sur mobile. Réservé aux comptes connectés. */
 export function AccountShell({ children }: { children: React.ReactNode }) {
+  const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const pathname = usePathname();
   const router = useRouter();
@@ -49,9 +51,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
   return (
     <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
-      <nav aria-label="Mon espace" className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
+      <nav aria-label={tf('espace.menu.mon_espace', 'Mon espace')} className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
         <p className="mb-4 hidden text-sm text-subtle lg:block">
-          Bonjour <strong className="text-ink">{me.firstName}</strong>
+          {tf('espace.menu.bonjour', 'Bonjour') + ' '}<strong className="text-ink">{me.firstName}</strong>
         </p>
         <ul className="flex gap-1 lg:flex-col">
           {NAV.filter((n) => !n.for || n.for.includes(me.accountType)).map((n) => {
@@ -65,8 +67,8 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                   className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${active ? 'bg-brand-soft text-brand-ink' : 'text-subtle hover:bg-card hover:text-ink'}`}
                 >
                   <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
-                  {n.dict ? dictionary.t(n.dict, n.label) : n.label}
-                  {count > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-bold text-white" aria-label={`${count} non lus`}>{count}</span>}
+                  {dictionary.tm(n.label)}
+                  {count > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-bold text-white" aria-label={tf('espace.menu.count_non_lus', '{count} non lus', { count })}>{count}</span>}
                 </Link>
               </li>
             );

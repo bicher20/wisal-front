@@ -11,6 +11,7 @@ import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function OrganizerHome() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const COURSE_STATUS = dictionary.labels('statut.formation', COURSE_STATUS_DEFAULT);
@@ -21,13 +22,12 @@ export default function OrganizerHome() {
   return (
     <>
       <PageTitle
-        title="Espace organisateur"
-        subtitle="Publiez vos formations, programmez les sessions et gérez les inscriptions."
+        title={tf('espace.formation.espace_organisateur', 'Espace organisateur')}
+        subtitle={tf('espace.formation.publiez_vos_formations_programmez_les', 'Publiez vos formations, programmez les sessions et gérez les inscriptions.')}
         action={
           canPublish ? (
             <Link href="/espace/academy/organisateur/nouvelle" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
-              <Plus size={18} aria-hidden /> Nouvelle formation
-            </Link>
+              <Plus size={18} aria-hidden />{' ' + tf('espace.formation.nouvelle_formation', 'Nouvelle formation')}</Link>
           ) : undefined
         }
       />
@@ -35,9 +35,9 @@ export default function OrganizerHome() {
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : !canPublish ? (
         <EmptyState
-          title="Réservé aux organismes de formation"
-          text="Pour publier des formations, votre compte doit administrer un organisme de formation. Écrivez à l’équipe Wisal pour l’ajouter à votre compte."
-          action={<Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Écrire à l’équipe Wisal</Link>}
+          title={tf('espace.formation.reserve_aux_organismes_de_formation', 'Réservé aux organismes de formation')}
+          text={tf('espace.formation.pour_publier_des_formations_votre_compte', 'Pour publier des formations, votre compte doit administrer un organisme de formation. Écrivez à l’équipe Wisal pour l’ajouter à votre compte.')}
+          action={<Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.formation.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal')}</Link>}
         />
       ) : courses.data?.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
@@ -49,8 +49,8 @@ export default function OrganizerHome() {
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{c.title}</span>
                     <span className="text-xs text-subtle">
-                      {c.organizationName} · {FORMAT_SHORT[c.format]} · {c.format === 'elearning' ? 'sans date' : `${c.upcomingSessions} session${c.upcomingSessions > 1 ? 's' : ''} à venir`} · {c.registrations} inscrit{c.registrations > 1 ? 's' : ''}
-                      {c.waitlisted ? ` · ${c.waitlisted} en attente` : ''}
+                      {c.organizationName} · {FORMAT_SHORT[c.format]} · {c.format === 'elearning' ? tf('espace.formation.sans_date', 'sans date') : (c.upcomingSessions > 1 ? tf('espace.formation.sessions_a_venir_n', '{n} sessions à venir', { n: c.upcomingSessions }) : tf('espace.formation.sessions_a_venir_1', '{n} session à venir', { n: c.upcomingSessions }))} · {c.registrations}{' '}{c.registrations > 1 ? tf('espace.formation.inscrit_pluriel', 'inscrits') : tf('espace.formation.inscrit', 'inscrit')}
+                      {c.waitlisted ? tf('espace.formation.waitlisted_en_attente', ' · {waitlisted} en attente', { waitlisted: c.waitlisted }) : ''}
                     </span>
                   </span>
                   <span className={`self-start rounded-full px-2.5 py-1 text-xs font-semibold sm:self-center ${st.tone}`}>{st.label}</span>
@@ -60,7 +60,7 @@ export default function OrganizerHome() {
           })}
         </ul>
       ) : (
-        <EmptyState title="Aucune formation" text="Créez votre première formation : elle sera vérifiée par l’équipe Wisal avant sa mise en ligne." action={<Link href="/espace/academy/organisateur/nouvelle" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Nouvelle formation</Link>} />
+        <EmptyState title={tf('espace.formation.aucune_formation', 'Aucune formation')} text={tf('espace.formation.creez_votre_premiere_formation_elle_sera', 'Créez votre première formation : elle sera vérifiée par l’équipe Wisal avant sa mise en ligne.')} action={<Link href="/espace/academy/organisateur/nouvelle" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.formation.nouvelle_formation', 'Nouvelle formation')}</Link>} />
       )}
     </>
   );

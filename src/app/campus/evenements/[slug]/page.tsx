@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { ArrowSquareOut, CalendarBlank, MapPin, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -17,9 +18,10 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const e = await getCampusEvent(slug);
-  if (!e) return { title: 'Événement introuvable', robots: { index: false } };
+  if (!e) return { title: tMeta('site.campus.evenement_introuvable', 'Événement introuvable'), robots: { index: false } };
   return withExampleRobots(e.isExample, { title: `${e.title} — ${e.city}`, description: e.description.slice(0, 160), alternates: { canonical: `/campus/evenements/${e.slug}` } });
 }
 
@@ -32,6 +34,7 @@ export default function EventPage({ params }: Props) {
 }
 
 async function EventView({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [e, meta] = await Promise.all([getCampusEvent(slug), getCareerMeta()]);
   if (!e) notFound();
@@ -62,7 +65,7 @@ async function EventView({ params }: Props) {
       <p className="mt-6 whitespace-pre-line leading-relaxed text-ink/90">{e.description}</p>
       {e.externalUrl && (
         <a href={e.externalUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-ink">
-          Site de l’événement <ArrowSquareOut size={18} aria-hidden />
+          {tf('site.campus.site_de_l_evenement', 'Site de l’événement') + ' '}<ArrowSquareOut size={18} aria-hidden />
         </a>
       )}
     </div>

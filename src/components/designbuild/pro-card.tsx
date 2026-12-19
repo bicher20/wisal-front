@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -6,7 +7,8 @@ import type { DesignBuildMeta, ProCard as Card, Rubric } from '@/lib/designbuild
 import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'un professionnel : photo de réalisation, badge vérifié, villes, prestations et fourchette indicative. */
-export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; rubric: Rubric; meta: DesignBuildMeta; priority?: boolean }) {
+export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; rubric: Rubric; meta: DesignBuildMeta; priority?: boolean }) {
+  const { t: tf } = await dict();
   const labels = rubric === 'design' ? meta.designServices : meta.buildTrades;
   const price = priceRange(pro, meta.priceUnits);
   const services = pro.services.filter((s) => labels[s]).slice(0, 3);
@@ -16,9 +18,9 @@ export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; ru
         {pro.cover ? (
           <Image src={pro.cover} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">Réalisations à venir</div>
+          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.projets.realisations_a_venir', 'Réalisations à venir')}</div>
         )}
-        {pro.photosCount > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-ink">{pro.photosCount} photos</span>}
+        {pro.photosCount > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-ink">{pro.photosCount}{' ' + tf('site.projets.photos', 'photos')}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
@@ -30,8 +32,7 @@ export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; ru
           </h3>
           {pro.verified && (
             <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <CheckCircle size={14} weight="bold" aria-hidden /> Vérifié
-            </span>
+              <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.projets.verifie', 'Vérifié')}</span>
           )}
         </div>
         <p className="line-clamp-2 text-sm text-subtle">{pro.headline}</p>
@@ -40,15 +41,15 @@ export function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; ru
           <span className="truncate">{pro.cities.slice(0, 3).join(', ')}{pro.cities.length > 3 ? ` +${pro.cities.length - 3}` : ''}</span>
         </p>
         {services.length > 0 && (
-          <ul className="flex flex-wrap gap-1.5" aria-label="Prestations">
+          <ul className="flex flex-wrap gap-1.5" aria-label={tf('site.projets.prestations', 'Prestations')}>
             {services.map((s) => (
               <li key={s} className="rounded-full bg-page px-2 py-0.5 text-xs text-subtle">{labels[s]}</li>
             ))}
           </ul>
         )}
         <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2 text-sm">
-          {price ? <p className="font-semibold text-ink">{price}</p> : <p className="text-subtle-2">Tarif sur devis</p>}
-          {pro.dentalProjectsCount ? <p className="text-subtle">{pro.dentalProjectsCount} cabinets réalisés</p> : null}
+          {price ? <p className="font-semibold text-ink">{price}</p> : <p className="text-subtle-2">{tf('site.projets.tarif_sur_devis', 'Tarif sur devis')}</p>}
+          {pro.dentalProjectsCount ? <p className="text-subtle">{pro.dentalProjectsCount}{' ' + tf('site.projets.cabinets_realises', 'cabinets réalisés')}</p> : null}
         </div>
       </div>
     </article>

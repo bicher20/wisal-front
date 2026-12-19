@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { ChatCircleText, Eye, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -14,6 +15,7 @@ import type { MyListing } from '@/lib/publish/api';
 const KEY = ['my-listings'] as const;
 
 export default function MyListings() {
+  const { t: tf } = useDictionary();
   const { tx } = useAdsTexts();
   const q = useQuery({ queryKey: KEY, queryFn: () => clientFetch<{ items: (MyListing & MyAd)[] }>('/api/immo/my-listings') });
   const promo = usePromotionData();
@@ -21,19 +23,18 @@ export default function MyListings() {
   const { focus, promote } = useFocusParams();
   const action = (
     <Link href="/immo/publier" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
-      <Plus size={18} aria-hidden /> Publier une annonce
-    </Link>
+      <Plus size={18} aria-hidden />{' ' + tf('espace.annonces.publier_une_annonce', 'Publier une annonce')}</Link>
   );
   return (
     <>
-      <PageTitle title="Mes annonces" subtitle="Brouillons, annonces en vérification, en ligne ou expirées." action={action} />
+      <PageTitle title={tf('espace.annonces.mes_annonces', 'Mes annonces')} subtitle={tf('espace.annonces.brouillons_annonces_en_verification_en', 'Brouillons, annonces en vérification, en ligne ou expirées.')} action={action} />
       <RenewBanner />
       {q.isPending ? (
         <MyAdsSkeleton />
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{tx('espace.annonces.erreur_chargement')}</p>
       ) : q.data.items.length === 0 ? (
-        <EmptyState title="Aucune annonce" text="Publiez gratuitement votre local, plateau médical ou cabinet : l’équipe Wisal le vérifie puis le met en ligne pour 60 jours." action={action} />
+        <EmptyState title={tf('espace.annonces.aucune_annonce', 'Aucune annonce')} text={tf('espace.annonces.publiez_gratuitement_votre_local_plateau', 'Publiez gratuitement votre local, plateau médical ou cabinet : l’équipe Wisal le vérifie puis le met en ligne pour 60 jours.')} action={action} />
       ) : (
         <ul className="grid gap-3">
           {q.data.items.map((l) => (
@@ -41,7 +42,7 @@ export default function MyListings() {
               key={l.id}
               ad={l}
               highlight={focus === l.id}
-              badges={l.status === 'published' && l.expiresAt ? <span className="text-xs text-subtle">jusqu’au {formatDate(l.expiresAt)}</span> : null}
+              badges={l.status === 'published' && l.expiresAt ? <span className="text-xs text-subtle">{tf('espace.annonces.jusqu_au_2', 'jusqu’au') + ' '}{formatDate(l.expiresAt)}</span> : null}
               subtitle={
                 <>
                   {[l.district, l.city].filter(Boolean).join(', ')} · {formatPrice(l.price, l.priceUnit)}
@@ -50,8 +51,8 @@ export default function MyListings() {
               }
               meta={
                 <>
-                  <span className="inline-flex items-center gap-1"><Eye size={14} aria-hidden /> {l.viewsCount} vue{l.viewsCount > 1 ? 's' : ''}</span>
-                  <span className="inline-flex items-center gap-1"><ChatCircleText size={14} aria-hidden /> {l.contactsCount} contact{l.contactsCount > 1 ? 's' : ''}</span>
+                  <span className="inline-flex items-center gap-1"><Eye size={14} aria-hidden /> {l.viewsCount}{' '}{l.viewsCount > 1 ? tf('espace.annonces.vue_pluriel', 'vues') : tf('espace.annonces.vue', 'vue')}</span>
+                  <span className="inline-flex items-center gap-1"><ChatCircleText size={14} aria-hidden /> {l.contactsCount}{' '}{l.contactsCount > 1 ? tf('espace.annonces.contact_pluriel', 'contacts') : tf('espace.annonces.contact', 'contact')}</span>
                 </>
               }
               editHref={`/immo/publier?annonce=${l.slug}`}

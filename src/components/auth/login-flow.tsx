@@ -176,11 +176,10 @@ export function LoginFlow() {
     <>
       {quickCode && email === presetEmail && (
         <section aria-labelledby="quick-code" className="mb-6 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="quick-code">
-          <h2 id="quick-code" className="font-semibold text-ink">Reconnectez-vous en un clic</h2>
-          <p className="mt-1 text-sm text-subtle">Recevez un code à <strong className="text-ink">{presetEmail}</strong>, sans mot de passe.</p>
+          <h2 id="quick-code" className="font-semibold text-ink">{tf('site.compte.reconnectez_vous_en_un_clic', 'Reconnectez-vous en un clic')}</h2>
+          <p className="mt-1 text-sm text-subtle">{tf('site.compte.recevez_un_code_a', 'Recevez un code à') + ' '}<strong className="text-ink">{presetEmail}</strong>{tf('site.compte.sans_mot_de_passe', ', sans mot de passe.')}</p>
           <Button type="button" isPending={pending} onPress={() => void requestCode()} className="mt-3 h-12 w-full bg-brand font-semibold text-white">
-            Recevoir mon code
-          </Button>
+            {tf('site.compte.recevoir_mon_code', 'Recevoir mon code')}</Button>
         </section>
       )}
       <GoogleButton onCredential={onGoogle} />

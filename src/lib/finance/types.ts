@@ -6,6 +6,7 @@ export type FinanceMeta = {
   disclaimer: string;
 };
 
+// @dictionnaire option.type_financement (repli de /api/finance/meta : objets, types, situations, avertissement)
 export const FALLBACK_META: FinanceMeta = {
   objects: { premises: 'Achat du local', transfer: 'Reprise de cabinet', equipment: 'Équipement', works: 'Travaux d’aménagement', cash: 'Trésorerie d’installation' },
   types: { credit: 'Crédit bancaire', leasing: 'Leasing (crédit-bail)' },

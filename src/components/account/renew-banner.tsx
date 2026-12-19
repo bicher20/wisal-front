@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -14,6 +15,7 @@ type Renewable = { id: string; title: string; rubric: string; status: string; ex
  * L'ouverture du lien ne renouvelle rien : un bouton confirme (les antivirus de messagerie ouvrent les liens).
  */
 export function RenewBanner() {
+  const { t: tf } = useDictionary();
   const params = useSearchParams();
   const router = useRouter();
   const qc = useQueryClient();
@@ -23,29 +25,28 @@ export function RenewBanner() {
   const renew = useMutation({
     mutationFn: () => clientFetch<{ expiresAt: string }>(`/api/account/listings/${id}/renew`, { method: 'POST' }),
     onSuccess: (r) => {
-      toast.success(`Annonce renouvelée jusqu’au ${formatDate(r.expiresAt)}.`);
+      toast.success(tf('espace.menu.annonce_renouvelee_jusqu_au_formatdate', 'Annonce renouvelée jusqu’au {formatDate}.', { formatDate: formatDate(r.expiresAt) }));
       void qc.invalidateQueries({ queryKey: ['my-listings'] });
       router.replace('/espace/annonces');
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
   if (!valid || q.isPending) return null;
-  if (q.isError) return <p role="alert" className="mb-5 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-ink">Cette annonce est introuvable ou ne vous appartient pas.</p>;
+  if (q.isError) return <p role="alert" className="mb-5 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-ink">{tf('espace.menu.cette_annonce_est_introuvable_ou_ne_vous', 'Cette annonce est introuvable ou ne vous appartient pas.')}</p>;
   const l = q.data;
   return (
     <section aria-labelledby="renew-title" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="renew-banner">
       <div>
         <h2 id="renew-title" className="font-semibold text-ink">
-          {l.renewable ? `Renouveler « ${l.title} »` : `« ${l.title} »`}
+          {l.renewable ? tf('espace.menu.renouveler_title', 'Renouveler « {title} »', { title: l.title }) : `« ${l.title} »`}
         </h2>
         <p className="text-sm text-subtle">
-          {l.renewable ? (l.expiresAt ? `En ligne jusqu’au ${formatDate(l.expiresAt)}. Un clic la prolonge pour une nouvelle période.` : 'Un clic la remet en ligne pour une nouvelle période.') : 'Cette annonce ne peut pas être renouvelée dans son état actuel.'}
+          {l.renewable ? (l.expiresAt ? tf('espace.menu.en_ligne_jusqu_au_formatdate_un_clic_la', 'En ligne jusqu’au {formatDate}. Un clic la prolonge pour une nouvelle période.', { formatDate: formatDate(l.expiresAt) }) : tf('espace.menu.un_clic_la_remet_en_ligne_pour_une', 'Un clic la remet en ligne pour une nouvelle période.')) : tf('espace.menu.cette_annonce_ne_peut_pas_etre', 'Cette annonce ne peut pas être renouvelée dans son état actuel.')}
         </p>
       </div>
       {l.renewable && (
         <Button className="bg-brand font-semibold text-white" isPending={renew.isPending} onPress={() => renew.mutate()}>
-          Renouveler maintenant
-        </Button>
+          {tf('espace.menu.renouveler_maintenant', 'Renouveler maintenant')}</Button>
       )}
     </section>
   );

@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
+// @dictionnaire option.motif_signalement
 const REASONS_DEFAULT: [string, string][] = [
   ['fraud', 'Arnaque ou annonce suspecte'],
   ['wrong_info', 'Informations erronées'],
@@ -18,6 +19,7 @@ const REASONS_DEFAULT: [string, string][] = [
 
 /** Signalement d'une annonce (ouvert aux visiteurs) : arrive dans la file de modération de l'équipe. */
 export function ReportButton({ listingId }: { listingId: string }) {
+  const { t: tf } = useDictionary();
   // Motifs modifiables (et masquables) dans l'admin : Libellés et listes > Listes d’options
   const { list } = useDictionary();
   const REASONS = list('option.motif_signalement', REASONS_DEFAULT.map(([value, label]) => ({ value, label }))).map((i) => [i.value, i.label] as [string, string]);
@@ -25,26 +27,25 @@ export function ReportButton({ listingId }: { listingId: string }) {
   const [details, setDetails] = useState('');
   const send = useMutation({
     mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/report`, { body: { reason, details: details || undefined } }),
-    onSuccess: () => toast.success('Merci, l’équipe Wisal va vérifier cette annonce.'),
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
+    onSuccess: () => toast.success(tf('site.immo.merci_l_equipe_wisal_va_verifier_cette', 'Merci, l’équipe Wisal va vérifier cette annonce.')),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
   return (
     <Modal>
       <Button variant="ghost" size="sm" className="text-subtle">
-        <Flag size={16} aria-hidden /> Signaler l’annonce
-      </Button>
+        <Flag size={16} aria-hidden />{' ' + tf('site.immo.signaler_l_annonce', 'Signaler l’annonce')}</Button>
       <Modal.Backdrop>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-[440px]">
             {({ close }) => (
               <>
-                <Modal.CloseTrigger aria-label="Fermer" />
+                <Modal.CloseTrigger aria-label={tf('site.immo.fermer', 'Fermer')} />
                 <Modal.Header>
-                  <Modal.Heading>Signaler cette annonce</Modal.Heading>
+                  <Modal.Heading>{tf('site.immo.signaler_cette_annonce', 'Signaler cette annonce')}</Modal.Heading>
                 </Modal.Header>
                 <Modal.Body className="flex flex-col gap-4">
                   <RadioGroup value={reason} onChange={setReason} name="reason">
-                    <Label>Motif</Label>
+                    <Label>{tf('site.immo.motif', 'Motif')}</Label>
                     {REASONS.map(([v, l]) => (
                       <Radio key={v} value={v}>
                         <Radio.Content>
@@ -57,16 +58,15 @@ export function ReportButton({ listingId }: { listingId: string }) {
                     ))}
                   </RadioGroup>
                   <TextField value={details} onChange={setDetails} maxLength={1000}>
-                    <Label>Précisions (facultatif)</Label>
+                    <Label>{tf('site.immo.precisions_facultatif', 'Précisions (facultatif)')}</Label>
                     <TextArea rows={3} />
-                    <Description>Aucune donnée personnelle n’est transmise à l’annonceur.</Description>
+                    <Description>{tf('site.immo.aucune_donnee_personnelle_n_est', 'Aucune donnée personnelle n’est transmise à l’annonceur.')}</Description>
                   </TextField>
                 </Modal.Body>
                 <Modal.Footer>
-                  <Button variant="secondary" slot="close">Annuler</Button>
+                  <Button variant="secondary" slot="close">{tf('site.immo.annuler', 'Annuler')}</Button>
                   <Button isPending={send.isPending} onPress={() => send.mutate(undefined, { onSuccess: close })} className="bg-brand text-white">
-                    Envoyer
-                  </Button>
+                    {tf('site.immo.envoyer', 'Envoyer')}</Button>
                 </Modal.Footer>
               </>
             )}

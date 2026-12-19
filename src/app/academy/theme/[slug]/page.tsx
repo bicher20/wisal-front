@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CategoryPage } from '@/components/seo/category-page';
@@ -24,6 +25,7 @@ export default function Page({ params }: Props) {
 }
 
 async function Content({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const { category, all } = await findCategory('academy', slug);
   if (!category) notFound();
@@ -31,7 +33,7 @@ async function Content({ params }: Props) {
   return (
     <CategoryPage category={category} all={all} total={result.total} items={result.items.map((c) => ({ name: c.title, path: `/academy/${c.slug}` }))}>
       {result.items.length > 0 && (
-        <section aria-label="Formations" className="grid gap-3 sm:grid-cols-2">
+        <section aria-label={tf('site.formation.formations', 'Formations')} className="grid gap-3 sm:grid-cols-2">
           {result.items.map((c) => <CourseCard key={c.id} course={c} themes={meta.themes} />)}
         </section>
       )}

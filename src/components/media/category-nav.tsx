@@ -1,8 +1,10 @@
+import { dict } from '@/lib/content/dictionary';
 import Link from 'next/link';
 import type { MediaCategory } from '@/lib/media/types';
 
 /** Rubriques éditoriales en pastilles défilantes (mobile) ; la rubrique courante est mise en évidence. */
-export function CategoryNav({ categories, current }: { categories: MediaCategory[]; current?: string | 'guides' }) {
+export async function CategoryNav({ categories, current }: { categories: MediaCategory[]; current?: string | 'guides' }) {
+  const { t: tf } = await dict();
   const item = (href: string, label: string, active: boolean) => (
     <li key={href} className="shrink-0">
       <Link
@@ -15,10 +17,10 @@ export function CategoryNav({ categories, current }: { categories: MediaCategory
     </li>
   );
   return (
-    <nav aria-label="Rubriques des actualités" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+    <nav aria-label={tf('site.actualites.rubriques_des_actualites', 'Rubriques des actualités')} className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
       <ul className="flex gap-2 pb-1">
-        {item('/media', 'Tout', !current)}
-        {item('/media/guides', 'Guides', current === 'guides')}
+        {item('/media', tf('site.actualites.tout', 'Tout'), !current)}
+        {item('/media/guides', tf('ariane.guides', 'Guides'), current === 'guides')}
         {categories.filter((c) => (c.count ?? 0) > 0 || c.slug === current).map((c) => item(`/media/categorie/${c.slug}`, c.name, current === c.slug))}
       </ul>
     </nav>

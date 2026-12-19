@@ -17,6 +17,7 @@ const PROSE =
 export function cityLabels(t: DictTools['t']): Record<CityRubric, { rubric: string; plural: (city: string) => string; intro: (city: string, n: number) => string }> {
   return {
     immo: {
+      // rien-en-dur: nom de la rubrique dans le fil d'Ariane des données structurées (JSON-LD), non affiché
       rubric: 'Immobilier',
       plural: (ville) => t('ville.immo.titre', 'Locaux pour cabinet dentaire à {ville}', { ville }),
       intro: (ville, nombre) =>
@@ -27,6 +28,7 @@ export function cityLabels(t: DictTools['t']): Record<CityRubric, { rubric: stri
             : t('ville.immo.phrase_aucune', 'Aucune annonce de local n’est publiée à {ville} pour le moment. Créez une alerte pour être prévenu de la prochaine.', { ville }),
     },
     transfer: {
+      // rien-en-dur: nom de la rubrique dans le fil d'Ariane des données structurées (JSON-LD), non affiché
       rubric: 'Cession de cabinets',
       plural: (ville) => t('ville.transfer.titre', 'Cabinets dentaires à reprendre à {ville}', { ville }),
       intro: (ville, nombre) =>
@@ -37,6 +39,7 @@ export function cityLabels(t: DictTools['t']): Record<CityRubric, { rubric: stri
             : t('ville.transfer.phrase_aucune', 'Aucun cabinet à céder n’est publié à {ville} pour le moment. Créez une alerte pour être prévenu de la prochaine.', { ville }),
     },
     career: {
+      // rien-en-dur: nom de la rubrique dans le fil d'Ariane des données structurées (JSON-LD), non affiché
       rubric: 'Emploi',
       plural: (ville) => t('ville.career.titre', 'Emplois dentaires à {ville}', { ville }),
       intro: (ville, nombre) =>

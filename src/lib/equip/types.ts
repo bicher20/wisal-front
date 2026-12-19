@@ -43,4 +43,4 @@ export type EquipMeta = {
 
 export type CatalogResult = { items: ProductCard[]; total: number; page: number; perPage: number; pages: number; brands: string[] };
 
-export type CompareResult = { products: { id: string; slug: string; name: string }[]; rows: { key: string; values: string[]; differs: boolean }[] };
+export type CompareResult = { products: { id: string; slug: string; name: string }[]; rows: { key: string; label?: string; values: string[]; differs: boolean }[] };

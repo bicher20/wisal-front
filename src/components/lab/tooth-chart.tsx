@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { useId, useRef, useState } from 'react';
 import { formatTeeth, LOWER_DECIDUOUS, LOWER_PERMANENT, toothLabel, UPPER_DECIDUOUS, UPPER_PERMANENT } from '@/lib/lab/teeth';
 
@@ -43,7 +44,9 @@ function layout(arch: number[], upper: boolean) {
  * Schéma dentaire FDI cliquable et utilisable au clavier :
  * chaque dent est une case à cocher (Tab pour entrer, flèches pour se déplacer, Espace ou Entrée pour cocher).
  */
-export function ToothChart({ value, onChange, readOnly = false, label = 'Dents concernées', error }: Props) {
+export function ToothChart({ value, onChange, readOnly = false, label: labelProp, error }: Props) {
+  const { t: tf } = useDictionary();
+  const label = labelProp ?? tf('espace.labo.dents_concernees', 'Dents concernées');
   const [deciduous, setDeciduous] = useState(() => value.some((t) => t >= 50));
   const [focus, setFocus] = useState(0);
   const refs = useRef<(SVGGElement | null)[]>([]);
@@ -71,10 +74,10 @@ export function ToothChart({ value, onChange, readOnly = false, label = 'Dents c
           {label}
         </span>
         {!readOnly && (
-          <div role="radiogroup" aria-label="Dentition" className="flex rounded-full bg-page p-1 text-xs">
+          <div role="radiogroup" aria-label={tf('site.labo.dentition', 'Dentition')} className="flex rounded-full bg-page p-1 text-xs">
             {[
-              [false, 'Permanente'],
-              [true, 'Temporaire'],
+              [false, tf('site.labo.dentition_permanente', 'Permanente')],
+              [true, tf('site.labo.dentition_temporaire', 'Temporaire')],
             ].map(([v, l]) => (
               <button
                 key={String(v)}
@@ -101,14 +104,11 @@ export function ToothChart({ value, onChange, readOnly = false, label = 'Dents c
         className="mx-auto w-full max-w-[420px] select-none touch-manipulation"
       >
         <text x="200" y="205" textAnchor="middle" className="fill-subtle-2 text-[11px]">
-          Droite du patient ←  → Gauche
-        </text>
+          {tf('site.labo.droite_du_patient_gauche', 'Droite du patient ←  → Gauche')}</text>
         <text x="200" y="120" textAnchor="middle" className="fill-subtle-2 text-[12px] font-semibold">
-          Maxillaire
-        </text>
+          {tf('site.labo.maxillaire', 'Maxillaire')}</text>
         <text x="200" y="310" textAnchor="middle" className="fill-subtle-2 text-[12px] font-semibold">
-          Mandibule
-        </text>
+          {tf('site.labo.mandibule', 'Mandibule')}</text>
         {points.map(({ tooth, x, y }, i) => {
           const on = selected.has(tooth);
           const r = radius(tooth);
@@ -120,7 +120,7 @@ export function ToothChart({ value, onChange, readOnly = false, label = 'Dents c
               }}
               role={readOnly ? 'img' : 'checkbox'}
               aria-checked={readOnly ? undefined : on}
-              aria-label={`${toothLabel(tooth)}${readOnly && on ? ' (concernée)' : ''}`}
+              aria-label={`${toothLabel(tooth)}${readOnly && on ? tf('espace.labo.dent_concernee', ' (concernée)') : ''}`}
               tabIndex={readOnly ? -1 : i === focus ? 0 : -1}
               onClick={() => {
                 setFocus(i);
@@ -163,17 +163,16 @@ export function ToothChart({ value, onChange, readOnly = false, label = 'Dents c
       <p id={descId} className="text-sm text-subtle" aria-live="polite">
         {value.length ? (
           <>
-            Sélection : <strong className="text-ink">{formatTeeth(value)}</strong>
+            {tf('site.labo.selection', 'Sélection :') + ' '}<strong className="text-ink">{formatTeeth(value)}</strong>
             {!readOnly && (
               <button type="button" onClick={() => onChange([])} className="ml-2 font-semibold text-brand-ink hover:underline">
-                Effacer
-              </button>
+                {tf('site.labo.effacer', 'Effacer')}</button>
             )}
           </>
         ) : readOnly ? (
-          'Aucune dent précisée (arcade entière).'
+          tf('site.labo.aucune_dent_precisee_arcade_entiere', 'Aucune dent précisée (arcade entière).')
         ) : (
-          'Touchez les dents concernées (numérotation FDI). Au clavier : flèches puis Espace.'
+          tf('site.labo.touchez_les_dents_concernees', 'Touchez les dents concernées (numérotation FDI). Au clavier : flèches puis Espace.')
         )}
       </p>
       {error && (

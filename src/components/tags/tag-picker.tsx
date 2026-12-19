@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { MagnifyingGlass, X } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import { useId, useState } from 'react';
@@ -25,6 +26,7 @@ export function TagPicker({
   onChange: (v: TagChip[]) => void;
   max?: number;
 }) {
+  const { t: tf } = useDictionary();
   const id = useId();
   const [q, setQ] = useState('');
   const query = new URLSearchParams({ limit: '12', ...(q.trim() ? { q: q.trim() } : {}) });
@@ -54,7 +56,7 @@ export function TagPicker({
                 type="button"
                 onClick={() => onChange(value.filter((x) => x.slug !== t.slug))}
                 className="inline-flex h-11 items-center gap-1.5 rounded-full border border-brand bg-brand-soft pl-3 pr-2 text-sm font-medium text-brand-ink"
-                aria-label={`Retirer ${t.label}`}
+                aria-label={tf('site.commun.retirer_label', 'Retirer {label}', { label: t.label })}
               >
                 {t.label} <X size={16} aria-hidden />
               </button>
@@ -63,14 +65,14 @@ export function TagPicker({
         </ul>
       ) : null}
       <label className="relative mt-1 block">
-        <span className="sr-only">Rechercher</span>
+        <span className="sr-only">{tf('site.commun.rechercher', 'Rechercher')}</span>
         <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           disabled={full}
-          placeholder={full ? `${max} au maximum` : 'Rechercher dans la liste'}
+          placeholder={full ? tf('site.commun.max_au_maximum', '{max} au maximum', { max }) : tf('site.commun.rechercher_dans_la_liste', 'Rechercher dans la liste')}
           className="h-11 w-full rounded-xl border border-line bg-card pl-10 pr-3 text-sm text-ink outline-none focus:border-brand disabled:opacity-60"
           data-testid="tag-picker-search"
         />
@@ -90,7 +92,7 @@ export function TagPicker({
               + {o.label}
             </button>
           ))}
-          {!suggestions.length && !opts.isFetching ? <p className="text-sm text-subtle">Aucun résultat dans la liste. Choisissez le terme le plus proche.</p> : null}
+          {!suggestions.length && !opts.isFetching ? <p className="text-sm text-subtle">{tf('site.commun.aucun_resultat_dans_la_liste_choisissez', 'Aucun résultat dans la liste. Choisissez le terme le plus proche.')}</p> : null}
         </div>
       ) : null}
     </fieldset>

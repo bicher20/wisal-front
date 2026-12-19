@@ -22,6 +22,7 @@ const parsers = {
 type Key = keyof typeof parsers;
 
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire budget.fournitures
 const BUDGETS_DEFAULT: [string, string][] = [
   ['100', '100 MAD'],
   ['250', '250 MAD'],

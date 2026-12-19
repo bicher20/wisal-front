@@ -1,3 +1,4 @@
+import { clabel, ct, dictLabels, dictMap, dictRecord } from '@/lib/content/current';
 import { RUBRICS } from './rubrics';
 export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
 
@@ -20,15 +21,17 @@ export type MyLeadDetail = {
   canAddDocuments: boolean;
 };
 
-export const LEAD_STATUS: Record<MyLead['status'], { label: string; tone: string }> = {
+// @dictionnaire statut.demande
+export const LEAD_STATUS: Record<MyLead['status'], { label: string; tone: string }> = dictLabels('statut.demande', {
   received: { label: 'Reçue', tone: 'bg-page text-subtle' },
   in_progress: { label: 'En cours', tone: 'bg-brand-soft text-brand-ink' },
   answered: { label: 'Offre envoyée', tone: 'bg-ok-soft text-ok' },
   transferred: { label: 'Transmise au partenaire', tone: 'bg-ok-soft text-ok' },
   closed: { label: 'Clôturée', tone: 'bg-page text-subtle-2' },
-};
+});
 
-export const LEAD_TYPE: Record<string, string> = {
+// @dictionnaire option.type_demande
+export const LEAD_TYPE: Record<string, string> = dictRecord('option.type_demande', {
   contact_annonce: 'Contact sur une annonce',
   demande_financement: 'Demande de financement',
   demande_credits: 'Demande de crédits',
@@ -39,9 +42,12 @@ export const LEAD_TYPE: Record<string, string> = {
   demande_devis: 'Demande de devis',
   demande_demo: 'Demande de démonstration',
   demande_rappel: 'Demande de rappel',
-};
+});
 
-export const RUBRIC_LABEL: Record<string, string> = { account: 'Compte', ...Object.fromEntries(RUBRICS.map((r) => [r.key, r.label])) };
+// @dictionnaire rubriques (et espace.demandes.rubrique_compte)
+export const RUBRIC_LABEL: Record<string, string> = dictMap<Record<string, string>>({ account: 'Compte', ...Object.fromEntries(RUBRICS.map((r) => [r.key, r.label])) }, (k, v) =>
+  k === 'account' ? ct('espace.demandes.rubrique_compte', 'Compte') : clabel('rubriques', k, v),
+);
 
 /** Libellé de rubrique d'une demande : celui de l'API (« Compte » pour les crédits…), sinon table locale. */
 export function leadRubricLabel(lead: Pick<MyLead, 'rubric' | 'rubricLabel'>): string {

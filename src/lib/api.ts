@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import { env } from './env';
 
 /** Erreur renvoyée par l'API Wisal : toujours { code, message, details? }, message en français. */
@@ -17,7 +18,7 @@ const serverBase = () => env.API_INTERNAL_URL ?? env.NEXT_PUBLIC_API_URL;
 
 async function parse<T>(res: Response): Promise<T> {
   const body = res.status === 204 ? null : await res.json().catch(() => null);
-  if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? 'Une erreur est survenue. Réessayez.', body?.details);
+  if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? ct('site.commun.erreur_generique', 'Une erreur est survenue. Réessayez.'), body?.details);
   return body as T;
 }
 

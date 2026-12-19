@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -36,7 +37,7 @@ export function broaden(
   filters: Record<string, string | undefined>,
   related: EmptyLink[] = [],
   /** Libellés du dictionnaire (Libellés et listes > Pages de recherche / États vides) */
-  labels: { allCities: string; clear: string } = { allCities: 'Toutes les villes', clear: 'Effacer les filtres' },
+  labels: { allCities: string; clear: string } = { allCities: ct('commun.toutes_villes', 'Toutes les villes'), clear: ct('commun.effacer_filtres', 'Effacer les filtres') },
 ): EmptyLink[] {
   const active = Object.entries(filters).filter(([k, v]) => v && !['page', 'sort'].includes(k));
   const out: EmptyLink[] = [];

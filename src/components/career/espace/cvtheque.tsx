@@ -24,6 +24,7 @@ type Filters = { profession: string | null; city: string | null; experienceLevel
  * contre des crédits, une seule fois par profil. Solde et coût toujours visibles avant de payer.
  */
 export function CvTheque() {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
@@ -43,31 +44,31 @@ export function CvTheque() {
   if (q.isError && q.error instanceof ApiError && q.error.status === 403)
     return (
       <>
-        <PageTitle title="CVthèque" />
-        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">La CVthèque est réservée aux structures qui recrutent (cabinets, laboratoires, fournisseurs, organismes de formation).</p>
+        <PageTitle title={tf('espace.emploi.cvtheque', 'CVthèque')} />
+        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{tf('espace.emploi.la_cvtheque_est_reservee_aux_structures', 'La CVthèque est réservée aux structures qui recrutent (cabinets, laboratoires, fournisseurs, organismes de formation).')}</p>
       </>
     );
 
   return (
     <>
       <PageTitle
-        title="CVthèque"
-        subtitle="Profils de candidats disponibles, anonymes jusqu’au déblocage. Débloquer un profil donne accès à ses coordonnées et à son CV, définitivement."
+        title={tf('espace.emploi.cvtheque', 'CVthèque')}
+        subtitle={tf('espace.emploi.profils_de_candidats_disponibles', 'Profils de candidats disponibles, anonymes jusqu’au déblocage. Débloquer un profil donne accès à ses coordonnées et à son CV, définitivement.')}
         action={
           q.data && (
             <Link href="/espace/credits" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
-              <Coins size={18} className="text-brand" aria-hidden /> {q.data.balance} crédit{q.data.balance > 1 ? 's' : ''}
+              <Coins size={18} className="text-brand" aria-hidden /> {q.data.balance}{' '}{q.data.balance > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}
             </Link>
           )
         }
       />
       {m && (
         <div className="mb-4 grid gap-3 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
-          <FilterSelect label="Métier" value={f.profession} onChange={(v) => set({ profession: v })} options={Object.entries(m.professions)} allLabel="Tous les métiers" />
-          <FilterSelect label="Ville" value={f.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
-          <FilterSelect label="Expérience" value={f.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(m.experienceLevels)} allLabel="Tous niveaux" />
-          <FilterSelect label="Contrat recherché" value={f.contractType} onChange={(v) => set({ contractType: v })} options={Object.entries(m.contractTypes)} allLabel="Tous" />
-          <FilterSelect label="Profil" value={f.student} onChange={(v) => set({ student: v })} options={[['true', 'Étudiants / jeunes diplômés'], ['false', 'Professionnels']]} allLabel="Tous" />
+          <FilterSelect label={tf('espace.emploi.metier', 'Métier')} value={f.profession} onChange={(v) => set({ profession: v })} options={Object.entries(m.professions)} allLabel={tf('espace.emploi.tous_les_metiers', 'Tous les métiers')} />
+          <FilterSelect label={tf('espace.emploi.ville', 'Ville')} value={f.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
+          <FilterSelect label={tf('espace.emploi.experience', 'Expérience')} value={f.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(m.experienceLevels)} allLabel={tf('espace.emploi.tous_niveaux', 'Tous niveaux')} />
+          <FilterSelect label={tf('espace.emploi.contrat_recherche', 'Contrat recherché')} value={f.contractType} onChange={(v) => set({ contractType: v })} options={Object.entries(m.contractTypes)} allLabel={tf('espace.emploi.tous', 'Tous')} />
+          <FilterSelect label={tf('espace.emploi.profil', 'Profil')} value={f.student} onChange={(v) => set({ student: v })} options={[['true', tf('espace.emploi.etudiants_jeunes_diplomes', 'Étudiants / jeunes diplômés')], ['false', tf('espace.emploi.professionnels', 'Professionnels')]]} allLabel={tf('espace.emploi.tous', 'Tous')} />
         </div>
       )}
       {q.isPending || !m ? (
@@ -76,23 +77,23 @@ export function CvTheque() {
         <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : q.data.items.length ? (
         <>
-          <p className="mb-2 text-sm text-subtle">{q.data.total} profil{q.data.total > 1 ? 's' : ''} · {q.data.unlockCost} crédit{q.data.unlockCost > 1 ? 's' : ''} par déblocage</p>
+          <p className="mb-2 text-sm text-subtle">{q.data.total}{' '}{q.data.total > 1 ? tf('espace.emploi.profil_2_pluriel', 'profils') : tf('espace.emploi.profil_2', 'profil')} · {q.data.unlockCost}{' '}{q.data.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}{' ' + tf('espace.emploi.par_deblocage', 'par déblocage')}</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {q.data.items.map((c) => (
               <li key={c.id} className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-ink">{c.headline}</p>
-                  {c.unlocked ? <LockKeyOpen size={20} className="shrink-0 text-ok" aria-label="Débloqué" /> : <LockKey size={20} className="shrink-0 text-subtle-2" aria-label="Anonyme" />}
+                  {c.unlocked ? <LockKeyOpen size={20} className="shrink-0 text-ok" aria-label={tf('espace.emploi.debloque', 'Débloqué')} /> : <LockKey size={20} className="shrink-0 text-subtle-2" aria-label={tf('espace.emploi.anonyme', 'Anonyme')} />}
                 </div>
                 <p className="text-sm text-subtle">
                   {c.professionLabel} · {label(m.experienceLevels, c.experienceLevel)} · {c.city}
-                  {c.isStudent ? ' · Étudiant(e)' : ''}
+                  {c.isStudent ? tf('espace.emploi.etudiant_e', ' · Étudiant(e)') : ''}
                 </p>
                 {c.skills.length > 0 && <p className="text-xs text-subtle-2">{c.skills.slice(0, 5).join(' · ')}</p>}
                 <div className="mt-auto flex items-center justify-between pt-2">
-                  <span className="text-xs text-subtle-2">Mis à jour le {formatDate(c.updatedAt)}</span>
+                  <span className="text-xs text-subtle-2">{tf('espace.emploi.mis_a_jour_le', 'Mis à jour le') + ' '}{formatDate(c.updatedAt)}</span>
                   <Button size="sm" variant={c.unlocked ? 'outline' : 'primary'} className={c.unlocked ? '' : 'bg-brand text-white'} onPress={() => setOpen(c.id)}>
-                    {c.unlocked ? 'Voir le profil' : 'Voir et débloquer'}
+                    {c.unlocked ? tf('espace.emploi.voir_le_profil', 'Voir le profil') : tf('espace.emploi.voir_et_debloquer', 'Voir et débloquer')}
                   </Button>
                 </div>
               </li>
@@ -100,14 +101,14 @@ export function CvTheque() {
           </ul>
           {q.data.pages > 1 && (
             <div className="mt-4 flex items-center justify-between text-sm">
-              <Button variant="outline" size="sm" isDisabled={page <= 1} onPress={() => setPage(page - 1)}>Précédent</Button>
-              <span className="text-subtle">Page {page} sur {q.data.pages}</span>
-              <Button variant="outline" size="sm" isDisabled={page >= q.data.pages} onPress={() => setPage(page + 1)}>Suivant</Button>
+              <Button variant="outline" size="sm" isDisabled={page <= 1} onPress={() => setPage(page - 1)}>{tf('espace.emploi.precedent', 'Précédent')}</Button>
+              <span className="text-subtle">{tf('espace.emploi.page', 'Page') + ' '}{page}{' ' + tf('espace.emploi.sur', 'sur') + ' '}{q.data.pages}</span>
+              <Button variant="outline" size="sm" isDisabled={page >= q.data.pages} onPress={() => setPage(page + 1)}>{tf('espace.emploi.suivant', 'Suivant')}</Button>
             </div>
           )}
         </>
       ) : (
-        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">Aucun profil ne correspond. Élargissez les filtres, ou publiez une offre pour recevoir des candidatures.</p>
+        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{tf('espace.emploi.aucun_profil_ne_correspond_elargissez', 'Aucun profil ne correspond. Élargissez les filtres, ou publiez une offre pour recevoir des candidatures.')}</p>
       )}
       {open && m && <CandidateModal id={open} meta={m} balance={q.data?.balance ?? 0} onClose={() => setOpen(null)} onUnlocked={() => void qc.invalidateQueries({ queryKey: ['career-cvtheque'] })} />}
     </>
@@ -115,13 +116,14 @@ export function CvTheque() {
 }
 
 export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id: string; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; balance: number; onClose: () => void; onUnlocked: () => void }) {
+  const { t: tf } = useDictionary();
   const qc = useQueryClient();
   const view = useQuery({ queryKey: ['career-candidate', id], queryFn: () => clientFetch<CandidateView>(`/api/career/candidates/${id}`) });
   const unlock = useMutation({
     mutationFn: () => clientFetch<CandidateView & { charged: number; balance: number }>(`/api/career/candidates/${id}/unlock`, { method: 'POST' }),
     onSuccess: (r) => {
       qc.setQueryData(['career-candidate', id], r);
-      toast.success(r.charged ? `Profil débloqué (${r.charged} crédit${r.charged > 1 ? 's' : ''})` : 'Profil déjà débloqué');
+      toast.success(r.charged ? (r.charged > 1 ? tf('espace.emploi.profil_debloque_credits_n', 'Profil débloqué ({n} crédits)', { n: r.charged }) : tf('espace.emploi.profil_debloque_credits_1', 'Profil débloqué ({n} crédit)', { n: r.charged })) : tf('espace.emploi.profil_deja_debloque', 'Profil déjà débloqué'));
       onUnlocked();
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -132,9 +134,9 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
       <Modal.Backdrop isOpen onOpenChange={(o) => !o && onClose()}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-[640px]">
-            <Modal.CloseTrigger aria-label="Fermer" />
+            <Modal.CloseTrigger aria-label={tf('espace.emploi.fermer', 'Fermer')} />
             <Modal.Header>
-              <Modal.Heading>{v ? v.profile.headline : 'Profil'}</Modal.Heading>
+              <Modal.Heading>{v ? v.profile.headline : tf('espace.emploi.profil', 'Profil')}</Modal.Heading>
             </Modal.Header>
             <Modal.Body className="max-h-[70dvh] overflow-y-auto">
               {!v ? (
@@ -142,13 +144,13 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
               ) : v.access === 'anonymous' ? (
                 <div className="grid gap-4">
                   <p className="text-sm text-subtle">
-                    {v.profile.professionLabel} · {label(meta.experienceLevels, v.profile.experienceLevel)} · {v.profile.yearsExperience} an{v.profile.yearsExperience > 1 ? 's' : ''} d’expérience · {v.profile.city}
+                    {v.profile.professionLabel} · {label(meta.experienceLevels, v.profile.experienceLevel)} · {v.profile.yearsExperience}{' '}{v.profile.yearsExperience > 1 ? tf('espace.emploi.an_pluriel', 'ans') : tf('espace.emploi.an', 'an')}{' ' + tf('espace.emploi.d_experience', 'd’expérience ·') + ' '}{v.profile.city}
                   </p>
-                  {v.profile.contractTypes.length > 0 && <p className="text-sm text-ink">Recherche : {v.profile.contractTypes.map((c) => label(meta.contractTypes, c)).join(', ')}</p>}
+                  {v.profile.contractTypes.length > 0 && <p className="text-sm text-ink">{tf('espace.emploi.recherche', 'Recherche :') + ' '}{v.profile.contractTypes.map((c) => label(meta.contractTypes, c)).join(', ')}</p>}
                   <div className="rounded-xl bg-brand-soft p-4 text-sm text-brand-ink">
-                    <p className="font-semibold">Débloquer ce profil : {v.unlockCost} crédit{v.unlockCost > 1 ? 's' : ''}</p>
-                    <p className="mt-1">Vous accédez au nom, à l’email, au téléphone, au parcours complet et au CV, sans limite de durée. Le candidat est informé que votre structure a consulté son profil.</p>
-                    <p className="mt-1">Solde actuel : {balance} crédit{balance > 1 ? 's' : ''}.</p>
+                    <p className="font-semibold">{tf('espace.emploi.debloquer_ce_profil', 'Débloquer ce profil :') + ' '}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}</p>
+                    <p className="mt-1">{tf('espace.emploi.vous_accedez_au_nom_a_l_email_au', 'Vous accédez au nom, à l’email, au téléphone, au parcours complet et au CV, sans limite de durée. Le candidat est informé que votre structure a consulté son profil.')}</p>
+                    <p className="mt-1">{tf('espace.emploi.solde_actuel', 'Solde actuel :') + ' '}{balance}{' '}{balance > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}.</p>
                   </div>
                 </div>
               ) : (
@@ -170,8 +172,7 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
                         }}
                         className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-ink"
                       >
-                        <DownloadSimple size={18} aria-hidden /> Télécharger le CV
-                      </button>
+                        <DownloadSimple size={18} aria-hidden />{' ' + tf('espace.emploi.telecharger_le_cv', 'Télécharger le CV')}</button>
                     )}
                   </div>
                   <ProfileSummary p={v.profile} meta={meta} />
@@ -179,14 +180,14 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
               )}
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onPress={onClose}>Fermer</Button>
+              <Button variant="secondary" onPress={onClose}>{tf('espace.emploi.fermer', 'Fermer')}</Button>
               {v?.access === 'anonymous' &&
                 (balance >= v.unlockCost ? (
                   <Button className="bg-brand text-white" isPending={unlock.isPending} onPress={() => unlock.mutate()}>
-                    Débloquer ({v.unlockCost} crédit{v.unlockCost > 1 ? 's' : ''})
+                    {tf('espace.emploi.debloquer', 'Débloquer (')}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')})
                   </Button>
                 ) : (
-                  <Link href="/espace/credits" className="inline-flex h-10 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">Obtenir des crédits</Link>
+                  <Link href="/espace/credits" className="inline-flex h-10 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{tf('espace.emploi.obtenir_des_credits', 'Obtenir des crédits')}</Link>
                 ))}
             </Modal.Footer>
           </Modal.Dialog>

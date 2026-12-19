@@ -4,7 +4,10 @@ import { AuthShell } from '@/components/auth/auth-shell';
 import { TermsAcceptance } from '@/components/auth/terms-acceptance';
 import { dict } from '@/lib/content/dictionary';
 
-export const metadata: Metadata = { title: 'Conditions d’utilisation', robots: { index: false, follow: false } };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await dict();
+  return { title: t('site.compte.conditions_d_utilisation', 'Conditions d’utilisation'), robots: { index: false, follow: false } };
+}
 
 /**
  * #59 : acceptation des conditions d'utilisation et de la politique de confidentialité par un compte créé par

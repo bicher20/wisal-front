@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { useEffect, useState } from 'react';
 
 /**
@@ -7,6 +8,7 @@ import { useEffect, useState } from 'react';
  * Elle s'efface quand le formulaire de contact est à l'écran pour ne pas le masquer.
  */
 export function MobileContactBar({ price, targetId }: { price: string; targetId: string }) {
+  const { t: tf } = useDictionary();
   const [hidden, setHidden] = useState(false);
   useEffect(() => {
     const el = document.getElementById(targetId);
@@ -33,8 +35,7 @@ export function MobileContactBar({ price, targetId }: { price: string; targetId:
           }}
           className="flex h-12 shrink-0 items-center rounded-xl bg-brand px-6 font-semibold text-white"
         >
-          Contacter
-        </a>
+          {tf('site.immo.contacter', 'Contacter')}</a>
       </div>
     </div>
   );

@@ -30,6 +30,7 @@ function pick(sp: Record<string, string | string[] | undefined>): Filters {
 }
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Cabinets dentaires à reprendre au Maroc',
   description: 'Cessions, associations et collaborations de cabinets dentaires au Maroc. Annonces anonymes : dossier complet après engagement de confidentialité.',
@@ -53,6 +54,7 @@ export default function TransferPage({ searchParams }: Props) {
 }
 
 /** « Comment ça marche » : textes par défaut ; l'icône suit la position. */
+// @dictionnaire transfer.etapes
 const STEPS = [
   { value: 'anonyme', label: 'Les annonces sont anonymes : ni nom de cabinet, ni adresse.' },
   { value: 'engagement', label: 'Vous présentez votre projet et acceptez l’engagement de confidentialité.' },
@@ -61,6 +63,7 @@ const STEPS = [
 const STEP_ICONS = [LockKey, ShieldCheck, HandCoins];
 
 async function Results({ searchParams }: Props) {
+  const { t: tf } = await dict();
   const filters = pick(await searchParams);
   const [meta, result, { t, list }] = await Promise.all([getTransferMeta(), searchTransfer(filters), dict()]);
   const page = Number(filters.page ?? 1);
@@ -79,7 +82,7 @@ async function Results({ searchParams }: Props) {
       </div>
       <TransferFilters meta={meta} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-label="Résultats" className="flex flex-col gap-3">
+        <section aria-label={tf('site.cession.resultats', 'Résultats')} className="flex flex-col gap-3">
           {result.items.length === 0 ? (
             <EmptyState
               title={t('vide.transfer.titre', 'Aucun cabinet à reprendre ne correspond à ces critères pour l’instant')}

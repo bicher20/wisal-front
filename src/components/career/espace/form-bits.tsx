@@ -1,4 +1,5 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
 import { Checkbox, Label, ListBox, Select } from '@heroui/react';
 
@@ -8,7 +9,7 @@ export function FormSelect({
   value,
   onChange,
   options,
-  placeholder = 'Choisir…',
+  placeholder = ct('site.commun.choisir', 'Choisir…'),
   isRequired,
   name,
 }: {

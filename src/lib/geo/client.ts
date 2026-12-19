@@ -1,10 +1,11 @@
+import { ct } from '@/lib/content/current';
 import { env } from '../env';
 import type { AddressSuggestion, GeoLang, GeocodingResult, LatLng, PlaceDetails } from './types';
 
 export type Result<T> = { status: 'ok'; data: T } | { status: 'unavailable'; message: string } | { status: 'error'; message: string };
 export type GeoResponse = { status: 'ok'; items: AddressSuggestion[]; attribution?: string } | { status: 'unavailable'; message: string } | { status: 'error'; message: string };
 
-const UNAVAILABLE = 'La recherche d’adresse est indisponible : placez le repère directement sur la carte.';
+const UNAVAILABLE = () => ct('site.commun.recherche_adresse_indisponible', 'La recherche d’adresse est indisponible : placez le repère directement sur la carte.');
 
 async function get<T>(path: string, params: Record<string, string | number | undefined>, signal?: AbortSignal): Promise<Result<T>> {
   const url = new URL(path, env.NEXT_PUBLIC_API_URL);
@@ -14,12 +15,12 @@ async function get<T>(path: string, params: Record<string, string | number | und
     res = await fetch(url, { signal, headers: { Accept: 'application/json' }, credentials: 'include' });
   } catch (err) {
     if ((err as Error).name === 'AbortError') throw err;
-    return { status: 'unavailable', message: UNAVAILABLE };
+    return { status: 'unavailable', message: UNAVAILABLE() };
   }
   const body = (await res.json().catch(() => null)) as (T & { message?: string }) | null;
   if (res.ok && body) return { status: 'ok', data: body };
-  if (res.status === 503 || res.status === 429) return { status: 'unavailable', message: body?.message ?? UNAVAILABLE };
-  return { status: 'error', message: body?.message ?? 'Recherche impossible.' };
+  if (res.status === 503 || res.status === 429) return { status: 'unavailable', message: body?.message ?? UNAVAILABLE() };
+  return { status: 'error', message: body?.message ?? ct('site.commun.recherche_impossible', 'Recherche impossible.') };
 }
 
 /** Jeton de session d'autocomplétion Google : relie les frappes et le choix final (facturation par session). */

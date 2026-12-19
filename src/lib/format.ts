@@ -1,10 +1,11 @@
+import { ct } from '@/lib/content/current';
 const nf = new Intl.NumberFormat('fr-FR');
 
 /** 18 000 MAD / mois ; prix masqué → « Prix sur demande ». */
 export function formatPrice(price: number | null, unit?: string | null): string {
-  if (price === null || price === undefined) return 'Prix sur demande';
-  const suffix = unit === 'month' ? ' / mois' : unit === 'half_day' ? ' / demi-journée' : '';
-  return `${nf.format(price)} MAD${suffix}`;
+  if (price === null || price === undefined) return ct('site.commun.prix_sur_demande', 'Prix sur demande');
+  const suffix = unit === 'month' ? ct('site.commun.unite_mois', ' / mois') : unit === 'half_day' ? ct('site.commun.unite_demi_journee', ' / demi-journée') : '';
+  return ct('site.commun.montant_madsuffix', '{montant} MAD{suffix}', { montant: nf.format(price), suffix });
 }
 
 export const formatNumber = (n: number) => nf.format(n);

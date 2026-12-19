@@ -1,31 +1,39 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { dict } from '@/lib/content/dictionary';
 import { env } from '@/lib/env';
 import { getLegalPage, LEGAL_TITLES, legalPath, type LegalLocale, type LegalSlug } from '@/lib/legal/data';
 import { arabicFont } from './arabic-font';
 
-const T = {
-  fr: {
-    pending: 'Page en cours de validation',
-    pendingText: 'Ce texte est en cours de rédaction et de validation juridique. Il sera publié prochainement.',
-    updated: 'Dernière mise à jour',
-    version: 'Version',
-    other: 'العربية',
-    otherLang: 'ar',
-    home: 'Retour à l’accueil',
-    contents: 'Informations légales',
-  },
-  ar: {
-    pending: 'الصفحة قيد المصادقة',
-    pendingText: 'هذا النص قيد التحرير والمصادقة القانونية، وسيُنشر قريباً.',
-    updated: 'آخر تحديث',
-    version: 'الصيغة',
-    other: 'Français',
-    otherLang: 'fr',
-    home: 'العودة إلى الصفحة الرئيسية',
-    contents: 'المعلومات القانونية',
-  },
-} as const;
+/**
+ * Textes fixes des pages légales, modifiables dans l'admin (groupe « Fiches, panier et parcours du site ») : une clé par
+ * langue de page (les clés « ar_ » portent le texte de la page arabe). Le nom de l'autre langue et son code restent fixes.
+ */
+const texts = (tf: (key: string, fallback: string) => string) =>
+  ({
+    fr: {
+      pending: tf('site.legal.en_cours', 'Page en cours de validation'),
+      pendingText: tf('site.legal.en_cours_texte', 'Ce texte est en cours de rédaction et de validation juridique. Il sera publié prochainement.'),
+      updated: tf('site.legal.mise_a_jour', 'Dernière mise à jour'),
+      version: tf('site.legal.version', 'Version'),
+      // rien-en-dur: nom de la langue écrit dans cette langue (lien de changement de langue)
+      other: 'العربية',
+      otherLang: 'ar',
+      home: tf('site.legal.retour_accueil', 'Retour à l’accueil'),
+      contents: tf('site.legal.informations_legales', 'Informations légales'),
+    },
+    ar: {
+      pending: tf('site.legal.ar_en_cours', 'الصفحة قيد المصادقة'),
+      pendingText: tf('site.legal.ar_en_cours_texte', 'هذا النص قيد التحرير والمصادقة القانونية، وسيُنشر قريباً.'),
+      updated: tf('site.legal.ar_mise_a_jour', 'آخر تحديث'),
+      version: tf('site.legal.ar_version', 'الصيغة'),
+      // rien-en-dur: nom de la langue écrit dans cette langue (lien de changement de langue)
+      other: 'Français',
+      otherLang: 'fr',
+      home: tf('site.legal.ar_retour_accueil', 'العودة إلى الصفحة الرئيسية'),
+      contents: tf('site.legal.ar_informations_legales', 'المعلومات القانونية'),
+    },
+  }) as const;
 
 /** Mise en forme du HTML nettoyé par l'API (titres, listes, tableaux défilants sur mobile, encadré « projet préliminaire »). */
 const PROSE = [
@@ -62,7 +70,8 @@ export async function legalMetadata(slug: LegalSlug, locale: LegalLocale): Promi
 /** Page d'un texte légal, en français ou en arabe (sens de lecture de droite à gauche). */
 export async function LegalPageView({ slug, locale }: { slug: LegalSlug; locale: LegalLocale }) {
   const page = await getLegalPage(slug, locale);
-  const t = T[locale];
+  const { t: tf } = await dict();
+  const t = texts(tf)[locale];
   const other = t.otherLang as LegalLocale;
   const rtl = locale === 'ar';
   return (

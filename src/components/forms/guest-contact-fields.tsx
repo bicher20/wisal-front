@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { FieldError, Input, Label, TextField } from '@heroui/react';
 
 /**
@@ -7,27 +8,27 @@ import { FieldError, Input, Label, TextField } from '@heroui/react';
  * (invisible, ignoré par les lecteurs d'écran ; l'API répond comme un succès sans rien créer s'il est rempli).
  */
 export function GuestContactFields({ className = '' }: { className?: string }) {
+  const { t: tf } = useDictionary();
   return (
     <>
       <TextField name="name" isRequired minLength={2} maxLength={120} autoComplete="name" className={className}>
-        <Label>Nom complet</Label>
+        <Label>{tf('site.commun.nom_complet', 'Nom complet')}</Label>
         <Input />
         <FieldError />
       </TextField>
       <TextField name="phone" type="tel" isRequired autoComplete="tel" className={className}>
-        <Label>Téléphone</Label>
-        <Input placeholder="Ex. : 06 12 34 56 78" />
+        <Label>{tf('site.commun.telephone', 'Téléphone')}</Label>
+        <Input placeholder={tf('site.commun.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
         <FieldError />
       </TextField>
       <TextField name="email" type="email" isRequired autoComplete="email" className={className}>
-        <Label>Email</Label>
-        <Input placeholder="vous@exemple.ma" />
+        <Label>{tf('site.commun.email', 'Email')}</Label>
+        <Input placeholder={tf('site.commun.vous_exemple_ma', 'vous@exemple.ma')} />
         <FieldError />
       </TextField>
       <div aria-hidden className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
         <label>
-          Site web
-          <input name="website" tabIndex={-1} autoComplete="off" />
+          {tf('site.commun.site_web', 'Site web')}<input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
     </>

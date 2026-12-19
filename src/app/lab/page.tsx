@@ -16,6 +16,7 @@ import { listSearchMetadata } from '@/lib/seo/search-metadata';
 export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Laboratoires de prothèse dentaire au Maroc',
   description: 'Laboratoires de prothèse dentaire vérifiés (fixe, amovible, orthodontie, CFAO). Envoyez vos bons de travail et suivez chaque étape en ligne.',
@@ -52,6 +53,7 @@ export default function LabPage({ searchParams }: { searchParams: SearchParams }
 }
 
 /** Étapes par défaut (l'icône suit la position) ; textes modifiables dans l'admin (Pages de recherche > Laboratoires). */
+// @dictionnaire lab.etapes
 const STEPS = [
   { value: 'choisir', label: 'Choisissez un laboratoire', description: 'Filtrez par ville, type de travail et matériau.' },
   { value: 'envoyer', label: 'Envoyez le bon de travail', description: 'Schéma dentaire, teinte, date souhaitée, fichiers STL ou photos.' },

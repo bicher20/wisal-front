@@ -1,9 +1,11 @@
+import { ct } from '@/lib/content/current';
+import { dictLabels, dictRecord } from '@/lib/content/current';
 const TZ = 'Africa/Casablanca';
 
 export function formatPriceMad(n: number | null | undefined): string {
-  if (n === null || n === undefined) return 'Prix non communiqué';
-  if (n === 0) return 'Gratuit';
-  return `${new Intl.NumberFormat('fr-FR').format(n)} MAD`;
+  if (n === null || n === undefined) return ct('site.formation.prix_non_communique', 'Prix non communiqué');
+  if (n === 0) return ct('site.formation.gratuit', 'Gratuit');
+  return ct('site.formation.montant_mad', '{montant} MAD', { montant: new Intl.NumberFormat('fr-FR').format(n) });
 }
 
 export function formatDay(d: string | Date): string {
@@ -23,24 +25,27 @@ export function formatSessionDates(start: string | Date, end: string | Date): st
   return `${formatDay(s)} → ${formatDay(e)}`;
 }
 
-export const FORMAT_SHORT: Record<string, string> = { in_person: 'Présentiel', live_online: 'En ligne', elearning: 'E-learning' };
+// @dictionnaire option.format_formation_court
+export const FORMAT_SHORT: Record<string, string> = dictRecord('option.format_formation_court', { in_person: 'Présentiel', live_online: 'En ligne', elearning: 'E-learning' });
 
-export const REG_STATUS: Record<string, { label: string; tone: string }> = {
+// @dictionnaire statut.inscription_formation
+export const REG_STATUS: Record<string, { label: string; tone: string }> = dictLabels('statut.inscription_formation', {
   confirmed: { label: 'Confirmée', tone: 'bg-ok-soft text-ok' },
   waitlisted: { label: 'Liste d’attente', tone: 'bg-brand-soft text-brand-ink' },
   cancelled: { label: 'Annulée', tone: 'bg-page text-subtle-2' },
   attended: { label: 'Présent(e)', tone: 'bg-ok-soft text-ok' },
   no_show: { label: 'Absent(e)', tone: 'bg-page text-subtle' },
   pending_payment: { label: 'En attente de paiement', tone: 'bg-brand-soft text-brand-ink' },
-};
+});
 
-export const COURSE_STATUS: Record<string, { label: string; tone: string }> = {
+// @dictionnaire statut.formation
+export const COURSE_STATUS: Record<string, { label: string; tone: string }> = dictLabels('statut.formation', {
   draft: { label: 'Brouillon', tone: 'bg-page text-subtle' },
   pending_review: { label: 'En modération', tone: 'bg-brand-soft text-brand-ink' },
   published: { label: 'Publiée', tone: 'bg-ok-soft text-ok' },
   rejected: { label: 'À corriger', tone: 'bg-danger/10 text-danger' },
   archived: { label: 'Archivée', tone: 'bg-page text-subtle-2' },
-};
+});
 
 /** Valeur pour <input type="datetime-local"> à l'heure du Maroc. */
 export function toLocalInput(d: string | Date | null | undefined): string {

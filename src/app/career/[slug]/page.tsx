@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { Briefcase, CalendarBlank, CheckCircle, Clock, Lightning, MapPin, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -36,11 +37,12 @@ const EMPLOYMENT: Record<string, 'FULL_TIME' | 'PART_TIME' | 'CONTRACTOR' | 'TEM
 };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const [j, meta] = await Promise.all([getJob(slug), getCareerMeta()]);
-  if (!j) return { title: 'Offre introuvable', robots: { index: false } };
+  if (!j) return { title: tMeta('site.emploi.offre_introuvable', 'Offre introuvable'), robots: { index: false } };
   const salary = formatSalary(j, j.details.salaryMax);
-  const description = `${label(meta.contractTypes, j.transaction)} · ${label(meta.professions, j.category)} à ${j.city}${salary ? ` · ${salary}` : ''}. Postulez en ligne sur Wisal.`;
+  const description = tMeta('site.emploi.meta_description_offre', '{contrat} · {metier} à {ville}{salaire}. Postulez en ligne sur Wisal.', { contrat: label(meta.contractTypes, j.transaction), metier: label(meta.professions, j.category), ville: j.city, salaire: salary ? ` · ${salary}` : '' });
   return withExampleRobots(j.isExample, { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website' } });
 }
 
@@ -60,6 +62,7 @@ export default function JobPage({ params }: Props) {
 }
 
 async function Job({ params }: Props) {
+  const { t: tf } = await dict();
   const { slug } = await params;
   const [j, meta] = await Promise.all([getJob(slug), getCareerMeta()]);
   if (!j) notFound();
@@ -83,12 +86,12 @@ async function Job({ params }: Props) {
       : {}),
   };
   const facts: [React.ReactNode, string, string][] = [
-    [<Briefcase key="b" size={18} aria-hidden />, 'Métier', label(meta.professions, j.category)],
-    [<Clock key="c" size={18} aria-hidden />, 'Temps de travail', `${label(meta.schedules, d.schedule)}${d.daysPerWeek ? ` · ${d.daysPerWeek} j/semaine` : ''}`],
-    [<Lightning key="l" size={18} aria-hidden />, 'Expérience', label(meta.experienceLevels, d.experienceLevel)],
-    ...(d.startDate ? [[<CalendarBlank key="s" size={18} aria-hidden />, 'Début', `${formatDate(d.startDate)}${d.endDate ? ` au ${formatDate(d.endDate)}` : ''}`] as [React.ReactNode, string, string]] : []),
-    ...(d.positions && d.positions > 1 ? [[<UsersThree key="p" size={18} aria-hidden />, 'Postes', String(d.positions)] as [React.ReactNode, string, string]] : []),
-    ...(d.languages?.length ? [[<Translate key="t" size={18} aria-hidden />, 'Langues', d.languages.map((x) => label(meta.languages, x)).join(', ')] as [React.ReactNode, string, string]] : []),
+    [<Briefcase key="b" size={18} aria-hidden />, tf('site.emploi.fait_metier', 'Métier'), label(meta.professions, j.category)],
+    [<Clock key="c" size={18} aria-hidden />, tf('site.emploi.fait_temps_de_travail', 'Temps de travail'), `${label(meta.schedules, d.schedule)}${d.daysPerWeek ? tf('site.emploi.jours_par_semaine', ' · {n} j/semaine', { n: d.daysPerWeek }) : ''}`],
+    [<Lightning key="l" size={18} aria-hidden />, tf('site.emploi.fait_experience', 'Expérience'), label(meta.experienceLevels, d.experienceLevel)],
+    ...(d.startDate ? [[<CalendarBlank key="s" size={18} aria-hidden />, tf('site.emploi.fait_debut', 'Début'), `${formatDate(d.startDate)}${d.endDate ? tf('site.emploi.date_fin', ' au {date}', { date: formatDate(d.endDate) }) : ''}`] as [React.ReactNode, string, string]] : []),
+    ...(d.positions && d.positions > 1 ? [[<UsersThree key="p" size={18} aria-hidden />, tf('site.emploi.fait_postes', 'Postes'), String(d.positions)] as [React.ReactNode, string, string]] : []),
+    ...(d.languages?.length ? [[<Translate key="t" size={18} aria-hidden />, tf('site.emploi.fait_langues', 'Langues'), d.languages.map((x) => label(meta.languages, x)).join(', ')] as [React.ReactNode, string, string]] : []),
   ];
 
   return (
@@ -100,11 +103,10 @@ async function Job({ params }: Props) {
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">{label(meta.contractTypes, j.transaction)}</span>
-            {d.urgent && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">Urgent</span>}
+            {d.urgent && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">{tf('site.emploi.urgent', 'Urgent')}</span>}
             {j.verified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden /> Structure vérifiée
-              </span>
+                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.emploi.structure_verifiee', 'Structure vérifiée')}</span>
             )}
           </div>
           <ExampleBadge show={j.isExample} className="self-start" />
@@ -117,7 +119,7 @@ async function Job({ params }: Props) {
             </span>
           </p>
           <div className="mt-4 border-y border-line py-4">
-            <p className="font-display text-2xl font-bold text-ink">{salary ?? 'Salaire selon profil'}</p>
+            <p className="font-display text-2xl font-bold text-ink">{salary ?? tf('site.emploi.salaire_selon_profil', 'Salaire selon profil')}</p>
           </div>
           <dl className="mt-6 grid gap-3 sm:grid-cols-2">
             {facts.map(([icon, k, v]) => (
@@ -131,21 +133,21 @@ async function Job({ params }: Props) {
             ))}
           </dl>
           <section className="mt-8" aria-labelledby="poste">
-            <h2 id="poste" className="text-xl font-bold text-ink">Le poste</h2>
+            <h2 id="poste" className="text-xl font-bold text-ink">{tf('site.emploi.le_poste', 'Le poste')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{j.description}</p>
           </section>
           {(d.specialties?.length ?? 0) + (j.tags?.length ?? 0) + (d.benefits?.length ?? 0) > 0 && (
             <section className="mt-8 grid gap-6 sm:grid-cols-2">
               {j.tags?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Spécialités et compétences</h2>
+                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')}</h2>
                   <div className="mt-2">
-                    <TagChips tags={j.tags} hrefFor={(t) => `/career?tag=${t}`} label="Spécialités et compétences" />
+                    <TagChips tags={j.tags} hrefFor={(t) => `/career?tag=${t}`} label={tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')} />
                   </div>
                 </div>
               ) : d.specialties?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Activités du cabinet</h2>
+                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.activites_du_cabinet', 'Activités du cabinet')}</h2>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {d.specialties.map((s) => (
                       <li key={s} className="rounded-full bg-page px-3 py-1 text-sm text-ink">{label(meta.specialties, s)}</li>
@@ -155,7 +157,7 @@ async function Job({ params }: Props) {
               ) : null}
               {d.benefits?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">Avantages</h2>
+                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.avantages', 'Avantages')}</h2>
                   <ul className="mt-2 grid gap-1 text-sm text-ink">
                     {d.benefits.map((b) => (
                       <li key={b} className="flex items-center gap-2">
@@ -167,7 +169,7 @@ async function Job({ params }: Props) {
               ) : null}
             </section>
           )}
-          {j.publishedAt && <p className="mt-8 text-sm text-subtle-2">Publiée le {formatDate(j.publishedAt)}</p>}
+          {j.publishedAt && <p className="mt-8 text-sm text-subtle-2">{tf('site.emploi.publiee_le', 'Publiée le') + ' '}{formatDate(j.publishedAt)}</p>}
           {j.tags?.length ? (
             <div className="mt-10 border-t border-line pt-8">
               <Suspense fallback={null}>

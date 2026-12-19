@@ -12,8 +12,10 @@ import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 const parsers = { city: parseAsString, transaction: parseAsString, category: parseAsString, revenueRange: parseAsString, minChairs: parseAsString, maxPrice: parseAsString, sort: parseAsString, page: parseAsString };
 
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire option.fauteuils
 const CHAIRS_DEFAULT: [string, string][] = [['1', '1 fauteuil et plus'], ['2', '2 fauteuils et plus'], ['3', '3 fauteuils et plus'], ['4', '4 fauteuils et plus']];
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+// @dictionnaire budget.cession
 const MAX_PRICES_DEFAULT: [string, string][] = [['500000', 'Jusqu’à 500 000 MAD'], ['1000000', 'Jusqu’à 1 M MAD'], ['2000000', 'Jusqu’à 2 M MAD'], ['4000000', 'Jusqu’à 4 M MAD']];
 
 /** Filtres Transfer écrits dans l'URL ; panneau depuis le bas sur mobile, comme Immo. */

@@ -6,6 +6,7 @@ import { rubricMetadata } from '@/lib/seo/rubric';
 export const instant = true;
 
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
+// @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Travaux de cabinet dentaire : entreprises vérifiées au Maroc',
   description: 'Plomberie dentaire, électricité, radioprotection, climatisation : demandez des devis à des entreprises vérifiées pour les travaux de votre cabinet dentaire.',

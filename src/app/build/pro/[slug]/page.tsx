@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { ProProfile } from '@/components/designbuild/pro-profile';
 import { getPro } from '@/lib/designbuild/data';
@@ -11,12 +12,13 @@ export const instant = true;
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { t: tMeta } = await dict();
   const { slug } = await params;
   const p = await getPro(slug);
-  if (!p) return { title: 'Professionnel introuvable', robots: { index: false } };
+  if (!p) return { title: tMeta('site.projets.professionnel_introuvable', 'Professionnel introuvable'), robots: { index: false } };
   return withExampleRobots(p.isExample, {
-    title: `${p.name} — ${p.cities[0] ?? 'Maroc'}`,
-    description: `${p.headline} Intervient à ${p.cities.join(', ')}. Profil vérifié sur Wisal.`.slice(0, 300),
+    title: tMeta('site.projets.meta_titre_pro', '{nom} — {ville}', { nom: p.name, ville: p.cities[0] ?? tMeta('site.projets.maroc', 'Maroc') }),
+    description: tMeta('site.projets.meta_description_pro', '{accroche} Intervient à {villes}. Profil vérifié sur Wisal.', { accroche: p.headline, villes: p.cities.join(', ') }).slice(0, 300),
     alternates: { canonical: proCanonical(p) },
     openGraph: { title: p.name, description: p.headline, images: p.photos[0] ? [{ url: p.photos[0].large, width: p.photos[0].width, height: p.photos[0].height }] : undefined },
   });

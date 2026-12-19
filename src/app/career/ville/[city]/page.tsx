@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { JobCard } from '@/components/career/job-card';
@@ -25,6 +26,7 @@ export default function Page({ params }: Props) {
 }
 
 async function Content({ params }: Props) {
+  const { t: tf } = await dict();
   const { city: slug } = await params;
   const [stats, known] = await Promise.all([cityStats(), getCities()]);
   const city = cityFromSlug(slug, stats, known);
@@ -33,7 +35,7 @@ async function Content({ params }: Props) {
   return (
     <CityPage rubric="career" city={city} slug={slug} total={result.total} intro={intro} stats={stats} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (
-        <section aria-label="Offres d’emploi" className="flex flex-col gap-3">
+        <section aria-label={tf('site.emploi.offres_d_emploi', 'Offres d’emploi')} className="flex flex-col gap-3">
           {result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}
         </section>
       )}

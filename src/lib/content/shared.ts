@@ -7,15 +7,34 @@ export type DictItem = { value: string; label: string; description?: string };
 export type Dictionary = { texts: Record<string, string>; lists: Record<string, DictItem[]> };
 export const EMPTY_DICTIONARY: Dictionary = { texts: {}, lists: {} };
 
+/**
+ * Espaces de début et de fin du texte d'origine (« · {n} ans » collé à un nombre, « dès ») gardés autour du texte de
+ * l'admin : le champ de l'admin retire les espaces aux extrémités, la mise en page ne doit pas en dépendre.
+ */
+export function keepSpaces(value: string, fallback: string): string {
+  const lead = /^\s*/.exec(fallback)![0];
+  const trail = /\s*$/.exec(fallback)![0];
+  return lead + value.trim() + trail;
+}
+
 /** Remplace les variables {nom} d'un texte. */
 export function fill(s: string, vars?: Record<string, string | number>): string {
   if (!vars) return s;
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+/**
+ * Texte du dictionnaire déclaré hors d'un composant (tableaux de menus, d'onglets, d'options) : `msg('clé', 'texte')`
+ * garde la clé et le texte du code ; le composant l'affiche avec `tm(…)` (texte de l'admin, sinon celui du code).
+ */
+export type Msg = { readonly key: string; readonly fallback: string };
+export const msg = (key: string, fallback: string): Msg => ({ key, fallback });
+
 /** Outils de lecture d'un dictionnaire, avec repli sur les valeurs du code. */
 export function dictTools(d: Dictionary) {
-  const t = (key: string, fallback: string, vars?: Record<string, string | number>) => fill(d.texts[key] || fallback, vars);
+  const t = (key: string, fallback: string, vars?: Record<string, string | number>) => fill(d.texts[key] ? keepSpaces(d.texts[key], fallback) : fallback, vars);
+  /** Texte déclaré par msg() (ou texte déjà prêt, venu de l'API). */
+  const tm = (m: Msg | string, vars?: Record<string, string | number>) => (typeof m === 'string' ? fill(m, vars) : t(m.key, m.fallback, vars));
   /** Liste : l'ordre et le masquage viennent de l'admin ; les valeurs inconnues du code sont ignorées si `known` est donné. */
   const list = (key: string, fallback: DictItem[]): DictItem[] => {
     const l = d.lists[key];
@@ -39,7 +58,7 @@ export function dictTools(d: Dictionary) {
     Object.fromEntries(Object.entries(base).map(([k, v]) => [k, { ...v, label: label(key, k, v.label) }]));
   /** Table { valeur: libellé } fusionnée avec les libellés modifiés. */
   const record = (key: string, base: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, label(key, k, v)]));
-  return { t, list, free, label, description, labels, record };
+  return { t, tm, list, free, label, description, labels, record };
 }
 export type DictTools = ReturnType<typeof dictTools>;
 

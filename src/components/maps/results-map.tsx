@@ -1,5 +1,7 @@
 'use client';
+import { ct } from '@/lib/content/current';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { useEffect, useMemo, useRef } from 'react';
 import { boundsOf, createClusterer, type ClusterItem, type MapPoint } from '@/lib/maps/clusters';
 import { MOROCCO_VIEW, type MarkerHandle } from '@/lib/maps/types';
@@ -35,8 +37,9 @@ function applyHighlight(drawn: Map<string, Drawn>, h: string | null, s: string |
  * Positions approximatives (arrondies par l'API) : jamais l'adresse exacte.
  */
 export default function ResultsMap({ points }: { points: MapPoint[] }) {
+  const { t: tf } = useDictionary();
   const ref = useRef<HTMLDivElement>(null);
-  const { adapter, status } = useMapAdapter(ref, { ...MOROCCO_VIEW, label: 'Carte des annonces (positions approximatives)' });
+  const { adapter, status } = useMapAdapter(ref, { ...MOROCCO_VIEW, label: tf('site.commun.carte_des_annonces_positions', 'Carte des annonces (positions approximatives)') });
   const { hoveredId, selectedId, setSelected, setViewport } = useMapSync();
   const clusterer = useMemo(() => createClusterer(points), [points]);
   const drawn = useRef(new Map<string, Drawn>());
@@ -128,7 +131,7 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
     const link = document.createElement('a');
     link.href = p.href;
     link.className = 'mt-1 inline-block text-sm font-semibold text-brand-ink hover:underline';
-    link.textContent = 'Voir l’annonce';
+    link.textContent = ct('site.commun.voir_l_annonce', 'Voir l’annonce');
     el.append(title, link);
     el.addEventListener('click', (e) => e.stopPropagation());
     popup.current = adapter.addMarker({ lat: p.lat, lng: p.lng }, el, { anchor: 'bottom', zIndex: 20 });
@@ -138,5 +141,5 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
     };
   }, [adapter, selectedId, points]);
 
-  return <MapFrame mapRef={ref} status={status} label="Carte des annonces" />;
+  return <MapFrame mapRef={ref} status={status} label={tf('site.commun.carte_des_annonces', 'Carte des annonces')} />;
 }

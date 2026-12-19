@@ -10,6 +10,7 @@ import { formatDate } from '@/lib/format';
 import type { MyAccessRequest } from '@/lib/transfer/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
+// @dictionnaire statut.acces_dossier
 const ACCESS_STATUS_DEFAULT: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
   requested: { label: 'En cours d’étude', tone: 'bg-page text-subtle' },
   prequalified: { label: 'Transmise au cédant', tone: 'bg-brand-soft text-brand-ink' },
@@ -18,6 +19,7 @@ const ACCESS_STATUS_DEFAULT: Record<MyAccessRequest['status'], { label: string; 
 };
 
 export default function Requests() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const ACCESS_STATUS = dictionary.labels('statut.acces_dossier', ACCESS_STATUS_DEFAULT);
@@ -25,11 +27,11 @@ export default function Requests() {
   const access = useQuery({ queryKey: ['my-transfer-requests'], queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
   return (
     <>
-      <PageTitle title="Mes demandes" subtitle="Chaque demande est suivie par un conseiller Wisal. Vous êtes rappelé sous 2 heures ouvrées." />
+      <PageTitle title={tf('espace.demandes.mes_demandes', 'Mes demandes')} subtitle={tf('espace.demandes.chaque_demande_est_suivie_par_un', 'Chaque demande est suivie par un conseiller Wisal. Vous êtes rappelé sous 2 heures ouvrées.')} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.isError ? (
-        <p role="alert" className="text-sm text-danger">Impossible de charger vos demandes. Réessayez dans un instant.</p>
+        <p role="alert" className="text-sm text-danger">{tf('espace.demandes.impossible_de_charger_vos_demandes', 'Impossible de charger vos demandes. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
           {q.data.items.map((l) => (
@@ -37,13 +39,13 @@ export default function Requests() {
           ))}
         </ul>
       ) : (
-        <EmptyState title="Aucune demande" text="Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement." action={<Link href="/immo" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">Voir les annonces</Link>} />
+        <EmptyState title={tf('espace.demandes.aucune_demande', 'Aucune demande')} text={tf('espace.demandes.contactez_une_annonce_ou_faites_une', 'Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement.')} action={<Link href="/immo" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.demandes.voir_les_annonces', 'Voir les annonces')}</Link>} />
       )}
 
       {access.data && access.data.items.length > 0 && (
         <section className="mt-8" aria-labelledby="dossiers-cession">
-          <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-ink">Dossiers de cession demandés</h2>
-          <p className="mb-3 text-sm text-subtle">Accès aux dossiers confidentiels, après engagement de confidentialité.</p>
+          <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-ink">{tf('espace.demandes.dossiers_de_cession_demandes', 'Dossiers de cession demandés')}</h2>
+          <p className="mb-3 text-sm text-subtle">{tf('espace.demandes.acces_aux_dossiers_confidentiels_apres', 'Accès aux dossiers confidentiels, après engagement de confidentialité.')}</p>
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
             {access.data.items.map((r) => {
               const st = ACCESS_STATUS[r.status];
@@ -56,7 +58,7 @@ export default function Requests() {
                       </Link>
                     </p>
                     <p className="text-xs text-subtle">
-                      Demandée le {formatDate(r.createdAt)} · Confidentialité v{r.ndaVersion}
+                      {tf('espace.demandes.demandee_le', 'Demandée le') + ' '}{formatDate(r.createdAt)}{' ' + tf('espace.demandes.confidentialite_v', '· Confidentialité v')}{r.ndaVersion}
                     </p>
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>

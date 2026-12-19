@@ -1,9 +1,11 @@
+import { dictRecord } from '@/lib/content/current';
 import Image from 'next/image';
 import Link from 'next/link';
 import { getRelated } from '@/lib/tags/data';
 import { previewHref, TARGET_TITLES, type PublicTarget } from '@/lib/tags/types';
 
-const TITLES: Partial<Record<PublicTarget, string>> = { course: 'Formations liées', page: 'Articles liés', product: 'Produits utiles', listing: 'Offres liées', inspiration: 'Idées d’aménagement' };
+// @dictionnaire option.titres_suggestions
+const TITLES: Partial<Record<PublicTarget, string>> = dictRecord('option.titres_suggestions', { course: 'Formations liées', page: 'Articles liés', product: 'Produits utiles', listing: 'Offres liées', inspiration: 'Idées d’aménagement' });
 
 /**
  * Suggestions croisées entre rubriques (tags communs) : un bloc par type demandé, masqué s'il est vide.

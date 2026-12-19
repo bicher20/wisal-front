@@ -1,3 +1,4 @@
+import { dict } from '@/lib/content/dictionary';
 import { SealCheck } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -8,7 +9,8 @@ import { PriceTag } from './price-tag';
 import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte produit en grille (catalogue, occasion, produits similaires). */
-export function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
+export async function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
+  const { t: tf } = await dict();
   const p = product;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
@@ -16,14 +18,13 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         {p.photo ? (
           <Image src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">Photo à venir</div>
+          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.equipement.photo_a_venir', 'Photo à venir')}</div>
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{p.conditionLabel ?? CONDITION_LABEL[p.condition]}</span>}
           {p.verifiedByWisal && (
             <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <SealCheck size={14} weight="fill" aria-hidden /> Vérifié par Wisal
-            </span>
+              <SealCheck size={14} weight="fill" aria-hidden />{' ' + tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</span>
           )}
         </div>
       </div>
@@ -38,7 +39,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         <div className="mt-auto pt-2">
           <PriceTag priceMode={p.priceMode} price={p.price} />
         </div>
-        {p.sellerType === 'practitioner' && <p className="text-xs text-subtle">Vendu par un praticien</p>}
+        {p.sellerType === 'practitioner' && <p className="text-xs text-subtle">{tf('site.equipement.vendu_par_un_praticien', 'Vendu par un praticien')}</p>}
         {p.category && (
           // Au-dessus du lien de la carte (qui couvre toute la surface)
           <div className="relative z-10 pt-2">

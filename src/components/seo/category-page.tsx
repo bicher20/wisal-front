@@ -26,6 +26,7 @@ export async function CategoryPage({ category, all, total, items, children }: Pr
   const parent = category.parentSlug ? all.find((c) => c.slug === category.parentSlug) : null;
   const others = all.filter((c) => c.slug !== category.slug && c.count > 0 && !c.parentSlug).slice(0, 16);
   const children_ = all.filter((c) => c.parentSlug === category.slug && c.count > 0);
+  // rien-en-dur: fil d'Ariane des données structurées (JSON-LD), non affiché
   const crumbs = [{ name: 'Accueil', path: '/' }, { name: rubricName, path: `/${category.rubric}` }, ...(parent ? [{ name: parent.label, path: parent.path }] : []), { name: category.label, path: category.path }];
   return (
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8" data-category-page={category.rubric}>

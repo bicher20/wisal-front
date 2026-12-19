@@ -1,3 +1,4 @@
+import { ct } from '@/lib/content/current';
 import Supercluster from 'supercluster';
 import type { Bounds } from './types';
 
@@ -46,7 +47,7 @@ export function boundsOf(points: { lat: number; lng: number }[]): Bounds | null 
 
 /** Prix court pour la pastille (« 18 k », « 1,2 M »). */
 export function shortPrice(price: number | null): string {
-  if (price === null) return 'Voir';
+  if (price === null) return ct('site.commun.carte_voir', 'Voir');
   if (price >= 1_000_000) return `${(price / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')} M`;
   if (price >= 10_000) return `${Math.round(price / 1000)} k`;
   if (price >= 1000) return `${(price / 1000).toFixed(1).replace('.', ',').replace(',0', '')} k`;

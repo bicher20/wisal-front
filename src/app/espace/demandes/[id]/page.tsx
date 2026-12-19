@@ -1,4 +1,5 @@
 'use client';
+import { ct, dictRecord } from '@/lib/content/current';
 
 import { Button, toast } from '@heroui/react';
 import { ArrowLeft, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -15,7 +16,8 @@ import { formatDate } from '@/lib/format';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Libellés des données courantes d'une demande ; les autres clés ne sont pas affichées. */
-const DATA_LABELS: Record<string, string> = {
+// @dictionnaire option.donnees_demande
+const DATA_LABELS: Record<string, string> = dictRecord('option.donnees_demande', {
   listingTitle: 'Annonce',
   montant: 'Montant',
   objet: 'Objet',
@@ -26,14 +28,14 @@ const DATA_LABELS: Record<string, string> = {
   transaction: 'Opération',
   timeline: 'Calendrier',
   wantsFinancing: 'Financement souhaité',
-};
+});
 const MAX_BYTES = 25 * 1024 * 1024;
 const MONEY = new Set(['montant', 'askingPrice', 'personalContribution']);
 
 function show(v: unknown, key: string): string | null {
   if (v === null || v === undefined || v === '') return null;
-  if (typeof v === 'boolean') return v ? 'Oui' : 'Non';
-  if (typeof v === 'number') return `${new Intl.NumberFormat('fr-FR').format(v)}${MONEY.has(key) ? ' MAD' : ''}`;
+  if (typeof v === 'boolean') return v ? ct('espace.demandes.oui', 'Oui') : ct('espace.demandes.non', 'Non');
+  if (typeof v === 'number') return `${new Intl.NumberFormat('fr-FR').format(v)}${MONEY.has(key) ? ct('espace.demandes.suffixe_mad', ' MAD') : ''}`;
   if (typeof v === 'string') return v;
   return null;
 }
@@ -41,6 +43,7 @@ function show(v: unknown, key: string): string | null {
 const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 
 export default function RequestDetail() {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const LEAD_STATUS = dictionary.labels('statut.demande', LEAD_STATUS_DEFAULT);
@@ -55,7 +58,7 @@ export default function RequestDetail() {
       return clientFetch<{ id: string; filename: string }>(`/api/finance/requests/${encodeURIComponent(id)}/documents`, { form });
     },
     onSuccess: (d) => {
-      toast.success(`${d.filename} ajouté à votre demande.`);
+      toast.success(tf('espace.demandes.filename_ajoute_a_votre_demande', '{filename} ajouté à votre demande.', { filename: d.filename }));
       void qc.invalidateQueries({ queryKey: ['my-request', id] });
     },
     onError: (e) => toast.danger(errorMessage(e)),
@@ -68,8 +71,7 @@ export default function RequestDetail() {
 
   const back = (
     <Link href="/espace/demandes" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
-      <ArrowLeft size={16} aria-hidden /> Mes demandes
-    </Link>
+      <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.demandes.mes_demandes', 'Mes demandes')}</Link>
   );
   if (q.isPending) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (q.isError)
@@ -88,24 +90,24 @@ export default function RequestDetail() {
   return (
     <div className="flex flex-col gap-5">
       {back}
-      <PageTitle title={l.title} subtitle={`${l.rubricLabel} · Réf. ${l.reference} · envoyée le ${formatDate(l.createdAt)}`} action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>} />
+      <PageTitle title={l.title} subtitle={tf('espace.demandes.rubriclabel_ref_reference_envoyee_le', '{rubricLabel} · Réf. {reference} · envoyée le {formatDate}', { rubricLabel: l.rubricLabel, reference: l.reference, formatDate: formatDate(l.createdAt) })} action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>} />
 
       <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="suivi">
-        <h2 id="suivi" className="mb-3 font-bold text-ink">Suivi</h2>
+        <h2 id="suivi" className="mb-3 font-bold text-ink">{tf('espace.demandes.suivi', 'Suivi')}</h2>
         <ol className="grid gap-2 text-sm">
-          <li className="text-ink">Demande reçue le {formatDate(l.createdAt)}</li>
-          <li className={l.firstContactAt ? 'text-ink' : 'text-subtle-2'}>{l.firstContactAt ? `Premier contact le ${formatDate(l.firstContactAt)}` : 'Un conseiller vous contacte sous 2 heures ouvrées'}</li>
-          {l.closedAt && <li className="text-ink">Clôturée le {formatDate(l.closedAt)}</li>}
+          <li className="text-ink">{tf('espace.demandes.demande_recue_le', 'Demande reçue le') + ' '}{formatDate(l.createdAt)}</li>
+          <li className={l.firstContactAt ? 'text-ink' : 'text-subtle-2'}>{l.firstContactAt ? tf('espace.demandes.premier_contact_le_formatdate', 'Premier contact le {formatDate}', { formatDate: formatDate(l.firstContactAt) }) : tf('espace.demandes.un_conseiller_vous_contacte_sous_2', 'Un conseiller vous contacte sous 2 heures ouvrées')}</li>
+          {l.closedAt && <li className="text-ink">{tf('espace.demandes.cloturee_le', 'Clôturée le') + ' '}{formatDate(l.closedAt)}</li>}
         </ol>
       </section>
 
       {(rows.length > 0 || l.message || l.city) && (
         <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="contenu">
-          <h2 id="contenu" className="mb-3 font-bold text-ink">Votre demande</h2>
+          <h2 id="contenu" className="mb-3 font-bold text-ink">{tf('espace.demandes.votre_demande', 'Votre demande')}</h2>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
             {l.city && (
               <>
-                <dt className="text-subtle">Ville</dt>
+                <dt className="text-subtle">{tf('espace.demandes.ville', 'Ville')}</dt>
                 <dd className="text-ink">{l.city}</dd>
               </>
             )}
@@ -123,7 +125,7 @@ export default function RequestDetail() {
       {(l.documents.length > 0 || l.canAddDocuments) && (
         <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="pieces">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="pieces" className="font-bold text-ink">Pièces jointes</h2>
+            <h2 id="pieces" className="font-bold text-ink">{tf('espace.demandes.pieces_jointes', 'Pièces jointes')}</h2>
             {l.canAddDocuments && (
               <>
                 <input
@@ -131,18 +133,17 @@ export default function RequestDetail() {
                   type="file"
                   accept="application/pdf,image/jpeg,image/png"
                   className="sr-only"
-                  aria-label="Ajouter une pièce"
+                  aria-label={tf('espace.demandes.ajouter_une_piece', 'Ajouter une pièce')}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     e.target.value = '';
                     if (!file) return;
-                    if (file.size > MAX_BYTES) return void toast.danger('Fichier trop volumineux (25 Mo maximum).');
+                    if (file.size > MAX_BYTES) return void toast.danger(tf('espace.demandes.fichier_trop_volumineux_25_mo_maximum', 'Fichier trop volumineux (25 Mo maximum).'));
                     upload.mutate(file);
                   }}
                 />
                 <Button variant="outline" isPending={upload.isPending} onPress={() => input.current?.click()} className="h-10 font-semibold">
-                  <UploadSimple size={18} aria-hidden /> Ajouter une pièce
-                </Button>
+                  <UploadSimple size={18} aria-hidden />{' ' + tf('espace.demandes.ajouter_une_piece', 'Ajouter une pièce')}</Button>
               </>
             )}
           </div>
@@ -161,7 +162,7 @@ export default function RequestDetail() {
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-subtle">Aucune pièce pour l’instant. Formats acceptés : PDF, JPEG, PNG (25 Mo maximum), analysés par un antivirus.</p>
+            <p className="text-sm text-subtle">{tf('espace.demandes.aucune_piece_pour_l_instant_formats', 'Aucune pièce pour l’instant. Formats acceptés : PDF, JPEG, PNG (25 Mo maximum), analysés par un antivirus.')}</p>
           )}
         </section>
       )}

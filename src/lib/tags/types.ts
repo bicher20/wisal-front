@@ -1,3 +1,4 @@
+import { dictRecord } from '@/lib/content/current';
 /** Tags communs (vocabulaire géré par l'équipe Wisal) : voir wisal-backend/docs/rubriques/tags.md. */
 export type TagFacet = 'specialty' | 'skill' | 'theme' | 'clinical_use' | 'space';
 export type TagChip = { slug: string; label: string; facet: TagFacet };
@@ -12,13 +13,14 @@ export type TagPageData = {
 export type TagOption = { slug: string; label: string; facet: TagFacet; facetLabel: string; usage: number };
 
 /** Libellés des blocs par type de contenu (pages tag, suggestions croisées). */
-export const TARGET_TITLES: Record<PublicTarget, string> = {
+// @dictionnaire option.contenus_tag
+export const TARGET_TITLES: Record<PublicTarget, string> = dictRecord('option.contenus_tag', {
   listing: 'Offres d’emploi et stages',
   course: 'Formations',
   page: 'Articles et guides',
   product: 'Fournitures',
   inspiration: 'Idées d’aménagement',
-};
+});
 
 /** Adresse publique d'un contenu. */
 export function previewHref(p: Pick<TagPreview, 'target' | 'slug' | 'kind'>): string {
