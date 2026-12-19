@@ -17,6 +17,9 @@
   --success: #027373; /* vérifié, succès : blanc dessus 5,7:1 */
   --success-foreground: #ffffff;
   --success-soft: #e3f6f5;
+  /* Rouge des actions destructives (« Supprimer ») : 5,6:1 sur blanc (le rouge HeroUI #ff383c ne faisait que 3,56:1) — parcours-13 */
+  --danger: #c62828;
+  --danger-foreground: #ffffff;
 
   /* Neutres ardoise légèrement bleutés */
   --background: #f4f7fb;

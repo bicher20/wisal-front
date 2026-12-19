@@ -17,3 +17,14 @@ export function formatDate(d: string | Date): string {
 export function citySlug(city: string): string {
   return city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }
+
+/**
+ * Téléphone marocain affiché comme ailleurs sur le site (« 06 12 34 56 78 ») : +212 / 00212 ramenés au format national.
+ * Numéro étranger ou incomplet : rendu tel quel.
+ */
+export function formatPhone(raw: string): string {
+  const digits = raw.replace(/[^\d+]/g, '');
+  const m = /^(?:\+212|00212|0)([5-7]\d{8})$/.exec(digits);
+  if (!m) return raw;
+  return `0${m[1]}`.replace(/(\d{2})(?=\d)/g, '$1 ');
+}

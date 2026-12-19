@@ -141,7 +141,16 @@ export function LoginFlow() {
         </p>
         {info && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{info}</p>}
         {step.kind === 'totp' ? (
-          <TextField value={code} onChange={setCode} isRequired autoFocus>
+          <TextField
+            value={code}
+            onChange={(v) => {
+              setCode(v);
+              // parcours-15 : code à 6 chiffres de l'application validé dès la saisie (un code de secours garde « Valider »)
+              if (/^\d{6}$/.test(v.trim()) && !pending) void submitCode(v.trim());
+            }}
+            isRequired
+            autoFocus
+          >
             <Label>{tf('form.compte.code_de_securite', 'Code de sécurité')}</Label>
             <Input inputMode="text" autoComplete="one-time-code" />
           </TextField>
@@ -203,6 +212,7 @@ export function LoginFlow() {
           onChange={setPassword}
           autoComplete="current-password"
           className="w-full"
+          description={tf('site.compte.nouvel_appareil_code_email', 'Sur un nouvel appareil, un code de confirmation vous est aussi envoyé par e-mail.')}
           labelExtra={<HLink href={`/mot-de-passe-oublie${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="py-2 text-sm font-semibold text-brand-ink">{tf('form.compte.mot_de_passe_oublie', 'Mot de passe oublié ?')}</HLink>}
         />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}

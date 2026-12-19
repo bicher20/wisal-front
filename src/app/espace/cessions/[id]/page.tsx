@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, Label, TextArea, TextField, FieldError, toast } from '@heroui/react';
+import { Button, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';

@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, FieldError, Form, Input, Label, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, Label, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';

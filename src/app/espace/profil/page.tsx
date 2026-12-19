@@ -2,7 +2,8 @@
 import { ct } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';

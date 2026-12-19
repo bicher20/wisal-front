@@ -5,6 +5,7 @@ import { getMenus } from '@/lib/content/menus';
 import { AccountButton } from './account-button';
 import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
+import { NotificationBell } from './notification-bell';
 
 /** En-tête : menus modifiables dans l'admin (Contenus > Menus : rubriques principales, « Plus », boutons). */
 export async function SiteHeader() {
@@ -46,6 +47,7 @@ export async function SiteHeader() {
               {a.label}
             </Link>
           ))}
+          <NotificationBell />
           <AccountButton />
           {primary && (
             <Link href={primary.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-ink">

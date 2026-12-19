@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Button, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -9,7 +10,7 @@ import { useState } from 'react';
 import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatPhone } from '@/lib/format';
 import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
 import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
@@ -189,7 +190,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
         </section>
         <section className="rounded-[var(--radius)] border border-line bg-card p-4 text-sm sm:p-5" aria-labelledby="adresse">
           <h2 id="adresse" className="text-lg font-bold text-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
-          <p className="mt-2 text-ink">{o.contact.firstName} {o.contact.lastName} · {o.contact.phone}</p>
+          <p className="mt-2 text-ink">{o.contact.firstName} {o.contact.lastName} · {formatPhone(o.contact.phone)}</p>
           <p className="text-subtle">{o.shipping.address}, {o.shipping.postalCode ? `${o.shipping.postalCode} ` : ''}{o.shipping.city}</p>
         </section>
       </div>

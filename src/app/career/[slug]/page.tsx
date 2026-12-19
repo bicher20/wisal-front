@@ -123,12 +123,13 @@ async function Job({ params }: Props) {
           </div>
           <dl className="mt-6 grid gap-3 sm:grid-cols-2">
             {facts.map(([icon, k, v]) => (
-              <div key={k} className="flex items-start gap-3 rounded-xl border border-line bg-card p-3">
-                <span className="mt-0.5 text-brand">{icon}</span>
-                <span>
-                  <dt className="text-xs text-subtle">{k}</dt>
-                  <dd className="font-semibold text-ink">{v}</dd>
-                </span>
+              <div key={k} className="grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-xl border border-line bg-card p-3">
+                {/* parcours-13 : dt et dd enfants directs du groupe (l'icône est dans le dt) */}
+                <dt className="contents">
+                  <span className="row-span-2 mt-0.5 text-brand" aria-hidden>{icon}</span>
+                  <span className="text-xs text-subtle">{k}</span>
+                </dt>
+                <dd className="col-start-2 font-semibold text-ink">{v}</dd>
               </div>
             ))}
           </dl>

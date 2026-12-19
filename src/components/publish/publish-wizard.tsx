@@ -80,6 +80,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const lastSaved = useRef<string>('');
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
+  // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
+  const trusted = !!me?.organizations?.some((o) => o.verificationStatus === 'approved');
 
   // Garde : connexion obligatoire
   useEffect(() => {
@@ -322,10 +324,18 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <button
             type="button"
             onClick={() => {
+              // parcours-16 : nouvelle annonce vierge (ni brouillon précédent, ni « Brouillon enregistré à … »)
               setListing(null);
               setDraft(EMPTY_DRAFT);
               setStep(0);
               setSubmitted(null);
+              setSavedAt(null);
+              setErrors({});
+              setCityOther(false);
+              setCoordsDirty(false);
+              setPickerKey((k) => k + 1);
+              lastSaved.current = '';
+              writeLocal(null);
               router.replace('/immo/publier');
             }}
             className="rounded-xl px-4 py-2.5 font-semibold text-brand-ink hover:underline"
@@ -517,7 +527,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
             )}
             {key === 'recap' ? (
               <Button onPress={() => void submit()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
-                {['draft', 'rejected'].includes(status) ? tf('form.immo.envoyer_en_verification', 'Envoyer en vérification') : tf('form.immo.enregistrer_les_modifications', 'Enregistrer les modifications')}
+                {['draft', 'rejected'].includes(status)
+                  ? trusted
+                    ? tf('site.immo.publier_l_annonce', 'Publier l’annonce')
+                    : tf('form.immo.envoyer_en_verification', 'Envoyer en vérification')
+                  : tf('form.immo.enregistrer_les_modifications', 'Enregistrer les modifications')}
               </Button>
             ) : (
               <Button onPress={() => void next()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">

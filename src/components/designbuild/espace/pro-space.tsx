@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Checkbox, CheckboxGroup, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { Eye, ImageSquare, Trash, Tray } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';

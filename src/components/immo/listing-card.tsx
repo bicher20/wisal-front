@@ -5,6 +5,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useState } from 'react';
 import { formatPrice } from '@/lib/format';
 import type { ListingCard as Card } from '@/lib/immo/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
@@ -16,11 +17,13 @@ const TX: Record<string, string> = dictRecord('option.transaction_courte', { ren
 export function ListingCard({ listing, priority = false, headingLevel = 3 }: { listing: Card; priority?: boolean; headingLevel?: 2 | 3 }) {
   const { t: tf } = useDictionary();
   const Heading = headingLevel === 2 ? 'h2' : 'h3';
+  // parcours-20 : photo supprimée entre-temps (page en cache) → emplacement neutre au lieu d'une image cassée
+  const [broken, setBroken] = useState(false);
   return (
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-56">
-        {listing.photo ? (
-          <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 224px, 100vw" className="object-cover" priority={priority} />
+        {listing.photo && !broken ? (
+          <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 224px, 100vw" className="object-cover" priority={priority} onError={() => setBroken(true)} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.immo.photo_a_venir', 'Photo à venir')}</div>
         )}

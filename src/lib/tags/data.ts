@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { serverGet } from '../api';
 import type { PublicTarget, TagPageData, TagPreview } from './types';
 
 /** Page tag (contenus publiés par rubrique) ; `redirectTo` pour un tag fusionné ; null si inconnu. */
@@ -12,9 +12,8 @@ export async function getTagPage(slug: string): Promise<TagPageData | { redirect
     return r;
   } catch (err) {
     if ((err as { status?: number }).status === 404 || (err as { status?: number }).status === 400) return null;
-    if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return null;
+    // API indisponible : page d'erreur « Réessayer » (error.tsx), jamais une fausse page 404 mise en cache (parcours-07)
+    throw err;
   }
 }
 

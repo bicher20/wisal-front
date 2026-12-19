@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FileArrowUp, MagnifyingGlass, Trash, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';

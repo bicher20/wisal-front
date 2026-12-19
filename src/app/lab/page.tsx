@@ -110,8 +110,8 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
         </div>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
-          {result.items.map((l) => (
-            <LabCard key={l.id} lab={l} meta={meta} />
+          {result.items.map((l, i) => (
+            <LabCard key={l.id} lab={l} meta={meta} priority={i === 0} />
           ))}
         </div>
       )}

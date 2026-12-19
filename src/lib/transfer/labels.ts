@@ -19,4 +19,4 @@ export const SHORT_TX: Record<string, string> = dictRecord('option.transaction_c
 });
 
 
-export const formatMad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;
+export const formatMad = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n)} MAD`;

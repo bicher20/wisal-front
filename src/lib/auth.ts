@@ -17,19 +17,33 @@ export function safeNext(v: string | null | undefined, fallback = '/espace'): st
   return v;
 }
 
-/** Erreurs de validation de l'API (issues Zod) → { champ: message } pour le formulaire. */
+/**
+ * Erreurs de validation de l'API (issues Zod : `details[i].path`, `details[i].message`) → { champ: message } pour le
+ * formulaire (parcours-09). Le champ est le dernier segment du chemin (`details.salaryMax` → `salaryMax`), le chemin
+ * complet et le premier segment restent aussi disponibles ; une erreur sans chemin (règle croisée) n'est rattachée à aucun champ.
+ */
 export function fieldErrors(e: unknown): Record<string, string> {
   if (!(e instanceof ApiError) || !Array.isArray(e.details)) return {};
   const out: Record<string, string> = {};
   for (const i of e.details as { path?: (string | number)[]; message?: string }[]) {
-    const k = i.path?.[0];
-    if (typeof k === 'string' && i.message && !out[k]) out[k] = i.message;
+    if (!i.message || !Array.isArray(i.path)) continue;
+    const names = i.path.filter((p): p is string => typeof p === 'string');
+    if (!names.length) continue;
+    for (const k of [names.join('.'), names[names.length - 1]!, names[0]!]) if (!out[k]) out[k] = i.message;
   }
   return out;
 }
 
+/**
+ * Message d'erreur à afficher (toast, bandeau). Pour une erreur de validation, le premier message précis de l'API
+ * plutôt que « Données invalides. », pour que l'utilisateur sache quoi corriger même si le champ n'est pas visible.
+ */
 export function errorMessage(e: unknown): string {
-  return e instanceof ApiError ? e.message : ct('site.commun.connexion_serveur_impossible', 'Connexion au serveur impossible. Vérifiez votre réseau et réessayez.');
+  if (!(e instanceof ApiError)) return ct('site.commun.connexion_serveur_impossible', 'Connexion au serveur impossible. Vérifiez votre réseau et réessayez.');
+  // Ancienne réponse générique « Données invalides. » : premier message précis à la place (l'API corrigée les détaille déjà)
+  const generic = e.code === 'VALIDATION_ERROR' && /^Données invalides\.?$/.test(e.message.trim());
+  const first = generic && Array.isArray(e.details) ? (e.details as { message?: string }[]).find((i) => i.message)?.message : undefined;
+  return first ? ct('site.commun.verifiez_le_formulaire', 'Vérifiez le formulaire : {message}', { message: first }) : e.message;
 }
 
 // @dictionnaire option.type_compte (libellé, aide) et inscription.organisation.<type>

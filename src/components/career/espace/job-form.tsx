@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -116,7 +117,10 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
       router.push(`/espace/career/offres/${r.id}`);
     },
     onError: (e) => {
-      setErrors(Object.fromEntries(Object.entries(fieldErrors(e)).map(([k, v]) => [k === 'details' ? 'experienceLevel' : k, v])));
+      // Erreur sur un champ précis de « details » (salaryMax…) : sous ce champ ; « details » seul : sous le niveau d'expérience
+      const fe = fieldErrors(e);
+      const precise = Object.keys(fe).some((k) => k.startsWith('details.'));
+      setErrors(Object.fromEntries(Object.entries(fe).filter(([k]) => !(precise && k === 'details')).map(([k, v]) => [k === 'details' ? 'experienceLevel' : k, v])));
       toast.danger(errorMessage(e));
     },
   });
@@ -179,9 +183,10 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
             <FieldError />
           </TextField>
           {d.details.salaryPeriod !== 'percent' && (
-            <TextField value={d.details.salaryMax} onChange={(v) => setDet('salaryMax', v)} inputMode="numeric">
+            <TextField value={d.details.salaryMax} onChange={(v) => setDet('salaryMax', v)} name="salaryMax" inputMode="numeric">
               <Label>{tf('espace.emploi.maximum_mad_facultatif', 'Maximum (MAD, facultatif)')}</Label>
               <Input />
+              <FieldError />
             </TextField>
           )}
         </div>
@@ -198,13 +203,15 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
           <ChipChoice label={tf('espace.emploi.langues_utiles', 'Langues utiles')} options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
           <ChipChoice label={tf('espace.emploi.avantages', 'Avantages')} options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
           <div className="grid gap-4 sm:grid-cols-3">
-            <TextField value={String(d.details.positions)} onChange={(v) => setDet('positions', Math.max(1, Math.min(50, Number(v.replace(/\D/g, '')) || 1)))} inputMode="numeric">
+            <TextField value={String(d.details.positions)} onChange={(v) => setDet('positions', Math.max(1, Math.min(50, Number(v.replace(/\D/g, '')) || 1)))} name="positions" inputMode="numeric">
               <Label>{tf('espace.emploi.nombre_de_postes', 'Nombre de postes')}</Label>
               <Input />
+              <FieldError />
             </TextField>
-            <TextField value={d.details.daysPerWeek} onChange={(v) => setDet('daysPerWeek', v.replace(/\D/g, '').slice(0, 1))} inputMode="numeric">
+            <TextField value={d.details.daysPerWeek} onChange={(v) => setDet('daysPerWeek', v.replace(/\D/g, '').slice(0, 1))} name="daysPerWeek" inputMode="numeric">
               <Label>{tf('espace.emploi.jours_par_semaine_facultatif', 'Jours par semaine (facultatif)')}</Label>
               <Input />
+              <FieldError />
             </TextField>
           </div>
           <Toggle isSelected={d.details.urgent} onChange={(v) => setDet('urgent', v)}>{tf('espace.emploi.recrutement_urgent', 'Recrutement urgent')}</Toggle>

@@ -1,7 +1,8 @@
 'use client';
 
 
-import { Button, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import { Button, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
