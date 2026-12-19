@@ -23,6 +23,14 @@ export function dictTools(d: Dictionary) {
     const known = new Set(fallback.map((f) => f.value));
     return fallback.length ? l.filter((i) => known.has(i.value)) : l;
   };
+  /**
+   * Liste libre (villes, budgets…) : celle de l'admin telle quelle (ajouts, retraits, ordre), sinon celle du code.
+   * `valid` écarte une valeur que le code ne sait pas utiliser (ex. budget non numérique).
+   */
+  const free = (key: string, fallback: DictItem[], valid?: (value: string) => boolean): DictItem[] => {
+    const l = d.lists[key]?.filter((i) => !valid || valid(i.value));
+    return l?.length ? l : fallback;
+  };
   /** Libellé d'une valeur (statut…) : celui de l'admin, sinon celui du code. */
   const label = (key: string, value: string, fallback: string) => d.lists[key]?.find((i) => i.value === value)?.label || fallback;
   const description = (key: string, value: string, fallback: string) => d.lists[key]?.find((i) => i.value === value)?.description || fallback;
@@ -31,7 +39,7 @@ export function dictTools(d: Dictionary) {
     Object.fromEntries(Object.entries(base).map(([k, v]) => [k, { ...v, label: label(key, k, v.label) }]));
   /** Table { valeur: libellé } fusionnée avec les libellés modifiés. */
   const record = (key: string, base: Record<string, string>): Record<string, string> => Object.fromEntries(Object.entries(base).map(([k, v]) => [k, label(key, k, v)]));
-  return { t, list, label, description, labels, record };
+  return { t, list, free, label, description, labels, record };
 }
 export type DictTools = ReturnType<typeof dictTools>;
 

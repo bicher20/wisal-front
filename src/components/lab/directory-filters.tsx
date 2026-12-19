@@ -6,11 +6,13 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { LabMeta } from '@/lib/lab/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 const parsers = { q: parseAsString, city: parseAsString, workType: parseAsString, material: parseAsString, digital: parseAsString, verified: parseAsString, page: parseAsString };
 
 /** Filtres de l'annuaire écrits dans l'URL ; panneau depuis le bas sur mobile (comme Immo et Equip). */
 export function DirectoryFilters({ meta }: { meta: LabMeta }) {
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(q.q ?? '');
@@ -51,7 +53,7 @@ export function DirectoryFilters({ meta }: { meta: LabMeta }) {
           </div>
         </TextField>
       </form>
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel="Toutes les villes" />
+      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
       <FilterSelect label="Type de travail" value={q.workType} onChange={(v) => set({ workType: v })} options={workOptions} allLabel="Tous les travaux" />
       <FilterSelect label="Matériau" value={q.material} onChange={(v) => set({ material: v })} options={Object.entries(meta.materials)} allLabel="Tous les matériaux" />
       <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">

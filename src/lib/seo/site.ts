@@ -30,5 +30,3 @@ export const siteUrl = (path = '/') => new URL(path, env.NEXT_PUBLIC_SITE_URL).t
 export const citySlug = (city: string) =>
   city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-/** Villes connues (libellé avec accents) pour retrouver le nom depuis l'adresse. */
-export const KNOWN_CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Oujda', 'Kénitra', 'Tétouan', 'Salé', 'Témara', 'Mohammédia', 'El Jadida', 'Béni Mellal', 'Nador', 'Safi', 'Laâyoune'];

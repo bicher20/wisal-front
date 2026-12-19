@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { Breadcrumb } from '@/components/breadcrumb';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { FeaturedArticle } from '@/components/media/article-card';
 import { ArticleGrid } from '@/components/media/article-grid';
@@ -35,9 +37,7 @@ function pick(sp: Record<string, string | string[] | undefined>): ListFilters {
 export default function MediaHome({ searchParams }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Actualités</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'media' }]} />
       <Suspense fallback={<div className="mt-6 h-[60vh] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />}>
         <Content searchParams={searchParams} />
       </Suspense>
@@ -49,21 +49,24 @@ async function Content({ searchParams }: Props) {
   const filters = pick(await searchParams);
   const filtered = Boolean(filters.q || filters.tag || filters.type);
   const firstPage = !filters.page || filters.page === '1';
-  const [categories, list, featured] = await Promise.all([
+  const [{ t }, categories, list, featured] = await Promise.all([
+    dict(),
     getCategories(),
     listArticles({ ...filters, type: filters.type ?? 'all' }),
     !filtered && firstPage ? listArticles({ featured: 'true', perPage: '1' }) : Promise.resolve(null),
   ]);
   const hero = featured?.items[0];
   const items = hero ? list.items.filter((a) => a.path !== hero.path) : list.items;
-  const heading = filters.q ? `Résultats pour « ${filters.q} »` : filters.tag ? `#${filters.tag}` : filters.type === 'guide' ? 'Guides pratiques' : 'Actualités';
+  // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
+  const heading = filters.q ? t('media.titre_recherche', 'Résultats pour « {q} »', { q: filters.q }) : filters.tag ? `#${filters.tag}` : filters.type === 'guide' ? t('media.titre_guides', 'Guides pratiques') : t('media.titre', 'Actualités');
+  const n = list.total;
 
   return (
     <>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-ink sm:text-4xl">{heading}</h1>
-          <p className="mt-1 text-subtle">{filtered ? `${list.total} contenu${list.total > 1 ? 's' : ''}` : 'Actualités, guides et conseils pour les dentistes au Maroc.'}</p>
+          <p className="mt-1 text-subtle">{filtered ? (n > 1 ? t('media.total_n', '{n} contenus', { n }) : t('media.total_1', '{n} contenu', { n })) : t('media.texte', 'Actualités, guides et conseils pour les dentistes au Maroc.')}</p>
         </div>
         <MediaSearch defaultValue={filters.q} />
       </div>
@@ -80,8 +83,8 @@ async function Content({ searchParams }: Props) {
       <section aria-label="Articles" className="mt-8">
         {items.length === 0 && !hero ? (
           <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-            <p className="font-semibold text-ink">{filtered ? 'Aucun contenu ne correspond à votre recherche.' : 'Les premiers articles arrivent bientôt.'}</p>
-            {filtered && <Link href="/media" className="mt-3 inline-block text-sm font-semibold text-brand-ink hover:underline">Voir tous les articles</Link>}
+            <p className="font-semibold text-ink">{filtered ? t('vide.media.recherche', 'Aucun contenu ne correspond à votre recherche.') : t('vide.media.titre', 'Les premiers articles arrivent bientôt.')}</p>
+            {filtered && <Link href="/media" className="mt-3 inline-block text-sm font-semibold text-brand-ink hover:underline">{t('vide.media.lien', 'Voir tous les articles')}</Link>}
           </div>
         ) : (
           <ArticleGrid list={{ ...list, items }} basePath="/media" filters={filters} />

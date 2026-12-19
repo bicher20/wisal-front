@@ -3,7 +3,6 @@
  * Logique pure, testée unitairement ; l'API reste la seule source de vérité.
  */
 
-export const PUBLISH_CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Oujda', 'Kénitra', 'Tétouan', 'Salé', 'Témara', 'Mohammédia', 'El Jadida', 'Béni Mellal', 'Nador', 'Safi', 'Laâyoune'];
 
 export const STEPS = [
   { key: 'bien', label: 'Bien' },

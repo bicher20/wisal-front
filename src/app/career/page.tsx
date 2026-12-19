@@ -2,12 +2,16 @@ import { Briefcase, GraduationCap, Handshake, ShieldCheck } from '@phosphor-icon
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { broaden, EmptyState } from '@/components/empty-state';
+import { Pagination } from '@/components/pagination';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { JobCard } from '@/components/career/job-card';
 import { JobFilters, JobSort } from '@/components/career/job-filters';
 import { getCareerMeta, searchJobs, type JobFilters as Filters } from '@/lib/career/data';
 import { label } from '@/lib/career/format';
+import { withLink } from '@/lib/content/with-link';
 import { formatNumber } from '@/lib/format';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { citySearchMetadata } from '@/lib/seo/search-metadata';
@@ -42,9 +46,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default function CareerPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Emploi</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'career' }]} />
       <Suspense fallback={<Skeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -54,34 +56,32 @@ export default function CareerPage({ searchParams }: Props) {
 
 async function Results({ searchParams }: Props) {
   const filters = pick(await searchParams);
-  const [meta, result] = await Promise.all([getCareerMeta(), searchJobs(filters)]);
+  const [meta, result, { t }] = await Promise.all([getCareerMeta(), searchJobs(filters), dict()]);
   const page = Number(filters.page ?? 1);
-  const tagLabel = filters.tag ? result.items.flatMap((i) => i.tags ?? []).find((t) => t.slug === filters.tag)?.label : undefined;
-  const what = filters.category ? label(meta.professions, filters.category) : tagLabel ? `Emplois dentaires · ${tagLabel}` : 'Emplois dentaires';
-  const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
+  const tagLabel = filters.tag ? result.items.flatMap((i) => i.tags ?? []).find((x) => x.slug === filters.tag)?.label : undefined;
+  // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
+  const what = filters.category ? label(meta.professions, filters.category) : tagLabel ? t('career.recherche.quoi_tag', 'Emplois dentaires · {tag}', { tag: tagLabel }) : t('career.recherche.quoi', 'Emplois dentaires');
+  const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
+  const title = t('career.recherche.titre', '{quoi} {lieu}', { quoi: what, lieu: where });
+  const n = formatNumber(result.total);
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
-            {what}
-            {where}
-          </h1>
-          <p className="mt-1 text-sm text-subtle">
-            {formatNumber(result.total)} offre{result.total > 1 ? 's' : ''}
-          </p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+          <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('career.total_n', '{n} offres', { n }) : t('career.total_1', '{n} offre', { n })}</p>
         </div>
         <JobSort />
       </div>
       <JobFilters meta={meta} />
       {filters.tag ? (
         <p className="flex flex-wrap items-center gap-2 text-sm text-subtle">
-          <span>Filtré par tag :</span>
+          <span>{t('career.filtre_tag', 'Filtré par tag :')}</span>
           <Link href={{ query: { ...filters, tag: undefined, page: undefined } }} className="inline-flex min-h-11 items-center gap-1 rounded-full border border-line bg-card px-3 font-medium text-ink hover:border-line-strong" aria-label={`Retirer le filtre ${tagLabel ?? filters.tag}`}>
             {tagLabel ?? filters.tag} <span aria-hidden>×</span>
           </Link>
           <Link href={`/tags/${filters.tag}`} className="inline-flex min-h-11 items-center font-semibold text-brand-ink underline-offset-2 hover:underline">
-            Formations et articles sur ce sujet
+            {t('career.filtre_tag_lien', 'Formations et articles sur ce sujet')}
           </Link>
         </p>
       ) : null}
@@ -89,40 +89,34 @@ async function Results({ searchParams }: Props) {
         <section aria-label="Offres" className="flex flex-col gap-3">
           {result.items.length === 0 ? (
             <EmptyState
-              title="Aucune offre ne correspond à ces critères pour l’instant"
-              text="Créez une alerte : vous recevrez un email dès qu’une offre correspondante est publiée. Votre profil candidat permet aussi aux recruteurs de vous trouver."
-              action={<CreateAlertButton rubric="career" filters={filters} name={`${what}${where}`} />}
-              links={broaden('/career', filters, [{ href: '/candidats', label: 'Créer mon profil candidat' }])}
+              title={t('vide.career.titre', 'Aucune offre ne correspond à ces critères pour l’instant')}
+              text={t('vide.career.texte', 'Créez une alerte : vous recevrez un email dès qu’une offre correspondante est publiée. Votre profil candidat permet aussi aux recruteurs de vous trouver.')}
+              action={<CreateAlertButton rubric="career" filters={filters} name={title} />}
+              links={broaden('/career', filters, [{ href: '/candidats', label: t('career.candidat_bouton', 'Créer mon profil candidat') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
             />
           ) : (
             result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)
           )}
-          {result.pages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
-              {page > 1 ? <Link href={{ query: { ...filters, page: page - 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Précédent</Link> : <span />}
-              <span className="text-subtle">Page {page} sur {result.pages}</span>
-              {page < result.pages ? <Link href={{ query: { ...filters, page: page + 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Suivant</Link> : <span />}
-            </nav>
-          )}
+          {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[var(--radius)] border border-line bg-card p-5">
             <Briefcase size={28} className="text-brand" aria-hidden />
-            <h2 className="mt-2 text-lg font-bold text-ink">Vous recrutez ?</h2>
-            <p className="mt-1 text-sm text-subtle">Publiez votre offre gratuitement, recevez les candidatures avec CV et consultez la CVthèque.</p>
+            <h2 className="mt-2 text-lg font-bold text-ink">{t('career.recruteur_titre', 'Vous recrutez ?')}</h2>
+            <p className="mt-1 text-sm text-subtle">{t('career.recruteur_texte', 'Publiez votre offre gratuitement, recevez les candidatures avec CV et consultez la CVthèque.')}</p>
             <Link href="/espace/career/offres/nouvelle" className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-              Publier une offre
+              {t('career.recruteur_bouton', 'Publier une offre')}
             </Link>
           </div>
           <div className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">Vous cherchez un poste ?</h2>
+            <h2 className="text-lg font-bold text-ink">{t('career.candidat_titre', 'Vous cherchez un poste ?')}</h2>
             <ul className="mt-3 grid gap-2 text-sm text-subtle">
-              <li className="flex gap-2"><ShieldCheck size={18} className="mt-px shrink-0 text-ok" aria-hidden />Profil visible seulement par les recruteurs choisis</li>
-              <li className="flex gap-2"><Handshake size={18} className="mt-px shrink-0 text-ok" aria-hidden />Suivi de chaque candidature, étape par étape</li>
-              <li className="flex gap-2"><GraduationCap size={18} className="mt-px shrink-0 text-ok" aria-hidden /><span>Étudiant ? Stages et premiers emplois sur <Link href="/campus" className="font-semibold text-brand-ink hover:underline">le Campus Wisal</Link></span></li>
+              <li className="flex gap-2"><ShieldCheck size={18} className="mt-px shrink-0 text-ok" aria-hidden />{t('career.candidat_profil', 'Profil visible seulement par les recruteurs choisis')}</li>
+              <li className="flex gap-2"><Handshake size={18} className="mt-px shrink-0 text-ok" aria-hidden />{t('career.candidat_suivi', 'Suivi de chaque candidature, étape par étape')}</li>
+              <li className="flex gap-2"><GraduationCap size={18} className="mt-px shrink-0 text-ok" aria-hidden /><span>{withLink(t('career.candidat_campus', 'Étudiant ? Stages et premiers emplois sur {campus}'), 'campus', <Link href="/campus" className="font-semibold text-brand-ink hover:underline">{t('career.candidat_campus_lien', 'le Campus Wisal')}</Link>)}</span></li>
             </ul>
             <Link href="/candidats" className="mt-4 flex h-11 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
-              Créer mon profil candidat
+              {t('career.candidat_bouton', 'Créer mon profil candidat')}
             </Link>
           </div>
         </aside>

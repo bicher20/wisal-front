@@ -10,10 +10,10 @@ import { FieldSelect } from '@/components/academy/field-select';
 import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
-import { CITIES } from '@/lib/career/format';
 import type { DesignBuildMeta, MyProfile, Rubric } from '@/lib/designbuild/types';
 import { PROFILE_STATUS as PROFILE_STATUS_DEFAULT, useDesignBuildMeta } from './shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { useCities } from '@/lib/content/use-dictionary';
 
 /** Espace professionnel : profil d'annuaire (création, modification, réalisations, envoi en vérification). */
 export function ProSpace() {
@@ -151,6 +151,8 @@ const num = (v: FormDataEntryValue | undefined) => (v === undefined || String(v)
 const txt = (v: FormDataEntryValue | undefined) => (v === undefined || String(v).trim() === '' ? null : String(v).trim());
 
 function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initial?: MyProfile; onSaved: () => void }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
   const [rubrics, setRubrics] = useState<string[]>(initial?.rubrics ?? ['design']);
   const [services, setServices] = useState<string[]>(initial?.services ?? []);
   const [cities, setCities] = useState<string[]>(initial?.cities ?? []);

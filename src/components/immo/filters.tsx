@@ -6,6 +6,8 @@ import { Button, Drawer } from '@heroui/react';
 import { useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { ImmoMeta } from '@/lib/immo/types';
+import { useCities, useDictionary } from '@/lib/content/use-dictionary';
+import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 
 const parsers = {
   city: parseAsString,
@@ -21,13 +23,19 @@ const parsers = {
 
 const SHORT_TX: Record<string, string> = { lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 
-const CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Oujda', 'Kénitra', 'Tétouan'];
 
 /**
  * Filtres de recherche Immo : chaque choix est écrit dans l'URL (partageable, retour arrière),
  * la page serveur relit l'URL et renvoie les résultats. Sur mobile, les filtres s'ouvrent dans un panneau.
  */
+/** Budgets par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+const BUDGETS_DEFAULT: [string, string][] = [['10000', '10 000 MAD'], ['20000', '20 000 MAD'], ['30000', '30 000 MAD'], ['1000000', '1 000 000 MAD'], ['3000000', '3 000 000 MAD']];
+
 export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
+  const BUDGETS = toPairs(useDictionary().free('budget.immo', fromPairs(BUDGETS_DEFAULT), isAmount));
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
@@ -49,9 +57,9 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
           );
         })}
       </div>
-      <div className="lg:w-44">{select('Ville', 'city', CITIES.map((c) => [c, c]), 'Toutes les villes')}</div>
+      <div className="lg:w-44">{select('Ville', 'city', CITIES.map((c) => [c, c]), allCities)}</div>
       <div className="lg:w-52">{select('Type de bien', 'category', Object.entries(meta.categories), 'Tous les biens')}</div>
-      <div className="lg:w-44">{select('Budget max', 'maxPrice', [['10000', '10 000 MAD'], ['20000', '20 000 MAD'], ['30000', '30 000 MAD'], ['1000000', '1 000 000 MAD'], ['3000000', '3 000 000 MAD']], 'Sans limite')}</div>
+      <div className="lg:w-44">{select('Budget max', 'maxPrice', BUDGETS, 'Sans limite')}</div>
       <div className="lg:w-40">{select('Surface min', 'minSurface', [['50', '50 m²'], ['80', '80 m²'], ['120', '120 m²'], ['200', '200 m²']], 'Toutes')}</div>
       <div className="flex gap-2">
         {(['elevator', 'parking'] as const).map((k) => {

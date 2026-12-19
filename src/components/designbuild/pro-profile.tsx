@@ -6,6 +6,7 @@ import { getDesignBuildMeta, getPro } from '@/lib/designbuild/data';
 import { priceRange, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Fiche publique d'un professionnel : réalisations, prestations, villes, fourchette indicative, demande via Wisal. */
 export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: string }) {
@@ -16,10 +17,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
   const price = priceRange(pro, meta.priceUnits);
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/${rubric}`} className="hover:text-ink">{RUBRIC_COPY[rubric].name}</Link> <span aria-hidden>/</span> <span className="text-subtle">{pro.name}</span>
-      </nav>
+      <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { label: pro.name }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-6">
           <header className="flex flex-col gap-2">

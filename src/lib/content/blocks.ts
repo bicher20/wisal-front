@@ -6,6 +6,8 @@ export type HeroBlock = {
   subtitle?: string;
   ctaLabel?: string;
   ctaHref?: string;
+  secondaryLabel?: string;
+  secondaryHref?: string;
   image?: string;
   video?: string;
   withSearch?: boolean;

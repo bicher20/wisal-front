@@ -27,5 +27,3 @@ export const STATUS_TONE: Record<string, string> = {
   withdrawn: 'bg-page text-subtle-2',
 };
 
-/** Villes proposées dans les filtres (mêmes villes que les autres rubriques). */
-export const CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Oujda', 'Kénitra', 'Tétouan', 'El Jadida', 'Salé'];

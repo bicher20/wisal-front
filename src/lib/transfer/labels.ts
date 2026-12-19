@@ -12,6 +12,5 @@ export const SHORT_TX: Record<string, string> = {
   wanted: 'Recherche',
 };
 
-export const CITIES = ['Casablanca', 'Rabat', 'Marrakech', 'Tanger', 'Fès', 'Agadir', 'Meknès', 'Oujda', 'Kénitra', 'Tétouan', 'El Jadida', 'Salé'];
 
 export const formatMad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;

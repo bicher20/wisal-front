@@ -12,10 +12,28 @@ export async function proxy(req: NextRequest) {
   if (!check) return NextResponse.next();
   const base = process.env.API_INTERNAL_URL || process.env.NEXT_PUBLIC_API_URL;
   if (!base) return NextResponse.next();
+  // Rubrique Actualités fusionnée dans une autre (écran « Catégories », #50) : redirection permanente (SEO conservé)
+  const merged = /^\/media\/categorie\/([a-z0-9-]+)\/?$/.exec(req.nextUrl.pathname);
+  if (merged) {
+    const to = await mergedCategory(base, merged[1]!);
+    if (to) return NextResponse.redirect(new URL(`/media/categorie/${to}`, req.url), 301);
+  }
   const exists = await resourceExists(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
   if (exists) return NextResponse.next();
   // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
   return NextResponse.rewrite(new URL('/__introuvable', req.url));
+}
+
+/** Adresse de destination d'une rubrique fusionnée (null : rubrique normale, inconnue ou API indisponible). */
+async function mergedCategory(base: string, slug: string): Promise<string | null> {
+  try {
+    const res = await fetch(new URL(`/api/media/categories/${slug}`, base), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { redirectTo?: string };
+    return body.redirectTo && /^[a-z0-9-]+$/.test(body.redirectTo) ? body.redirectTo : null;
+  } catch {
+    return null;
+  }
 }
 
 export const config = {

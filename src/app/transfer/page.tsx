@@ -2,7 +2,10 @@ import { Calculator, HandCoins, LockKey, ShieldCheck } from '@phosphor-icons/rea
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { broaden, EmptyState } from '@/components/empty-state';
+import { Pagination } from '@/components/pagination';
+import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { TransferFilters, TransferSort } from '@/components/transfer/transfer-filters';
@@ -41,9 +44,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default function TransferPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Cession de cabinets</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'transfer' }]} />
       <Suspense fallback={<Skeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -51,19 +52,28 @@ export default function TransferPage({ searchParams }: Props) {
   );
 }
 
+/** « Comment ça marche » : textes par défaut ; l'icône suit la position. */
+const STEPS = [
+  { value: 'anonyme', label: 'Les annonces sont anonymes : ni nom de cabinet, ni adresse.' },
+  { value: 'engagement', label: 'Vous présentez votre projet et acceptez l’engagement de confidentialité.' },
+  { value: 'validation', label: 'L’équipe Wisal valide votre profil, puis le cédant ouvre son dossier complet.' },
+];
+const STEP_ICONS = [LockKey, ShieldCheck, HandCoins];
+
 async function Results({ searchParams }: Props) {
   const filters = pick(await searchParams);
-  const [meta, result] = await Promise.all([getTransferMeta(), searchTransfer(filters)]);
+  const [meta, result, { t, list }] = await Promise.all([getTransferMeta(), searchTransfer(filters), dict()]);
   const page = Number(filters.page ?? 1);
-  const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
+  // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
+  const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
+  const n = formatNumber(result.total);
+  const steps = list('transfer.etapes', STEPS);
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">Cabinets dentaires à reprendre{where}</h1>
-          <p className="mt-1 text-sm text-subtle">
-            {formatNumber(result.total)} annonce{result.total > 1 ? 's' : ''} confidentielle{result.total > 1 ? 's' : ''}
-          </p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('transfer.recherche.titre', 'Cabinets dentaires à reprendre {lieu}', { lieu: where })}</h1>
+          <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })}</p>
         </div>
         <TransferSort />
       </div>
@@ -72,40 +82,37 @@ async function Results({ searchParams }: Props) {
         <section aria-label="Résultats" className="flex flex-col gap-3">
           {result.items.length === 0 ? (
             <EmptyState
-              title="Aucun cabinet à reprendre ne correspond à ces critères pour l’instant"
-              text="Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication."
-              action={<CreateAlertButton rubric="transfer" filters={filters} name={`Cabinets à reprendre${where}`} />}
-              links={broaden('/transfer', filters, [{ href: '/immo', label: 'Voir les locaux pour cabinet' }])}
+              title={t('vide.transfer.titre', 'Aucun cabinet à reprendre ne correspond à ces critères pour l’instant')}
+              text={t('vide.transfer.texte', 'Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication.')}
+              action={<CreateAlertButton rubric="transfer" filters={filters} name={t('transfer.alerte', 'Cabinets à reprendre {lieu}', { lieu: where })} />}
+              links={broaden('/transfer', filters, [{ href: '/immo', label: t('vide.transfer.lien', 'Voir les locaux pour cabinet') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
             />
           ) : (
             result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={i < 2} />)
           )}
-          {result.pages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
-              {page > 1 ? <Link href={{ query: { ...filters, page: page - 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Précédent</Link> : <span />}
-              <span className="text-subtle">Page {page} sur {result.pages}</span>
-              {page < result.pages ? <Link href={{ query: { ...filters, page: page + 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Suivant</Link> : <span />}
-            </nav>
-          )}
+          {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">Comment ça marche</h2>
+            <h2 className="text-lg font-bold text-ink">{t('transfer.etapes_titre', 'Comment ça marche')}</h2>
             <ol className="mt-3 grid gap-3 text-sm text-subtle">
-              <li className="flex gap-2"><LockKey size={18} className="mt-px shrink-0 text-brand" aria-hidden />Les annonces sont anonymes : ni nom de cabinet, ni adresse.</li>
-              <li className="flex gap-2"><ShieldCheck size={18} className="mt-px shrink-0 text-brand" aria-hidden />Vous présentez votre projet et acceptez l’engagement de confidentialité.</li>
-              <li className="flex gap-2"><HandCoins size={18} className="mt-px shrink-0 text-brand" aria-hidden />L’équipe Wisal valide votre profil, puis le cédant ouvre son dossier complet.</li>
+              {steps.map((s, i) => {
+                const Icon = STEP_ICONS[i] ?? ShieldCheck;
+                return (
+                  <li key={s.value} className="flex gap-2"><Icon size={18} className="mt-px shrink-0 text-brand" aria-hidden />{s.label}</li>
+                );
+              })}
             </ol>
           </div>
           <Link href="/transfer/estimation" className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-card p-5 transition-colors hover:border-line-strong">
             <Calculator size={28} className="shrink-0 text-brand" aria-hidden />
             <span>
-              <span className="block font-semibold text-ink">Estimer un cabinet</span>
-              <span className="text-sm text-subtle">Fourchette indicative en 1 minute</span>
+              <span className="block font-semibold text-ink">{t('transfer.estimer_titre', 'Estimer un cabinet')}</span>
+              <span className="text-sm text-subtle">{t('transfer.estimer_texte', 'Fourchette indicative en 1 minute')}</span>
             </span>
           </Link>
           <Link href="/transfer/ceder" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-            Céder mon cabinet
+            {t('transfer.ceder_bouton', 'Céder mon cabinet')}
           </Link>
         </aside>
       </div>

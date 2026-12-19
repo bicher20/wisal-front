@@ -48,7 +48,7 @@ export async function getCategories(): Promise<MediaCategory[]> {
 export async function getCategory(slug: string): Promise<MediaCategory | null> {
   'use cache';
   cacheLife('minutes');
-  cacheTag(`media-category-${slug}`);
+  cacheTag(`media-category-${slug}`, 'media-categories');
   try {
     return await serverGet<MediaCategory>(`/api/media/categories/${encodeURIComponent(slug)}`);
   } catch (err) {

@@ -6,6 +6,8 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { SupplyCategory } from '@/lib/supply/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
+import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 
 const parsers = {
   q: parseAsString,
@@ -19,7 +21,8 @@ const parsers = {
 };
 type Key = keyof typeof parsers;
 
-const BUDGETS: [string, string][] = [
+/** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+const BUDGETS_DEFAULT: [string, string][] = [
   ['100', '100 MAD'],
   ['250', '250 MAD'],
   ['500', '500 MAD'],
@@ -42,6 +45,8 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 /** Filtres du catalogue Supply écrits dans l'URL (partageables, bouton retour) ; panneau depuis le bas sur mobile. */
 export function SupplyFilters({ categories, brands }: { categories: SupplyCategory[]; brands: string[] }) {
+  const dictionary = useDictionary();
+  const BUDGETS = toPairs(dictionary.free('budget.fournitures', fromPairs(BUDGETS_DEFAULT), isAmount));
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(q.q ?? '');

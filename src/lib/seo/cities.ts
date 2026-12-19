@@ -1,6 +1,8 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { serverGet } from '../api';
-import { citySlug, KNOWN_CITIES } from './site';
+import { DEFAULT_CITIES } from '../content/cities';
+import type { DictItem } from '../content/shared';
+import { citySlug } from './site';
 
 export type CityRubric = 'immo' | 'transfer' | 'career';
 export type CityStat = { rubric: CityRubric; city: string; slug: string; count: number; indexable: boolean };
@@ -22,9 +24,12 @@ export async function cityStats(): Promise<CityStat[]> {
   }
 }
 
-/** Nom de ville (avec accents) à partir de l'adresse : villes connues, puis villes vues dans les annonces. */
-export function cityFromSlug(slug: string, stats: CityStat[]): string | null {
-  return KNOWN_CITIES.find((c) => citySlug(c) === slug) ?? stats.find((s) => s.slug === slug)?.city ?? null;
+/**
+ * Nom de ville (avec accents) à partir de l'adresse : villes de l'admin (code stable ou nom), puis villes vues dans les annonces.
+ * `known` : liste « villes » du dictionnaire (getCities) ; par défaut celle du code.
+ */
+export function cityFromSlug(slug: string, stats: CityStat[], known: DictItem[] = DEFAULT_CITIES): string | null {
+  return known.find((c) => c.value === slug || citySlug(c.label) === slug)?.label ?? stats.find((s) => s.slug === slug)?.city ?? null;
 }
 
 export type CityIntro = { title: string; excerpt: string | null; html: string[]; seo: { title?: string; description?: string } };

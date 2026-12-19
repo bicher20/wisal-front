@@ -14,6 +14,8 @@ import { getEquipProduct } from '@/lib/equip/data';
 import { CONDITION_LABEL, equipPrice, SERVICE_LABEL } from '@/lib/equip/labels';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { dict } from '@/lib/content/dictionary';
+import { getRubrics } from '@/lib/content/rubrics';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -45,7 +47,7 @@ export default function ProductPage({ params }: Props) {
 
 async function ProductView({ params }: Props) {
   const { slug } = await params;
-  const p = await getEquipProduct(slug);
+  const [p, { t }, rubrics] = await Promise.all([getEquipProduct(slug), dict(), getRubrics()]);
   if (!p) notFound();
   const leaf = p.breadcrumb.at(-1);
   const specs = Object.entries(p.specs);
@@ -68,8 +70,8 @@ async function ProductView({ params }: Props) {
       {jsonLd.offers && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Équipement', path: '/equip' }, ...p.breadcrumb.map((c) => ({ name: c.name, path: `/equip?category=${c.slug}` })), { name: p.name, path: `/equip/${p.slug}` }])} />
       <nav aria-label="Fil d’Ariane" className="mb-4 flex flex-wrap gap-x-1 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>
-        <Link href={p.sellerType === 'practitioner' ? '/equip/occasion' : '/equip'} className="hover:text-ink">{p.sellerType === 'practitioner' ? 'Occasion vérifiée' : 'Équipement'}</Link>
+        <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span>
+        <Link href={p.sellerType === 'practitioner' ? '/equip/occasion' : '/equip'} className="hover:text-ink">{p.sellerType === 'practitioner' ? t('ariane.occasion', 'Occasion vérifiée') : (rubrics.find((r) => r.key === 'equip')?.label ?? 'Équipement')}</Link>
         {p.breadcrumb.map((c) => (
           <span key={c.slug} className="contents">
             <span aria-hidden>/</span>

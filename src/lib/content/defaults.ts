@@ -4,7 +4,6 @@ import type { Block } from './blocks';
  * Accueil par défaut (texte d'avant l'admin) : servi si la page « accueil » du CMS n'est pas publiée ou si l'API ne répond pas.
  * Le contenu publié se modifie dans l'admin : Contenus > Pages et blocs > Accueil.
  */
-const LIVE = new Set(['immo', 'transfer', 'finance', 'equip']);
 export const DEFAULT_HOME: Block[] = [
   {
     type: 'hero',
@@ -19,11 +18,20 @@ export const DEFAULT_HOME: Block[] = [
     bullets: ['Annonceurs vérifiés', 'Réponse sous 2 h ouvrées', 'Gratuit pour les praticiens'],
     tiles: ['immo', 'transfer', 'finance', 'equip'],
   },
-  { type: 'listings', title: 'Dernières annonces immobilières', rubric: 'immo', limit: 4, moreLabel: 'Tout voir', moreHref: '/immo', emptyText: 'Les premières annonces arrivent bientôt.' },
+  {
+    type: 'listings',
+    title: 'Dernières annonces immobilières',
+    rubric: 'immo',
+    limit: 4,
+    moreLabel: 'Tout voir',
+    moreHref: '/immo',
+    emptyText: 'Les premières annonces arrivent bientôt.',
+  },
   {
     type: 'rubric_grid',
     title: 'Les 12 rubriques',
-    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => (LIVE.has(rubric) ? { rubric } : { rubric, badge: 'Bientôt' })),
+    // Toutes les rubriques sont lancées (19/12/2026) : plus de badge « Bientôt » (l'équipe peut en remettre dans l'admin)
+    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => ({ rubric })),
   },
 ];
 
@@ -41,24 +49,184 @@ export const DEFAULT_FINANCE: Block[] = [
     title: 'Comment ça marche',
     numbering: 'badge',
     items: [
-      { title: 'Simulez', text: 'Estimez votre mensualité et votre capacité d’emprunt en quelques secondes.' },
-      { title: 'Déposez votre dossier', text: 'Décrivez votre projet et ajoutez vos pièces en ligne, en toute confidentialité.' },
-      { title: 'Un conseiller vous rappelle', text: 'Sous 2 heures ouvrées, il vérifie le dossier et le présente aux partenaires financiers adaptés.' },
+      {
+        title: 'Simulez',
+        text: 'Estimez votre mensualité et votre capacité d’emprunt en quelques secondes.',
+      },
+      {
+        title: 'Déposez votre dossier',
+        text: 'Décrivez votre projet et ajoutez vos pièces en ligne, en toute confidentialité.',
+      },
+      {
+        title: 'Un conseiller vous rappelle',
+        text: 'Sous 2 heures ouvrées, il vérifie le dossier et le présente aux partenaires financiers adaptés.',
+      },
     ],
   },
   {
     type: 'faq',
     title: 'Questions fréquentes',
     items: [
-      { question: 'La simulation vaut-elle offre de crédit ?', answer: '<p>Non. Les résultats sont indicatifs et calculés à partir d’une fourchette de taux. Le taux, la durée et l’accord dépendent de l’étude de votre dossier par le partenaire financier.</p>' },
-      { question: 'Crédit ou leasing : que choisir ?', answer: '<p>Le crédit convient au local, à la reprise d’un cabinet et aux travaux : vous êtes propriétaire tout de suite. Le leasing convient à l’équipement : vous louez le matériel et pouvez le racheter en fin de contrat pour la valeur résiduelle.</p>' },
-      { question: 'Le service est-il payant ?', answer: '<p>L’étude de votre demande par Wisal est gratuite et sans engagement.</p>' },
-      { question: 'Quelles pièces préparer ?', answer: '<p>En général : pièce d’identité, diplôme et inscription à l’Ordre, justificatifs de revenus, relevés bancaires et devis de l’objet à financer. La liste exacte s’affiche selon votre situation au moment du dépôt.</p>' },
+      {
+        question: 'La simulation vaut-elle offre de crédit ?',
+        answer:
+          '<p>Non. Les résultats sont indicatifs et calculés à partir d’une fourchette de taux. Le taux, la durée et l’accord dépendent de l’étude de votre dossier par le partenaire financier.</p>',
+      },
+      {
+        question: 'Crédit ou leasing : que choisir ?',
+        answer:
+          '<p>Le crédit convient au local, à la reprise d’un cabinet et aux travaux : vous êtes propriétaire tout de suite. Le leasing convient à l’équipement : vous louez le matériel et pouvez le racheter en fin de contrat pour la valeur résiduelle.</p>',
+      },
+      {
+        question: 'Le service est-il payant ?',
+        answer: '<p>L’étude de votre demande par Wisal est gratuite et sans engagement.</p>',
+      },
+      {
+        question: 'Quelles pièces préparer ?',
+        answer:
+          '<p>En général : pièce d’identité, diplôme et inscription à l’Ordre, justificatifs de revenus, relevés bancaires et devis de l’objet à financer. La liste exacte s’affiche selon votre situation au moment du dépôt.</p>',
+      },
     ],
   },
   {
     type: 'notice',
     label: 'Mention importante :',
     text: 'Simulation indicative, sans valeur d’offre. Le taux, la durée et l’accord dépendent de l’étude de votre dossier par le partenaire financier. Wisal met en relation avec des établissements de crédit et de leasing et n’octroie pas de crédit. Un crédit vous engage et doit être remboursé : vérifiez vos capacités de remboursement avant de vous engager.',
+  },
+];
+
+/** Page Espace candidats par défaut (texte d'avant l'admin) : Contenus > Pages et blocs > Espace candidats. */
+export const DEFAULT_CANDIDATS: Block[] = [
+  {
+    type: 'intro',
+    eyebrow: 'Espace candidats',
+    title: 'Votre prochain poste dans le dentaire commence ici.',
+    text: 'Un espace dédié pour chercher un emploi ou un stage, envoyer votre CV et suivre vos candidatures, avec un profil visible seulement par les recruteurs que vous choisissez.',
+  },
+  {
+    type: 'main',
+  },
+  {
+    type: 'steps',
+    title: 'Comment ça marche',
+    numbering: 'label',
+    items: [
+      {
+        title: 'Créez votre profil',
+        text: 'Métier, expérience, villes souhaitées et CV. Deux minutes suffisent.',
+      },
+      {
+        title: 'Trouvez les offres',
+        text: 'CDI, CDD, remplacements, vacations, stages : filtrez par ville et par métier.',
+      },
+      {
+        title: 'Postulez en un clic',
+        text: 'Votre profil et votre CV partent directement au recruteur.',
+      },
+      {
+        title: 'Suivez vos candidatures',
+        text: 'Reçue, vue, entretien… vous voyez où en est chaque candidature.',
+      },
+    ],
+  },
+  {
+    type: 'notice',
+    text: 'Par défaut, seuls les recruteurs auxquels vous postulez voient votre profil. Vous pouvez choisir d’apparaître de façon anonyme dans la CVthèque des cabinets.',
+  },
+  {
+    type: 'cta',
+    title: 'Vous recrutez ?',
+    ctaLabel: 'Publiez une offre et consultez la CVthèque',
+    ctaHref: '/career',
+  },
+];
+
+/** Page Aménagement par défaut (texte d'avant l'admin) : Contenus > Pages et blocs > Aménagement. */
+export const DEFAULT_DESIGN: Block[] = [
+  {
+    type: 'hero',
+    title: 'Concevez votre cabinet dentaire avec des architectes qui connaissent le métier',
+    subtitle: 'Décrivez votre projet en deux minutes. L’équipe Wisal le lit, choisit les architectes ou designers vérifiés les plus adaptés et vous transmet leurs propositions.',
+    ctaLabel: 'Décrire mon projet',
+    ctaHref: '/design/projet',
+    secondaryLabel: 'Voir les professionnels',
+    secondaryHref: '#annuaire',
+    withSearch: false,
+    bullets: ['Professionnels vérifiés par l’équipe Wisal', 'Un conseiller suit votre demande', 'Gratuit et sans engagement pour les dentistes'],
+    tiles: [],
+  },
+  {
+    type: 'steps',
+    title: 'Comment ça marche',
+    numbering: 'badge',
+    items: [
+      {
+        title: 'Décrivez votre projet',
+        text: 'Surface, fauteuils, budget, ville et délai. Sans compte si vous le souhaitez.',
+      },
+      {
+        title: 'Wisal sélectionne',
+        text: 'Un conseiller vérifie la demande et la transmet aux professionnels adaptés, avec votre accord pour vos coordonnées.',
+      },
+      {
+        title: 'Comparez les propositions',
+        text: 'Devis et délais arrivent dans votre espace, au même endroit.',
+      },
+    ],
+  },
+  {
+    type: 'main',
+  },
+  {
+    type: 'cta',
+    title: 'Vous êtes architecte ou designer ?',
+    text: 'Créez votre profil gratuitement, montrez vos réalisations de cabinets dentaires et recevez des demandes qualifiées, transmises par l’équipe Wisal.',
+    ctaLabel: 'Créer mon profil professionnel',
+    ctaHref: '/espace/pro',
+  },
+];
+
+/** Page Travaux par défaut (texte d'avant l'admin) : Contenus > Pages et blocs > Travaux. */
+export const DEFAULT_BUILD: Block[] = [
+  {
+    type: 'hero',
+    title: 'Vos travaux de cabinet dentaire, par des entreprises habituées aux contraintes du dentaire',
+    subtitle: 'Plomberie dentaire, électricité, radioprotection, climatisation, menuiserie : une seule demande, et l’équipe Wisal la transmet aux entreprises vérifiées de votre ville.',
+    ctaLabel: 'Demander des devis',
+    ctaHref: '/build/devis',
+    secondaryLabel: 'Voir les professionnels',
+    secondaryHref: '#annuaire',
+    withSearch: false,
+    bullets: ['Professionnels vérifiés par l’équipe Wisal', 'Un conseiller suit votre demande', 'Gratuit et sans engagement pour les dentistes'],
+    tiles: [],
+  },
+  {
+    type: 'steps',
+    title: 'Comment ça marche',
+    numbering: 'badge',
+    items: [
+      {
+        title: 'Demandez vos devis',
+        text: 'Corps de métier, surface, délai. Avec un compte, joignez plans et photos.',
+      },
+      {
+        title: 'Wisal transmet',
+        text: 'Un conseiller choisit les entreprises adaptées. Vos coordonnées ne partent qu’avec votre accord.',
+      },
+      {
+        title: 'Recevez des devis PDF',
+        text: 'Chaque entreprise répond dans votre espace ; vous comparez et décidez.',
+      },
+    ],
+  },
+  {
+    type: 'main',
+  },
+  {
+    type: 'cta',
+    title: 'Vous êtes une entreprise de travaux ?',
+    text: 'Créez votre profil gratuitement, montrez vos réalisations de cabinets dentaires et recevez des demandes qualifiées, transmises par l’équipe Wisal.',
+    ctaLabel: 'Créer mon profil professionnel',
+    ctaHref: '/espace/pro',
   },
 ];

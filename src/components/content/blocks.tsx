@@ -17,12 +17,14 @@ import {
 } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Suspense, type ReactNode } from 'react';
+import { Fragment, Suspense, type ReactNode } from 'react';
 import type { FAQPage, WithContext } from 'schema-dts';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
 import { VideoFacade } from './video-facade';
+import { dict } from '@/lib/content/dictionary';
+import type { DictTools } from '@/lib/content/shared';
 import { env } from '@/lib/env';
 import { searchImmo } from '@/lib/immo/data';
 import type { Rubric } from '@/lib/rubrics';
@@ -34,7 +36,10 @@ import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
  * `layout` : « home » = chaque bloc est une bande pleine largeur avec son conteneur ; « rubric » = blocs dans le conteneur de la page.
  */
 type Layout = 'home' | 'rubric';
-type Ctx = { rubrics: readonly Rubric[]; layout: Layout; media: MediaMap };
+type Ctx = { rubrics: readonly Rubric[]; layout: Layout; media: MediaMap; t: DictTools['t'] };
+
+/** Rendu propre à une page pour certains types de blocs (mise en page de la page) ; `undefined` : rendu commun. */
+export type BlockRender = (block: Block, index: number) => ReactNode | undefined;
 
 const ICONS: Record<string, typeof Buildings> = {
   immo: Buildings,
@@ -61,9 +66,17 @@ function pic(key: string, ctx: Ctx, size: 'large' | 'small' = 'large') {
   };
 }
 const isInternal = (href: string) => href.startsWith('/');
+/** Lien vers une ancre de la page (#annuaire) : simple lien, sans navigation. */
+const isAnchor = (href: string) => href.startsWith('#');
 const PROSE = '[&_a]:font-medium [&_a]:text-brand-ink [&_a]:underline [&_li]:my-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-2 [&_ul]:list-disc [&_ul]:ps-5 [&_h2]:mt-6 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:text-ink [&_h3]:mt-4 [&_h3]:font-semibold [&_h3]:text-ink';
 
-function SmartLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+export function SmartLink({ href, className, children }: { href: string; className: string; children: ReactNode }) {
+  if (isAnchor(href))
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
   return isInternal(href) ? (
     <Link href={href} className={className}>
       {children}
@@ -75,13 +88,15 @@ function SmartLink({ href, className, children }: { href: string; className: str
   );
 }
 
-export function Blocks({ blocks, rubrics, layout, media = {} }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout; media?: MediaMap | undefined }) {
-  const ctx = { rubrics, layout, media };
+export async function Blocks({ blocks, rubrics, layout, media = {}, render }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout; media?: MediaMap | undefined; render?: BlockRender }) {
+  const { t } = await dict();
+  const ctx = { rubrics, layout, media, t };
   return (
     <>
-      {blocks.map((b, i) => (
-        <BlockView key={i} block={b} index={i} ctx={ctx} />
-      ))}
+      {blocks.map((b, i) => {
+        const own = render?.(b, i);
+        return own !== undefined ? <Fragment key={i}>{own}</Fragment> : <BlockView key={i} block={b} index={i} ctx={ctx} />;
+      })}
     </>
   );
 }
@@ -154,7 +169,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
             {b.items.map((s, i) => (
               <li key={i} className="rounded-[var(--radius)] border border-line bg-card p-5">
                 {b.numbering === 'label' ? (
-                  <p className="text-xs font-semibold text-subtle-2">Étape {i + 1}</p>
+                  <p className="text-xs font-semibold text-subtle-2">{ctx.t('commun.etape', 'Étape {n}', { n: i + 1 })}</p>
                 ) : (
                   <span className="flex size-8 items-center justify-center rounded-full bg-brand text-sm font-bold text-white" aria-hidden>
                     {i + 1}
@@ -178,7 +193,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
       return (
         <Band ctx={ctx}>
           <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld).replace(/</g, '\\u003c') }} />
-          <h2 className="text-2xl font-bold text-ink">{b.title ?? 'Questions fréquentes'}</h2>
+          <h2 className="text-2xl font-bold text-ink">{b.title ?? ctx.t('blocs.faq_titre', 'Questions fréquentes')}</h2>
           <div className="mt-5 divide-y divide-line rounded-[var(--radius)] border border-line bg-card">
             {b.items.map((f, i) => (
               <details key={i} className="group px-5 py-4">
@@ -217,7 +232,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
               <div key={i} className="rounded-[var(--radius)] border border-line bg-card p-5">
                 <dt className="text-sm text-subtle">{s.label}</dt>
                 <dd className="mt-1 font-display text-3xl font-bold text-ink">{s.value}</dd>
-                {s.source && <dd className="mt-2 text-xs text-subtle-2">Source : {s.source}</dd>}
+                {s.source && <dd className="mt-2 text-xs text-subtle-2">{ctx.t('blocs.source', 'Source : {source}', { source: s.source })}</dd>}
               </div>
             ))}
           </dl>
@@ -342,9 +357,16 @@ function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
           ) : (
             b.ctaLabel &&
             b.ctaHref && (
-              <SmartLink href={b.ctaHref} className="mt-8 inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brand-ink">
-                {b.ctaLabel} <ArrowRight size={18} aria-hidden />
-              </SmartLink>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <SmartLink href={b.ctaHref} className="inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-6 font-semibold text-white hover:bg-brand-ink">
+                  {b.ctaLabel} <ArrowRight size={18} aria-hidden />
+                </SmartLink>
+                {b.secondaryLabel && b.secondaryHref && (
+                  <SmartLink href={b.secondaryHref} className="inline-flex h-12 items-center rounded-xl border border-line bg-card px-5 font-semibold text-ink hover:bg-page">
+                    {b.secondaryLabel}
+                  </SmartLink>
+                )}
+              </div>
             )
           )}
           {!!b.bullets?.length && (

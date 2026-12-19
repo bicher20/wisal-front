@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cityFromSlug, cityStats, type CityRubric } from './cities';
 import { cityMetadata } from './city-metadata';
 import { citySlug } from './site';
+import { getCities } from '../content/cities-server';
 
 type Params = Record<string, string | string[] | undefined>;
 
@@ -76,8 +77,8 @@ function asPage(m: Metadata, baseUrl: string, page: number): Metadata {
  */
 export async function citySearchMetadata(rubric: CityRubric, sp: Params, keys: readonly string[], base: Metadata): Promise<Metadata> {
   const params = knownParams(sp, keys);
-  const stats = await cityStats();
-  const kind = classifySearch(params, (slug) => cityFromSlug(slug, stats) !== null);
+  const [stats, known] = await Promise.all([cityStats(), getCities()]);
+  const kind = classifySearch(params, (slug) => cityFromSlug(slug, stats, known) !== null);
   switch (kind.kind) {
     case 'base':
       return base;

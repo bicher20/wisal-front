@@ -4,7 +4,8 @@ import { CITY_RUBRIC_LABEL } from '@/components/seo/city-page';
 import { cityStats, type CityRubric } from '@/lib/seo/cities';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { pageMetadata } from '@/lib/seo/metadata';
-import { citySlug, KNOWN_CITIES } from '@/lib/seo/site';
+import { getCities } from '@/lib/content/cities-server';
+import { citySlug } from '@/lib/seo/site';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -33,8 +34,8 @@ export default function VillesPage() {
 }
 
 async function Cities() {
-  const stats = await cityStats();
-  const names = [...new Set([...KNOWN_CITIES, ...stats.map((s) => s.city)])];
+  const [stats, known] = await Promise.all([cityStats(), getCities()]);
+  const names = [...new Set([...known.map((c) => c.label), ...stats.map((s) => s.city)])];
   const count = (r: CityRubric, slug: string) => stats.find((s) => s.rubric === r && s.slug === slug)?.count ?? 0;
   const rows = names
     .map((city) => ({ city, slug: citySlug(city), total: RUBRICS.reduce((n, r) => n + count(r, citySlug(city)), 0) }))

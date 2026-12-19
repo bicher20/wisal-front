@@ -4,7 +4,8 @@ import { Button, Collection, ComboBox, EmptyState, Input, Label, ListBox, Select
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle, MapPin, PencilSimple } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { env } from '@/lib/env';
-import { cityCenter, GEO_CITIES } from '@/lib/geo/cities';
+import { cityCenter } from '@/lib/geo/cities';
+import { useCities } from '@/lib/content/use-dictionary';
 import { newSessionToken, placeDetails, reverseGeocode, searchAddresses } from '@/lib/geo/client';
 import { initialLocation, locationReducer } from '@/lib/geo/location-state';
 import { createAddressSearch, MIN_QUERY_LENGTH, type SearchUpdate } from '@/lib/geo/search-controller';
@@ -47,6 +48,8 @@ const MOROCCO_CENTER: LatLng = { lat: 31.8, lng: -7.1 };
  * Une adresse Google ne fournit qu'une position PROPOSÉE : c'est l'épingle confirmée qui est enregistrée.
  */
 export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange, defaultCity, controlled, neighborhoodsEndpoint, lang = 'fr' }: LocationPickerProps) {
+  // Villes : liste unique modifiable dans l'admin ; une ville sans centre connu centre la carte sur le Maroc
+  const cities = useCities();
   const [s, dispatch] = useReducer(locationReducer, initialLocation(value, controlled?.city ?? defaultCity));
   const [search, setSearch] = useState<SearchUpdate>({ state: 'idle' });
   const [suggestion, setSuggestion] = useState<string | null>(null);
@@ -204,9 +207,9 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
             </Select.Trigger>
             <Select.Popover>
               <ListBox>
-                {GEO_CITIES.map((c) => (
-                  <ListBox.Item key={c.name} id={c.name} textValue={c.name}>
-                    {c.name}
+                {cities.map((c) => (
+                  <ListBox.Item key={c} id={c} textValue={c}>
+                    {c}
                     <ListBox.ItemIndicator />
                   </ListBox.Item>
                 ))}

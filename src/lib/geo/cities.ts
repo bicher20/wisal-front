@@ -1,6 +1,9 @@
 import type { LatLng } from './types';
 
-/** Villes proposées (centres approximatifs : servent à centrer la carte et orienter la recherche). */
+/**
+ * Centres approximatifs des villes connues (donnée technique, pas une liste affichée : les villes proposées viennent de
+ * l'admin, Libellés et listes > Villes proposées). Une ville ajoutée sans centre connu centre la carte sur le Maroc.
+ */
 export const GEO_CITIES: { name: string; center: LatLng }[] = [
   { name: 'Casablanca', center: { lat: 33.5731, lng: -7.5898 } },
   { name: 'Rabat', center: { lat: 34.0209, lng: -6.8416 } },

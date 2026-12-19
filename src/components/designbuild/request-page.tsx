@@ -3,6 +3,7 @@ import { getDesignBuildMeta, getPro } from '@/lib/designbuild/data';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ProjectForm } from './project-form';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -20,9 +21,7 @@ export function RequestShell({ rubric, children }: { rubric: Rubric; children: R
   const copy = RUBRIC_COPY[rubric];
   return (
     <div className="mx-auto flex max-w-[860px] flex-col gap-5 px-4 py-6 sm:px-6 lg:py-10">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href={`/${rubric}`} className="hover:text-ink">{copy.name}</Link> <span aria-hidden>/</span> <span className="text-subtle">{copy.request}</span>
-      </nav>
+      <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { t: [`${rubric}.bouton`, copy.request] }]} />
       <header className="flex flex-col gap-2">
         <h1 className="text-3xl font-bold text-ink">{rubric === 'design' ? 'Décrivez votre projet de cabinet' : 'Demandez des devis de travaux'}</h1>
         <p className="text-subtle">Deux minutes suffisent. L’équipe Wisal lit chaque demande et la transmet aux professionnels vérifiés les plus adaptés.</p>

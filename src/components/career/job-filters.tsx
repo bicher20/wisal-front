@@ -5,8 +5,8 @@ import { Funnel } from '@phosphor-icons/react/dist/ssr';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
-import { CITIES } from '@/lib/career/format';
 import type { CareerMeta } from '@/lib/career/types';
+import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 
 const parsers = {
   city: parseAsString,
@@ -20,6 +20,9 @@ const parsers = {
 
 /** Filtres d'offres écrits dans l'URL (partageables) ; panneau depuis le bas sur mobile, comme les autres rubriques. */
 export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: CareerMeta; ctaLabel?: string }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
@@ -27,7 +30,7 @@ export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: Caree
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel="Toutes les villes" />
+      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
       <FilterSelect label="Métier" value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.professions)} allLabel="Tous les métiers" />
       <FilterSelect label="Contrat" value={q.transaction} onChange={(v) => set({ transaction: v })} options={Object.entries(meta.contractTypes)} allLabel="Tous les contrats" />
       <FilterSelect label="Expérience" value={q.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(meta.experienceLevels)} allLabel="Tous niveaux" />

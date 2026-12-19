@@ -7,10 +7,10 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
-import { CITIES } from '@/lib/career/format';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { useMe } from '@/lib/session';
+import { useCities } from '@/lib/content/use-dictionary';
 
 type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null };
 
@@ -34,6 +34,8 @@ const int = (v: FormDataEntryValue | undefined) => (v === undefined || v === '' 
  * La demande arrive à l'équipe Wisal, qui choisit les professionnels : rien n'est envoyé automatiquement.
  */
 export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
   const { data: me, isPending } = useMe();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [city, setCity] = useState<string | null>(null);
