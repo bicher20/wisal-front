@@ -1,4 +1,4 @@
-import { readdirSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { checkFor, clearNotFoundCache, resourceExists } from '../seo/not-found-proxy';
@@ -23,6 +23,14 @@ describe('checkFor (routes concernées par le vrai 404)', () => {
     expect(checkFor('/immo/ville/fes')).toEqual({ kind: 'static', ok: true });
     expect(checkFor('/transfer/ville/ifrane')).toEqual({ kind: 'city', rubric: 'transfer', slug: 'ifrane' });
   });
+  it('#51 pages catégories : catégorie de l’API ; adresse invalide → 404 direct ; préfixe seul non concerné', () => {
+    expect(checkFor('/immo/type/plateau-medical')).toEqual({ kind: 'category', rubric: 'immo', slug: 'plateau-medical' });
+    expect(checkFor('/career/metier/chirurgien-dentiste/')).toEqual({ kind: 'category', rubric: 'career', slug: 'chirurgien-dentiste' });
+    expect(checkFor('/equip/categorie/radiologie')).toEqual({ kind: 'category', rubric: 'equip', slug: 'radiologie' });
+    expect(checkFor('/academy/theme/implantologie')).toEqual({ kind: 'category', rubric: 'academy', slug: 'implantologie' });
+    expect(checkFor('/academy/theme/a%2Fb')).toEqual({ kind: 'static', ok: false });
+    for (const p of ['/career/metier', '/equip/categorie', '/academy/theme']) expect(checkFor(p), p).toEqual({ kind: 'static', ok: false });
+  });
   it('pages statiques et listes : non concernées', () => {
     for (const p of ['/', '/immo', '/career', '/career/ville', '/supply/panier', '/supply/suivi', '/equip/comparer', '/equip/occasion', '/media/rss.xml', '/media/guides', '/espace/annonces']) expect(checkFor(p)).toBeNull();
   });
@@ -30,6 +38,8 @@ describe('checkFor (routes concernées par le vrai 404)', () => {
     for (const dir of ['ar', 'career', 'supply', 'media', 'academy', 'equip', 'lab', 'campus/evenements', 'immo/annonce', 'transfer/annonce', 'design/pro', 'build/pro']) {
       for (const child of readdirSync(path.join(APP, dir))) {
         if (child.startsWith('[') || child.startsWith('(') || !statSync(path.join(APP, dir, child)).isDirectory()) continue;
+        // Dossier sans page propre (ex. /career/metier, préfixe des pages catégories) : pas une route
+        if (!existsSync(path.join(APP, dir, child, 'page.tsx'))) continue;
         expect(checkFor(`/${dir}/${child}`), `/${dir}/${child}`).toBeNull();
       }
     }
@@ -56,6 +66,17 @@ describe('resourceExists', () => {
     expect(calls.filter((c) => c.endsWith('/ko'))).toHaveLength(2);
     expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/panne' }, opts)).toBe(true);
     expect(await resourceExists({ kind: 'api', path: '/x' }, { base: 'http://api.test', fetcher: async () => { throw new Error('réseau'); } })).toBe(true);
+  });
+  it('#51 catégorie : présente dans les catégories de la rubrique (API)', async () => {
+    const urls: string[] = [];
+    const fetcher = async (url: string) => {
+      urls.push(url);
+      return json(200, { items: [{ slug: 'radiologie' }] });
+    };
+    expect(await resourceExists({ kind: 'category', rubric: 'equip', slug: 'radiologie' }, { base: 'http://api.test', fetcher })).toBe(true);
+    expect(await resourceExists({ kind: 'category', rubric: 'equip', slug: 'licornes' }, { base: 'http://api.test', fetcher })).toBe(false);
+    expect(urls[0]).toBe('http://api.test/api/seo/categories?rubric=equip');
+    expect(await resourceExists({ kind: 'category', rubric: 'immo', slug: 'x' }, { base: 'http://api.test', fetcher: async () => json(503) })).toBe(true);
   });
   it('ville : présente dans les statistiques de l’API', async () => {
     const fetcher = async () => json(200, { items: [{ slug: 'ifrane' }] });

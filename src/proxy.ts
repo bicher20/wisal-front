@@ -53,5 +53,10 @@ export const config = {
     '/media/guides/:slug',
     '/media/categorie/:slug',
     '/(immo|transfer|career)/ville/:city',
+    // Pages catégories (#51)
+    '/immo/type/:slug',
+    '/career/metier/:slug',
+    '/equip/categorie/:slug',
+    '/academy/theme/:slug',
   ],
 };

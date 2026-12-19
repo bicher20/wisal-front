@@ -7,6 +7,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { termsHref } from '@/components/auth/terms-acceptance';
 import { loginHref, useMe } from '@/lib/session';
 
 const NAV = [
@@ -39,9 +40,11 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     if (!isPending && !me) router.replace(loginHref(pathname));
+    // #59 : conditions à accepter (compte créé par l'équipe, nouvelle version) avant d'utiliser l'espace
+    else if (me?.termsRequired) router.replace(termsHref(pathname));
   }, [isPending, me, pathname, router]);
 
-  if (isPending || !me) return <div className="mx-auto h-[60vh] max-w-[1200px] animate-pulse px-4 py-8" aria-busy />;
+  if (isPending || !me || me.termsRequired) return <div className="mx-auto h-[60vh] max-w-[1200px] animate-pulse px-4 py-8" aria-busy />;
 
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname.startsWith(href));
   return (

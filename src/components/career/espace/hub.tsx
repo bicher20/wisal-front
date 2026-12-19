@@ -8,6 +8,7 @@ import { clientFetch } from '@/lib/api';
 import type { CandidateProfile, CvMeta, ManagedJob, MyApplication } from '@/lib/career/types';
 import { useMe } from '@/lib/session';
 import { RECRUITER_TYPES } from './form-bits';
+import { JobsForYou } from './matching';
 
 /** Accueil de l'espace Emploi : côté candidat pour tous, côté recrutement pour les structures qui recrutent. */
 export function CareerHub() {
@@ -66,6 +67,8 @@ export function CareerHub() {
           </p>
         )}
       </section>
+      {/* #52 : offres qui correspondent au profil du candidat (un recruteur sans profil candidat n'est pas sollicité) */}
+      {(!recruiter || !!profile.data?.profile) && <JobsForYou />}
     </>
   );
 }
