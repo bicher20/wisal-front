@@ -1,6 +1,7 @@
 import { listArticles } from '../media/data';
 import { SITE, siteUrl } from './site';
 import { sitemapSection, sitemapSections } from './sitemap';
+import { withoutExamples } from './example';
 
 /**
  * Présentation des rubriques pour les moteurs génératifs : phrases autonomes et factuelles,
@@ -56,7 +57,7 @@ export function llmsTxt() {
 export async function llmsFullTxt() {
   let articles: { path: string; title: string; excerpt?: string | null }[] = [];
   try {
-    articles = (await listArticles({ perPage: '30' })).items;
+    articles = withoutExamples((await listArticles({ perPage: '30' })).items);
   } catch {
     articles = [];
   }

@@ -1,17 +1,21 @@
 'use client';
 
-import { Bell, BellRinging, Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Heart, Package, Tooth, Tray, UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { Bell, BellRinging, Briefcase, Buildings, ChatCircleText, Coins, Compass, Gauge, GraduationCap, Handshake, Heart, Package, Tooth, Tray, UserCircle, Wrench } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { clientFetch } from '@/lib/api';
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { loginHref, useMe } from '@/lib/session';
 
 const NAV = [
   { href: '/espace', label: 'Aperçu', icon: Gauge, exact: true },
   { href: '/espace/demandes', label: 'Mes demandes', icon: Tray },
   { href: '/espace/annonces', label: 'Mes annonces', icon: Buildings },
+  // Annonceurs de Cession (praticien, repreneur) et revendeurs de matériel (praticien) : libellés du dictionnaire
+  { href: '/espace/cessions', label: 'Mes cessions', icon: Handshake, dict: 'espace.cessions.menu' as const, for: ['practitioner', 'buyer'] },
+  { href: '/espace/reventes', label: 'Mes reventes', icon: Wrench, dict: 'espace.reventes.menu' as const, for: ['practitioner'] },
   { href: '/espace/projets', label: 'Aménagement et travaux', icon: Compass },
   { href: '/espace/career', label: 'Emploi', icon: Briefcase },
   { href: '/espace/academy', label: 'Formations', icon: GraduationCap },
@@ -30,6 +34,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const { data: me, isPending } = useMe();
   const pathname = usePathname();
   const router = useRouter();
+  const dictionary = useDictionary();
   const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: 30_000, queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
 
   useEffect(() => {
@@ -46,7 +51,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           Bonjour <strong className="text-ink">{me.firstName}</strong>
         </p>
         <ul className="flex gap-1 lg:flex-col">
-          {NAV.map((n) => {
+          {NAV.filter((n) => !n.for || n.for.includes(me.accountType)).map((n) => {
             const active = isActive(n.href, n.exact);
             const count = n.badge === 'chat' ? unread.data?.unread ?? 0 : 0;
             return (
@@ -57,7 +62,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
                   className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${active ? 'bg-brand-soft text-brand-ink' : 'text-subtle hover:bg-card hover:text-ink'}`}
                 >
                   <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
-                  {n.label}
+                  {n.dict ? dictionary.t(n.dict, n.label) : n.label}
                   {count > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-bold text-white" aria-label={`${count} non lus`}>{count}</span>}
                 </Link>
               </li>

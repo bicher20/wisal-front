@@ -13,6 +13,7 @@ import { getSupplyMeta, getSupplyProduct } from '@/lib/supply/data';
 import { formatMad } from '@/lib/supply/format';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -30,12 +31,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return { title: 'Produit introuvable', robots: { index: false } };
   const price = p.priceFromCents !== null ? `${p.multiplePrices ? 'dès ' : ''}${formatMad(p.priceFromCents)}` : null;
   const description = [`${p.name}${p.brand ? ` (${p.brand})` : ''}`, price, 'livraison partout au Maroc, paiement à la livraison ou par carte'].filter(Boolean).join(' : ');
-  return {
+  return withExampleRobots(p.isExample, {
     title: p.name,
     description: description.slice(0, 160),
     alternates: { canonical: `/supply/${p.slug}` },
     openGraph: { title: p.name, description, images: p.images[0] ? [{ url: p.images[0].large }] : undefined },
-  };
+  });
 }
 
 export default function SupplyProductPage({ params }: Props) {

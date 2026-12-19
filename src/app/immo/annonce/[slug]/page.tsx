@@ -16,6 +16,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -27,12 +28,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await getImmoListing(slug);
   if (!l) return { title: 'Annonce introuvable', robots: { index: false } };
   const description = `${l.title} à ${l.district ? `${l.district}, ` : ''}${l.city}. ${formatPrice(l.price, l.priceUnit)}${l.surfaceM2 ? `, ${l.surfaceM2} m²` : ''}. Annonce immobilière Wisal pour dentistes.`;
-  return {
+  return withExampleRobots(l.isExample, {
     title: `${l.title} — ${l.city}`,
     description,
     alternates: { canonical: `/immo/annonce/${l.slug}` },
     openGraph: { title: l.title, description, type: 'website', images: l.photos[0] ? [{ url: l.photos[0].large, width: l.photos[0].width, height: l.photos[0].height }] : undefined },
-  };
+  });
 }
 
 export default function ListingPage({ params }: Props) {

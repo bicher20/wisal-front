@@ -14,6 +14,7 @@ import { env } from '@/lib/env';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -24,12 +25,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCourse(slug);
   if (!c) return { title: 'Formation introuvable', robots: { index: false } };
-  return {
+  return withExampleRobots(c.isExample, {
     title: `${c.title} — formation ${FORMAT_SHORT[c.format]?.toLowerCase() ?? ''}`,
     description: c.summary,
     alternates: { canonical: `/academy/${c.slug}` },
     openGraph: { title: c.title, description: c.summary, type: 'website' },
-  };
+  });
 }
 
 export default function CoursePage({ params }: Props) {

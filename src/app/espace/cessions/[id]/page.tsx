@@ -1,0 +1,204 @@
+'use client';
+
+import { Button, Form, Input, Label, TextArea, TextField, FieldError, toast } from '@heroui/react';
+import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useState } from 'react';
+import { PageTitle } from '@/components/account/account-shell';
+import { MyAdsSkeleton, useAdsTexts } from '@/components/account/my-ads';
+import { FormSelect, Toggle } from '@/components/career/espace/form-bits';
+import { PhotoManager } from '@/components/publish/photo-manager';
+import { clientFetch } from '@/lib/api';
+import { errorMessage, fieldErrors } from '@/lib/auth';
+import { CITIES } from '@/lib/transfer/labels';
+import type { TransferDetail, TransferMeta } from '@/lib/transfer/types';
+
+type Own = TransferDetail & { status: string; rejectionReason: string | null; ownerPrice?: number | null };
+type Draft = { title: string; description: string; city: string; district: string; price: string; priceVisible: boolean; budgetMax: string; revenueRange: string; chairs: string; yearsActive: string };
+
+const toDraft = (l: Own): Draft => ({
+  title: l.title,
+  description: l.description,
+  city: l.city,
+  district: l.district ?? '',
+  price: l.ownerPrice != null ? String(l.ownerPrice) : '',
+  priceVisible: l.details.priceVisible === true,
+  budgetMax: l.details.budgetMax ? String(l.details.budgetMax) : '',
+  revenueRange: l.details.revenueRange ?? '',
+  chairs: l.details.chairs ? String(l.details.chairs) : '',
+  yearsActive: l.details.yearsActive !== undefined ? String(l.details.yearsActive) : '',
+});
+const int = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/\s/g, '')));
+
+/** Modifier une annonce de cession depuis l'espace : champs essentiels, photos, renvoi en vérification. */
+export default function EditTransfer() {
+  const { id } = useParams<{ id: string }>();
+  const { tx } = useAdsTexts();
+  // L'adresse de la fiche (slug) vient de la liste de l'annonceur ; la fiche complète est lue avec ses droits d'éditeur
+  const mine = useQuery({ queryKey: ['my-transfer-listings'], queryFn: () => clientFetch<{ items: { id: string; slug: string }[] }>('/api/transfer/my-listings') });
+  const slug = mine.data?.items.find((x) => x.id === id)?.slug;
+  const detail = useQuery({ queryKey: ['transfer-own', slug], enabled: !!slug, queryFn: () => clientFetch<Own>(`/api/transfer/listings/${slug}`) });
+  if (mine.isPending || (slug && detail.isPending)) return <MyAdsSkeleton />;
+  if (!slug || detail.isError || !detail.data) {
+    return (
+      <div className="grid gap-4">
+        <BackLink />
+        <p role="alert" className="text-sm text-danger">{tx('espace.form.introuvable')}</p>
+      </div>
+    );
+  }
+  return <TransferForm key={id} id={id} slug={slug} l={detail.data} />;
+}
+
+function BackLink() {
+  const { tx } = useAdsTexts();
+  return (
+    <Link href="/espace/cessions" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+      <ArrowLeft size={16} aria-hidden /> {tx('espace.form.retour')}
+    </Link>
+  );
+}
+
+function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
+  const { tx } = useAdsTexts();
+  const qc = useQueryClient();
+  const meta = useQuery({ queryKey: ['transfer-meta'], queryFn: () => clientFetch<TransferMeta>('/api/transfer/meta'), staleTime: 3_600_000 });
+  const [d, setD] = useState<Draft>(() => toDraft(l));
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  const save = useMutation({
+    mutationFn: async (submit: boolean) => {
+      const wanted = l.transaction === 'wanted';
+      await clientFetch(`/api/transfer/my-listings/${id}`, {
+        method: 'PATCH',
+        body: {
+          title: d.title,
+          description: d.description,
+          city: d.city,
+          ...(d.district.trim() ? { district: d.district } : {}),
+          ...(!wanted && int(d.price) !== undefined ? { price: int(d.price) } : {}),
+          details: {
+            priceVisible: d.priceVisible,
+            ...(wanted && int(d.budgetMax) !== undefined ? { budgetMax: int(d.budgetMax) } : {}),
+            ...(d.revenueRange ? { revenueRange: d.revenueRange } : {}),
+            ...(int(d.chairs) !== undefined ? { chairs: int(d.chairs) } : {}),
+            ...(int(d.yearsActive) !== undefined ? { yearsActive: int(d.yearsActive) } : {}),
+          },
+        },
+      });
+      if (submit) await clientFetch(`/api/transfer/my-listings/${id}/submit`, { method: 'POST' });
+      return submit;
+    },
+    onSuccess: (submit) => {
+      setErrors({});
+      toast.success(submit ? tx('espace.form.envoyer_ok') : tx('espace.form.enregistrer_ok'));
+      void qc.invalidateQueries({ queryKey: ['my-transfer-listings'] });
+      void qc.invalidateQueries({ queryKey: ['transfer-own', slug] });
+    },
+    onError: (e) => {
+      setErrors(fieldErrors(e));
+      toast.danger(errorMessage(e));
+    },
+  });
+
+  const wanted = l.transaction === 'wanted';
+  const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
+  const canSubmit = ['draft', 'rejected'].includes(l.status);
+  const archived = l.status === 'archived';
+  const none = tx('espace.cessions.non_precise');
+
+  return (
+    <div className="grid gap-4">
+      <BackLink />
+      <PageTitle title={tx('espace.cessions.modifier_titre')} subtitle={tx('espace.cessions.modifier_aide')} />
+      {l.status === 'rejected' && l.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: l.rejectionReason })}</p>}
+      <Form
+        validationErrors={errors}
+        className="grid gap-5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate(canSubmit);
+        }}
+      >
+        <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 sm:p-5">
+          <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
+            <Label>{tx('espace.cessions.champ_titre')}</Label>
+            <Input />
+            <FieldError />
+          </TextField>
+          <TextField value={d.description} onChange={(v) => set('description', v)} name="description" isRequired minLength={50} maxLength={6000} className="sm:col-span-2">
+            <Label>{tx('espace.cessions.champ_description')}</Label>
+            <TextArea rows={7} />
+            <FieldError />
+          </TextField>
+          <FormSelect label={tx('espace.cessions.champ_ville')} value={d.city || null} onChange={(v) => set('city', v)} options={[...new Set([d.city, ...CITIES].filter(Boolean))].map((c) => [c, c])} isRequired name="city" />
+          <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
+            <Label>{tx('espace.cessions.champ_quartier')}</Label>
+            <Input />
+          </TextField>
+          {wanted ? (
+            <TextField value={d.budgetMax} onChange={(v) => set('budgetMax', v)} name="budgetMax" inputMode="numeric">
+              <Label>{tx('espace.cessions.champ_budget')}</Label>
+              <Input />
+            </TextField>
+          ) : (
+            <>
+              <TextField value={d.price} onChange={(v) => set('price', v)} name="price" inputMode="numeric">
+                <Label>{tx('espace.cessions.champ_prix')}</Label>
+                <Input />
+                <FieldError />
+              </TextField>
+              <div className="flex items-end pb-2">
+                <Toggle isSelected={d.priceVisible} onChange={(v) => set('priceVisible', v)}>
+                  {tx('espace.cessions.champ_prix_visible')}
+                </Toggle>
+              </div>
+              <FormSelect
+                label={tx('espace.cessions.champ_ca')}
+                value={d.revenueRange || null}
+                onChange={(v) => set('revenueRange', v)}
+                options={Object.entries(meta.data?.revenueRanges ?? {})}
+                placeholder={none}
+              />
+              <TextField value={d.chairs} onChange={(v) => set('chairs', v)} name="chairs" inputMode="numeric">
+                <Label>{tx('espace.cessions.champ_fauteuils')}</Label>
+                <Input />
+              </TextField>
+              <TextField value={d.yearsActive} onChange={(v) => set('yearsActive', v)} name="yearsActive" inputMode="numeric">
+                <Label>{tx('espace.cessions.champ_annees')}</Label>
+                <Input />
+              </TextField>
+            </>
+          )}
+        </fieldset>
+
+        {!archived && (
+          <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
+            <h2 className="mb-3 text-base font-bold text-ink">{tx('espace.cessions.photos')}</h2>
+            <PhotoManager
+              listingId={id}
+              endpoint={`/api/transfer/my-listings/${id}`}
+              photos={l.photos}
+              onChanged={() => qc.invalidateQueries({ queryKey: ['transfer-own', slug] })}
+            />
+          </section>
+        )}
+
+        {!archived && (
+          <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
+            <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">
+              {canSubmit ? tx('espace.form.envoyer') : tx('espace.form.enregistrer')}
+            </Button>
+            {canSubmit && (
+              <Button variant="outline" isDisabled={save.isPending} onPress={() => save.mutate(false)}>
+                {tx('espace.form.enregistrer')}
+              </Button>
+            )}
+          </div>
+        )}
+      </Form>
+    </div>
+  );
+}

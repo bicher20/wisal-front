@@ -10,6 +10,7 @@ import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lab = await getLab(slug);
   if (!lab) return { title: 'Laboratoire introuvable', robots: { index: false } };
   const description = `${lab.name}, laboratoire de prothèse dentaire${lab.city ? ` à ${lab.city}` : ''}. ${lab.description.slice(0, 140)}`;
-  return { title: `${lab.name} — laboratoire de prothèse${lab.city ? ` à ${lab.city}` : ''}`, description, alternates: { canonical: `/lab/${lab.slug}` } };
+  return withExampleRobots(lab.isExample, { title: `${lab.name} — laboratoire de prothèse${lab.city ? ` à ${lab.city}` : ''}`, description, alternates: { canonical: `/lab/${lab.slug}` } });
 }
 
 export default function LabProfilePage({ params }: Props) {

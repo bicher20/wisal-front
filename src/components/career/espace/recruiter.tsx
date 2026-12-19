@@ -4,9 +4,10 @@ import { Button, Label, TextArea, TextField, toast } from '@heroui/react';
 import { ArrowLeft, DownloadSimple, EnvelopeSimple, Eye, Phone, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { DeleteControl } from '@/components/account/my-ads';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { label, STATUS_TONE } from '@/lib/career/format';
@@ -106,6 +107,7 @@ export function ManageJob() {
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
   const meta = useCareerMeta();
   const qc = useQueryClient();
   const [tab, setTab] = useState<'apps' | 'edit'>('apps');
@@ -158,6 +160,20 @@ export function ManageJob() {
             {['published', 'expired'].includes(summary.status) && <Button variant="outline" size="sm" isPending={action.isPending && action.variables === 'renew'} onPress={() => action.mutate('renew')}>Prolonger</Button>}
             {['draft', 'rejected'].includes(summary.status) && <Button size="sm" className="bg-brand text-white" isPending={action.isPending && action.variables === 'submit'} onPress={() => action.mutate('submit')}>Envoyer en vérification</Button>}
             {summary.status !== 'archived' && <Button variant="ghost" size="sm" isPending={action.isPending && action.variables === 'archive'} onPress={() => action.mutate('archive')}>Archiver</Button>}
+            {summary.canDelete && (
+              <DeleteControl
+                url={`/api/career/my-jobs/${id}`}
+                deletable={summary.deletable}
+                blockers={summary.blockers}
+                archived={summary.status === 'archived'}
+                onArchive={() => action.mutate('archive')}
+                archivePending={action.isPending && action.variables === 'archive'}
+                onDeleted={() => {
+                  void qc.invalidateQueries({ queryKey: ['career-my-jobs'] });
+                  router.push('/espace/career/offres');
+                }}
+              />
+            )}
           </div>
         )}
       </div>

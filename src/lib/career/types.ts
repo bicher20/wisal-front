@@ -115,6 +115,10 @@ export type ManagedJob = {
   expiresAt: string | null;
   viewsCount: number;
   canEdit: boolean;
+  /** Suppression définitive : propriétaire de l'offre, et seulement sans candidature ni paiement liés. */
+  canDelete?: boolean;
+  deletable: boolean;
+  blockers: ('applications' | 'access_requests' | 'orders' | 'payments' | 'registrations')[];
   applications: number;
   newApplications: number;
 };

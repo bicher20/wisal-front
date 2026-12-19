@@ -4,9 +4,10 @@ import { Button, Description, Disclosure, FieldError, Form, Input, Label, TextAr
 import { ArrowLeft, CalendarPlus, DownloadSimple, Eye, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { CourseForm, type CoursePayload } from '@/components/academy/course-form';
+import { DeleteControl, type Blocker } from '@/components/account/my-ads';
 import { useAcademyMeta } from '@/lib/academy/client';
 import { COURSE_STATUS as COURSE_STATUS_DEFAULT, formatPriceMad, formatSessionDates, fromLocalInput, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { CourseWithSessions, ManagedSession, Registrant } from '@/lib/academy/types';
@@ -25,6 +26,10 @@ export default function ManageCourse() {
   const meta = useAcademyMeta();
   const key = ['academy-managed', id];
   const q = useQuery({ queryKey: key, queryFn: () => clientFetch<CourseWithSessions>(`/api/academy/manage/courses/${id}`) });
+  // Suppression définitive : formation d'un organisme sans inscription ni paiement (renseigné par la liste)
+  const list = useQuery({ queryKey: ['academy-my-courses'], queryFn: () => clientFetch<{ items: { id: string; organizationId: string | null; deletable: boolean; blockers: Blocker[] }[] }>('/api/academy/manage/courses') });
+  const mine = list.data?.items.find((x) => x.id === id && x.organizationId);
+  const router = useRouter();
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: key });
     void qc.invalidateQueries({ queryKey: ['academy-my-courses'] });
@@ -76,6 +81,21 @@ export default function ManageCourse() {
               <Button variant="ghost" isPending={action.isPending && action.variables === 'archive'} onPress={() => action.mutate('archive')} className="h-10">
                 Archiver
               </Button>
+            )}
+            {mine && (
+              <DeleteControl
+                url={`/api/academy/manage/courses/${id}`}
+                deletable={mine.deletable}
+                blockers={mine.blockers}
+                archived={c.status === 'archived'}
+                onArchive={() => action.mutate('archive')}
+                archivePending={action.isPending && action.variables === 'archive'}
+                what="cette formation"
+                onDeleted={() => {
+                  void qc.invalidateQueries({ queryKey: ['academy-my-courses'] });
+                  router.push('/espace/academy/organisateur');
+                }}
+              />
             )}
           </div>
         </div>

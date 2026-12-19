@@ -14,7 +14,21 @@ type Pending = { key: string; name: string; preview: string; state: 'queued' | '
  * Photos de l'annonce : glisser-déposer ou choix de fichiers, envoi une par une (progression et erreur par photo),
  * réorganisation (glisser sur ordinateur, flèches au clavier et sur mobile), suppression. La première est la photo principale.
  */
-export function PhotoManager({ listingId, photos, onChanged, error }: { listingId: string; photos: ServerPhoto[]; onChanged: () => Promise<unknown>; error?: string | undefined }) {
+export function PhotoManager({
+  listingId,
+  photos,
+  onChanged,
+  error,
+  endpoint,
+}: {
+  listingId: string;
+  photos: ServerPhoto[];
+  onChanged: () => Promise<unknown>;
+  error?: string | undefined;
+  /** Adresse de l'objet côté API (défaut : annonce Immo) ; mêmes routes photos, photos/order et photos/:id. */
+  endpoint?: string;
+}) {
+  const base = endpoint ?? `/api/immo/my-listings/${listingId}`;
   const [pending, setPending] = useState<Pending[]>([]);
   const [order, setOrder] = useState<ServerPhoto[]>(photos);
   const [dragOver, setDragOver] = useState(false);
@@ -64,7 +78,7 @@ export function PhotoManager({ listingId, photos, onChanged, error }: { listingI
       try {
         const form = new FormData();
         form.append('photos', f);
-        await clientFetch(`/api/immo/my-listings/${listingId}/photos`, { form });
+        await clientFetch(`${base}/photos`, { form });
         await onChanged();
         drop(key);
       } catch (e) {
@@ -78,7 +92,7 @@ export function PhotoManager({ listingId, photos, onChanged, error }: { listingI
     const previous = order;
     setOrder(next);
     try {
-      await clientFetch(`/api/immo/my-listings/${listingId}/photos/order`, { body: { ids: next.map((p) => p.id) } });
+      await clientFetch(`${base}/photos/order`, { body: { ids: next.map((p) => p.id) } });
       await onChanged();
     } catch (e) {
       setOrder(previous);
@@ -96,7 +110,7 @@ export function PhotoManager({ listingId, photos, onChanged, error }: { listingI
 
   async function remove(id: string) {
     try {
-      await clientFetch(`/api/immo/my-listings/${listingId}/photos/${id}`, { method: 'DELETE' });
+      await clientFetch(`${base}/photos/${id}`, { method: 'DELETE' });
       await onChanged();
     } catch (e) {
       toast.danger(e instanceof ApiError ? e.message : 'Suppression impossible.');
