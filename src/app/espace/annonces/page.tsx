@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
+import { RenewBanner } from '@/components/account/renew-banner';
 import { ApiError, clientFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import type { MyListing } from '@/lib/publish/api';
@@ -38,6 +39,7 @@ export default function MyListings() {
   return (
     <>
       <PageTitle title="Mes annonces" subtitle="Brouillons, annonces en vérification, en ligne ou expirées." action={action} />
+      <RenewBanner />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.isError ? (
