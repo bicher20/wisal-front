@@ -16,6 +16,7 @@ import { ArticleLink } from './article-card';
 import { NewsletterBox } from './newsletter-box';
 import { ShareButtons } from './share-buttons';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -88,24 +89,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
       {structuredData(a).map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />
       ))}
-      <nav aria-label="Fil d’Ariane" className="mb-6 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/media" className="hover:text-ink">Actualités</Link>
-        {a.type === 'guide' && (
-          <>
-            {' '}
-            <span aria-hidden>/</span>{' '}
-            <Link href="/media/guides" className="hover:text-ink">Guides</Link>
-          </>
-        )}
-        {a.category && (
-          <>
-            {' '}
-            <span aria-hidden>/</span>{' '}
-            <Link href={`/media/categorie/${a.category.slug}`} className="hover:text-ink">{a.category.name}</Link>
-          </>
-        )}
-      </nav>
+      <Breadcrumb className="mb-6 text-sm text-subtle-2" items={[{ rubric: 'media', href: '/media' }, ...(a.type === 'guide' ? [{ t: ['ariane.guides', 'Guides'] as [string, string], href: '/media/guides' }] : []), ...(a.category ? [{ label: a.category.name, href: `/media/categorie/${a.category.slug}` }] : [])]} />
 
       <article>
         <header className="max-w-[68ch]">

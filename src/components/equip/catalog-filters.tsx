@@ -7,6 +7,8 @@ import { useState, useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import { CONDITION_LABEL } from '@/lib/equip/labels';
 import type { Category } from '@/lib/equip/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
+import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 
 const parsers = {
   q: parseAsString,
@@ -18,7 +20,8 @@ const parsers = {
   page: parseAsString,
 };
 
-const BUDGETS: [string, string][] = [
+/** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+const BUDGETS_DEFAULT: [string, string][] = [
   ['10000', '10 000 MAD'],
   ['50000', '50 000 MAD'],
   ['100000', '100 000 MAD'],
@@ -27,6 +30,8 @@ const BUDGETS: [string, string][] = [
 
 /** Filtres du catalogue écrits dans l'URL (partageable, bouton retour) ; panneau depuis le bas sur mobile. */
 export function CatalogFilters({ categories, brands, showCondition = true }: { categories: Category[]; brands: string[]; showCondition?: boolean }) {
+  const dictionary = useDictionary();
+  const BUDGETS = toPairs(dictionary.free('budget.equip', fromPairs(BUDGETS_DEFAULT), isAmount));
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(q.q ?? '');

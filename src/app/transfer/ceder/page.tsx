@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { SellForm } from '@/components/transfer/sell-form';
 import { getTransferMeta } from '@/lib/transfer/data';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 export const metadata: Metadata = {
   title: 'Céder son cabinet dentaire en toute confidentialité',
@@ -14,10 +15,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/transfer" className="hover:text-ink">Cession de cabinets</Link> <span aria-hidden>/</span> <span className="text-subtle">Céder mon cabinet</span>
-      </nav>
+      <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { t: ['ariane.ceder', 'Céder mon cabinet'] }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">Céder mon cabinet</h1>

@@ -13,6 +13,7 @@ import type { CourseDetail } from '@/lib/academy/types';
 import { env } from '@/lib/env';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -103,11 +104,7 @@ async function CourseView({ params }: Props) {
     <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(c, url)).replace(/</g, '\\u003c') }} />
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Formation', path: '/academy' }, { name: c.title, path: `/academy/${c.slug}` }])} />
-      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/academy" className="hover:text-ink">Formation</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/academy?theme=${c.theme}`} className="hover:text-ink">{meta.themes[c.theme] ?? c.theme}</Link>
-      </nav>
+      <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'academy', href: '/academy' }, { label: meta.themes[c.theme] ?? c.theme, href: `/academy?theme=${c.theme}` }]} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_400px]">
         <article className="min-w-0">

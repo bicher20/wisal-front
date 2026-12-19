@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { CITY_MIN_LISTINGS, cityFromSlug, cityIntro, cityStats, type CityRubric } from './cities';
 import { pageMetadata } from './metadata';
+import { getCities } from '../content/cities-server';
 
 const DESCRIPTION: Record<CityRubric, (city: string, n: number) => string> = {
   immo: (c, n) => `${n > 0 ? `${n} annonce${n > 1 ? 's' : ''} de` : 'Annonces de'} locaux pour cabinet dentaire à ${c} : location, vente, cession de bail et partage de cabinet. Annonces vérifiées par Wisal.ma.`,
@@ -15,8 +16,8 @@ const TITLE: Record<CityRubric, (c: string) => string> = {
 
 /** Métadonnées d'une page ville ; noindex sous le seuil d'annonces actives (pas de page mince dans l'index). */
 export async function cityMetadata(rubric: CityRubric, slug: string): Promise<Metadata> {
-  const stats = await cityStats();
-  const city = cityFromSlug(slug, stats);
+  const [stats, known] = await Promise.all([cityStats(), getCities()]);
+  const city = cityFromSlug(slug, stats, known);
   if (!city) return { title: 'Ville introuvable', robots: { index: false } };
   const n = stats.find((s) => s.rubric === rubric && s.slug === slug)?.count ?? 0;
   const intro = await cityIntro(rubric, slug);

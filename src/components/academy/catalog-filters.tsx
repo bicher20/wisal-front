@@ -6,6 +6,8 @@ import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { AcademyMeta } from '@/lib/academy/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
+import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 
 const parsers = {
   q: parseAsString,
@@ -19,7 +21,8 @@ const parsers = {
   page: parseAsString,
 };
 
-const PRICES: [string, string][] = [
+/** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
+const PRICES_DEFAULT: [string, string][] = [
   ['gratuit', 'Gratuites'],
   ['1000', 'Jusqu’à 1 000 MAD'],
   ['3000', 'Jusqu’à 3 000 MAD'],
@@ -41,6 +44,9 @@ function nextMonths(): [string, string][] {
 
 /** Filtres du catalogue Academy écrits dans l'URL ; panneau depuis le bas sur mobile (même modèle qu'Immo et Equip). */
 export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
+  const dictionary = useDictionary();
+  const PRICES = toPairs(dictionary.free('budget.formation', fromPairs(PRICES_DEFAULT), (v) => v === 'gratuit' || isAmount(v)));
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const [search, setSearch] = useState(q.q ?? '');
@@ -67,7 +73,7 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
       </form>
       <FilterSelect label="Thème" value={q.theme} onChange={(v) => set({ theme: v })} options={Object.entries(meta.themes)} allLabel="Tous les thèmes" />
       <FilterSelect label="Format" value={q.format} onChange={(v) => set({ format: v })} options={Object.entries(meta.formats)} allLabel="Tous les formats" />
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel="Toutes les villes" />
+      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
       <FilterSelect label="Quand" value={q.mois} onChange={(v) => set({ mois: v })} options={nextMonths()} allLabel="Toutes les dates" />
       <FilterSelect label="Prix" value={q.prix} onChange={(v) => set({ prix: v })} options={PRICES} allLabel="Tous les prix" />
       <FilterSelect label="Public" value={q.audience} onChange={(v) => set({ audience: v })} options={Object.entries(meta.audiences)} allLabel="Tous les publics" />

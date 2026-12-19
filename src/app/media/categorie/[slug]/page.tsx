@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { ArticleGrid } from '@/components/media/article-grid';
 import { CategoryNav } from '@/components/media/category-nav';
 import { getCategories, getCategory, listArticles } from '@/lib/media/data';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -15,6 +16,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const c = await getCategory(slug);
   if (!c) return { title: 'Rubrique introuvable', robots: { index: false } };
+  if (c.redirectTo) return { alternates: { canonical: `/media/categorie/${c.redirectTo}` } };
   return {
     title: `${c.name} — Actualités Wisal`,
     description: c.description ?? `Les articles et guides « ${c.name} » des actualités Wisal, pour les dentistes au Maroc.`,
@@ -38,12 +40,11 @@ async function Content({ params, searchParams }: Props) {
   const page = typeof sp.page === 'string' ? sp.page.slice(0, 4) : undefined;
   const [category, categories, list] = await Promise.all([getCategory(slug), getCategories(), listArticles({ category: slug, page })]);
   if (!category) notFound();
+  // Rubrique fusionnée : le proxy redirige déjà en 301 ; repli pour la navigation dans le site
+  if (category.redirectTo) permanentRedirect(`/media/categorie/${category.redirectTo}`);
   return (
     <>
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/media" className="hover:text-ink">Actualités</Link> <span aria-hidden>/</span>{' '}
-        <span className="text-subtle">{category.name}</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'media', href: '/media' }, { label: category.name }]} />
       <h1 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">{category.name}</h1>
       {category.description && <p className="mt-2 max-w-2xl text-subtle">{category.description}</p>}
       <div className="mt-6">

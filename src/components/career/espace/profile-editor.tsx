@@ -9,11 +9,11 @@ import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
-import { CITIES } from '@/lib/career/format';
 import type { CandidateProfile, CvMeta } from '@/lib/career/types';
 import { formatDate } from '@/lib/format';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
 import { useCareerMeta } from './use-meta';
+import { useCities } from '@/lib/content/use-dictionary';
 
 type Draft = Omit<CandidateProfile, 'userId' | 'cvDocumentId'>;
 
@@ -144,6 +144,8 @@ function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean
 }
 
 function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; initialTags: TagChip[]; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; onSaved: () => void }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
   const [d, setD] = useState<Draft>(initial);
   // Compétences : choisies dans le vocabulaire Wisal (les spécialités restent des cases à cocher)
   const [skills, setSkills] = useState<TagChip[]>(initialTags.filter((t) => t.facet === 'skill'));

@@ -31,13 +31,19 @@ export function EmptyState({ title, text, action, links = [], compact = false }:
  * Chemins de repli d'une recherche vide (Airbnb « retirer des filtres », Leboncoin « élargir ») :
  * toutes les villes si une ville est choisie, effacer les filtres s'il y en a, puis les liens proches.
  */
-export function broaden(base: string, filters: Record<string, string | undefined>, related: EmptyLink[] = []): EmptyLink[] {
+export function broaden(
+  base: string,
+  filters: Record<string, string | undefined>,
+  related: EmptyLink[] = [],
+  /** Libellés du dictionnaire (Libellés et listes > Pages de recherche / États vides) */
+  labels: { allCities: string; clear: string } = { allCities: 'Toutes les villes', clear: 'Effacer les filtres' },
+): EmptyLink[] {
   const active = Object.entries(filters).filter(([k, v]) => v && !['page', 'sort'].includes(k));
   const out: EmptyLink[] = [];
   if (filters.city && active.length > 1) {
     const rest = new URLSearchParams(active.filter(([k]) => k !== 'city') as [string, string][]);
-    out.push({ href: `${base}?${rest.toString()}`, label: 'Toutes les villes' });
+    out.push({ href: `${base}?${rest.toString()}`, label: labels.allCities });
   }
-  if (active.length) out.push({ href: base, label: 'Effacer les filtres' });
+  if (active.length) out.push({ href: base, label: labels.clear });
   return [...out, ...related];
 }

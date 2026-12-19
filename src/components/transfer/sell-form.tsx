@@ -10,8 +10,9 @@ import { FilterSelect } from '@/components/ui/filter-select';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
-import { CITIES, TIMELINE } from '@/lib/transfer/labels';
+import { TIMELINE } from '@/lib/transfer/labels';
 import type { TransferMeta } from '@/lib/transfer/types';
+import { useCities } from '@/lib/content/use-dictionary';
 
 /**
  * « Céder mon cabinet » : demande confidentielle traitée par l'équipe Wisal (comme un cabinet de transmission).
@@ -19,6 +20,8 @@ import type { TransferMeta } from '@/lib/transfer/types';
  * Sans compte : nom, téléphone et email (la demande rejoint l'espace du compte créé plus tard avec le même email).
  */
 export function SellForm({ meta }: { meta: TransferMeta }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
   const { data: me, isPending } = useMe();
   const [city, setCity] = useState<string | null>(null);
   const [tx, setTx] = useState<string | null>('full_sale');

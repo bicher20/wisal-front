@@ -8,9 +8,9 @@ import { clientFetch } from '@/lib/api';
 import { TagPicker } from '@/components/tags/tag-picker';
 import type { TagChip } from '@/lib/tags/types';
 import { errorMessage, fieldErrors } from '@/lib/auth';
-import { CITIES } from '@/lib/career/format';
 import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
+import { useCities } from '@/lib/content/use-dictionary';
 
 type Draft = {
   title: string;
@@ -60,6 +60,8 @@ const num = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/[^\d
 
 /** Formulaire d'offre (création et modification), sur une page, sections comme Welcome to the Jungle. */
 export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
   const router = useRouter();
   const qc = useQueryClient();
   const [d, setD] = useState<Draft>(() => fromJob(job));

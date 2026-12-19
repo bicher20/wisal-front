@@ -9,11 +9,12 @@ import { PageTitle } from '@/components/account/account-shell';
 import { FilterSelect } from '@/components/ui/filter-select';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
-import { CITIES, label } from '@/lib/career/format';
+import { label } from '@/lib/career/format';
 import type { AnonymousCandidate, CandidateView } from '@/lib/career/types';
 import { formatDate } from '@/lib/format';
 import { ProfileSummary } from './recruiter';
 import { useCareerMeta } from './use-meta';
+import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 
 type Search = { items: AnonymousCandidate[]; total: number; page: number; pages: number; unlockCost: number; balance: number };
 type Filters = { profession: string | null; city: string | null; experienceLevel: string | null; contractType: string | null; student: string | null };
@@ -23,6 +24,9 @@ type Filters = { profession: string | null; city: string | null; experienceLevel
  * contre des crédits, une seule fois par profil. Solde et coût toujours visibles avant de payer.
  */
 export function CvTheque() {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const meta = useCareerMeta();
   const qc = useQueryClient();
   const [f, setF] = useState<Filters>({ profession: null, city: null, experienceLevel: null, contractType: null, student: null });
@@ -60,7 +64,7 @@ export function CvTheque() {
       {m && (
         <div className="mb-4 grid gap-3 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
           <FilterSelect label="Métier" value={f.profession} onChange={(v) => set({ profession: v })} options={Object.entries(m.professions)} allLabel="Tous les métiers" />
-          <FilterSelect label="Ville" value={f.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel="Toutes les villes" />
+          <FilterSelect label="Ville" value={f.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
           <FilterSelect label="Expérience" value={f.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(m.experienceLevels)} allLabel="Tous niveaux" />
           <FilterSelect label="Contrat recherché" value={f.contractType} onChange={(v) => set({ contractType: v })} options={Object.entries(m.contractTypes)} allLabel="Tous" />
           <FilterSelect label="Profil" value={f.student} onChange={(v) => set({ student: v })} options={[['true', 'Étudiants / jeunes diplômés'], ['false', 'Professionnels']]} allLabel="Tous" />

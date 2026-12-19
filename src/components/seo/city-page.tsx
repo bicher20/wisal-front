@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { breadcrumbLd, itemListLd, JsonLd } from '@/lib/seo/jsonld';
 import type { CityIntro, CityRubric, CityStat } from '@/lib/seo/cities';
 
@@ -38,10 +39,7 @@ export function CityPage({ rubric, city, slug, total, items, intro, stats, child
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: l.rubric, path: `/${rubric}` }, { name: city, path }])} />
       {items.length > 0 && <JsonLd data={itemListLd(h1, items)} />}
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/${rubric}`} className="hover:text-ink">{l.rubric}</Link> <span aria-hidden>/</span> <span className="text-subtle">{city}</span>
-      </nav>
+      <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { label: city }]} />
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">{h1}</h1>
         <p className="max-w-3xl text-subtle">

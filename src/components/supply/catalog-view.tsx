@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { formatNumber } from '@/lib/format';
 import { getSupplyMeta, pickSupplyFilters, searchSupply } from '@/lib/supply/data';
 import { formatMad } from '@/lib/supply/format';
@@ -14,15 +15,7 @@ export type SearchParams = Promise<Record<string, string | string[] | undefined>
 export function SupplyHeader({ title, subtitle, crumbs = [] }: { title: string; subtitle?: string; crumbs?: { href?: string; label: string }[] }) {
   return (
     <div className="flex flex-col gap-3">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link>
-        {[{ href: crumbs.length ? '/supply' : undefined, label: 'Fournitures' }, ...crumbs].map((c, i) => (
-          <span key={i}>
-            {' '}
-            <span aria-hidden>/</span> {c.href ? <Link href={c.href} className="hover:text-ink">{c.label}</Link> : <span className="text-subtle">{c.label}</span>}
-          </span>
-        ))}
-      </nav>
+      <Breadcrumb items={[{ rubric: 'supply', ...(crumbs.length ? { href: '/supply' } : {}) }, ...crumbs]} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
@@ -38,9 +31,7 @@ export function SupplyHeader({ title, subtitle, crumbs = [] }: { title: string; 
 export function SupplyHeaderSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-busy>
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Fournitures</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'supply' }]} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div aria-hidden>
           <p className="w-fit animate-pulse select-none rounded-lg bg-card text-2xl font-bold text-transparent sm:text-3xl">{SUPPLY_DEFAULT_HEADING.h1}</p>

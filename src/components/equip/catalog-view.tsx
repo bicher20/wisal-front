@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Suspense } from 'react';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { formatNumber } from '@/lib/format';
 import { findCategory, getEquipMeta, searchEquip, type EquipFilters } from '@/lib/equip/data';
 import { CatalogFilters, CatalogSort } from './catalog-filters';
@@ -25,10 +26,7 @@ export function EquipHeader({ current, title, subtitle }: { current: 'catalogue'
   ];
   return (
     <div className="flex flex-col gap-4">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        {current === 'catalogue' ? <span className="text-subtle">Équipement</span> : <><Link href="/equip" className="hover:text-ink">Équipement</Link> <span aria-hidden>/</span> <span className="text-subtle">Occasion vérifiée</span></>}
-      </nav>
+      <Breadcrumb items={current === 'catalogue' ? [{ rubric: 'equip' }] : [{ rubric: 'equip', href: '/equip' }, { t: ['ariane.occasion', 'Occasion vérifiée'] }]} />
       <div>
         <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
         <p className="mt-1 max-w-2xl text-sm text-subtle sm:text-base">{subtitle}</p>

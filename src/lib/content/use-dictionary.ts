@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { clientFetch } from '../api';
+import { cityNames } from './cities';
 import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
 
 /**
@@ -11,4 +12,9 @@ import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
 export function useDictionary() {
   const q = useQuery({ queryKey: ['content-dictionary'], queryFn: () => clientFetch<Dictionary>('/api/content/dictionary'), staleTime: 5 * 60_000, gcTime: 30 * 60_000, retry: 1 });
   return dictTools(q.data ?? EMPTY_DICTIONARY);
+}
+
+/** Villes proposées (liste unique de l'admin), en noms affichés et enregistrés ; liste par défaut tant que l'API répond pas. */
+export function useCities(): string[] {
+  return cityNames(useDictionary());
 }

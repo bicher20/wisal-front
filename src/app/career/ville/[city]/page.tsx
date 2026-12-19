@@ -5,6 +5,7 @@ import { CityPage } from '@/components/seo/city-page';
 import { getCareerMeta, searchJobs } from '@/lib/career/data';
 import { cityFromSlug, cityIntro, cityStats } from '@/lib/seo/cities';
 import { cityMetadata } from '@/lib/seo/city-metadata';
+import { getCities } from '@/lib/content/cities-server';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -25,8 +26,8 @@ export default function Page({ params }: Props) {
 
 async function Content({ params }: Props) {
   const { city: slug } = await params;
-  const stats = await cityStats();
-  const city = cityFromSlug(slug, stats);
+  const [stats, known] = await Promise.all([cityStats(), getCities()]);
+  const city = cityFromSlug(slug, stats, known);
   if (!city) notFound();
   const [result, meta, intro] = await Promise.all([searchJobs({ city }), getCareerMeta(), cityIntro('career', slug)]);
   return (

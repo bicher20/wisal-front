@@ -14,6 +14,7 @@ import { PATIENTS, PREMISES, REASON, TIMELINE } from '@/lib/transfer/labels';
 import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -80,11 +81,7 @@ async function Teaser({ params }: Props) {
   return (
     <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, '\\u003c') }} />
-      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span>{' '}
-        <Link href="/transfer" className="hover:text-ink">Cession de cabinets</Link> <span aria-hidden>/</span>{' '}
-        <Link href={`/transfer/ville/${citySlug(l.city)}`} className="hover:text-ink">{l.city}</Link>
-      </nav>
+      <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { label: l.city, href: `/transfer/ville/${citySlug(l.city)}` }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <article className="min-w-0">
           {l.photos[0] && (

@@ -8,6 +8,7 @@ import { formatEventDate } from '@/components/campus/event-card';
 import { getCampusEvent, getCareerMeta } from '@/lib/career/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -48,9 +49,7 @@ async function EventView({ params }: Props) {
     <div className="mx-auto max-w-[800px] px-4 py-6 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Campus', path: '/campus' }, { name: e.title, path: `/campus/evenements/${e.slug}` }])} />
-      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/campus" className="hover:text-ink">Campus</Link>
-      </nav>
+      <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'campus', href: '/campus' }]} />
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.campusEventKinds[e.kind] ?? e.kind}</p>
       <ExampleBadge show={e.isExample} className="self-start" />
       <h1 className="mt-1 text-3xl font-bold text-ink">{e.title}</h1>

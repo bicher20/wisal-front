@@ -3,19 +3,22 @@
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
-import { CITIES } from '@/lib/career/format';
+import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 
 const parsers = { city: parseAsString, service: parseAsString, verified: parseAsString, page: parseAsString };
 
 /** Filtres de l'annuaire écrits dans l'URL (partageables), même composant que les autres rubriques. */
 export function ProFilters({ services, serviceLabel }: { services: Record<string, string>; serviceLabel: string }) {
+  // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
+  const CITIES = useCities();
+  const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
   const active = [q.city, q.service, q.verified].filter(Boolean).length;
   return (
     <div aria-busy={pending} className="grid gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:grid-cols-3">
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel="Toutes les villes" />
+      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
       <FilterSelect label={serviceLabel} value={q.service} onChange={(v) => set({ service: v })} options={Object.entries(services)} allLabel="Tout" />
       <FilterSelect label="Profil" value={q.verified} onChange={(v) => set({ verified: v })} options={[['true', 'Vérifiés uniquement']]} allLabel="Tous les profils" />
       {active > 0 && (

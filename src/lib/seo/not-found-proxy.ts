@@ -1,5 +1,5 @@
 import { LEGAL_SLUGS } from '../legal/slugs';
-import { citySlug, KNOWN_CITIES } from './site';
+import { DEFAULT_CITIES } from '../content/cities';
 
 /**
  * Vrai statut HTTP 404 pour les adresses inconnues des routes dynamiques publiques (#42).
@@ -41,7 +41,7 @@ export function checkFor(pathname: string): Check | null {
   if (city) {
     const slug = safeDecode(city[2]!);
     if (slug === null || !SLUG.test(slug)) return { kind: 'static', ok: false };
-    if (KNOWN_CITIES.some((c) => citySlug(c) === slug)) return { kind: 'static', ok: true };
+    if (DEFAULT_CITIES.some((c) => c.value === slug)) return { kind: 'static', ok: true };
     return { kind: 'city', rubric: city[1] as 'immo' | 'transfer' | 'career', slug };
   }
   for (const [re, check] of ROUTES) {
@@ -107,6 +107,11 @@ export async function resourceExists(check: Check, opts: { base: string; fetcher
     try {
       const res = await fetcher(new URL('/api/seo/cities', opts.base).toString(), { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
       exists = res.ok ? ((await res.json()) as { items: { slug: string }[] }).items.some((c) => c.slug === check.slug) : null;
+      // Ville ajoutée par l'équipe (Libellés et listes > Villes proposées), même sans annonce : la page existe
+      if (exists === false) {
+        const d = await fetcher(new URL('/api/content/dictionary', opts.base).toString(), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+        if (d.ok) exists = ((await d.json()) as { lists?: { villes?: { value: string }[] } }).lists?.villes?.some((c) => c.value === check.slug) ?? false;
+      }
     } catch {
       exists = null;
     }

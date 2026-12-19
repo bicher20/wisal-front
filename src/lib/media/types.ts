@@ -1,6 +1,7 @@
 export type MediaType = 'article' | 'guide';
 
-export type MediaCategory = { slug: string; name: string; description?: string | null; count?: number };
+/** `redirectTo` : rubrique fusionnée dans une autre (#50), son ancienne adresse redirige. */
+export type MediaCategory = { slug: string; name: string; description?: string | null; count?: number; redirectTo?: string };
 
 export type ArticleCard = {
   /** Donnée d'exemple (démo) : badge « Exemple ». */

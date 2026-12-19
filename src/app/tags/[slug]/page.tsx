@@ -7,6 +7,7 @@ import { TagChips } from '@/components/tags/tag-chips';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { getTagPage } from '@/lib/tags/data';
 import { previewHref, TARGET_TITLES, type PublicTarget, type TagPageData } from '@/lib/tags/types';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -58,9 +59,7 @@ async function Content({ params }: Props) {
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: d.tag.label, path: `/tags/${d.tag.slug}` }])} />
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">{d.tag.label}</span>
-      </nav>
+      <Breadcrumb items={[{ label: d.tag.label }]} />
       <p className="mt-4 text-sm font-medium text-subtle">{d.tag.facetLabel}</p>
       <h1 className="mt-1 text-3xl font-bold text-ink sm:text-4xl">{d.tag.label}</h1>
       {d.tag.description ? <p className="mt-2 max-w-2xl text-subtle">{d.tag.description}</p> : null}

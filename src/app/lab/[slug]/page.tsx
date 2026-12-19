@@ -9,6 +9,7 @@ import { env } from '@/lib/env';
 import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { Breadcrumb } from '@/components/breadcrumb';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -54,10 +55,7 @@ async function Profile({ params }: Props) {
       {/* Sans ville, pas de LocalBusiness (adresse obligatoire pour Google) ; le fil d'Ariane reste */}
       {lab.city && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Laboratoires', path: '/lab' }, { name: lab.name, path: `/lab/${lab.slug}` }])} />
-      <nav aria-label="Fil d’Ariane" className="mb-4 text-sm text-subtle-2">
-        {/* Même fil que le JSON-LD et que les annuaires Design/Build : pas de page ville Lab ni de lien vers /lab?city= (docs/decisions-front.md) */}
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <Link href="/lab" className="hover:text-ink">Laboratoires</Link> <span aria-hidden>/</span> <span className="text-subtle">{lab.name}</span>
-      </nav>
+      <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'lab', href: '/lab' }, { label: lab.name }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_340px]">
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">

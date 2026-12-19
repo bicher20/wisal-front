@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { Suspense } from 'react';
 import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { broaden, EmptyState } from '@/components/empty-state';
+import { Pagination } from '@/components/pagination';
+import { dict } from '@/lib/content/dictionary';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
 import { FeaturedBlock } from '@/components/immo/featured-block';
 import { ListingCard } from '@/components/immo/listing-card';
@@ -48,9 +50,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default function ImmoPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-[1440px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
-      <nav aria-label="Fil d’Ariane" className="text-sm text-subtle-2">
-        <Link href="/" className="hover:text-ink">Accueil</Link> <span aria-hidden>/</span> <span className="text-subtle">Immobilier</span>
-      </nav>
+      <Breadcrumb items={[{ rubric: 'immo' }]} />
       <Suspense fallback={<ResultsSkeleton />}>
         <Results searchParams={searchParams} />
       </Suspense>
@@ -60,8 +60,9 @@ export default function ImmoPage({ searchParams }: Props) {
 
 async function Results({ searchParams }: Props) {
   const filters = pick(await searchParams);
-  const [meta, result] = await Promise.all([getImmoMeta(), searchImmo(filters)]);
-  const where = filters.city ? ` à ${filters.city}` : ' au Maroc';
+  const [meta, result, { t }] = await Promise.all([getImmoMeta(), searchImmo(filters), dict()]);
+  // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
+  const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
   const page = Number(filters.page ?? 1);
   const featured = result.featured ?? [];
   // Une seule photo prioritaire au-dessus de la ligne de flottaison mobile : la première de l'encart « À la une »
@@ -71,8 +72,8 @@ async function Results({ searchParams }: Props) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">Locaux pour cabinet dentaire{where}</h1>
-          <p className="mt-1 text-sm text-subtle">{formatNumber(result.total)} annonce{result.total > 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('immo.recherche.titre', 'Locaux pour cabinet dentaire {lieu}', { lieu: where })}</h1>
+          <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
         </div>
         <SortSelect />
       </div>
@@ -84,10 +85,10 @@ async function Results({ searchParams }: Props) {
           <FeaturedBlock items={featured} priorityFirst />
           {result.items.length === 0 ? (
             <EmptyState
-              title="Aucun local ne correspond à ces critères pour l’instant"
-              text="Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget."
-              action={<CreateAlertButton rubric="immo" filters={filters} name={`Locaux pour cabinet${where}`} />}
-              links={broaden('/immo', filters, [{ href: '/transfer', label: 'Voir les cabinets à reprendre' }])}
+              title={t('vide.immo.titre', 'Aucun local ne correspond à ces critères pour l’instant')}
+              text={t('vide.immo.texte', 'Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget.')}
+              action={<CreateAlertButton rubric="immo" filters={filters} name={t('immo.alerte', 'Locaux pour cabinet {lieu}', { lieu: where })} />}
+              links={broaden('/immo', filters, [{ href: '/transfer', label: t('vide.immo.lien', 'Voir les cabinets à reprendre') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
             />
           ) : (
             result.items.map((l, i) => (
@@ -96,13 +97,7 @@ async function Results({ searchParams }: Props) {
               </SyncedCard>
             ))
           )}
-          {result.pages > 1 && (
-            <nav aria-label="Pagination" className="flex items-center justify-between pt-2 text-sm">
-              {page > 1 ? <Link href={{ query: { ...filters, page: page - 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Précédent</Link> : <span />}
-              <span className="text-subtle">Page {page} sur {result.pages}</span>
-              {page < result.pages ? <Link href={{ query: { ...filters, page: page + 1 } }} className="rounded-xl border border-line bg-card px-4 py-2 font-semibold">Suivant</Link> : <span />}
-            </nav>
-          )}
+          {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside aria-label="Carte" className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
           <MapPanel listings={result.items} />
