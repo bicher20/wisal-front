@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, CheckboxGroup, Description, FieldError, Form, Input, Label, TextArea, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { fieldErrors } from '@/lib/auth';
@@ -56,7 +57,8 @@ export function CourseForm({
   error: unknown;
   onSubmit: (p: CoursePayload) => void;
 }) {
-  const orgOptions: [string, string][] = [...(organizations ?? []).map((o) => [o.id, o.name] as [string, string]), ...(canPublishAsWisal ? [['wisal', 'Wisal (formation proposée par Wisal)'] as [string, string]] : [])];
+  const { t: tf } = useDictionary();
+  const orgOptions: [string, string][] = [...(organizations ?? []).map((o) => [o.id, o.name] as [string, string]), ...(canPublishAsWisal ? [['wisal', tf('form.formation.proposee_par_wisal', 'Wisal (formation proposée par Wisal)')] as [string, string]] : [])];
   const [org, setOrg] = useState<string | null>(initial ? (initial.organizationId ?? 'wisal') : (orgOptions[0]?.[0] ?? null));
   const [theme, setTheme] = useState<string | null>(initial?.theme ?? null);
   const [format, setFormat] = useState<string>(initial?.format ?? 'in_person');
@@ -95,29 +97,29 @@ export function CourseForm({
         });
       }}
     >
-      {!initial && orgOptions.length > 1 && <FieldSelect label="Organisme" value={org} onChange={setOrg} options={orgOptions} description="La formation sera publiée au nom de cet organisme." />}
+      {!initial && orgOptions.length > 1 && <FieldSelect label={tf('form.formation.organisme', 'Organisme')} value={org} onChange={setOrg} options={orgOptions} description={tf('form.formation.la_formation_sera_publiee_au_nom_de_cet', 'La formation sera publiée au nom de cet organisme.')} />}
 
       <TextField name="title" isRequired minLength={5} maxLength={140} defaultValue={initial?.title}>
-        <Label>Titre de la formation</Label>
-        <Input placeholder="Ex. : Chirurgie guidée en implantologie" />
+        <Label>{tf('form.formation.titre_de_la_formation', 'Titre de la formation')}</Label>
+        <Input placeholder={tf('form.formation.ex_chirurgie_guidee_en_implantologie', 'Ex. : Chirurgie guidée en implantologie')} />
         <FieldError />
       </TextField>
       <TextField name="summary" isRequired minLength={20} maxLength={300} defaultValue={initial?.summary}>
-        <Label>Résumé</Label>
-        <TextArea rows={2} placeholder="En une ou deux phrases : à qui s’adresse la formation et ce qu’on y apprend." />
-        <Description>Affiché sur la carte de la formation et dans les résultats de recherche.</Description>
+        <Label>{tf('form.formation.resume', 'Résumé')}</Label>
+        <TextArea rows={2} placeholder={tf('form.formation.en_une_ou_deux_phrases_a_qui_s_adresse', 'En une ou deux phrases : à qui s’adresse la formation et ce qu’on y apprend.')} />
+        <Description>{tf('form.formation.affiche_sur_la_carte_de_la_formation_et', 'Affiché sur la carte de la formation et dans les résultats de recherche.')}</Description>
         <FieldError />
       </TextField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FieldSelect label="Thème" value={theme} onChange={setTheme} options={Object.entries(meta.themes)} />
-        <FieldSelect label="Format" value={format} onChange={setFormat} options={Object.entries(meta.formats)} />
-        <FieldSelect label="Niveau" value={level} onChange={setLevel} options={Object.entries(meta.levels)} />
-        <FieldSelect label="Langue" value={language} onChange={setLanguage} options={Object.entries(meta.languages)} />
+        <FieldSelect label={tf('form.formation.theme', 'Thème')} value={theme} onChange={setTheme} options={Object.entries(meta.themes)} />
+        <FieldSelect label={tf('form.formation.format', 'Format')} value={format} onChange={setFormat} options={Object.entries(meta.formats)} />
+        <FieldSelect label={tf('form.formation.niveau', 'Niveau')} value={level} onChange={setLevel} options={Object.entries(meta.levels)} />
+        <FieldSelect label={tf('form.formation.langue', 'Langue')} value={language} onChange={setLanguage} options={Object.entries(meta.languages)} />
       </div>
 
       <CheckboxGroup value={audiences} onChange={setAudiences} isRequired name="audiences">
-        <Label>Public</Label>
+        <Label>{tf('form.formation.public', 'Public')}</Label>
         <div className="mt-1 flex flex-wrap gap-x-5 gap-y-2">
           {Object.entries(meta.audiences).map(([v, l]) => (
             <Checkbox key={v} value={v}>
@@ -134,52 +136,52 @@ export function CourseForm({
       </CheckboxGroup>
 
       <TextField name="description" isRequired minLength={50} maxLength={8000} defaultValue={initial?.description}>
-        <Label>Programme détaillé</Label>
-        <TextArea rows={8} placeholder="Déroulé de la formation, méthodes (théorie, travaux pratiques, cas cliniques), prérequis, matériel à apporter…" />
-        <Description>Texte simple ; séparez les paragraphes par une ligne vide.</Description>
+        <Label>{tf('form.formation.programme_detaille', 'Programme détaillé')}</Label>
+        <TextArea rows={8} placeholder={tf('form.formation.deroule_de_la_formation_methodes_theorie', 'Déroulé de la formation, méthodes (théorie, travaux pratiques, cas cliniques), prérequis, matériel à apporter…')} />
+        <Description>{tf('form.formation.texte_simple_separez_les_paragraphes_par', 'Texte simple ; séparez les paragraphes par une ligne vide.')}</Description>
         <FieldError />
       </TextField>
       <TextField name="objectives" defaultValue={initial?.objectives.join('\n')}>
-        <Label>Objectifs pédagogiques (facultatif)</Label>
-        <TextArea rows={4} placeholder={'Un objectif par ligne, par exemple :\nPlanifier un cas implantaire simple\nChoisir le guide chirurgical adapté'} />
+        <Label>{tf('form.formation.objectifs_pedagogiques_facultatif', 'Objectifs pédagogiques (facultatif)')}</Label>
+        <TextArea rows={4} placeholder={tf('form.formation.un_objectif_par_ligne_par_exemple', 'Un objectif par ligne, par exemple :\nPlanifier un cas implantaire simple\nChoisir le guide chirurgical adapté')} />
         <FieldError />
       </TextField>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="durationHours" type="number" defaultValue={initial?.durationHours?.toString() ?? ''}>
-          <Label>Durée (heures)</Label>
+          <Label>{tf('form.formation.duree_heures', 'Durée (heures)')}</Label>
           <Input inputMode="numeric" min={1} max={500} />
           <FieldError />
         </TextField>
         <TextField name="trainers" maxLength={300} defaultValue={initial?.trainers ?? ''}>
-          <Label>Formateur(s)</Label>
-          <Input placeholder="Dr Salma Idrissi, Dr Karim Alami" />
+          <Label>{tf('form.formation.formateur_s', 'Formateur(s)')}</Label>
+          <Input placeholder={tf('form.formation.dr_salma_idrissi_dr_karim_alami', 'Dr Salma Idrissi, Dr Karim Alami')} />
           <FieldError />
         </TextField>
       </div>
       <TextField name="accreditation" maxLength={200} defaultValue={initial?.accreditation ?? ''}>
-        <Label>Accréditation (facultatif)</Label>
-        <Input placeholder="Ex. : 7 heures de formation continue validées par…" />
-        <Description>Affichée comme déclarée par votre organisme : Wisal ne la vérifie pas.</Description>
+        <Label>{tf('form.formation.accreditation_facultatif', 'Accréditation (facultatif)')}</Label>
+        <Input placeholder={tf('form.formation.ex_7_heures_de_formation_continue', 'Ex. : 7 heures de formation continue validées par…')} />
+        <Description>{tf('form.formation.affichee_comme_declaree_par_votre', 'Affichée comme déclarée par votre organisme : Wisal ne la vérifie pas.')}</Description>
         <FieldError />
       </TextField>
 
       {format === 'elearning' ? (
         <div className="grid gap-4 rounded-xl border border-line bg-page p-4 sm:grid-cols-2">
           <TextField name="elearningPrice" type="number" isRequired defaultValue={initial?.elearningPrice?.toString() ?? ''}>
-            <Label>Prix (MAD)</Label>
-            <Input inputMode="numeric" min={0} placeholder="0 si gratuit" />
+            <Label>{tf('form.formation.prix_mad', 'Prix (MAD)')}</Label>
+            <Input inputMode="numeric" min={0} placeholder={tf('form.formation.0_si_gratuit', '0 si gratuit')} />
             <FieldError />
           </TextField>
           <TextField name="elearningUrl" type="url" defaultValue={initial?.elearningUrl ?? ''}>
-            <Label>Lien d’accès</Label>
-            <Input placeholder="https://…" />
-            <Description>Donné aux seuls inscrits ; obligatoire avant l’envoi en modération.</Description>
+            <Label>{tf('form.formation.lien_d_acces', 'Lien d’accès')}</Label>
+            <Input placeholder={tf('form.formation.https', 'https://…')} />
+            <Description>{tf('form.formation.donne_aux_seuls_inscrits_obligatoire', 'Donné aux seuls inscrits ; obligatoire avant l’envoi en modération.')}</Description>
             <FieldError />
           </TextField>
         </div>
       ) : (
-        <p className="rounded-xl bg-page p-3 text-sm text-subtle">Les dates, lieux, places et tarifs se renseignent dans les sessions, après l’enregistrement de la formation.</p>
+        <p className="rounded-xl bg-page p-3 text-sm text-subtle">{tf('form.formation.les_dates_lieux_places_et_tarifs_se', 'Les dates, lieux, places et tarifs se renseignent dans les sessions, après l’enregistrement de la formation.')}</p>
       )}
 
       <Button type="submit" isPending={pending} className="h-12 self-start bg-brand px-6 font-semibold text-white">

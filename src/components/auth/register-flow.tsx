@@ -17,10 +17,11 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Type de compte : liste déroulante (avec une courte explication sous chaque choix). */
 export function AccountTypePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const { t: tf } = useDictionary();
   const current = ACCOUNT_TYPES.find((t) => t.value === value);
   return (
-    <Select value={value} onChange={(v) => v && onChange(String(v))} name="accountType" isRequired className="w-full" placeholder="Choisissez votre profil">
-      <Label>Vous êtes</Label>
+    <Select value={value} onChange={(v) => v && onChange(String(v))} name="accountType" isRequired className="w-full" placeholder={tf('form.compte.choisissez_votre_profil', 'Choisissez votre profil')}>
+      <Label>{tf('form.compte.vous_etes', 'Vous êtes')}</Label>
       <Select.Trigger className="h-12">
         <Select.Value>{({ defaultChildren, isPlaceholder }) => (isPlaceholder || !current ? defaultChildren : current.label)}</Select.Value>
         <Select.Indicator />
@@ -67,6 +68,7 @@ export function TermsNotice() {
 type Step = { kind: 'form' } | { kind: 'verify'; email: string } | { kind: 'google'; data: GoogleProfile };
 
 export function RegisterFlow() {
+  const { t: tf } = useDictionary();
   const router = useRouter();
   const sp = useSearchParams();
   const next = safeNext(sp.get('suite'), ['candidate', 'student'].includes(sp.get('profil') ?? '') ? '/espace/career/profil' : '/espace');
@@ -113,18 +115,16 @@ export function RegisterFlow() {
     return (
       <form className="flex flex-col gap-5" onSubmit={(e) => { e.preventDefault(); void verify(); }}>
         <p className="text-sm text-subtle">
-          Dernière étape : saisissez le code envoyé à <strong className="text-ink">{step.email}</strong>. Pensez à regarder dans les courriers indésirables.{' '}
+          {tf('form.compte.derniere_etape_saisissez_le_code_envoye', 'Dernière étape : saisissez le code envoyé à')}{' '}<strong className="text-ink">{step.email}</strong>{tf('form.compte.pensez_a_regarder_dans_les_courriers', '. Pensez à regarder dans les courriers indésirables.')}{' '}
           <button type="button" className="font-semibold text-brand-ink underline" onClick={() => { setError(null); setInfo(null); setStep({ kind: 'form' }); }}>
-            Modifier l’adresse
-          </button>
+            {tf('form.compte.modifier_l_adresse', 'Modifier l’adresse')}</button>
         </p>
         {info && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{info}</p>}
         <OtpField value={code} onChange={setCode} onComplete={(v) => void verify(v)} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Confirmer mon adresse</Button>
-        <button type="button" className="self-start text-sm font-semibold text-brand-ink hover:underline" onClick={() => run(async () => { await clientFetch('/api/auth/resend-verification', { body: { email: step.email } }); setInfo('Si un compte en attente existe, un nouveau code vient d’être envoyé.'); })}>
-          Renvoyer le code
-        </button>
+        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.confirmer_mon_adresse', 'Confirmer mon adresse')}</Button>
+        <button type="button" className="self-start text-sm font-semibold text-brand-ink hover:underline" onClick={() => run(async () => { await clientFetch('/api/auth/resend-verification', { body: { email: step.email } }); setInfo(tf('form.compte.si_un_compte_en_attente_existe_un', 'Si un compte en attente existe, un nouveau code vient d’être envoyé.')); })}>
+          {tf('form.compte.renvoyer_le_code', 'Renvoyer le code')}</button>
       </form>
     );
   }
@@ -170,12 +170,12 @@ export function RegisterFlow() {
         <AccountTypePicker value={type} onChange={setType} />
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField name="firstName" isRequired autoComplete="given-name" defaultValue={values.firstName}>
-            <Label>Prénom</Label>
+            <Label>{tf('form.compte.prenom', 'Prénom')}</Label>
             <Input />
             <FieldError />
           </TextField>
           <TextField name="lastName" isRequired autoComplete="family-name" defaultValue={values.lastName}>
-            <Label>Nom</Label>
+            <Label>{tf('form.compte.nom', 'Nom')}</Label>
             <Input />
             <FieldError />
           </TextField>
@@ -189,18 +189,18 @@ export function RegisterFlow() {
         )}
         <EmailField value={email} onChange={setEmail} />
         <TextField name="phone" type="tel" isRequired autoComplete="tel" defaultValue={values.phone}>
-          <Label>Téléphone</Label>
-          <Input inputMode="tel" placeholder="Ex. : 06 12 34 56 78" />
+          <Label>{tf('form.compte.telephone', 'Téléphone')}</Label>
+          <Input inputMode="tel" placeholder={tf('form.compte.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
           <FieldError />
         </TextField>
-        <PasswordField autoComplete="new-password" minLength={10} defaultValue={values.password} description="10 caractères minimum, avec au moins une lettre et un chiffre." />
+        <PasswordField autoComplete="new-password" minLength={10} defaultValue={values.password} description={tf('form.compte.10_caracteres_minimum_avec_au_moins_une', '10 caractères minimum, avec au moins une lettre et un chiffre.')} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
+        <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.creer_mon_compte', 'Créer mon compte')}</Button>
         <TermsNotice />
       </Form>
       <p className="mt-6 text-center text-sm text-subtle">
-        Déjà inscrit ?{' '}
-        <Link href={`/connexion${next !== '/espace' ? `?suite=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-ink hover:underline">Se connecter</Link>
+        {tf('form.compte.deja_inscrit', 'Déjà inscrit ?')}{' '}
+        <Link href={`/connexion${next !== '/espace' ? `?suite=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-ink hover:underline">{tf('form.compte.se_connecter', 'Se connecter')}</Link>
       </p>
     </>
   );

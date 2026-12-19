@@ -1,11 +1,14 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { FieldError, Input, Label, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { suggestEmail } from '@/lib/email-typo';
 
 /** Email avec proposition de correction d'une faute de frappe dans le domaine (« gmial.com »), affichée en sortie de champ. */
-export function EmailField({ value, onChange, className, label = 'Email' }: { value: string; onChange: (v: string) => void; className?: string; label?: string }) {
+export function EmailField({ value, onChange, className, label }: { value: string; onChange: (v: string) => void; className?: string; label?: string }) {
+  const { t: tf } = useDictionary();
+  const shownLabel = label ?? tf('form.compte.email', 'Email');
   const [suggestion, setSuggestion] = useState<string | null>(null);
   return (
     <div className={`flex flex-col gap-1.5 ${className ?? ''}`}>
@@ -22,13 +25,13 @@ export function EmailField({ value, onChange, className, label = 'Email' }: { va
         onBlur={() => setSuggestion(suggestEmail(value))}
         className="w-full"
       >
-        <Label>{label}</Label>
-        <Input placeholder="vous@exemple.ma" autoCapitalize="none" autoCorrect="off" spellCheck={false} />
+        <Label>{shownLabel}</Label>
+        <Input placeholder={tf('form.compte.vous_exemple_ma', 'vous@exemple.ma')} autoCapitalize="none" autoCorrect="off" spellCheck={false} />
         <FieldError />
       </TextField>
       {suggestion && (
         <p role="status" className="text-sm text-subtle">
-          Vouliez-vous dire <strong className="text-ink">{suggestion}</strong> ?{' '}
+          {tf('form.compte.vouliez_vous_dire', 'Vouliez-vous dire')}{' '}<strong className="text-ink">{suggestion}</strong> ?{' '}
           <button
             type="button"
             className="min-h-11 px-1 font-semibold text-brand-ink underline"
@@ -37,8 +40,7 @@ export function EmailField({ value, onChange, className, label = 'Email' }: { va
               setSuggestion(null);
             }}
           >
-            Corriger
-          </button>
+            {tf('form.compte.corriger', 'Corriger')}</button>
         </p>
       )}
     </div>

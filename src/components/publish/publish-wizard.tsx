@@ -21,7 +21,8 @@ import { useCities } from '@/lib/content/use-dictionary';
 
 
 const LOCAL_KEY = 'wisal:publier:brouillon';
-const SHORT_TX: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
+/** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
+const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
 
 function readLocal(): { draft: Draft; step: number } | null {
@@ -51,6 +52,7 @@ const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-d
  * Étapes 1 à 3 gardées dans le navigateur, puis brouillon créé côté Wisal et enregistré automatiquement.
  */
 export function PublishWizard({ editSlug }: { editSlug: string | null }) {
+  const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const PUBLISH_CITIES = useCities();
   const dictionary = useDictionary();
@@ -98,14 +100,14 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         try {
           const l = await refresh(editSlug);
           if (cancel) return;
-          if (!l.status) throw new ApiError(403, 'FORBIDDEN', 'Vous ne pouvez pas modifier cette annonce.');
+          if (!l.status) throw new ApiError(403, 'FORBIDDEN', tf('form.immo.vous_ne_pouvez_pas_modifier', 'Vous ne pouvez pas modifier cette annonce.'));
           const d = fromListing(l);
           setDraft(d);
           setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
           lastSaved.current = JSON.stringify(toPayload(d, { includeCoords: false }));
           setStep(l.photos.length ? 5 : 3);
         } catch (e) {
-          toast.danger(e instanceof ApiError ? e.message : 'Annonce introuvable.');
+          toast.danger(e instanceof ApiError ? e.message : tf('form.immo.annonce_introuvable', 'Annonce introuvable.'));
           router.replace('/espace/annonces');
           return;
         }
@@ -149,7 +151,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       const el = document.querySelector<HTMLElement>('[data-invalid="true"] input, [data-invalid="true"] textarea, [data-invalid="true"] button, [aria-invalid="true"]');
       (el ?? document.getElementById('etape'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }, 60);
-  }, []);
+  }, [setErrors]);
 
   // Brouillon local tant que l'annonce n'existe pas côté Wisal
   useEffect(() => {
@@ -179,7 +181,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           if (first) {
             setStep(STEPS.findIndex((s) => s.key === stepForField(first)));
             flagErrors(fe);
-          } else toast.danger(e instanceof ApiError ? e.message : 'Enregistrement impossible.');
+          } else toast.danger(e instanceof ApiError ? e.message : tf('form.immo.enregistrement_impossible', 'Enregistrement impossible.'));
         }
         return false;
       } finally {
@@ -201,7 +203,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   async function next() {
     const e = validateStep(key, draft, listing?.photos.length ?? 0);
     // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
-    if (key === 'localisation' && pinPending) e.lat = 'Confirmez la position sur la carte, ou retirez le repère.';
+    if (key === 'localisation' && pinPending) e.lat = tf('form.immo.confirmez_la_position', 'Confirmez la position sur la carte, ou retirez le repère.');
     if (Object.keys(e).length) {
       flagErrors(e);
       return;
@@ -224,7 +226,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         if (first) {
           setStep(STEPS.findIndex((s) => s.key === stepForField(first)));
           flagErrors(fe);
-        } else toast.danger(err instanceof ApiError ? err.message : 'Création impossible. Réessayez.');
+        } else toast.danger(err instanceof ApiError ? err.message : tf('form.immo.creation_impossible_reessayez', 'Création impossible. Réessayez.'));
         return;
       } finally {
         setSaving(false);
@@ -276,31 +278,32 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       setSubmitted(finalStatus);
       scrollTop();
     } catch (e) {
-      toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.');
+      toast.danger(e instanceof ApiError ? e.message : tf('form.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
     } finally {
       setSaving(false);
     }
   }
 
-  const txOptions = useMemo<[string, string][]>(() => Object.keys(meta.data?.transactions ?? SHORT_TX).map((k) => [k, SHORT_TX[k] ?? meta.data?.transactions[k] ?? k]), [meta.data]);
+  const SHORT_TX = dictionary.record('option.transaction_courte', SHORT_TX_DEFAULT);
+  const txOptions = useMemo<[string, string][]>(() => Object.keys(meta.data?.transactions ?? SHORT_TX).map((k) => [k, SHORT_TX[k] ?? meta.data?.transactions[k] ?? k]), [meta.data, SHORT_TX]);
   const catOptions = useMemo<[string, string][]>(() => Object.entries(meta.data?.categories ?? {}), [meta.data]);
   const unitOptions = useMemo<[string, string][]>(() => {
-    const all = meta.data?.priceUnits ?? { month: 'par mois', total: 'prix total', half_day: 'par demi-journée' };
+    const all = meta.data?.priceUnits ?? { month: tf('form.immo.unite_mois', 'par mois'), total: tf('form.immo.unite_total', 'prix total'), half_day: tf('form.immo.unite_demi_journee', 'par demi-journée') };
     const allowedUnits = draft.transaction === 'sale' || draft.transaction === 'lease_transfer' ? ['total'] : draft.transaction === 'part_time' ? ['half_day', 'month'] : ['month', 'total'];
     return allowedUnits.map((u) => [u, all[u] ?? u]);
-  }, [meta.data, draft.transaction]);
+  }, [meta.data, draft.transaction, tf]);
 
   if (mePending || !me || !loaded) return <div className="mx-auto h-[70vh] max-w-[960px] animate-pulse px-4 py-8" aria-busy />;
 
   if (!allowed)
     return (
       <div className="mx-auto max-w-[640px] px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-ink">Publier une annonce immobilière</h1>
-        <p className="mt-3 text-subtle">La publication d’annonces immobilières est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.</p>
-        <p className="mt-2 text-subtle">Une erreur de profil ? Écrivez à l’équipe Wisal, elle le corrige pour vous.</p>
+        <h1 className="text-2xl font-bold text-ink">{tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
+        <p className="mt-3 text-subtle">{tf('form.immo.la_publication_d_annonces_immobilieres', 'La publication d’annonces immobilières est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.')}</p>
+        <p className="mt-2 text-subtle">{tf('form.immo.une_erreur_de_profil_ecrivez_a_l_equipe', 'Une erreur de profil ? Écrivez à l’équipe Wisal, elle le corrige pour vous.')}</p>
         <div className="mt-6 flex justify-center gap-2">
-          <Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Écrire à l’équipe Wisal</Link>
-          <Link href="/immo" className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">Voir les annonces</Link>
+          <Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal')}</Link>
+          <Link href="/immo" className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">{tf('form.immo.voir_les_annonces', 'Voir les annonces')}</Link>
         </div>
       </div>
     );
@@ -310,11 +313,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     return (
       <div ref={top} className="mx-auto max-w-[640px] px-4 py-16" role="status">
         <CheckCircle size={48} weight="fill" className="text-ok" aria-hidden />
-        <h1 className="mt-4 text-3xl font-bold text-ink">{submitted === 'published' ? 'Votre annonce est en ligne' : 'Annonce envoyée en vérification'}</h1>
-        <p className="mt-3 text-subtle">{submitted === 'published' ? 'Votre structure est vérifiée : l’annonce est publiée immédiatement pour 60 jours.' : `${st.hint} Vous recevez une notification dès qu’elle est en ligne.`}</p>
+        <h1 className="mt-4 text-3xl font-bold text-ink">{submitted === 'published' ? tf('form.immo.votre_annonce_est_en_ligne', 'Votre annonce est en ligne') : tf('form.immo.annonce_envoyee_en_verification', 'Annonce envoyée en vérification')}</h1>
+        <p className="mt-3 text-subtle">{submitted === 'published' ? tf('form.immo.votre_structure_est_verifiee_l_annonce', 'Votre structure est vérifiée : l’annonce est publiée immédiatement pour 60 jours.') : tf('form.immo.envoyee_suite', '{statut} Vous recevez une notification dès qu’elle est en ligne.', { statut: st.hint })}</p>
         <div className="mt-8 flex flex-wrap gap-2">
-          <Link href="/espace/annonces" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">Voir mes annonces</Link>
-          <Link href={`/immo/annonce/${listing.slug}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">Aperçu de l’annonce</Link>
+          <Link href="/espace/annonces" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.voir_mes_annonces', 'Voir mes annonces')}</Link>
+          <Link href={`/immo/annonce/${listing.slug}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">{tf('form.immo.apercu_de_l_annonce', 'Aperçu de l’annonce')}</Link>
           <button
             type="button"
             onClick={() => {
@@ -326,8 +329,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
             }}
             className="rounded-xl px-4 py-2.5 font-semibold text-brand-ink hover:underline"
           >
-            Publier une autre annonce
-          </button>
+            {tf('form.immo.publier_une_autre_annonce', 'Publier une autre annonce')}</button>
         </div>
       </div>
     );
@@ -339,12 +341,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
         <div>
           <Link href={editSlug ? '/espace/annonces' : '/immo'} className="inline-flex items-center gap-1 text-sm text-subtle hover:text-ink">
-            <ArrowLeft size={14} aria-hidden /> {editSlug ? 'Mes annonces' : 'Immobilier'}
+            <ArrowLeft size={14} aria-hidden /> {editSlug ? tf('form.immo.mes_annonces', 'Mes annonces') : tf('form.immo.immobilier', 'Immobilier')}
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? 'Modifier l’annonce' : 'Publier une annonce immobilière'}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
-          {saving ? 'Enregistrement…' : savedAt ? `Brouillon enregistré à ${timeFmt.format(savedAt)}` : listing ? '' : 'Brouillon gardé sur cet appareil'}
+          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_sur_cet_appareil', 'Brouillon gardé sur cet appareil')}
         </p>
       </div>
 
@@ -352,9 +354,9 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         <div className={`mb-6 flex gap-3 rounded-[var(--radius)] border p-4 text-sm ${status === 'rejected' ? 'border-danger/30 bg-danger/5' : 'border-line bg-card'}`}>
           {status === 'rejected' ? <WarningCircle size={20} className="shrink-0 text-danger" aria-hidden /> : <Info size={20} className="shrink-0 text-brand" aria-hidden />}
           <div>
-            <p className="font-semibold text-ink">Statut : {st.label}</p>
-            {status === 'rejected' && listing.rejectionReason && <p className="mt-1 text-ink">Motif de l’équipe Wisal : {listing.rejectionReason}</p>}
-            <p className="mt-1 text-subtle">{['published', 'expired'].includes(status) ? 'Vos modifications seront revérifiées par l’équipe Wisal avant d’être en ligne (sauf structure vérifiée).' : st.hint}</p>
+            <p className="font-semibold text-ink">{tf('form.immo.statut', 'Statut :')}{' '}{st.label}</p>
+            {status === 'rejected' && listing.rejectionReason && <p className="mt-1 text-ink">{tf('form.immo.motif_de_l_equipe_wisal', 'Motif de l’équipe Wisal :')}{' '}{listing.rejectionReason}</p>}
+            <p className="mt-1 text-subtle">{['published', 'expired'].includes(status) ? tf('form.immo.vos_modifications_seront_reverifiees_par', 'Vos modifications seront revérifiées par l’équipe Wisal avant d’être en ligne (sauf structure vérifiée).') : st.hint}</p>
           </div>
         </div>
       )}
@@ -375,14 +377,13 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         </h2>
         {showAlert && Object.values(errors).some(Boolean) && (
           <p role="alert" className="-mt-2 mb-6 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-danger">
-            <WarningCircle size={18} className="shrink-0" aria-hidden /> Corrigez les champs signalés pour continuer.
-          </p>
+            <WarningCircle size={18} className="shrink-0" aria-hidden /> {' '}{tf('form.immo.corrigez_les_champs_signales_pour', 'Corrigez les champs signalés pour continuer.')}</p>
         )}
 
         {key === 'bien' && (
           <div className="flex flex-col gap-6">
-            <Segmented label="Type de transaction" value={draft.transaction} onChange={(v) => { set('transaction', v); if (!draft.priceUnit || v === 'sale' || v === 'lease_transfer') set('priceUnit', defaultPriceUnit(v)); }} options={txOptions} error={errors.transaction} />
-            <Choice label="Type de bien" value={draft.category} onChange={(v) => set('category', v)} options={catOptions} error={errors.category} required placeholder="Choisir le type de bien" />
+            <Segmented label={tf('form.immo.type_de_transaction', 'Type de transaction')} value={draft.transaction} onChange={(v) => { set('transaction', v); if (!draft.priceUnit || v === 'sale' || v === 'lease_transfer') set('priceUnit', defaultPriceUnit(v)); }} options={txOptions} error={errors.transaction} />
+            <Choice label={tf('form.immo.type_de_bien', 'Type de bien')} value={draft.category} onChange={(v) => set('category', v)} options={catOptions} error={errors.category} required placeholder={tf('form.immo.choisir_le_type_de_bien', 'Choisir le type de bien')} />
           </div>
         )}
 
@@ -390,7 +391,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <div className="flex flex-col gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
               <Choice
-                label="Ville"
+                label={tf('form.immo.ville', 'Ville')}
                 required
                 value={cityOther ? OTHER_CITY : draft.city}
                 onChange={(v) => {
@@ -403,21 +404,20 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                   }
                   setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false }));
                 }}
-                options={[...PUBLISH_CITIES.map((c) => [c, c] as [string, string]), [OTHER_CITY, 'Autre ville']]}
+                options={[...PUBLISH_CITIES.map((c) => [c, c] as [string, string]), [OTHER_CITY, tf('form.immo.autre_ville', 'Autre ville')]]}
                 error={cityOther ? undefined : errors.city}
-                placeholder="Choisir la ville"
+                placeholder={tf('form.immo.choisir_la_ville', 'Choisir la ville')}
               />
-              {cityOther && <Text label="Nom de la ville" required value={draft.city} onChange={(v) => set('city', v)} error={errors.city} maxLength={80} />}
-              <Text label="Quartier" value={draft.district} onChange={(v) => set('district', v)} error={errors.district} placeholder="Ex. : Maârif, Agdal, Guéliz" maxLength={80} />
+              {cityOther && <Text label={tf('form.immo.nom_de_la_ville', 'Nom de la ville')} required value={draft.city} onChange={(v) => set('city', v)} error={errors.city} maxLength={80} />}
+              <Text label={tf('form.immo.quartier', 'Quartier')} value={draft.district} onChange={(v) => set('district', v)} error={errors.district} placeholder={tf('form.immo.ex_maarif_agdal_gueliz', 'Ex. : Maârif, Agdal, Guéliz')} maxLength={80} />
             </div>
-            <Text label="Adresse exacte (privée)" value={draft.addressPrivate} onChange={(v) => set('addressPrivate', v)} error={errors.addressPrivate} hint="Jamais affichée sur le site : elle sert à l’équipe Wisal pour organiser les visites." maxLength={300} autoComplete="street-address" />
+            <Text label={tf('form.immo.adresse_exacte_privee', 'Adresse exacte (privée)')} value={draft.addressPrivate} onChange={(v) => set('addressPrivate', v)} error={errors.addressPrivate} hint={tf('form.immo.jamais_affichee_sur_le_site_elle_sert_a', 'Jamais affichée sur le site : elle sert à l’équipe Wisal pour organiser les visites.')} maxLength={300} autoComplete="street-address" />
             <div>
               <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                <p className="text-sm font-medium text-ink">Position sur la carte (facultatif)</p>
+                <p className="text-sm font-medium text-ink">{tf('form.immo.position_sur_la_carte_facultatif', 'Position sur la carte (facultatif)')}</p>
                 {(draft.lat !== null || pinPending) && (
                   <button type="button" onClick={() => { setDraft((d) => ({ ...d, lat: null, lng: null, placeId: null, locationConfirmed: false })); setCoordsDirty(false); setPinPending(false); setPickerKey((k) => k + 1); }} className="text-sm font-semibold text-brand-ink hover:underline">
-                    Retirer le repère
-                  </button>
+                    {tf('form.immo.retirer_le_repere', 'Retirer le repère')}</button>
                 )}
               </div>
               <LocationPicker
@@ -435,31 +435,30 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               {errors.lat && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
                 <MapPin size={14} className="mt-px shrink-0" aria-hidden />
-                Cherchez l’adresse ou touchez la carte, ajustez le repère puis confirmez. Le site n’affiche qu’une zone approximative (environ 500 m).
-              </p>
+                {tf('form.immo.cherchez_l_adresse_ou_touchez_la_carte', 'Cherchez l’adresse ou touchez la carte, ajustez le repère puis confirmez. Le site n’affiche qu’une zone approximative (environ 500 m).')}</p>
             </div>
           </div>
         )}
 
         {key === 'details' && (
           <div className="flex flex-col gap-5">
-            <Text label="Titre de l’annonce" required value={draft.title} onChange={(v) => set('title', v)} error={errors.title} maxLength={120} hint={`${draft.title.trim().length} / 120 · Ex. : « Plateau médical de 120 m² avec trois salles possibles »`} />
-            <LongText label="Description" required value={draft.description} onChange={(v) => set('description', v)} error={errors.description} maxLength={6000} rows={7} hint={`${draft.description.trim().length} caractères (50 minimum) · Décrivez l’état, l’immeuble, l’accès, ce qui convient à un cabinet dentaire.`} />
+            <Text label={tf('form.immo.titre_de_l_annonce', 'Titre de l’annonce')} required value={draft.title} onChange={(v) => set('title', v)} error={errors.title} maxLength={120} hint={tf('form.immo.aide_titre', '{nombre} / 120 · Ex. : « Plateau médical de 120 m² avec trois salles possibles »', { nombre: draft.title.trim().length })} />
+            <LongText label={tf('form.immo.description', 'Description')} required value={draft.description} onChange={(v) => set('description', v)} error={errors.description} maxLength={6000} rows={7} hint={tf('form.immo.aide_description', '{nombre} caractères (50 minimum) · Décrivez l’état, l’immeuble, l’accès, ce qui convient à un cabinet dentaire.', { nombre: draft.description.trim().length })} />
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-              <Text label="Surface" required inputMode="numeric" suffix="m²" value={draft.surfaceM2} onChange={(v) => set('surfaceM2', v)} error={errors.surfaceM2} />
-              <Text label="Étage" inputMode="numeric" value={draft.floor} onChange={(v) => set('floor', v)} error={errors.floor} hint="0 = rez-de-chaussée" />
-              <Text label="Salles possibles" inputMode="numeric" value={draft.roomsPossible} onChange={(v) => set('roomsPossible', v)} error={errors.roomsPossible} />
-              <Text label="Puissance électrique" inputMode="decimal" suffix="kVA" value={draft.electricalPowerKva} onChange={(v) => set('electricalPowerKva', v)} error={errors.electricalPowerKva} />
+              <Text label={tf('form.immo.surface', 'Surface')} required inputMode="numeric" suffix="m²" value={draft.surfaceM2} onChange={(v) => set('surfaceM2', v)} error={errors.surfaceM2} />
+              <Text label={tf('form.immo.etage', 'Étage')} inputMode="numeric" value={draft.floor} onChange={(v) => set('floor', v)} error={errors.floor} hint={tf('form.immo.0_rez_de_chaussee', '0 = rez-de-chaussée')} />
+              <Text label={tf('form.immo.salles_possibles', 'Salles possibles')} inputMode="numeric" value={draft.roomsPossible} onChange={(v) => set('roomsPossible', v)} error={errors.roomsPossible} />
+              <Text label={tf('form.immo.puissance_electrique', 'Puissance électrique')} inputMode="decimal" suffix="kVA" value={draft.electricalPowerKva} onChange={(v) => set('electricalPowerKva', v)} error={errors.electricalPowerKva} />
             </div>
             <fieldset>
-              <legend className="mb-2 text-sm font-medium text-ink">Caractéristiques</legend>
+              <legend className="mb-2 text-sm font-medium text-ink">{tf('form.immo.caracteristiques', 'Caractéristiques')}</legend>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                 {FLAGS.map(([k, l]) => (
                   <Toggle key={k} label={l} on={draft.flags[k] === true} onChange={(v) => set('flags', { ...draft.flags, [k]: v })} />
                 ))}
               </div>
             </fieldset>
-            {!listing && <p className="rounded-xl bg-page p-3 text-sm text-subtle">À l’étape suivante, votre brouillon est enregistré sur votre compte : vous pourrez le reprendre depuis « Mes annonces ».</p>}
+            {!listing && <p className="rounded-xl bg-page p-3 text-sm text-subtle">{tf('form.immo.a_l_etape_suivante_votre_brouillon_est', 'À l’étape suivante, votre brouillon est enregistré sur votre compte : vous pourrez le reprendre depuis « Mes annonces ».')}</p>}
           </div>
         )}
 
@@ -478,28 +477,28 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         {key === 'prix' && (
           <div className="flex flex-col gap-5">
             <div className="grid gap-5 sm:grid-cols-2">
-              <Text label="Prix" inputMode="numeric" suffix="MAD" value={draft.price} onChange={(v) => set('price', v)} error={errors.price} hint="Laissez vide pour « Prix sur demande »." />
-              <Choice label="Unité du prix" value={draft.priceUnit || defaultPriceUnit(draft.transaction)} onChange={(v) => set('priceUnit', v)} options={unitOptions} error={errors.priceUnit} />
+              <Text label={tf('form.immo.prix', 'Prix')} inputMode="numeric" suffix="MAD" value={draft.price} onChange={(v) => set('price', v)} error={errors.price} hint={tf('form.immo.laissez_vide_pour_prix_sur_demande', 'Laissez vide pour « Prix sur demande ».')} />
+              <Choice label={tf('form.immo.unite_du_prix', 'Unité du prix')} value={draft.priceUnit || defaultPriceUnit(draft.transaction)} onChange={(v) => set('priceUnit', v)} options={unitOptions} error={errors.priceUnit} />
             </div>
             {draft.transaction === 'rent' && (
               <div className="grid gap-5 sm:grid-cols-2">
-                <Text label="Charges mensuelles" inputMode="numeric" suffix="MAD" value={draft.monthlyCharges} onChange={(v) => set('monthlyCharges', v)} error={errors.monthlyCharges} />
-                <Text label="Caution" inputMode="numeric" suffix="mois" value={draft.depositMonths} onChange={(v) => set('depositMonths', v)} error={errors.depositMonths} />
+                <Text label={tf('form.immo.charges_mensuelles', 'Charges mensuelles')} inputMode="numeric" suffix="MAD" value={draft.monthlyCharges} onChange={(v) => set('monthlyCharges', v)} error={errors.monthlyCharges} />
+                <Text label={tf('form.immo.caution', 'Caution')} inputMode="numeric" suffix="mois" value={draft.depositMonths} onChange={(v) => set('depositMonths', v)} error={errors.depositMonths} />
               </div>
             )}
             <div className="sm:max-w-xs">
-              <Text label="Disponible à partir du" type="date" value={draft.availableFrom} onChange={(v) => set('availableFrom', v)} error={errors.availableFrom} />
+              <Text label={tf('form.immo.disponible_a_partir_du', 'Disponible à partir du')} type="date" value={draft.availableFrom} onChange={(v) => set('availableFrom', v)} error={errors.availableFrom} />
             </div>
             <div className="rounded-[var(--radius)] border border-line bg-page p-4 text-sm">
-              <p className="font-semibold text-ink">Comment les intéressés vous contactent</p>
+              <p className="font-semibold text-ink">{tf('form.immo.comment_les_interesses_vous_contactent', 'Comment les intéressés vous contactent')}</p>
               <p className="mt-1 text-subtle">
                 {listing?.contactMode === 'direct'
-                  ? 'Les visiteurs connectés peuvent afficher votre numéro et vous écrire.'
-                  : 'Les demandes arrivent à l’équipe Wisal, qui les qualifie et vous les transmet. Votre numéro n’est pas affiché publiquement.'}
+                  ? tf('form.immo.les_visiteurs_connectes_peuvent_afficher', 'Les visiteurs connectés peuvent afficher votre numéro et vous écrire.')
+                  : tf('form.immo.les_demandes_arrivent_a_l_equipe_wisal', 'Les demandes arrivent à l’équipe Wisal, qui les qualifie et vous les transmet. Votre numéro n’est pas affiché publiquement.')}
               </p>
               <p className="mt-2 text-subtle">
-                Numéro de contact : <strong className="text-ink">{me.phone || 'non renseigné'}</strong> ·{' '}
-                <Link href="/espace/profil" className="font-semibold text-brand-ink hover:underline">modifier</Link>
+                {tf('form.immo.numero_de_contact', 'Numéro de contact :')}{' '}<strong className="text-ink">{me.phone || tf('form.immo.non_renseigne', 'non renseigné')}</strong> ·{' '}
+                <Link href="/espace/profil" className="font-semibold text-brand-ink hover:underline">{tf('form.immo.modifier', 'modifier')}</Link>
               </p>
             </div>
           </div>
@@ -511,18 +510,17 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <div className="mx-auto flex max-w-[960px] items-center justify-between gap-3">
             {step > 0 ? (
               <Button variant="secondary" onPress={back} className="h-12">
-                Retour
-              </Button>
+                {tf('form.immo.retour', 'Retour')}</Button>
             ) : (
               <span />
             )}
             {key === 'recap' ? (
               <Button onPress={() => void submit()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
-                {['draft', 'rejected'].includes(status) ? 'Envoyer en vérification' : 'Enregistrer les modifications'}
+                {['draft', 'rejected'].includes(status) ? tf('form.immo.envoyer_en_verification', 'Envoyer en vérification') : tf('form.immo.enregistrer_les_modifications', 'Enregistrer les modifications')}
               </Button>
             ) : (
               <Button onPress={() => void next()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
-                {key === 'details' && !listing ? 'Enregistrer et continuer' : 'Continuer'}
+                {key === 'details' && !listing ? tf('form.immo.enregistrer_et_continuer', 'Enregistrer et continuer') : tf('form.immo.continuer', 'Continuer')}
               </Button>
             )}
           </div>
@@ -533,10 +531,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 }
 
 function Stepper({ step, onGo, canReach }: { step: number; onGo: (i: number) => void; canReach: (i: number) => boolean }) {
+  const { t: tf } = useDictionary();
   return (
-    <nav aria-label="Étapes">
+    <nav aria-label={tf('form.immo.etapes', 'Étapes')}>
       <p className="mb-2 text-sm text-subtle sm:hidden">
-        Étape {step + 1} sur {STEPS.length} · <strong className="text-ink">{STEPS[step]!.label}</strong>
+        {tf('form.immo.etape', 'Étape')}{' '}{step + 1} {' '}{tf('form.immo.sur', 'sur')}{' '}{STEPS.length} · <strong className="text-ink">{STEPS[step]!.label}</strong>
       </p>
       <div className="h-1.5 overflow-hidden rounded-full bg-line sm:hidden" aria-hidden>
         <div className="h-full rounded-full bg-brand transition-all" style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
@@ -567,14 +566,15 @@ function Stepper({ step, onGo, canReach }: { step: number; onGo: (i: number) => 
 }
 
 function Recap({ draft, listing, meta, onEdit }: { draft: Draft; listing: OwnListing; meta: ImmoMeta | undefined; onEdit: (i: number) => void }) {
+  const { t: tf } = useDictionary();
   const flags = FLAGS.filter(([k]) => draft.flags[k]).map(([, l]) => l);
-  const price = draft.price.trim() ? formatPrice(Number(draft.price.replace(/\s/g, '')), draft.priceUnit || defaultPriceUnit(draft.transaction)) : 'Prix sur demande';
+  const price = draft.price.trim() ? formatPrice(Number(draft.price.replace(/\s/g, '')), draft.priceUnit || defaultPriceUnit(draft.transaction)) : tf('form.immo.prix_sur_demande', 'Prix sur demande');
   const rows: { step: number; title: string; lines: string[] }[] = [
-    { step: 0, title: 'Bien', lines: [`${meta?.transactions[draft.transaction] ?? draft.transaction} · ${meta?.categories[draft.category] ?? draft.category}`] },
-    { step: 1, title: 'Localisation', lines: [[draft.district, draft.city].filter(Boolean).join(', '), draft.addressPrivate ? 'Adresse exacte renseignée (privée)' : 'Adresse exacte non renseignée', draft.lat !== null ? 'Repère placé sur la carte' : 'Pas de repère sur la carte'] },
-    { step: 2, title: 'Détails', lines: [draft.title, `${draft.surfaceM2} m²${draft.roomsPossible ? ` · ${draft.roomsPossible} salle(s) possible(s)` : ''}${draft.floor ? ` · étage ${draft.floor}` : ''}`, flags.length ? flags.join(' · ') : 'Aucune caractéristique cochée'] },
-    { step: 3, title: 'Photos', lines: [`${listing.photos.length} photo(s)`] },
-    { step: 4, title: 'Prix', lines: [price, draft.availableFrom ? `Disponible à partir du ${new Date(draft.availableFrom).toLocaleDateString('fr-FR')}` : 'Disponibilité non précisée'] },
+    { step: 0, title: tf('form.immo.recap_bien', 'Bien'), lines: [`${meta?.transactions[draft.transaction] ?? draft.transaction} · ${meta?.categories[draft.category] ?? draft.category}`] },
+    { step: 1, title: tf('form.immo.recap_localisation', 'Localisation'), lines: [[draft.district, draft.city].filter(Boolean).join(', '), draft.addressPrivate ? tf('form.immo.recap_adresse_privee', 'Adresse exacte renseignée (privée)') : tf('form.immo.recap_adresse_absente', 'Adresse exacte non renseignée'), draft.lat !== null ? tf('form.immo.recap_repere', 'Repère placé sur la carte') : tf('form.immo.recap_sans_repere', 'Pas de repère sur la carte')] },
+    { step: 2, title: tf('form.immo.recap_details', 'Détails'), lines: [draft.title, `${draft.surfaceM2} m²${draft.roomsPossible ? tf('form.immo.recap_salles', ' · {nombre} salle(s) possible(s)', { nombre: draft.roomsPossible }) : ''}${draft.floor ? tf('form.immo.recap_etage', ' · étage {etage}', { etage: draft.floor }) : ''}`, flags.length ? flags.join(' · ') : tf('form.immo.recap_aucune_caracteristique', 'Aucune caractéristique cochée')] },
+    { step: 3, title: tf('form.immo.recap_photos', 'Photos'), lines: [tf('form.immo.recap_nombre_photos', '{nombre} photo(s)', { nombre: listing.photos.length })] },
+    { step: 4, title: tf('form.immo.recap_prix', 'Prix'), lines: [price, draft.availableFrom ? tf('form.immo.recap_disponible', 'Disponible à partir du {date}', { date: new Date(draft.availableFrom).toLocaleDateString('fr-FR') }) : tf('form.immo.recap_disponibilite', 'Disponibilité non précisée')] },
   ];
   return (
     <div className="flex flex-col gap-4">
@@ -598,12 +598,11 @@ function Recap({ draft, listing, meta, onEdit }: { draft: Draft; listing: OwnLis
               ))}
             </div>
             <button type="button" onClick={() => onEdit(r.step)} className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
-              <PencilSimple size={14} aria-hidden /> Modifier
-            </button>
+              <PencilSimple size={14} aria-hidden /> {' '}{tf('form.immo.modifier_2', 'Modifier')}</button>
           </div>
         ))}
       </dl>
-      <p className="text-sm text-subtle">En envoyant l’annonce, vous confirmez être autorisé à la publier et que les informations sont exactes. L’équipe Wisal la vérifie avant sa mise en ligne (60 jours, prolongeable).</p>
+      <p className="text-sm text-subtle">{tf('form.immo.en_envoyant_l_annonce_vous_confirmez', 'En envoyant l’annonce, vous confirmez être autorisé à la publier et que les informations sont exactes. L’équipe Wisal la vérifie avant sa mise en ligne (60 jours, prolongeable).')}</p>
     </div>
   );
 }

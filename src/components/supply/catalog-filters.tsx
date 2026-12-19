@@ -45,6 +45,7 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
 
 /** Filtres du catalogue Supply écrits dans l'URL (partageables, bouton retour) ; panneau depuis le bas sur mobile. */
 export function SupplyFilters({ categories, brands }: { categories: SupplyCategory[]; brands: string[] }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   const BUDGETS = toPairs(dictionary.free('budget.fournitures', fromPairs(BUDGETS_DEFAULT), isAmount));
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
@@ -65,19 +66,19 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.fournitures.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
-            <Input type="search" placeholder="Gants, composite, référence…" className="h-11 w-full pl-9" />
+            <Input type="search" placeholder={tf('filtre.fournitures.gants_composite_reference', 'Gants, composite, référence…')} className="h-11 w-full pl-9" />
           </div>
         </TextField>
       </form>
-      <FilterSelect label="Catégorie" value={q.categorie} onChange={(v) => set({ categorie: v })} options={catOptions} allLabel="Toutes les catégories" />
-      <FilterSelect label="Marque" value={q.marque} onChange={(v) => set({ marque: v })} options={brands.map((b) => [b, b])} allLabel="Toutes les marques" />
-      <FilterSelect label="Prix max" value={q.prixMax} onChange={(v) => set({ prixMax: v })} options={BUDGETS} allLabel="Sans limite" />
+      <FilterSelect label={tf('filtre.fournitures.categorie', 'Catégorie')} value={q.categorie} onChange={(v) => set({ categorie: v })} options={catOptions} allLabel={tf('filtre.fournitures.toutes_les_categories', 'Toutes les catégories')} />
+      <FilterSelect label={tf('filtre.fournitures.marque', 'Marque')} value={q.marque} onChange={(v) => set({ marque: v })} options={brands.map((b) => [b, b])} allLabel={tf('filtre.fournitures.toutes_les_marques', 'Toutes les marques')} />
+      <FilterSelect label={tf('filtre.fournitures.prix_max', 'Prix max')} value={q.prixMax} onChange={(v) => set({ prixMax: v })} options={BUDGETS} allLabel={tf('filtre.fournitures.sans_limite', 'Sans limite')} />
       <div className="flex flex-wrap gap-x-5 sm:col-span-2 lg:col-span-4">
-        <Toggle label="En stock" checked={q.enStock === '1'} onChange={(v) => set({ enStock: v ? '1' : null })} />
-        <Toggle label="En promotion" checked={q.promo === '1'} onChange={(v) => set({ promo: v ? '1' : null })} />
+        <Toggle label={tf('filtre.fournitures.en_stock', 'En stock')} checked={q.enStock === '1'} onChange={(v) => set({ enStock: v ? '1' : null })} />
+        <Toggle label={tf('filtre.fournitures.en_promotion', 'En promotion')} checked={q.promo === '1'} onChange={(v) => set({ promo: v ? '1' : null })} />
       </div>
     </div>
   );
@@ -93,34 +94,31 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
         {body}
         {active > 0 && (
           <button type="button" onClick={clear} className="mt-1 text-sm font-semibold text-brand-ink hover:underline">
-            Effacer les filtres
-          </button>
+            {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.fournitures.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.fournitures.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.fournitures.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">
                   {body}
                   {active > 0 && (
                     <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-brand-ink hover:underline">
-                      Effacer les filtres
-                    </button>
+                      {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
                   )}
                 </Drawer.Body>
                 <Drawer.Footer>
                   <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    Voir les résultats
-                  </Button>
+                    {tf('filtre.fournitures.voir_les_resultats', 'Voir les résultats')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>
@@ -132,19 +130,20 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
 }
 
 export function SupplySort() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
-      label="Trier par"
+      label={tf('filtre.fournitures.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.tri}
       onChange={(v) => void setQ({ tri: v, page: null })}
-      allLabel="Recommandés"
+      allLabel={tf('filtre.fournitures.recommandes', 'Recommandés')}
       options={[
-        ['prix_croissant', 'Prix croissant'],
-        ['prix_decroissant', 'Prix décroissant'],
-        ['nouveautes', 'Nouveautés'],
-        ['mieux_notes', 'Mieux notés'],
+        ['prix_croissant', tf('filtre.fournitures.prix_croissant', 'Prix croissant')],
+        ['prix_decroissant', tf('filtre.fournitures.prix_decroissant', 'Prix décroissant')],
+        ['nouveautes', tf('filtre.fournitures.nouveautes', 'Nouveautés')],
+        ['mieux_notes', tf('filtre.fournitures.mieux_notes', 'Mieux notés')],
       ]}
     />
   );

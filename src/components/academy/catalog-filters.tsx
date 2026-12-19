@@ -44,6 +44,7 @@ function nextMonths(): [string, string][] {
 
 /** Filtres du catalogue Academy écrits dans l'URL ; panneau depuis le bas sur mobile (même modèle qu'Immo et Equip). */
 export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   const PRICES = toPairs(dictionary.free('budget.formation', fromPairs(PRICES_DEFAULT), (v) => v === 'gratuit' || isAmount(v)));
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
@@ -64,19 +65,19 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.formation.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
-            <Input type="search" placeholder="Implant, endodontie, formateur, organisme…" className="h-11 w-full pl-9" />
+            <Input type="search" placeholder={tf('filtre.formation.implant_endodontie_formateur_organisme', 'Implant, endodontie, formateur, organisme…')} className="h-11 w-full pl-9" />
           </div>
         </TextField>
       </form>
-      <FilterSelect label="Thème" value={q.theme} onChange={(v) => set({ theme: v })} options={Object.entries(meta.themes)} allLabel="Tous les thèmes" />
-      <FilterSelect label="Format" value={q.format} onChange={(v) => set({ format: v })} options={Object.entries(meta.formats)} allLabel="Tous les formats" />
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
-      <FilterSelect label="Quand" value={q.mois} onChange={(v) => set({ mois: v })} options={nextMonths()} allLabel="Toutes les dates" />
-      <FilterSelect label="Prix" value={q.prix} onChange={(v) => set({ prix: v })} options={PRICES} allLabel="Tous les prix" />
-      <FilterSelect label="Public" value={q.audience} onChange={(v) => set({ audience: v })} options={Object.entries(meta.audiences)} allLabel="Tous les publics" />
+      <FilterSelect label={tf('filtre.formation.theme', 'Thème')} value={q.theme} onChange={(v) => set({ theme: v })} options={Object.entries(meta.themes)} allLabel={tf('filtre.formation.tous_les_themes', 'Tous les thèmes')} />
+      <FilterSelect label={tf('filtre.formation.format', 'Format')} value={q.format} onChange={(v) => set({ format: v })} options={Object.entries(meta.formats)} allLabel={tf('filtre.formation.tous_les_formats', 'Tous les formats')} />
+      <FilterSelect label={tf('filtre.formation.ville', 'Ville')} value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
+      <FilterSelect label={tf('filtre.formation.quand', 'Quand')} value={q.mois} onChange={(v) => set({ mois: v })} options={nextMonths()} allLabel={tf('filtre.formation.toutes_les_dates', 'Toutes les dates')} />
+      <FilterSelect label={tf('filtre.formation.prix', 'Prix')} value={q.prix} onChange={(v) => set({ prix: v })} options={PRICES} allLabel={tf('filtre.formation.tous_les_prix', 'Tous les prix')} />
+      <FilterSelect label={tf('filtre.formation.public', 'Public')} value={q.audience} onChange={(v) => set({ audience: v })} options={Object.entries(meta.audiences)} allLabel={tf('filtre.formation.tous_les_publics', 'Tous les publics')} />
     </div>
   );
 
@@ -91,32 +92,29 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
         {body}
         {active > 0 && (
           <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-brand-ink hover:underline">
-            Effacer les filtres
-          </button>
+            {tf('filtre.formation.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.formation.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.formation.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.formation.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer className="flex gap-2">
                   {active > 0 && (
                     <Button variant="secondary" onPress={clear} className="h-12">
-                      Effacer
-                    </Button>
+                      {tf('filtre.formation.effacer', 'Effacer')}</Button>
                   )}
                   <Button slot="close" isPending={pending} className="h-12 flex-1 bg-brand font-semibold text-white">
-                    Voir les formations
-                  </Button>
+                    {tf('filtre.formation.voir_les_formations', 'Voir les formations')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>
@@ -128,17 +126,18 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
 }
 
 export function AcademySort() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
-      label="Trier par"
+      label={tf('filtre.formation.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel="Prochaines dates"
+      allLabel={tf('filtre.formation.prochaines_dates', 'Prochaines dates')}
       options={[
-        ['price_asc', 'Prix croissant'],
-        ['recent', 'Nouveautés'],
+        ['price_asc', tf('filtre.formation.prix_croissant', 'Prix croissant')],
+        ['recent', tf('filtre.formation.nouveautes', 'Nouveautés')],
       ]}
     />
   );

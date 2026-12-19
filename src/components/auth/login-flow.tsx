@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Form, Input, Label, Link as HLink, TextField } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -21,6 +22,7 @@ const looksLikeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()
 
 /** « Renvoyer le code » avec compte à rebours (Slack, Notion) : évite les clics qui ne renverraient rien. */
 function ResendButton({ onResend, startedAt }: { onResend: () => void; startedAt: number }) {
+  const { t: tf } = useDictionary();
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
@@ -29,12 +31,13 @@ function ResendButton({ onResend, startedAt }: { onResend: () => void; startedAt
   const left = Math.max(0, RESEND_DELAY_SEC - Math.floor((now - startedAt) / 1000));
   return (
     <button type="button" disabled={left > 0} className="min-h-11 font-semibold text-brand-ink hover:underline disabled:cursor-default disabled:font-normal disabled:text-subtle disabled:no-underline" onClick={onResend} data-testid="resend-code">
-      {left > 0 ? `Renvoyer le code dans ${left} s` : 'Renvoyer le code'}
+      {left > 0 ? tf('form.compte.renvoyer_le_code_dans', 'Renvoyer le code dans {secondes} s', { secondes: left }) : tf('form.compte.renvoyer_le_code', 'Renvoyer le code')}
     </button>
   );
 }
 
 export function LoginFlow() {
+  const { t: tf } = useDictionary();
   const router = useRouter();
   const suite = useSearchParams().get('suite');
   const next = safeNext(suite);
@@ -71,7 +74,7 @@ export function LoginFlow() {
         await clientFetch('/api/auth/resend-verification', { body: { email } }).catch(() => undefined);
         setSentAt(Date.now());
         setStep({ kind: 'verify_email' });
-        setInfo('Votre adresse n’est pas encore confirmée : nous venons de vous envoyer un code.');
+        setInfo(tf('form.compte.votre_adresse_n_est_pas_encore_confirmee', 'Votre adresse n’est pas encore confirmée : nous venons de vous envoyer un code.'));
       } else setError(errorMessage(e));
     } finally {
       setPending(false);
@@ -97,7 +100,7 @@ export function LoginFlow() {
   const requestCode = () =>
     run(async () => {
       if (!looksLikeEmail(email)) {
-        setError('Saisissez votre adresse email pour recevoir un code.');
+        setError(tf('form.compte.saisissez_votre_adresse_email_pour', 'Saisissez votre adresse email pour recevoir un code.'));
         return;
       }
       await clientFetch('/api/auth/login/code', { body: { email } });
@@ -125,26 +128,26 @@ export function LoginFlow() {
         }}
       >
         <p className="text-sm text-subtle">
-          {step.kind === 'totp' ? 'Saisissez le code affiché par votre application d’authentification (ou un code de secours).' : step.kind === 'login_code' ? (
-            <>Si un compte existe pour <strong className="text-ink">{email}</strong>, un code de connexion vient d’y être envoyé. Il est valable 10 minutes ; pensez aux courriers indésirables. Vous pouvez aussi le coller.</>
+          {step.kind === 'totp' ? tf('form.compte.saisissez_le_code_affiche_par_votre', 'Saisissez le code affiché par votre application d’authentification (ou un code de secours).') : step.kind === 'login_code' ? (
+            <>{tf('form.compte.si_un_compte_existe_pour', 'Si un compte existe pour')}{' '}<strong className="text-ink">{email}</strong>{tf('form.compte.un_code_de_connexion_vient_d_y_etre', ', un code de connexion vient d’y être envoyé. Il est valable 10 minutes ; pensez aux courriers indésirables. Vous pouvez aussi le coller.')}</>
           ) : (
-            <>Code envoyé à <strong className="text-ink">{email}</strong>. Il est valable 10 minutes.</>
+            <>{tf('form.compte.code_envoye_a', 'Code envoyé à')}{' '}<strong className="text-ink">{email}</strong>{tf('form.compte.il_est_valable_10_minutes', '. Il est valable 10 minutes.')}</>
           )}
         </p>
         {info && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{info}</p>}
         {step.kind === 'totp' ? (
           <TextField value={code} onChange={setCode} isRequired autoFocus>
-            <Label>Code de sécurité</Label>
+            <Label>{tf('form.compte.code_de_securite', 'Code de sécurité')}</Label>
             <Input inputMode="text" autoComplete="one-time-code" />
           </TextField>
         ) : (
           <OtpField value={code} onChange={setCode} onComplete={(v) => void submitCode(v)} />
         )}
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Valider</Button>
+        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.valider', 'Valider')}</Button>
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
           <button type="button" className="min-h-11 font-semibold text-subtle hover:text-ink" onClick={() => { setStep({ kind: 'credentials' }); setCode(''); setError(null); setInfo(null); }}>
-            {step.kind === 'login_code' ? 'Utiliser mon mot de passe' : 'Retour'}
+            {step.kind === 'login_code' ? tf('form.compte.utiliser_mon_mot_de_passe', 'Utiliser mon mot de passe') : tf('form.compte.retour', 'Retour')}
           </button>
           {step.kind !== 'totp' && (
             <ResendButton
@@ -155,7 +158,7 @@ export function LoginFlow() {
                   if (step.kind === 'login_code') await clientFetch('/api/auth/login/code', { body: { email } });
                   else await clientFetch(step.kind === 'verify_email' ? '/api/auth/resend-verification' : '/api/auth/login/resend', { body: step.kind === 'verify_email' ? { email } : {} });
                   setSentAt(Date.now());
-                  setInfo('Nouveau code envoyé.');
+                  setInfo(tf('form.compte.nouveau_code_envoye', 'Nouveau code envoyé.'));
                 })
               }
             />
@@ -187,21 +190,20 @@ export function LoginFlow() {
           onChange={setPassword}
           autoComplete="current-password"
           className="w-full"
-          labelExtra={<HLink href={`/mot-de-passe-oublie${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="py-2 text-sm font-semibold text-brand-ink">Mot de passe oublié ?</HLink>}
+          labelExtra={<HLink href={`/mot-de-passe-oublie${email ? `?email=${encodeURIComponent(email)}` : ''}`} className="py-2 text-sm font-semibold text-brand-ink">{tf('form.compte.mot_de_passe_oublie', 'Mot de passe oublié ?')}</HLink>}
         />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Se connecter</Button>
+        <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.se_connecter', 'Se connecter')}</Button>
         <div className="flex items-center gap-3 text-xs text-subtle" aria-hidden="true">
-          <span className="h-px flex-1 bg-line" />ou<span className="h-px flex-1 bg-line" />
+          <span className="h-px flex-1 bg-line" />{tf('form.compte.ou', 'ou')}<span className="h-px flex-1 bg-line" />
         </div>
         <Button type="button" variant="outline" isDisabled={pending} onPress={() => void requestCode()} className="h-12 w-full bg-card font-semibold" data-testid="login-code">
-          Recevoir un code par e-mail
-        </Button>
-        <p className="-mt-2 text-center text-xs text-subtle">Sans mot de passe : un code à 6 chiffres arrive dans votre boîte mail.</p>
+          {tf('form.compte.recevoir_un_code_par_e_mail', 'Recevoir un code par e-mail')}</Button>
+        <p className="-mt-2 text-center text-xs text-subtle">{tf('form.compte.sans_mot_de_passe_un_code_a_6_chiffres', 'Sans mot de passe : un code à 6 chiffres arrive dans votre boîte mail.')}</p>
       </Form>
       <p className="mt-6 text-center text-sm text-subtle">
-        Pas encore de compte ?{' '}
-        <Link href={`/inscription${next !== '/espace' ? `?suite=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-ink hover:underline">Créer un compte gratuit</Link>
+        {tf('form.compte.pas_encore_de_compte', 'Pas encore de compte ?')}{' '}
+        <Link href={`/inscription${next !== '/espace' ? `?suite=${encodeURIComponent(next)}` : ''}`} className="font-semibold text-brand-ink hover:underline">{tf('form.compte.creer_un_compte_gratuit', 'Créer un compte gratuit')}</Link>
       </p>
     </>
   );
