@@ -18,6 +18,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!j) return { title: 'Offre introuvable', robots: { index: false } };
   const salary = formatSalary(j, j.details.salaryMax);
   const description = `${label(meta.contractTypes, j.transaction)} · ${label(meta.professions, j.category)} à ${j.city}${salary ? ` · ${salary}` : ''}. Postulez en ligne sur Wisal.`;
-  return { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website' } };
+  return withExampleRobots(j.isExample, { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website' } });
 }
 
 export default function JobPage({ params }: Props) {

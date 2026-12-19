@@ -27,8 +27,19 @@ export function usePromotionData() {
  * paiement par carte sur la page sécurisée du CMI. La mise en avant démarre à l'accord de la banque,
  * ou à la fin de la période déjà achetée. Encart séparé des résultats, marqué « Sponsorisée ».
  */
-export function FeatureListing({ listingId, offers, orders }: { listingId: string; offers: Offers | undefined; orders: PromotionOrder[] }) {
-  const [open, setOpen] = useState(false);
+export function FeatureListing({
+  listingId,
+  offers,
+  orders,
+  defaultOpen = false,
+}: {
+  listingId: string;
+  offers: Offers | undefined;
+  orders: PromotionOrder[];
+  /** Ouvert d'emblée (lien « ?promouvoir= » du rappel de fin de mise en avant). */
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
   const [choice, setChoice] = useState<string | null>(null);
   const now = useNow();
   const buy = useMutation({

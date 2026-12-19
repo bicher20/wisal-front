@@ -17,6 +17,7 @@ import { NewsletterBox } from './newsletter-box';
 import { ShareButtons } from './share-buttons';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 const strip = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 const jsonLd = (data: object) => JSON.stringify(data).replace(/</g, '\\u003c');
@@ -25,7 +26,7 @@ export async function articleMetadata(type: MediaType, slug: string): Promise<Me
   const a = await getArticle(type, slug);
   if (!a) return { title: 'Article introuvable', robots: { index: false } };
   const description = a.seo.description ?? a.excerpt ?? undefined;
-  return {
+  return withExampleRobots(a.isExample, {
     title: a.seo.title ?? a.title,
     description,
     alternates: { canonical: a.seo.canonical ?? a.path },
@@ -40,7 +41,7 @@ export async function articleMetadata(type: MediaType, slug: string): Promise<Me
       tags: a.tags,
       images: a.cover ? [{ url: a.cover.large }] : undefined,
     },
-  };
+  });
 }
 
 function structuredData(a: Article) {

@@ -16,6 +16,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { dict } from '@/lib/content/dictionary';
 import { getRubrics } from '@/lib/content/rubrics';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -29,12 +30,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getEquipProduct(slug);
   if (!p) return { title: 'Produit introuvable', robots: { index: false } };
   const description = `${p.name}${p.brand ? ` (${p.brand})` : ''} : ${CONDITION_LABEL[p.condition].toLowerCase()}, ${equipPrice(p.priceMode, p.price).toLowerCase()}. Devis, installation et formation par Wisal.`;
-  return {
+  return withExampleRobots(p.isExample, {
     title: p.name,
     description,
     alternates: { canonical: `/equip/${p.slug}` },
     openGraph: { title: p.name, description, images: p.photos[0] ? [{ url: p.photos[0].large }] : undefined },
-  };
+  });
 }
 
 export default function ProductPage({ params }: Props) {

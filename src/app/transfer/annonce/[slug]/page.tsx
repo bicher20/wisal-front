@@ -15,6 +15,7 @@ import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -28,12 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // 70 à 160 caractères : la phrase fixe est gardée entière, le titre de l'annonce est raccourci si besoin
   const tail = ` — ${l.city}. Annonce anonyme Wisal : dossier complet sur engagement de confidentialité.`;
   const description = `${clip(l.title, Math.max(40, 160 - tail.length))}${tail}`;
-  return {
+  return withExampleRobots(l.isExample, {
     title: `${l.title} — ${l.city}`,
     description,
     alternates: { canonical: `/transfer/annonce/${l.slug}` },
     openGraph: { title: l.title, description, type: 'website' },
-  };
+  });
 }
 
 export default function Page({ params }: Props) {

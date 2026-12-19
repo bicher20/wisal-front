@@ -9,6 +9,7 @@ import { getCampusEvent, getCareerMeta } from '@/lib/career/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const e = await getCampusEvent(slug);
   if (!e) return { title: 'Événement introuvable', robots: { index: false } };
-  return { title: `${e.title} — ${e.city}`, description: e.description.slice(0, 160), alternates: { canonical: `/campus/evenements/${e.slug}` } };
+  return withExampleRobots(e.isExample, { title: `${e.title} — ${e.city}`, description: e.description.slice(0, 160), alternates: { canonical: `/campus/evenements/${e.slug}` } });
 }
 
 export default function EventPage({ params }: Props) {
