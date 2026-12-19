@@ -9,6 +9,7 @@ import { useEffect, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
+import { termsHref } from './terms-acceptance';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
 import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
@@ -58,11 +59,11 @@ export function LoginFlow() {
   const done = async () => {
     await qc.invalidateQueries({ queryKey: ['me'] });
     let target = next;
-    if (!suite) {
-      // Parcours dédié : les chercheurs d'emploi et étudiants arrivent dans leur espace emploi
-      const me = await clientFetch<{ accountType?: string }>('/api/auth/me').catch(() => null);
-      if (me?.accountType === 'candidate' || me?.accountType === 'student') target = '/espace/career';
-    }
+    const me = await clientFetch<{ accountType?: string; termsRequired?: boolean }>('/api/auth/me').catch(() => null);
+    // Parcours dédié : les chercheurs d'emploi et étudiants arrivent dans leur espace emploi
+    if (!suite && (me?.accountType === 'candidate' || me?.accountType === 'student')) target = '/espace/career';
+    // #59 : compte créé par l'équipe ou nouvelle version des conditions → acceptation d'abord, puis la page demandée
+    if (me?.termsRequired) target = termsHref(target);
     router.replace(target);
     router.refresh();
   };

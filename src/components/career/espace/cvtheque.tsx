@@ -114,7 +114,7 @@ export function CvTheque() {
   );
 }
 
-function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id: string; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; balance: number; onClose: () => void; onUnlocked: () => void }) {
+export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id: string; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']>; balance: number; onClose: () => void; onUnlocked: () => void }) {
   const qc = useQueryClient();
   const view = useQuery({ queryKey: ['career-candidate', id], queryFn: () => clientFetch<CandidateView>(`/api/career/candidates/${id}`) });
   const unlock = useMutation({

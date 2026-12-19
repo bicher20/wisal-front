@@ -16,6 +16,9 @@ export type Me = {
   mfaEnabled: boolean;
   credits?: number;
   organizations?: { id: string; name: string; type: string; role: string }[];
+  /** #59 : conditions d'utilisation à (ré)accepter avant d'utiliser l'espace. */
+  termsRequired?: boolean;
+  termsAcceptedAt?: string | null;
 };
 
 /** Utilisateur connecté (null si visiteur). Les cookies de session sont httpOnly : seul l'API sait qui est connecté. */

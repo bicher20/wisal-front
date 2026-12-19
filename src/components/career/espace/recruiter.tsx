@@ -7,13 +7,16 @@ import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
-import { DeleteControl } from '@/components/account/my-ads';
+import { DeleteControl, useFocusParams } from '@/components/account/my-ads';
+import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { label, STATUS_TONE } from '@/lib/career/format';
 import type { CvMeta, FullCandidate, JobDetail, ManagedJob, ReceivedApplication } from '@/lib/career/types';
 import { formatDate } from '@/lib/format';
+import { FocusRow } from './focus-row';
 import { JobForm } from './job-form';
+import { MatchingProfiles } from './matching';
 import { useCareerMeta } from './use-meta';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
@@ -43,6 +46,9 @@ export function MyJobs() {
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
   const q = useQuery({ queryKey: ['career-my-jobs'], queryFn: () => clientFetch<{ items: ManagedJob[] }>('/api/career/my-jobs') });
+  // #57 : liens entrants ?annonce= / ?promouvoir= (offre mise en évidence, choix de formule « À la une » ouvert)
+  const { focus, promote } = useFocusParams();
+  const promo = usePromotionData();
   return (
     <>
       <PageTitle
@@ -63,7 +69,7 @@ export function MyJobs() {
           {q.data.items.map((j) => {
             const st = LISTING_STATUS[j.status] ?? { label: j.status, tone: 'bg-page text-subtle' };
             return (
-              <li key={j.id}>
+              <FocusRow key={j.id} id={j.id} highlight={focus === j.id}>
                 <Link href={`/espace/career/offres/${j.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{j.title}</span>
@@ -80,7 +86,12 @@ export function MyJobs() {
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
                   </span>
                 </Link>
-              </li>
+                {j.status === 'published' && j.canEdit && (
+                  <div className="px-4 pb-3">
+                    <FeatureListing listingId={j.id} offers={promo.offers} orders={promo.orders} defaultOpen={promote === j.id} />
+                  </div>
+                )}
+              </FocusRow>
             );
           })}
         </ul>
@@ -228,6 +239,8 @@ export function ManageJob() {
               {summary.status === 'published' ? 'Pas encore de candidature à cette étape.' : 'Les candidatures arriveront dès que l’offre sera en ligne.'}
             </p>
           )}
+          {/* #52 : profils de la CVthèque qui correspondent à l'offre */}
+          <MatchingProfiles jobId={id} />
         </>
       )}
     </>

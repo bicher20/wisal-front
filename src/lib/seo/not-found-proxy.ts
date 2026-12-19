@@ -12,7 +12,12 @@ export type Check =
   /** Ressource à vérifier auprès de l'API (GET public, sans cookie : même vue que le rendu mis en cache). */
   | { kind: 'api'; path: string }
   /** Page ville : ville connue, sinon présente dans les statistiques de l'API. */
-  | { kind: 'city'; rubric: 'immo' | 'transfer' | 'career'; slug: string };
+  | { kind: 'city'; rubric: 'immo' | 'transfer' | 'career'; slug: string }
+  /** Page catégorie (#51) : catégorie active de la taxonomie (décompte de l'API). */
+  | { kind: 'category'; rubric: 'immo' | 'career' | 'equip' | 'academy'; slug: string };
+
+/** Pages catégories (#51) : préfixe d'adresse → rubrique. */
+const CATEGORY_ROUTE = /^\/(?:(immo)\/type|(career)\/metier|(equip)\/categorie|(academy)\/theme)\/([^/]+)$/;
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,199}$/i;
 const enc = encodeURIComponent;
@@ -22,11 +27,11 @@ const ROUTES: [RegExp, (v: string) => Check][] = [
   [/^\/ar\/([^/]+)$/, (s) => ({ kind: 'static', ok: (LEGAL_SLUGS as readonly string[]).includes(s) })],
   [/^\/immo\/annonce\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/immo/listings/${enc(s)}` })],
   [/^\/transfer\/annonce\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/transfer/listings/${enc(s)}` })],
-  [/^\/career\/(?!ville$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/career/jobs/${enc(s)}` })],
+  [/^\/career\/(?!ville$|metier$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/career/jobs/${enc(s)}` })],
   [/^\/campus\/evenements\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/campus/events/${enc(s)}` })],
-  [/^\/academy\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/academy/courses/${enc(s)}` })],
+  [/^\/academy\/(?!theme$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/academy/courses/${enc(s)}` })],
   [/^\/(?:design|build)\/pro\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/pros/${enc(s)}` })],
-  [/^\/equip\/(?!comparer$|occasion$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/equip/products/${enc(s)}` })],
+  [/^\/equip\/(?!comparer$|occasion$|categorie$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/equip/products/${enc(s)}` })],
   [/^\/supply\/(?!commande$|panier$|suivi$)([^/]+)$/, (s) => ({ kind: 'api', path: `/api/supply/products/${enc(s)}` })],
   [/^\/lab\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/lab/labs/${enc(s)}` })],
   [/^\/media\/guides\/([^/]+)$/, (s) => ({ kind: 'api', path: `/api/media/articles/guide/${enc(s)}` })],
@@ -43,6 +48,14 @@ export function checkFor(pathname: string): Check | null {
     if (slug === null || !SLUG.test(slug)) return { kind: 'static', ok: false };
     if (DEFAULT_CITIES.some((c) => c.value === slug)) return { kind: 'static', ok: true };
     return { kind: 'city', rubric: city[1] as 'immo' | 'transfer' | 'career', slug };
+  }
+  // Préfixe seul des pages catégories (pas de page) : vrai 404 plutôt que la fiche « introuvable » en 200
+  if (/^\/(?:career\/metier|equip\/categorie|academy\/theme)$/.test(path)) return { kind: 'static', ok: false };
+  const cat = CATEGORY_ROUTE.exec(path);
+  if (cat) {
+    const slug = safeDecode(cat[5]!);
+    if (slug === null || !SLUG.test(slug)) return { kind: 'static', ok: false };
+    return { kind: 'category', rubric: (cat[1] ?? cat[2] ?? cat[3] ?? cat[4]) as 'immo' | 'career' | 'equip' | 'academy', slug };
   }
   for (const [re, check] of ROUTES) {
     const m = re.exec(path);
@@ -97,12 +110,19 @@ export async function resourceExists(check: Check, opts: { base: string; fetcher
   const fetcher = opts.fetcher ?? fetch;
   const headers: Record<string, string> = opts.internalToken ? { 'X-Wisal-Internal': opts.internalToken } : {};
   const now = opts.now ?? Date.now();
-  const key = check.kind === 'api' ? check.path : `city:${check.rubric}:${check.slug}`;
+  const key = check.kind === 'api' ? check.path : `${check.kind}:${check.rubric}:${check.slug}`;
   const hit = cache.get(key);
   if (hit && hit.until > now) return hit.exists;
   let exists: boolean | null;
   if (check.kind === 'api') {
     exists = await apiExists(opts.base, check.path, fetcher, headers);
+  } else if (check.kind === 'category') {
+    try {
+      const res = await fetcher(new URL(`/api/seo/categories?rubric=${check.rubric}`, opts.base).toString(), { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+      exists = res.ok ? ((await res.json()) as { items: { slug: string }[] }).items.some((c) => c.slug === check.slug) : null;
+    } catch {
+      exists = null;
+    }
   } else {
     try {
       const res = await fetcher(new URL('/api/seo/cities', opts.base).toString(), { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
