@@ -10,8 +10,9 @@ import { downloadQuote } from '@/components/supply/quote';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { supplyFetch } from '@/lib/supply/client';
-import { formatMad, ORDER_STATUS_LABEL, PAYMENT_STATE_LABEL } from '@/lib/supply/format';
+import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { MyOrder, SupplyCard } from '@/lib/supply/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 type Quote = { id: string; number: string; subtotalCents: number; validUntil: string; createdAt: string };
 
@@ -25,6 +26,11 @@ const STATUS_TONE: Record<MyOrder['status'], string> = {
 
 /** Mes commandes Supply, ma liste d'envies et mes devis. */
 export default function MyOrdersPage() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const PAYMENT_STATE_LABEL = dictionary.record('statut.paiement', PAYMENT_STATE_LABEL_DEFAULT);
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const ORDER_STATUS_LABEL = dictionary.record('statut.commande', ORDER_STATUS_LABEL_DEFAULT);
   const orders = useQuery({ queryKey: ['supply-my-orders'], queryFn: () => supplyFetch<{ items: MyOrder[] }>('/api/supply/orders') });
   const wishes = useQuery({ queryKey: ['supply-wishlist'], queryFn: () => supplyFetch<{ items: SupplyCard[] }>('/api/supply/wishlist') });
   const quotes = useQuery({ queryKey: ['supply-quotes'], queryFn: () => supplyFetch<{ items: Quote[] }>('/api/supply/quotes') });

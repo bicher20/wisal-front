@@ -1,10 +1,11 @@
 'use client';
 
+
 import { Button, FieldError, Form, Input, Label, ListBox, Select, TextField } from '@heroui/react';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
@@ -12,6 +13,7 @@ import { GoogleComplete, type GoogleProfile } from './google-complete';
 import { EmailField } from './email-field';
 import { OtpField } from './otp-field';
 import { PasswordField } from './password-field';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Type de compte : liste déroulante (avec une courte explication sous chaque choix). */
 export function AccountTypePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
@@ -45,11 +47,19 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
  * créer son compte vaut acceptation ; l'API enregistre la date et la version des textes. Pratique d'Airbnb et Doctolib.
  */
 export function TermsNotice() {
+  // Texte modifiable dans l'admin (Libellés et listes > Inscription) ; {conditions} et {confidentialite} deviennent les liens
+  const { t } = useDictionary();
+  const links: Record<string, React.ReactNode> = {
+    conditions: <Link key="c" href="/conditions" target="_blank" className="font-semibold text-ink underline">{t('inscription.lien_conditions', 'conditions générales')}</Link>,
+    confidentialite: <Link key="p" href="/confidentialite" target="_blank" className="font-semibold text-ink underline">{t('inscription.lien_confidentialite', 'politique de confidentialité')}</Link>,
+  };
+  const parts = t('inscription.mention', 'En créant votre compte, vous acceptez les {conditions} et la {confidentialite}.').split(/(\{conditions\}|\{confidentialite\})/);
   return (
     <p className="text-center text-xs leading-relaxed text-subtle" data-testid="terms-notice">
-      En créant votre compte, vous acceptez les{' '}
-      <Link href="/conditions" target="_blank" className="font-semibold text-ink underline">conditions générales</Link> et la{' '}
-      <Link href="/confidentialite" target="_blank" className="font-semibold text-ink underline">politique de confidentialité</Link>.
+      {parts.map((part, i) => {
+        const m = /^\{(\w+)\}$/.exec(part);
+        return m && links[m[1]!] ? links[m[1]!] : <Fragment key={i}>{part}</Fragment>;
+      })}
     </p>
   );
 }

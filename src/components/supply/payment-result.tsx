@@ -10,6 +10,7 @@ import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, supplyFetch } from '@/lib/supply/client';
 import { formatMad } from '@/lib/supply/format';
 import type { PaymentStatus } from '@/lib/supply/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 const REF = /^[A-Z0-9]{6,64}$/;
 const POLL_MS = 2000;
@@ -20,6 +21,8 @@ const POLL_MAX = 20;
  * jamais déduit de l'adresse de retour. Tant que le rappel n'est pas arrivé, la page interroge l'API quelques secondes.
  */
 export function PaymentResult() {
+  // Textes modifiables dans l'admin (Libellés et listes > Paiement)
+  const { t } = useDictionary();
   const sp = useSearchParams();
   const ref = (sp.get('ref') ?? '').toUpperCase();
   const hydrated = useHydrated();
@@ -77,19 +80,19 @@ export function PaymentResult() {
 
   if (p.status === 'paid')
     return (
-      <Box tone="ok" title="Paiement accepté" text={`${what}${formatMad(p.amountCents)} payés. Référence ${p.reference}.${p.payableType === 'supply_order' || p.payableType === 'academy_registration' ? ' Un email de confirmation vous a été envoyé.' : ''}`}>
+      <Box tone="ok" title={t('paiement.accepte', 'Paiement accepté')} text={`${t('paiement.accepte_texte', '{objet}{montant} payés. Référence {reference}.', { objet: what, montant: formatMad(p.amountCents), reference: p.reference })}${p.payableType === 'supply_order' || p.payableType === 'academy_registration' ? ` ${t('paiement.email_envoye', 'Un email de confirmation vous a été envoyé.')}` : ''}`}>
         <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{next.label}</Link>
       </Box>
     );
   if (p.status === 'created')
     return (
-      <Box tone="wait" title="Paiement en cours de vérification" text={polls >= POLL_MAX ? 'La banque n’a pas encore confirmé. Vous recevrez un email dès que le paiement sera validé ; vous pouvez fermer cette page.' : 'Nous attendons la confirmation de la banque, cela prend quelques secondes.'}>
+      <Box tone="wait" title={t('paiement.attente', 'Paiement en cours de vérification')} text={polls >= POLL_MAX ? t('paiement.attente_longue', 'La banque n’a pas encore confirmé. Vous recevrez un email dès que le paiement sera validé ; vous pouvez fermer cette page.') : t('paiement.attente_texte', 'Nous attendons la confirmation de la banque, cela prend quelques secondes.')}>
         <Link href={next.href} className="text-sm font-semibold text-brand-ink underline">{next.label}</Link>
       </Box>
     );
   const text =
     p.status === 'failed'
-      ? `${p.failureReason ?? 'Le paiement n’a pas abouti.'} Aucun montant n’a été débité.`
+      ? `${p.failureReason ?? t('paiement.echec_texte', 'Le paiement n’a pas abouti.')} ${t('paiement.aucun_debit', 'Aucun montant n’a été débité.')}`
       : p.status === 'expired'
         ? p.payableType === 'supply_order'
           ? 'Le délai de paiement est dépassé. Les articles ont été remis en vente.'
@@ -100,7 +103,7 @@ export function PaymentResult() {
           ? 'Ce paiement a été remboursé.'
           : 'Ce paiement a été annulé.';
   return (
-    <Box tone="ko" title={p.status === 'refunded' ? 'Paiement remboursé' : 'Paiement non abouti'} text={`${text} Référence ${p.reference}.`}>
+    <Box tone="ko" title={p.status === 'refunded' ? t('paiement.rembourse', 'Paiement remboursé') : t('paiement.echec', 'Paiement non abouti')} text={`${text} Référence ${p.reference}.`}>
       <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
         {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? 'Réessayer depuis la commande' : 'Réessayer depuis mes formations') : next.label}
       </Link>

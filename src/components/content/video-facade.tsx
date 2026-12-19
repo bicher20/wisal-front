@@ -1,0 +1,29 @@
+'use client';
+
+import { Play } from '@phosphor-icons/react/dist/ssr';
+import { useState } from 'react';
+
+/**
+ * Vidéo YouTube (youtube-nocookie.com) ou Vimeo (dnt=1) chargée seulement au clic : la page ne télécharge ni lecteur
+ * ni traceur tant que le visiteur ne lance pas la vidéo (performance et vie privée). Avant le clic : vignette + bouton.
+ */
+export function VideoFacade({ source, id, title, poster }: { source: 'youtube' | 'vimeo'; id: string; title: string; poster?: string | undefined }) {
+  const [play, setPlay] = useState(false);
+  const src = source === 'youtube' ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0` : `https://player.vimeo.com/video/${id}?autoplay=1&dnt=1`;
+  const thumb = poster ?? (source === 'youtube' ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : undefined);
+  return (
+    <div className="relative aspect-video w-full overflow-hidden rounded-[var(--radius)] border border-line bg-ink">
+      {play ? (
+        <iframe src={src} title={title} className="absolute inset-0 size-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
+      ) : (
+        <button type="button" onClick={() => setPlay(true)} className="group absolute inset-0 flex size-full items-center justify-center" aria-label={`Lire la vidéo : ${title}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element -- vignette externe légère, sans optimisation */}
+          {thumb && <img src={thumb} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-90" />}
+          <span className="relative flex size-16 items-center justify-center rounded-full bg-brand text-white transition-colors group-hover:bg-brand-ink">
+            <Play size={28} weight="fill" aria-hidden />
+          </span>
+        </button>
+      )}
+    </div>
+  );
+}

@@ -10,12 +10,13 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
-import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, PUBLISH_CITIES, STATUS, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, PUBLISH_CITIES, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { PhotoManager } from './photo-manager';
 import { LocationPicker } from '@/components/geo/location-picker';
 import type { ConfirmedLocation } from '@/lib/geo/types';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 
 const LOCAL_KEY = 'wisal:publier:brouillon';
@@ -49,6 +50,9 @@ const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-d
  * Étapes 1 à 3 gardées dans le navigateur, puis brouillon créé côté Wisal et enregistré automatiquement.
  */
 export function PublishWizard({ editSlug }: { editSlug: string | null }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const STATUS = Object.fromEntries(Object.entries(STATUS_DEFAULT).map(([k, v]) => [k, { ...v, label: dictionary.label('statut.annonce', k, v.label), hint: dictionary.description('statut.annonce', k, v.hint) }]));
   const router = useRouter();
   const qc = useQueryClient();
   const { data: me, isPending: mePending } = useMe();

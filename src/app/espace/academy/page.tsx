@@ -5,12 +5,13 @@ import { CalendarBlank, LinkSimple, MapPin, Video } from '@phosphor-icons/react/
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
-import { formatPriceMad, formatSessionDates, REG_STATUS } from '@/lib/academy/format';
+import { formatPriceMad, formatSessionDates, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { MyRegistration } from '@/lib/academy/types';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { useNow } from '@/lib/academy/use-now';
 import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function MyTrainings() {
   const qc = useQueryClient();
@@ -64,6 +65,9 @@ export default function MyTrainings() {
 }
 
 function Section({ title, items, onCancel, cancelling, onPay, paying }: { title: string; items: MyRegistration[]; onCancel?: (id: string) => void; cancelling?: string | undefined; onPay?: (id: string) => void; paying?: string | undefined }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
   const now = useNow();
   if (!items.length) return null;
   return (

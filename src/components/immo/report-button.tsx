@@ -5,8 +5,9 @@ import { Flag } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
-const REASONS: [string, string][] = [
+const REASONS_DEFAULT: [string, string][] = [
   ['fraud', 'Arnaque ou annonce suspecte'],
   ['wrong_info', 'Informations erronées'],
   ['already_rented', 'Bien déjà loué ou vendu'],
@@ -17,7 +18,10 @@ const REASONS: [string, string][] = [
 
 /** Signalement d'une annonce (ouvert aux visiteurs) : arrive dans la file de modération de l'équipe. */
 export function ReportButton({ listingId }: { listingId: string }) {
-  const [reason, setReason] = useState('wrong_info');
+  // Motifs modifiables (et masquables) dans l'admin : Libellés et listes > Listes d’options
+  const { list } = useDictionary();
+  const REASONS = list('option.motif_signalement', REASONS_DEFAULT.map(([value, label]) => ({ value, label }))).map((i) => [i.value, i.label] as [string, string]);
+  const [reason, setReason] = useState(() => (REASONS.some(([v]) => v === 'wrong_info') ? 'wrong_info' : (REASONS[0]?.[0] ?? 'other')));
   const [details, setDetails] = useState('');
   const send = useMutation({
     mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/report`, { body: { reason, details: details || undefined } }),

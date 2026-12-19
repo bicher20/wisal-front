@@ -37,6 +37,8 @@ export async function getTransferListing(slug: string): Promise<TransferDetail |
 export async function getTransferMeta(): Promise<TransferMeta> {
   'use cache';
   cacheTag('taxonomy');
+  // Libellés (expérience, statuts, tranches…) modifiables dans l'admin : revalidés avec le dictionnaire
+  cacheTag('content-dictionary');
   try {
     const r = await serverGet<TransferMeta>('/api/transfer/meta');
     cacheLife('hours');

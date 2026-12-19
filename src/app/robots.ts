@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { siteUrl } from '@/lib/seo/site';
 
 /** Espaces privés, formulaires de compte et paiement : jamais explorés. */
-const PRIVATE = ['/espace', '/connexion', '/inscription', '/mot-de-passe-oublie', '/paiement', '/api/', '/admin', '/supply/panier', '/supply/commande', '/supply/suivi', '/*/publier'];
+const PRIVATE = ['/espace', '/apercu', '/connexion', '/inscription', '/mot-de-passe-oublie', '/paiement', '/api/', '/admin', '/supply/panier', '/supply/commande', '/supply/suivi', '/*/publier'];
 
 /**
  * Décision du 17/12 : tous les robots sont autorisés, moteurs de recherche ET robots IA

@@ -7,11 +7,12 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
-import { LEAD_STATUS, type MyLeadDetail } from '@/lib/account';
+import { LEAD_STATUS as LEAD_STATUS_DEFAULT, type MyLeadDetail } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Libellés des données courantes d'une demande ; les autres clés ne sont pas affichées. */
 const DATA_LABELS: Record<string, string> = {
@@ -40,6 +41,9 @@ function show(v: unknown, key: string): string | null {
 const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)} Mo` : `${Math.max(1, Math.round(n / 1024))} Ko`);
 
 export default function RequestDetail() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const LEAD_STATUS = dictionary.labels('statut.demande', LEAD_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);

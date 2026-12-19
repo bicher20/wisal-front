@@ -8,14 +8,18 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { CourseForm, type CoursePayload } from '@/components/academy/course-form';
 import { useAcademyMeta } from '@/lib/academy/client';
-import { COURSE_STATUS, formatPriceMad, formatSessionDates, fromLocalInput, REG_STATUS } from '@/lib/academy/format';
+import { COURSE_STATUS as COURSE_STATUS_DEFAULT, formatPriceMad, formatSessionDates, fromLocalInput, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { CourseWithSessions, ManagedSession, Registrant } from '@/lib/academy/types';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { useNow } from '@/lib/academy/use-now';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 export default function ManageCourse() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const COURSE_STATUS = dictionary.labels('statut.formation', COURSE_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const meta = useAcademyMeta();
@@ -248,6 +252,9 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
 }
 
 function SessionCard({ session: s, onChange }: { session: ManagedSession; onChange: () => void }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
   const [open, setOpen] = useState(false);
   const [capacity, setCapacity] = useState(s.capacity?.toString() ?? '');
   const [cancelReason, setCancelReason] = useState('');

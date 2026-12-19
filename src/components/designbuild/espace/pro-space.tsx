@@ -12,7 +12,8 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { CITIES } from '@/lib/career/format';
 import type { DesignBuildMeta, MyProfile, Rubric } from '@/lib/designbuild/types';
-import { PROFILE_STATUS, useDesignBuildMeta } from './shared';
+import { PROFILE_STATUS as PROFILE_STATUS_DEFAULT, useDesignBuildMeta } from './shared';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Espace professionnel : profil d'annuaire (création, modification, réalisations, envoi en vérification). */
 export function ProSpace() {
@@ -42,6 +43,9 @@ export function ProSpace() {
 }
 
 function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; meta: DesignBuildMeta; onChange: () => void }) {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const PROFILE_STATUS = dictionary.labels('statut.profil_pro', PROFILE_STATUS_DEFAULT);
   const st = PROFILE_STATUS[p.status]!;
   const submit = useMutation({
     mutationFn: () => clientFetch(`/api/pros/me/profiles/${p.id}/submit`, { method: 'POST' }),

@@ -9,13 +9,17 @@ import { useRef } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
-import { mad, PROJECT_STATUS, RUBRIC_COPY } from '@/lib/designbuild/format';
+import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
 import { formatDate } from '@/lib/format';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
+import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Liste des projets Design / Build du dentiste. */
 export function MyProjects() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const PROJECT_STATUS = dictionary.labels('statut.projet', PROJECT_STATUS_DEFAULT);
   const q = useQuery({ queryKey: ['my-projects'], queryFn: () => clientFetch<{ items: MyProjectItem[] }>('/api/projects/mine') });
   return (
     <>
@@ -63,6 +67,9 @@ export function MyProjects() {
 
 /** Détail d'un projet : étapes, devis reçus, fichiers joints, annulation. */
 export function MyProjectDetail() {
+  const dictionary = useDictionary();
+  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
+  const PROJECT_STATUS = dictionary.labels('statut.projet', PROJECT_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const meta = useDesignBuildMeta();
