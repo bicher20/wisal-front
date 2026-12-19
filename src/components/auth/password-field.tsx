@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Description, FieldError, Input, Label, TextField } from '@heroui/react';
 import { Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
 import { useState, type ReactNode } from 'react';
@@ -31,6 +32,7 @@ export function PasswordField({
   className?: string;
   defaultValue?: string;
 }) {
+  const { t: tf } = useDictionary();
   const [shown, setShown] = useState(false);
   const controlled = onChange ? { value, onChange } : { defaultValue };
   return (
@@ -49,11 +51,11 @@ export function PasswordField({
           type="button"
           onClick={() => setShown((s) => !s)}
           aria-pressed={shown}
-          aria-label={shown ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+          aria-label={shown ? tf('form.compte.masquer_le_mot_de_passe', 'Masquer le mot de passe') : tf('form.compte.afficher_le_mot_de_passe', 'Afficher le mot de passe')}
           className="absolute inset-y-0 right-0 flex min-w-11 items-center gap-1.5 rounded-r-xl px-3 text-sm font-semibold text-brand-ink hover:bg-page focus-visible:outline-2 focus-visible:outline-brand"
         >
           {shown ? <EyeSlash size={18} aria-hidden /> : <Eye size={18} aria-hidden />}
-          <span>{shown ? 'Masquer' : 'Afficher'}</span>
+          <span>{shown ? tf('form.compte.masquer', 'Masquer') : tf('form.compte.afficher', 'Afficher')}</span>
         </button>
       </div>
       {description && <Description>{description}</Description>}

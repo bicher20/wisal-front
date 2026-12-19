@@ -21,7 +21,8 @@ const parsers = {
   page: parseAsString,
 };
 
-const SHORT_TX: Record<string, string> = { lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
+/** Libellés courts (boutons) ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
+const SHORT_TX_DEFAULT: Record<string, string> = { lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 
 
 /**
@@ -32,6 +33,8 @@ const SHORT_TX: Record<string, string> = { lease_transfer: 'Cession de bail', pa
 const BUDGETS_DEFAULT: [string, string][] = [['10000', '10 000 MAD'], ['20000', '20 000 MAD'], ['30000', '30 000 MAD'], ['1000000', '1 000 000 MAD'], ['3000000', '3 000 000 MAD']];
 
 export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
+  const { t: tf, record } = useDictionary();
+  const SHORT_TX = record('option.transaction_courte', SHORT_TX_DEFAULT);
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const BUDGETS = toPairs(useDictionary().free('budget.immo', fromPairs(BUDGETS_DEFAULT), isAmount));
@@ -47,8 +50,8 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-      <div role="radiogroup" aria-label="Type de transaction" className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1 sm:col-span-2 lg:col-span-1 lg:flex lg:flex-wrap lg:rounded-full">
-        {[['', 'Tout'], ...Object.entries(meta.transactions)].map(([v, l]) => {
+      <div role="radiogroup" aria-label={tf('filtre.immo.type_de_transaction', 'Type de transaction')} className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1 sm:col-span-2 lg:col-span-1 lg:flex lg:flex-wrap lg:rounded-full">
+        {[['', tf('filtre.immo.tout', 'Tout')], ...Object.entries(meta.transactions)].map(([v, l]) => {
           const on = (q.transaction ?? '') === v;
           return (
             <button key={v} type="button" role="radio" aria-checked={on} onClick={() => set({ transaction: v || null })} className={`h-10 rounded-xl px-3 text-sm font-medium transition-colors lg:h-9 lg:rounded-full ${on ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
@@ -57,24 +60,23 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
           );
         })}
       </div>
-      <div className="lg:w-44">{select('Ville', 'city', CITIES.map((c) => [c, c]), allCities)}</div>
-      <div className="lg:w-52">{select('Type de bien', 'category', Object.entries(meta.categories), 'Tous les biens')}</div>
-      <div className="lg:w-44">{select('Budget max', 'maxPrice', BUDGETS, 'Sans limite')}</div>
-      <div className="lg:w-40">{select('Surface min', 'minSurface', [['50', '50 m²'], ['80', '80 m²'], ['120', '120 m²'], ['200', '200 m²']], 'Toutes')}</div>
+      <div className="lg:w-44">{select(tf('filtre.immo.ville', 'Ville'), 'city', CITIES.map((c) => [c, c]), allCities)}</div>
+      <div className="lg:w-52">{select(tf('filtre.immo.type_de_bien', 'Type de bien'), 'category', Object.entries(meta.categories), tf('filtre.immo.tous_les_biens', 'Tous les biens'))}</div>
+      <div className="lg:w-44">{select(tf('filtre.immo.budget_max', 'Budget max'), 'maxPrice', BUDGETS, tf('filtre.immo.sans_limite', 'Sans limite'))}</div>
+      <div className="lg:w-40">{select(tf('filtre.immo.surface_min', 'Surface min'), 'minSurface', [['50', '50 m²'], ['80', '80 m²'], ['120', '120 m²'], ['200', '200 m²']], tf('filtre.immo.toutes_surfaces', 'Toutes'))}</div>
       <div className="flex gap-2">
         {(['elevator', 'parking'] as const).map((k) => {
           const on = q[k] === 'true';
           return (
             <button key={k} type="button" aria-pressed={on} onClick={() => set({ [k]: on ? null : 'true' })} className={`h-11 rounded-full border px-4 text-sm font-medium transition-colors ${on ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-subtle hover:text-ink'}`}>
-              {k === 'elevator' ? 'Ascenseur' : 'Parking'}
+              {k === 'elevator' ? tf('filtre.immo.ascenseur', 'Ascenseur') : tf('filtre.immo.parking', 'Parking')}
             </button>
           );
         })}
       </div>
       {active > 0 && (
         <button type="button" onClick={() => set({ city: null, transaction: null, category: null, maxPrice: null, minSurface: null, elevator: null, parking: null })} className="h-11 px-2 text-sm font-semibold text-brand-ink hover:underline">
-          Effacer les filtres
-        </button>
+          {tf('filtre.immo.effacer_les_filtres', 'Effacer les filtres')}</button>
       )}
     </div>
   );
@@ -85,20 +87,19 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.immo.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.immo.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.immo.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer>
                   <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    Voir les résultats
-                  </Button>
+                    {tf('filtre.immo.voir_les_resultats', 'Voir les résultats')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>
@@ -110,18 +111,19 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
 }
 
 export function SortSelect() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
-      label="Trier par"
+      label={tf('filtre.immo.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel="Plus récentes"
+      allLabel={tf('filtre.immo.plus_recentes', 'Plus récentes')}
       options={[
-        ['price_asc', 'Prix croissant'],
-        ['price_desc', 'Prix décroissant'],
-        ['surface_desc', 'Plus grandes surfaces'],
+        ['price_asc', tf('filtre.immo.prix_croissant', 'Prix croissant')],
+        ['price_desc', tf('filtre.immo.prix_decroissant', 'Prix décroissant')],
+        ['surface_desc', tf('filtre.immo.plus_grandes_surfaces', 'Plus grandes surfaces')],
       ]}
     />
   );

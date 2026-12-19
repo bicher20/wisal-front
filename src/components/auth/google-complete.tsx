@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, FieldError, Form, Input, Label, TextField } from '@heroui/react';
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';
@@ -10,6 +11,7 @@ export type GoogleProfile = { token: string; profile: { email: string; firstName
 
 /** Premier passage avec Google : il manque le téléphone et le type de compte. */
 export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: () => void }) {
+  const { t: tf } = useDictionary();
   const [type, setType] = useState('practitioner');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
@@ -37,23 +39,23 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
         }
       }}
     >
-      <p className="rounded-xl bg-page p-3 text-sm text-subtle">Connecté avec Google : <strong className="text-ink">{data.profile.email}</strong>. Il reste quelques informations.</p>
+      <p className="rounded-xl bg-page p-3 text-sm text-subtle">{tf('form.compte.connecte_avec_google', 'Connecté avec Google :')}{' '}<strong className="text-ink">{data.profile.email}</strong>{tf('form.compte.il_reste_quelques_informations', '. Il reste quelques informations.')}</p>
       <AccountTypePicker value={type} onChange={setType} />
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="firstName" isRequired defaultValue={data.profile.firstName ?? ''} autoComplete="given-name">
-          <Label>Prénom</Label>
+          <Label>{tf('form.compte.prenom', 'Prénom')}</Label>
           <Input />
           <FieldError />
         </TextField>
         <TextField name="lastName" isRequired defaultValue={data.profile.lastName ?? ''} autoComplete="family-name">
-          <Label>Nom</Label>
+          <Label>{tf('form.compte.nom', 'Nom')}</Label>
           <Input />
           <FieldError />
         </TextField>
       </div>
       <TextField name="phone" isRequired type="tel" autoComplete="tel">
-        <Label>Téléphone</Label>
-        <Input placeholder="Ex. : 06 12 34 56 78" />
+        <Label>{tf('form.compte.telephone', 'Téléphone')}</Label>
+        <Input placeholder={tf('form.compte.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
         <FieldError />
       </TextField>
       {orgLabel && (
@@ -64,7 +66,7 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
         </TextField>
       )}
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-      <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Créer mon compte</Button>
+      <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.creer_mon_compte', 'Créer mon compte')}</Button>
       <TermsNotice />
     </Form>
   );

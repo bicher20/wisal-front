@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
 import { CheckCircle, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -12,12 +13,21 @@ import { restoreApplyAnchor } from '@/lib/career/apply-anchor';
 import { SKELETON_ATTR } from '@/lib/session-hint';
 
 const MAX_BYTES = 25 * 1024 * 1024;
-const GUEST_TEXT = 'Connectez-vous ou créez un compte gratuit : votre candidature et votre CV sont envoyés en un clic, et vous suivez chaque étape.';
-const NO_CV_TEXT_START = 'Joignez votre CV. Astuce : ';
-const NO_CV_LINK = 'ajoutez-le à votre profil';
-const NO_CV_TEXT_END = ' pour postuler ensuite en un clic.';
-const NO_CV_TEXT = NO_CV_TEXT_START + NO_CV_LINK + NO_CV_TEXT_END;
-const PRIVACY_TEXT = 'Vos coordonnées (email, téléphone) et votre CV ne sont transmis qu’au recruteur de cette offre.';
+/** Textes du panneau, modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
+function useTexts() {
+  const { t: tf } = useDictionary();
+  const NO_CV_TEXT_START = tf('form.candidature.sans_cv_debut', 'Joignez votre CV. Astuce :');
+  const NO_CV_LINK = tf('form.candidature.sans_cv_lien', 'ajoutez-le à votre profil');
+  const NO_CV_TEXT_END = tf('form.candidature.sans_cv_fin', 'pour postuler ensuite en un clic.');
+  return {
+    GUEST_TEXT: tf('form.candidature.texte_visiteur', 'Connectez-vous ou créez un compte gratuit : votre candidature et votre CV sont envoyés en un clic, et vous suivez chaque étape.'),
+    NO_CV_TEXT_START: `${NO_CV_TEXT_START} `,
+    NO_CV_LINK,
+    NO_CV_TEXT_END: ` ${NO_CV_TEXT_END}`,
+    NO_CV_TEXT: `${NO_CV_TEXT_START} ${NO_CV_LINK} ${NO_CV_TEXT_END}`,
+    PRIVACY_TEXT: tf('form.candidature.confidentialite', 'Vos coordonnées (email, téléphone) et votre CV ne sont transmis qu’au recruteur de cette offre.'),
+  };
+}
 const ACCEPT = '.pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 /**
@@ -25,6 +35,8 @@ const ACCEPT = '.pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-o
  * Les coordonnées viennent du compte : rien à ressaisir.
  */
 export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: string; statuses: Record<string, string> }) {
+  const tx = useTexts();
+  const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -51,7 +63,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       void qc.invalidateQueries({ queryKey: ['career-my-application', jobId] });
       void qc.invalidateQueries({ queryKey: ['career-applications'] });
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : 'Envoi impossible. Réessayez.'),
+    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('form.candidature.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   // Ouverture directe sur #postuler : défilement une fois le panneau à sa hauteur finale (session, profil et candidature lus)
@@ -69,8 +81,8 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
     return (
       <>
         <div className="flex flex-col gap-3" aria-busy {...{ [SKELETON_ATTR]: 'guest' }}>
-          <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
-          <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>{GUEST_TEXT}</p>
+          <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+          <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>{tx.GUEST_TEXT}</p>
           <div className="h-12 animate-pulse rounded-xl bg-page" />
           <div className="h-12 animate-pulse rounded-xl bg-page" />
         </div>
@@ -83,14 +95,12 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
   if (!me)
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
-        <p className="text-sm text-subtle">{GUEST_TEXT}</p>
+        <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+        <p className="text-sm text-subtle">{tx.GUEST_TEXT}</p>
         <Link href={loginHref(`/career/${slug}`)} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
-          Se connecter pour postuler
-        </Link>
+          {tf('form.candidature.se_connecter_pour_postuler', 'Se connecter pour postuler')}</Link>
         <Link href={`/inscription?suite=${encodeURIComponent(`/career/${slug}`)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
-          Créer un compte candidat
-        </Link>
+          {tf('form.candidature.creer_un_compte_candidat', 'Créer un compte candidat')}</Link>
       </div>
     );
 
@@ -110,10 +120,10 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       <ConnectedFrame>
         <div className="flex flex-col items-start gap-3" role="status">
           <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-          <h2 className="text-lg font-bold text-ink">{apply.isSuccess ? 'Candidature envoyée' : 'Vous avez postulé'}</h2>
-          {existing && <p className="text-sm text-subtle">Statut : <strong className="text-ink">{statuses[existing.status] ?? existing.status}</strong></p>}
-          <p className="text-sm text-subtle">Vous êtes prévenu par email à chaque étape importante.</p>
-          <Link href="/espace/career/candidatures" className="text-sm font-semibold text-brand-ink hover:underline">Suivre mes candidatures</Link>
+          <h2 className="text-lg font-bold text-ink">{apply.isSuccess ? tf('form.candidature.candidature_envoyee', 'Candidature envoyée') : tf('form.candidature.vous_avez_postule', 'Vous avez postulé')}</h2>
+          {existing && <p className="text-sm text-subtle">{tf('form.candidature.statut', 'Statut :')}{' '}<strong className="text-ink">{statuses[existing.status] ?? existing.status}</strong></p>}
+          <p className="text-sm text-subtle">{tf('form.candidature.vous_etes_prevenu_par_email_a_chaque', 'Vous êtes prévenu par email à chaque étape importante.')}</p>
+          <Link href="/espace/career/candidatures" className="text-sm font-semibold text-brand-ink hover:underline">{tf('form.candidature.suivre_mes_candidatures', 'Suivre mes candidatures')}</Link>
         </div>
       </ConnectedFrame>
     );
@@ -130,10 +140,10 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
           if (canSend) apply.mutate();
         }}
       >
-        <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
+        <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
         {profileCv ? (
           <RadioGroup value={source} onChange={(v) => setSource(v as 'profile' | 'file')} name="cvSource">
-            <Label>CV envoyé</Label>
+            <Label>{tf('form.candidature.cv_envoye', 'CV envoyé')}</Label>
             <Radio value="profile">
               <Radio.Content>
                 <Radio.Control>
@@ -149,13 +159,13 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
                 <Radio.Control>
                   <Radio.Indicator />
                 </Radio.Control>
-                <span className="text-sm">Joindre un autre fichier</span>
+                <span className="text-sm">{tf('form.candidature.joindre_un_autre_fichier', 'Joindre un autre fichier')}</span>
               </Radio.Content>
             </Radio>
           </RadioGroup>
         ) : (
           <p className="text-sm text-subtle">
-            {NO_CV_TEXT_START}<Link href="/espace/career/profil" className="font-semibold text-brand-ink hover:underline">{NO_CV_LINK}</Link>{NO_CV_TEXT_END}
+            {tx.NO_CV_TEXT_START}<Link href="/espace/career/profil" className="font-semibold text-brand-ink hover:underline">{tx.NO_CV_LINK}</Link>{tx.NO_CV_TEXT_END}
           </p>
         )}
         {useFile && (
@@ -164,21 +174,20 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
             <label htmlFor="cv-file" className="flex cursor-pointer items-center gap-3 rounded-xl border border-dashed border-line-strong bg-page px-4 py-3 text-sm hover:border-brand">
               <UploadSimple size={20} className="shrink-0 text-brand" aria-hidden />
               <span className="min-w-0">
-                <span className="block truncate font-semibold text-ink">{file ? file.name : 'Choisir mon CV'}</span>
-                <span className="text-xs text-subtle">PDF ou Word, 25 Mo maximum</span>
+                <span className="block truncate font-semibold text-ink">{file ? file.name : tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
+                <span className="text-xs text-subtle">{tf('form.candidature.pdf_ou_word_25_mo_maximum', 'PDF ou Word, 25 Mo maximum')}</span>
               </span>
             </label>
-            {tooBig && <p role="alert" className="mt-1 text-sm text-danger">Fichier trop lourd (25 Mo maximum).</p>}
+            {tooBig && <p role="alert" className="mt-1 text-sm text-danger">{tf('form.candidature.fichier_trop_lourd_25_mo_maximum', 'Fichier trop lourd (25 Mo maximum).')}</p>}
           </div>
         )}
         <TextField value={coverLetter} onChange={setCoverLetter} maxLength={4000} className="w-full">
-          <Label>Message au recruteur (facultatif)</Label>
-          <TextArea rows={4} placeholder="Vos disponibilités, votre motivation…" className="w-full" />
+          <Label>{tf('form.candidature.message_au_recruteur_facultatif', 'Message au recruteur (facultatif)')}</Label>
+          <TextArea rows={4} placeholder={tf('form.candidature.vos_disponibilites_votre_motivation', 'Vos disponibilités, votre motivation…')} className="w-full" />
         </TextField>
         <Button type="submit" isPending={apply.isPending} isDisabled={!canSend} className="h-12 w-full bg-brand font-semibold text-white">
-          Envoyer ma candidature
-        </Button>
-        <p className="text-xs text-subtle-2">{PRIVACY_TEXT}</p>
+          {tf('form.candidature.envoyer_ma_candidature', 'Envoyer ma candidature')}</Button>
+        <p className="text-xs text-subtle-2">{tx.PRIVACY_TEXT}</p>
       </form>
     </ConnectedFrame>
   );
@@ -205,24 +214,26 @@ function ConnectedFrame({ children }: { children: React.ReactNode }) {
  * composants que le vrai formulaire, sans interaction. `pulse` : version squelette visible (textes masqués).
  */
 function FormSizer({ pulse = false }: { pulse?: boolean }) {
+  const tx = useTexts();
+  const { t: tf } = useDictionary();
   const hide = pulse ? 'animate-pulse select-none rounded-md bg-page text-transparent' : '';
   return (
     <div className="flex flex-col gap-4" aria-hidden>
-      <h2 className="text-lg font-bold text-ink">Postuler à cette offre</h2>
-      <p className={`text-sm text-subtle ${hide}`}>{NO_CV_TEXT}</p>
+      <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+      <p className={`text-sm text-subtle ${hide}`}>{tx.NO_CV_TEXT}</p>
       <div className={`flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-page px-4 py-3 text-sm ${pulse ? 'animate-pulse border-transparent text-transparent' : ''}`}>
         <span className="size-5 shrink-0" />
         <span className="min-w-0">
-          <span className="block truncate font-semibold">Choisir mon CV</span>
-          <span className="text-xs">PDF ou Word, 25 Mo maximum</span>
+          <span className="block truncate font-semibold">{tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
+          <span className="text-xs">{tf('form.candidature.pdf_ou_word_25_mo_maximum', 'PDF ou Word, 25 Mo maximum')}</span>
         </span>
       </div>
       <TextField isReadOnly className={`w-full ${pulse ? 'animate-pulse [&_*]:!border-transparent [&_*]:!bg-page [&_*]:!text-transparent' : ''}`}>
-        <Label>Message au recruteur (facultatif)</Label>
+        <Label>{tf('form.candidature.message_au_recruteur_facultatif', 'Message au recruteur (facultatif)')}</Label>
         <TextArea rows={4} tabIndex={-1} className="w-full" />
       </TextField>
       <div className={`h-12 w-full rounded-xl ${pulse ? 'animate-pulse bg-page' : ''}`} />
-      <p className={`text-xs ${hide}`}>{PRIVACY_TEXT}</p>
+      <p className={`text-xs ${hide}`}>{tx.PRIVACY_TEXT}</p>
     </div>
   );
 }

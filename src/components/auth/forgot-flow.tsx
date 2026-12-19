@@ -1,5 +1,6 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Form } from '@heroui/react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -11,6 +12,7 @@ import { OtpField } from './otp-field';
 import { PasswordField } from './password-field';
 
 export function ForgotFlow() {
+  const { t: tf } = useDictionary();
   const [step, setStep] = useState<'email' | 'reset' | 'done'>('email');
   // Email déjà saisi sur l'écran de connexion : repris pour ne pas le retaper
   const [email, setEmail] = useState(useSearchParams().get('email') ?? '');
@@ -34,8 +36,8 @@ export function ForgotFlow() {
   if (step === 'done')
     return (
       <div className="flex flex-col gap-4" role="status">
-        <p className="text-ink">Votre mot de passe a été modifié. Toutes vos sessions ouvertes ont été fermées par sécurité.</p>
-        <Link href="/connexion" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">Se connecter</Link>
+        <p className="text-ink">{tf('form.compte.votre_mot_de_passe_a_ete_modifie_toutes', 'Votre mot de passe a été modifié. Toutes vos sessions ouvertes ont été fermées par sécurité.')}</p>
+        <Link href="/connexion" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">{tf('form.compte.se_connecter', 'Se connecter')}</Link>
       </div>
     );
 
@@ -53,11 +55,11 @@ export function ForgotFlow() {
           });
         }}
       >
-        <p className="text-sm text-subtle">Si un compte existe pour <strong className="text-ink">{email}</strong>, un code vient d’y être envoyé.</p>
+        <p className="text-sm text-subtle">{tf('form.compte.si_un_compte_existe_pour', 'Si un compte existe pour')}{' '}<strong className="text-ink">{email}</strong>{tf('form.compte.un_code_vient_d_y_etre_envoye', ', un code vient d’y être envoyé.')}</p>
         <OtpField value={code} onChange={setCode} />
-        <PasswordField label="Nouveau mot de passe" autoComplete="new-password" minLength={10} description="10 caractères minimum, avec au moins une lettre et un chiffre." />
+        <PasswordField label={tf('form.compte.nouveau_mot_de_passe', 'Nouveau mot de passe')} autoComplete="new-password" minLength={10} description={tf('form.compte.10_caracteres_minimum_avec_au_moins_une', '10 caractères minimum, avec au moins une lettre et un chiffre.')} />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">Changer le mot de passe</Button>
+        <Button type="submit" isPending={pending} isDisabled={code.length < 6} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.changer_le_mot_de_passe', 'Changer le mot de passe')}</Button>
       </Form>
     );
 
@@ -72,10 +74,10 @@ export function ForgotFlow() {
         });
       }}
     >
-      <EmailField value={email} onChange={setEmail} label="Email du compte" />
+      <EmailField value={email} onChange={setEmail} label={tf('form.compte.email_du_compte', 'Email du compte')} />
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-      <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">Recevoir un code</Button>
-      <Link href="/connexion" className="text-center text-sm font-semibold text-subtle hover:text-ink">Retour à la connexion</Link>
+      <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.recevoir_un_code', 'Recevoir un code')}</Button>
+      <Link href="/connexion" className="text-center text-sm font-semibold text-subtle hover:text-ink">{tf('form.compte.retour_a_la_connexion', 'Retour à la connexion')}</Link>
     </Form>
   );
 }

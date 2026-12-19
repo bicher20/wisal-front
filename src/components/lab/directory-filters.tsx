@@ -12,6 +12,7 @@ const parsers = { q: parseAsString, city: parseAsString, workType: parseAsString
 
 /** Filtres de l'annuaire écrits dans l'URL ; panneau depuis le bas sur mobile (comme Immo et Equip). */
 export function DirectoryFilters({ meta }: { meta: LabMeta }) {
+  const { t: tf } = useDictionary();
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   const [pending, startTransition] = useTransition();
@@ -46,23 +47,22 @@ export function DirectoryFilters({ meta }: { meta: LabMeta }) {
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.lab.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
-            <Input placeholder="Nom du laboratoire, spécialité…" className="h-11 w-full pl-9" />
+            <Input placeholder={tf('filtre.lab.nom_du_laboratoire_specialite', 'Nom du laboratoire, spécialité…')} className="h-11 w-full pl-9" />
           </div>
         </TextField>
       </form>
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
-      <FilterSelect label="Type de travail" value={q.workType} onChange={(v) => set({ workType: v })} options={workOptions} allLabel="Tous les travaux" />
-      <FilterSelect label="Matériau" value={q.material} onChange={(v) => set({ material: v })} options={Object.entries(meta.materials)} allLabel="Tous les matériaux" />
+      <FilterSelect label={tf('filtre.lab.ville', 'Ville')} value={q.city} onChange={(v) => set({ city: v })} options={meta.cities.map((c) => [c, c])} allLabel={allCities} />
+      <FilterSelect label={tf('filtre.lab.type_de_travail', 'Type de travail')} value={q.workType} onChange={(v) => set({ workType: v })} options={workOptions} allLabel={tf('filtre.lab.tous_les_travaux', 'Tous les travaux')} />
+      <FilterSelect label={tf('filtre.lab.materiau', 'Matériau')} value={q.material} onChange={(v) => set({ material: v })} options={Object.entries(meta.materials)} allLabel={tf('filtre.lab.tous_les_materiaux', 'Tous les matériaux')} />
       <div className="flex flex-wrap gap-2 sm:col-span-2 lg:col-span-4">
-        {toggle('verified', 'Vérifiés uniquement')}
-        {toggle('digital', 'Empreintes numériques')}
+        {toggle('verified', tf('filtre.lab.verifies_uniquement', 'Vérifiés uniquement'))}
+        {toggle('digital', tf('filtre.lab.empreintes_numeriques', 'Empreintes numériques'))}
         {active > 0 && (
           <button type="button" onClick={() => { setSearch(''); set({ q: null, city: null, workType: null, material: null, digital: null, verified: null }); }} className="h-11 px-2 text-sm font-semibold text-brand-ink hover:underline">
-            Effacer les filtres
-          </button>
+            {tf('filtre.lab.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
     </div>
@@ -74,20 +74,19 @@ export function DirectoryFilters({ meta }: { meta: LabMeta }) {
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.lab.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.lab.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.lab.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer>
                   <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    Voir les laboratoires
-                  </Button>
+                    {tf('filtre.lab.voir_les_laboratoires', 'Voir les laboratoires')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>

@@ -19,7 +19,9 @@ const parsers = {
 };
 
 /** Filtres d'offres écrits dans l'URL (partageables) ; panneau depuis le bas sur mobile, comme les autres rubriques. */
-export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: CareerMeta; ctaLabel?: string }) {
+export function JobFilters({ meta, ctaLabel: ctaLabelProp }: { meta: CareerMeta; ctaLabel?: string }) {
+  const { t: tf } = useDictionary();
+  const ctaLabel = ctaLabelProp ?? tf('filtre.emploi.voir_les_offres', 'Voir les offres');
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
@@ -30,19 +32,18 @@ export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: Caree
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
-      <FilterSelect label="Métier" value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.professions)} allLabel="Tous les métiers" />
-      <FilterSelect label="Contrat" value={q.transaction} onChange={(v) => set({ transaction: v })} options={Object.entries(meta.contractTypes)} allLabel="Tous les contrats" />
-      <FilterSelect label="Expérience" value={q.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(meta.experienceLevels)} allLabel="Tous niveaux" />
-      <FilterSelect label="Temps de travail" value={q.schedule} onChange={(v) => set({ schedule: v })} options={Object.entries(meta.schedules)} allLabel="Indifférent" />
+      <FilterSelect label={tf('filtre.emploi.ville', 'Ville')} value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
+      <FilterSelect label={tf('filtre.emploi.metier', 'Métier')} value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.professions)} allLabel={tf('filtre.emploi.tous_les_metiers', 'Tous les métiers')} />
+      <FilterSelect label={tf('filtre.emploi.contrat', 'Contrat')} value={q.transaction} onChange={(v) => set({ transaction: v })} options={Object.entries(meta.contractTypes)} allLabel={tf('filtre.emploi.tous_les_contrats', 'Tous les contrats')} />
+      <FilterSelect label={tf('filtre.emploi.experience', 'Expérience')} value={q.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(meta.experienceLevels)} allLabel={tf('filtre.emploi.tous_niveaux', 'Tous niveaux')} />
+      <FilterSelect label={tf('filtre.emploi.temps_de_travail', 'Temps de travail')} value={q.schedule} onChange={(v) => set({ schedule: v })} options={Object.entries(meta.schedules)} allLabel={tf('filtre.emploi.indifferent', 'Indifférent')} />
       {active > 0 && (
         <button
           type="button"
           onClick={() => set({ city: null, transaction: null, category: null, experienceLevel: null, schedule: null })}
           className="h-11 justify-self-start px-1 text-sm font-semibold text-brand-ink hover:underline sm:col-span-2 lg:col-span-5"
         >
-          Effacer les filtres
-        </button>
+          {tf('filtre.emploi.effacer_les_filtres', 'Effacer les filtres')}</button>
       )}
     </div>
   );
@@ -53,14 +54,14 @@ export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: Caree
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.emploi.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.emploi.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.emploi.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer>
@@ -78,8 +79,9 @@ export function JobFilters({ meta, ctaLabel = 'Voir les offres' }: { meta: Caree
 }
 
 export function JobSort() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
-    <FilterSelect label="Trier par" className="sm:w-56" value={q.sort} onChange={(v) => void setQ({ sort: v, page: null })} allLabel="Plus récentes" options={[['salary_desc', 'Salaire le plus élevé']]} />
+    <FilterSelect label={tf('filtre.emploi.trier_par', 'Trier par')} className="sm:w-56" value={q.sort} onChange={(v) => void setQ({ sort: v, page: null })} allLabel={tf('filtre.emploi.plus_recentes', 'Plus récentes')} options={[['salary_desc', tf('filtre.emploi.salaire_le_plus_eleve', 'Salaire le plus élevé')]]} />
   );
 }

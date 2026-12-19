@@ -18,6 +18,7 @@ const MAX_PRICES_DEFAULT: [string, string][] = [['500000', 'Jusqu’à 500 000 M
 
 /** Filtres Transfer écrits dans l'URL ; panneau depuis le bas sur mobile, comme Immo. */
 export function TransferFilters({ meta }: { meta: TransferMeta }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   const MAX_PRICES = toPairs(dictionary.free('budget.cession', fromPairs(MAX_PRICES_DEFAULT), isAmount));
   const CHAIRS = toPairs(dictionary.free('option.fauteuils', fromPairs(CHAIRS_DEFAULT), isAmount));
@@ -32,16 +33,15 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-3">
-      <FilterSelect label="Ville" value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
-      <FilterSelect label="Type d’opération" value={q.transaction} onChange={(v) => set({ transaction: v })} options={txOptions} allLabel="Toutes les opérations" />
-      <FilterSelect label="Activité" value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.practiceTypes)} allLabel="Toutes les activités" />
-      <FilterSelect label="Chiffre d’affaires" value={q.revenueRange} onChange={(v) => set({ revenueRange: v })} options={Object.entries(meta.revenueRanges)} allLabel="Tous les CA" />
-      <FilterSelect label="Fauteuils" value={q.minChairs} onChange={(v) => set({ minChairs: v })} options={CHAIRS} allLabel="Indifférent" />
-      <FilterSelect label="Prix affiché" value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={MAX_PRICES} allLabel="Tous les prix" />
+      <FilterSelect label={tf('filtre.cession.ville', 'Ville')} value={q.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
+      <FilterSelect label={tf('filtre.cession.type_d_operation', 'Type d’opération')} value={q.transaction} onChange={(v) => set({ transaction: v })} options={txOptions} allLabel={tf('filtre.cession.toutes_les_operations', 'Toutes les opérations')} />
+      <FilterSelect label={tf('filtre.cession.activite', 'Activité')} value={q.category} onChange={(v) => set({ category: v })} options={Object.entries(meta.practiceTypes)} allLabel={tf('filtre.cession.toutes_les_activites', 'Toutes les activités')} />
+      <FilterSelect label={tf('filtre.cession.chiffre_d_affaires', 'Chiffre d’affaires')} value={q.revenueRange} onChange={(v) => set({ revenueRange: v })} options={Object.entries(meta.revenueRanges)} allLabel={tf('filtre.cession.tous_les_ca', 'Tous les CA')} />
+      <FilterSelect label={tf('filtre.cession.fauteuils', 'Fauteuils')} value={q.minChairs} onChange={(v) => set({ minChairs: v })} options={CHAIRS} allLabel={tf('filtre.cession.indifferent', 'Indifférent')} />
+      <FilterSelect label={tf('filtre.cession.prix_affiche', 'Prix affiché')} value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={MAX_PRICES} allLabel={tf('filtre.cession.tous_les_prix', 'Tous les prix')} />
       {active > 0 && (
         <button type="button" onClick={() => set({ city: null, transaction: null, category: null, revenueRange: null, minChairs: null, maxPrice: null })} className="h-11 justify-self-start px-1 text-sm font-semibold text-brand-ink hover:underline sm:col-span-3">
-          Effacer les filtres
-        </button>
+          {tf('filtre.cession.effacer_les_filtres', 'Effacer les filtres')}</button>
       )}
     </div>
   );
@@ -52,20 +52,19 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.cession.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.cession.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.cession.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer>
                   <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    Voir les cabinets
-                  </Button>
+                    {tf('filtre.cession.voir_les_cabinets', 'Voir les cabinets')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>
@@ -77,17 +76,18 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
 }
 
 export function TransferSort() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
-      label="Trier par"
+      label={tf('filtre.cession.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel="Plus récentes"
+      allLabel={tf('filtre.cession.plus_recentes', 'Plus récentes')}
       options={[
-        ['price_asc', 'Prix croissant'],
-        ['price_desc', 'Prix décroissant'],
+        ['price_asc', tf('filtre.cession.prix_croissant', 'Prix croissant')],
+        ['price_desc', tf('filtre.cession.prix_decroissant', 'Prix décroissant')],
       ]}
     />
   );

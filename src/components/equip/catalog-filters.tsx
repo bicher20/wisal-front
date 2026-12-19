@@ -30,6 +30,7 @@ const BUDGETS_DEFAULT: [string, string][] = [
 
 /** Filtres du catalogue écrits dans l'URL (partageable, bouton retour) ; panneau depuis le bas sur mobile. */
 export function CatalogFilters({ categories, brands, showCondition = true }: { categories: Category[]; brands: string[]; showCondition?: boolean }) {
+  const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   const BUDGETS = toPairs(dictionary.free('budget.equip', fromPairs(BUDGETS_DEFAULT), isAmount));
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
@@ -50,19 +51,19 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">Rechercher</Label>
+          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.equipement.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
-            <Input type="search" placeholder="Autoclave, scanner, marque…" className="h-11 w-full pl-9" />
+            <Input type="search" placeholder={tf('filtre.equipement.autoclave_scanner_marque', 'Autoclave, scanner, marque…')} className="h-11 w-full pl-9" />
           </div>
         </TextField>
       </form>
-      <FilterSelect label="Catégorie" value={q.category} onChange={(v) => set({ category: v })} options={catOptions} allLabel="Toutes les catégories" />
-      <FilterSelect label="Marque" value={q.brand} onChange={(v) => set({ brand: v })} options={brands.map((b) => [b, b])} allLabel="Toutes les marques" />
+      <FilterSelect label={tf('filtre.equipement.categorie', 'Catégorie')} value={q.category} onChange={(v) => set({ category: v })} options={catOptions} allLabel={tf('filtre.equipement.toutes_les_categories', 'Toutes les catégories')} />
+      <FilterSelect label={tf('filtre.equipement.marque', 'Marque')} value={q.brand} onChange={(v) => set({ brand: v })} options={brands.map((b) => [b, b])} allLabel={tf('filtre.equipement.toutes_les_marques', 'Toutes les marques')} />
       {showCondition && (
-        <FilterSelect label="État" value={q.condition} onChange={(v) => set({ condition: v })} options={Object.entries(CONDITION_LABEL)} allLabel="Tous les états" />
+        <FilterSelect label={tf('filtre.equipement.etat', 'État')} value={q.condition} onChange={(v) => set({ condition: v })} options={Object.entries(CONDITION_LABEL)} allLabel={tf('filtre.equipement.tous_les_etats', 'Tous les états')} />
       )}
-      <FilterSelect label="Budget max" value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={BUDGETS} allLabel="Sans limite" />
+      <FilterSelect label={tf('filtre.equipement.budget_max', 'Budget max')} value={q.maxPrice} onChange={(v) => set({ maxPrice: v })} options={BUDGETS} allLabel={tf('filtre.equipement.sans_limite', 'Sans limite')} />
     </div>
   );
 
@@ -79,27 +80,25 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
             }}
             className="mt-3 text-sm font-semibold text-brand-ink hover:underline"
           >
-            Effacer les filtres
-          </button>
+            {tf('filtre.equipement.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> Filtres{active ? ` (${active})` : ''}
+            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.equipement.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
             <Drawer.Content placement="bottom">
               <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label="Fermer les filtres" />
+                <Drawer.CloseTrigger aria-label={tf('filtre.equipement.fermer_les_filtres', 'Fermer les filtres')} />
                 <Drawer.Header>
-                  <Drawer.Heading>Filtres</Drawer.Heading>
+                  <Drawer.Heading>{tf('filtre.equipement.filtres', 'Filtres')}</Drawer.Heading>
                 </Drawer.Header>
                 <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
                 <Drawer.Footer>
                   <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    Voir les résultats
-                  </Button>
+                    {tf('filtre.equipement.voir_les_resultats', 'Voir les résultats')}</Button>
                 </Drawer.Footer>
               </Drawer.Dialog>
             </Drawer.Content>
@@ -111,18 +110,19 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
 }
 
 export function CatalogSort() {
+  const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
-      label="Trier par"
+      label={tf('filtre.equipement.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel="Recommandés"
+      allLabel={tf('filtre.equipement.recommandes', 'Recommandés')}
       options={[
-        ['price_asc', 'Prix croissant'],
-        ['price_desc', 'Prix décroissant'],
-        ['recent', 'Nouveautés'],
+        ['price_asc', tf('filtre.equipement.prix_croissant', 'Prix croissant')],
+        ['price_desc', tf('filtre.equipement.prix_decroissant', 'Prix décroissant')],
+        ['recent', tf('filtre.equipement.nouveautes', 'Nouveautés')],
       ]}
     />
   );
