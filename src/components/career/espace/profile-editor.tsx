@@ -17,6 +17,7 @@ import { formatDate } from '@/lib/format';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
 import { useCareerMeta } from './use-meta';
 import { useCities } from '@/lib/content/use-dictionary';
+import { mb, useUploadLimits } from '@/lib/upload/limits';
 
 type Draft = Omit<CandidateProfile, 'userId' | 'cvDocumentId'>;
 
@@ -81,6 +82,7 @@ function Card({ title, children, id }: { title: string; children: React.ReactNod
 
 function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean; onChange: () => void }) {
   const { t: tf } = useDictionary();
+  const limits = useUploadLimits();
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -131,7 +133,7 @@ function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean
                 const f = e.target.files?.[0];
                 e.target.value = '';
                 if (!f) return;
-                if (f.size > 25 * 1024 * 1024) return void toast.danger(tf('espace.emploi.fichier_trop_lourd_25_mo_maximum', 'Fichier trop lourd (25 Mo maximum).'));
+                if (f.size > mb(limits.cvMb)) return void toast.danger(tf('espace.emploi.fichier_trop_lourd_max_mo', 'Fichier trop lourd ({max} Mo maximum).', { max: limits.cvMb }));
                 upload.mutate(f);
               }}
             />
@@ -140,7 +142,7 @@ function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean
             <Button variant="ghost" size="sm" isPending={remove.isPending} onPress={() => remove.mutate()}>
               {tf('espace.emploi.supprimer', 'Supprimer')}</Button>
           )}
-          <p className="w-full text-xs text-subtle-2">{tf('espace.emploi.pdf_ou_word_docx_25_mo_maximum_chaque', 'PDF ou Word (.docx), 25 Mo maximum. Chaque fichier est analysé par un antivirus.')}</p>
+          <p className="w-full text-xs text-subtle-2">{tf('espace.emploi.pdf_ou_word_docx_max_mo_chaque', 'PDF ou Word (.docx), {max} Mo maximum. Chaque fichier est analysé par un antivirus.', { max: limits.cvMb })}</p>
         </div>
       )}
     </Card>

@@ -24,6 +24,12 @@ const nextConfig: NextConfig = {
   output: 'standalone',
   poweredByHeader: false,
   images: {
+    /*
+     * Stockage léger : le cache disque des images optimisées (tailles d'écran calculées depuis la grande taille WebP)
+     * prend par défaut jusqu'à 50 % de l'espace libre du serveur. Plafonné à 2 Go (les moins demandées sont effacées
+     * d'abord) : de quoi garder des milliers de photos prêtes, sans menacer le disque partagé avec la base et les fichiers.
+     */
+    maximumDiskCacheSize: 2_000_000_000,
     // Développement local uniquement : l'API sert les médias sur localhost
     dangerouslyAllowLocalIP: mediaUrl.hostname === 'localhost',
     remotePatterns: [{ protocol: mediaUrl.protocol.replace(':', '') as 'http' | 'https', hostname: mediaUrl.hostname, port: mediaUrl.port, pathname: `${mediaUrl.pathname}/**` }],
