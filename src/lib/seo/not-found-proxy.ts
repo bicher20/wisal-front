@@ -78,7 +78,13 @@ function safeDecode(s: string): string | null {
 // ---------------------------------------------------------------- Résolution (avec cache mémoire court)
 
 type Fetcher = (url: string, init: RequestInit) => Promise<Response>;
-const cache = new Map<string, { exists: boolean; until: number }>();
+/**
+ * Cache partagé par le proxy et la route /api/revalidate (même processus Node, mais modules chargés séparément) :
+ * porté par globalThis pour que la revalidation d'un contenu retiré vide aussi ce cache (admin-20 : une fiche retirée
+ * répondait 200 « introuvable » pendant 60 s au lieu de 404).
+ */
+const holder = globalThis as typeof globalThis & { __wisalProbeCache?: Map<string, { exists: boolean; until: number }> };
+const cache = (holder.__wisalProbeCache ??= new Map<string, { exists: boolean; until: number }>());
 /**
  * Seule une ressource présente est mise en cache (60 s). Une absence ne l'est jamais : une annonce ou une formation
  * consultée (ou préchargée par un lien) juste avant sa publication doit s'afficher dès qu'elle est publiée.
@@ -141,7 +147,7 @@ export async function resourceExists(check: Check, opts: { base: string; fetcher
   return exists;
 }
 
-/** Tests uniquement. */
+/** Vide le cache d'existence : appelé à chaque revalidation demandée par l'API (contenu publié, retiré, supprimé). */
 export function clearNotFoundCache() {
   cache.clear();
 }

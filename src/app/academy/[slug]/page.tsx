@@ -17,6 +17,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
+import { paragraphs } from '@/lib/academy/text';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -87,10 +88,6 @@ function jsonLd(c: CourseDetail, url: string): WithContext<Course>[] | object[] 
       offers: { '@type': 'Offer', price: s.price, priceCurrency: 'MAD', url, availability: s.full ? 'https://schema.org/SoldOut' : 'https://schema.org/InStock' },
     }));
   return [course, ...events];
-}
-
-function paragraphs(text: string) {
-  return text.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 }
 
 async function CourseView({ params }: Props) {

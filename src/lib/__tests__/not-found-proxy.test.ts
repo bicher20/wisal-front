@@ -67,6 +67,20 @@ describe('resourceExists', () => {
     expect(await resourceExists({ kind: 'api', path: '/api/lab/labs/panne' }, opts)).toBe(true);
     expect(await resourceExists({ kind: 'api', path: '/x' }, { base: 'http://api.test', fetcher: async () => { throw new Error('réseau'); } })).toBe(true);
   });
+  it('admin-20 : fiche retirée → 404 dès la revalidation (cache partagé vidé, même processus)', async () => {
+    let live = true;
+    const fetcher = async () => (live ? json(200) : json(404));
+    const opts = { base: 'http://api.test', fetcher, now: 5000 };
+    expect(await resourceExists({ kind: 'api', path: '/api/immo/listings/cabinet-retire' }, opts)).toBe(true);
+    live = false; // l'annonce est retirée par l'équipe
+    expect(await resourceExists({ kind: 'api', path: '/api/immo/listings/cabinet-retire' }, opts)).toBe(true); // encore en cache
+    // La route /api/revalidate appelle clearNotFoundCache() : cache porté par globalThis, partagé avec le proxy
+    const shared = (globalThis as { __wisalProbeCache?: Map<string, unknown> }).__wisalProbeCache;
+    expect(shared?.size).toBeGreaterThan(0);
+    clearNotFoundCache();
+    expect(shared?.size).toBe(0);
+    expect(await resourceExists({ kind: 'api', path: '/api/immo/listings/cabinet-retire' }, opts)).toBe(false);
+  });
   it('#51 catégorie : présente dans les catégories de la rubrique (API)', async () => {
     const urls: string[] = [];
     const fetcher = async (url: string) => {
