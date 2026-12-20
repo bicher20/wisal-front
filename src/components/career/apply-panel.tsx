@@ -83,7 +83,10 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       <>
         <div className="flex flex-col gap-3" aria-busy {...{ [SKELETON_ATTR]: 'guest' }}>
           <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
-          <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>{tx.GUEST_TEXT}</p>
+          <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>
+            {/* texte invisible (visibility: hidden) : réserve la hauteur sans être lu ni mesuré comme texte peu contrasté */}
+            <span className="invisible">{tx.GUEST_TEXT}</span>
+          </p>
           <div className="h-12 animate-pulse rounded-xl bg-page" />
           <div className="h-12 animate-pulse rounded-xl bg-page" />
         </div>
@@ -219,23 +222,24 @@ function FormSizer({ pulse = false }: { pulse?: boolean }) {
   const { t: tf } = useDictionary();
   const limits = useUploadLimits();
   const hide = pulse ? 'animate-pulse select-none rounded-md bg-page text-transparent' : '';
+  const inv = pulse ? 'invisible' : undefined;
   return (
     <div className="flex flex-col gap-4" aria-hidden>
       <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
-      <p className={`text-sm text-subtle ${hide}`}>{tx.NO_CV_TEXT}</p>
+      <p className={`text-sm text-subtle ${hide}`}><span className={inv}>{tx.NO_CV_TEXT}</span></p>
       <div className={`flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-page px-4 py-3 text-sm ${pulse ? 'animate-pulse border-transparent text-transparent' : ''}`}>
         <span className="size-5 shrink-0" />
-        <span className="min-w-0">
+        <span className={`min-w-0 ${inv ?? ''}`}>
           <span className="block truncate font-semibold">{tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
           <span className="text-xs">{tf('form.candidature.pdf_ou_word_max_mo', 'PDF ou Word, {max} Mo maximum', { max: limits.cvMb })}</span>
         </span>
       </div>
-      <TextField isReadOnly className={`w-full ${pulse ? 'animate-pulse [&_*]:!border-transparent [&_*]:!bg-page [&_*]:!text-transparent' : ''}`}>
+      <TextField isReadOnly className={`w-full ${pulse ? 'animate-pulse [&_*]:!border-transparent [&_*]:!bg-page [&_*]:!text-transparent [&_label]:invisible' : ''}`}>
         <Label>{tf('form.candidature.message_au_recruteur_facultatif', 'Message au recruteur (facultatif)')}</Label>
         <TextArea rows={4} tabIndex={-1} className="w-full" />
       </TextField>
       <div className={`h-12 w-full rounded-xl ${pulse ? 'animate-pulse bg-page' : ''}`} />
-      <p className={`text-xs ${hide}`}>{tx.PRIVACY_TEXT}</p>
+      <p className={`text-xs ${hide}`}><span className={inv}>{tx.PRIVACY_TEXT}</span></p>
     </div>
   );
 }

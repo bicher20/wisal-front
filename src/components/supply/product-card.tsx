@@ -1,10 +1,10 @@
 import { dict } from '@/lib/content/dictionary';
 import { Star } from '@phosphor-icons/react/dist/ssr';
-import Image from 'next/image';
 import Link from 'next/link';
 import { formatMad } from '@/lib/supply/format';
 import type { SupplyCard } from '@/lib/supply/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { CardImage } from '@/components/ui/card-image';
 
 /** Carte produit du catalogue Supply. */
 export async function SupplyProductCard({ product: p, priority = false }: { product: SupplyCard; priority?: boolean }) {
@@ -13,7 +13,7 @@ export async function SupplyProductCard({ product: p, priority = false }: { prod
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
       <div className="relative aspect-square bg-page">
         {p.image ? (
-          <Image src={p.image.large} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-contain p-2" priority={priority} />
+          <CardImage src={p.image.large} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-contain p-2" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.fournitures.photo_a_venir', 'Photo à venir')}</div>} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.fournitures.photo_a_venir', 'Photo à venir')}</div>
         )}
@@ -23,8 +23,12 @@ export async function SupplyProductCard({ product: p, priority = false }: { prod
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-        {p.brand && <p className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
-        <ExampleBadge show={p.isExample} className="self-start" />
+        {(p.brand || p.isExample) && (
+          <div className="flex flex-wrap items-center gap-2">
+            {p.brand && <p className="text-xs font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
+            <ExampleBadge show={p.isExample} />
+          </div>
+        )}
         <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/supply/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {p.name}

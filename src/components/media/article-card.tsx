@@ -35,8 +35,10 @@ export function ArticleCard({ article: a, priority = false }: { article: Card; p
         {a.cover && <Image src={a.cover.large} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} />}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <Kicker a={a} />
-        <ExampleBadge show={a.isExample} className="self-start" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Kicker a={a} />
+          <ExampleBadge show={a.isExample} />
+        </div>
         <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={a.path} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {a.title}
@@ -61,8 +63,10 @@ export async function FeaturedArticle({ article: a }: { article: Card }) {
       </div>
       <div className="flex flex-col justify-center gap-3 p-6 lg:p-8">
         <span className="inline-flex w-fit rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">{tf('site.actualites.a_la_une', 'À la une')}</span>
-        <Kicker a={a} />
-        <ExampleBadge show={a.isExample} className="self-start" />
+        <div className="flex flex-wrap items-center gap-2">
+          <Kicker a={a} />
+          <ExampleBadge show={a.isExample} />
+        </div>
         <h2 className="text-2xl font-bold leading-tight text-ink lg:text-3xl">
           <Link href={a.path} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {a.title}

@@ -38,8 +38,8 @@ export function ListingCard({ listing, priority = false, headingLevel = 3 }: { l
               <CheckCircle size={14} weight="bold" aria-hidden />
               {tf('site.immo.verifie', 'Vérifié')}</span>
           )}
+          <ExampleBadge show={listing.isExample} />
         </div>
-        <ExampleBadge show={listing.isExample} className="self-start" />
         <Heading className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/immo/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}

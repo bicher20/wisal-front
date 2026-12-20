@@ -125,3 +125,8 @@ h3 {
     min-height: 44px;
   }
 }
+
+/* Attribution des cartes (OpenStreetMap, Protomaps) : liens soulignés, distincts du texte sans dépendre de la couleur (axe : link-in-text-block) */
+.maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}

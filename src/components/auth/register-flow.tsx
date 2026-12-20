@@ -8,7 +8,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
-import { ACCOUNT_TYPES, errorMessage, fieldErrors, safeNext, visibleAccountTypes } from '@/lib/auth';
+import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
 import { EmailField } from './email-field';
@@ -68,15 +68,19 @@ export function TermsNotice() {
 
 type Step = { kind: 'form' } | { kind: 'verify'; email: string } | { kind: 'google'; data: GoogleProfile };
 
-export function RegisterFlow() {
+/**
+ * Inscription (page /inscription, ou intégrée dans un parcours avec `suite` : l'utilisateur ne quitte pas la page,
+ * le code reçu par e-mail se saisit sur place et le parcours reprend avec sa saisie, ex. demande de financement).
+ */
+export function RegisterFlow({ suite }: { suite?: string } = {}) {
   const { t: tf } = useDictionary();
   const router = useRouter();
   const sp = useSearchParams();
-  const next = safeNext(sp.get('suite'), ['candidate', 'student'].includes(sp.get('profil') ?? '') ? '/espace/career/profil' : '/espace');
   const qc = useQueryClient();
   const [step, setStep] = useState<Step>({ kind: 'form' });
   const preset = sp.get('profil');
   const [type, setType] = useState(ACCOUNT_TYPES.some((t) => t.value === preset) ? preset! : 'practitioner');
+  const next = safeNext(suite ?? sp.get('suite'), landingFor(type));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -169,7 +173,7 @@ export function RegisterFlow() {
         }}
       >
         <AccountTypePicker value={type} onChange={setType} />
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
           <TextField name="firstName" isRequired autoComplete="given-name" defaultValue={values.firstName}>
             <Label>{tf('form.compte.prenom', 'Prénom')}</Label>
             <Input />

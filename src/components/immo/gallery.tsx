@@ -1,11 +1,19 @@
 import { dict } from '@/lib/content/dictionary';
+import { ImageSquare } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import type { ListingDetail } from '@/lib/immo/types';
 
 /** Galerie : une grande photo + deux petites sur ordinateur, défilement horizontal sur mobile. */
 export async function Gallery({ photos, title }: { photos: ListingDetail['photos']; title: string }) {
   const { t: tf } = await dict();
-  if (!photos.length) return <div className="flex aspect-[16/9] items-center justify-center rounded-[var(--radius)] bg-page text-subtle-2">{tf('site.immo.photos_a_venir', 'Photos à venir')}</div>;
+  // Sans photo : bandeau discret (une hauteur fixe) au lieu d'un grand cadre vide en 16:9 (Leboncoin, Airbnb)
+  if (!photos.length)
+    return (
+      <div className="flex h-28 items-center justify-center gap-2 rounded-[var(--radius)] border border-dashed border-line bg-card text-sm text-subtle sm:h-36" data-testid="gallery-empty">
+        <ImageSquare size={22} aria-hidden />
+        {tf('site.immo.photos_a_venir', 'Photos à venir')}
+      </div>
+    );
   const [first, ...rest] = photos;
   return (
     <>

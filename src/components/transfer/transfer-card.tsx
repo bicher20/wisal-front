@@ -1,11 +1,11 @@
 import { dict } from '@/lib/content/dictionary';
 import { LockKey, MapPin } from '@phosphor-icons/react/dist/ssr';
-import Image from 'next/image';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { SHORT_TX } from '@/lib/transfer/labels';
 import type { TransferCard as Card } from '@/lib/transfer/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { CardImage } from '@/components/ui/card-image';
 
 /** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
 export async function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
@@ -20,7 +20,7 @@ export async function TransferCard({ listing, practiceTypes, revenueRanges = {},
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
         {listing.photo ? (
-          <Image src={listing.photo} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} />
+          <CardImage src={listing.photo} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>
         )}
@@ -32,8 +32,8 @@ export async function TransferCard({ listing, practiceTypes, revenueRanges = {},
           <span className="text-xs font-medium text-subtle">{practiceTypes[listing.category] ?? listing.category}</span>
           <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-subtle">
             <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.confidentielle', 'Confidentielle')}</span>
+          <ExampleBadge show={listing.isExample} />
         </div>
-        <ExampleBadge show={listing.isExample} className="self-start" />
         <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/transfer/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}

@@ -2,6 +2,14 @@ import { cdescription, clabel, corder, ct, cvisible, dictArray } from '@/lib/con
 import { ApiError } from './api';
 
 /** Redirection après connexion : chemin interne uniquement (jamais « //site » ni une URL externe). */
+/** Page d'arrivée après l'inscription quand aucune page de retour n'est demandée : la première étape du profil choisi. */
+export function landingFor(type: string): string {
+  if (type === 'candidate' || type === 'student') return '/espace/career/profil';
+  // parcours-24 : architecte / entreprise de travaux → création du profil professionnel Aménagement / Travaux
+  if (type === 'designbuild_pro') return '/espace/pro';
+  return '/espace';
+}
+
 export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
   if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\')) return fallback;
   // Les navigateurs ignorent tabulations et retours à la ligne dans une URL : « /\t/evil.test » deviendrait « //evil.test »
@@ -57,6 +65,7 @@ export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: 
   { value: 'training_org', label: 'Organisme de formation', hint: 'Je propose des formations', org: 'Nom de l’organisme' },
   { value: 'candidate', label: 'Candidat à un emploi', hint: 'Assistant(e), secrétaire, prothésiste, hygiéniste… je cherche un poste' },
   { value: 'buyer', label: 'Repreneur', hint: 'Je veux reprendre un cabinet' },
+  { value: 'designbuild_pro', label: 'Architecte / entreprise de travaux', hint: 'Je conçois ou réalise des cabinets dentaires' },
   { value: 'advertiser', label: 'Annonceur', hint: 'Je veux communiquer auprès des dentistes', org: 'Nom de la société' },
 ], (t) => ({
   ...t,

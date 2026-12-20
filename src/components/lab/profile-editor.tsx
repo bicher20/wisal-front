@@ -9,7 +9,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/account/account-shell';
-import { clientFetch } from '@/lib/api';
+import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useLabMeta, useMyLabs } from '@/lib/lab/hooks';
 import type { LabMeta } from '@/lib/lab/types';
@@ -86,7 +86,14 @@ function Chips({ label, options, value, onChange, hint }: { label: string; optio
 
 function Editor({ orgId, meta }: { orgId: string; meta: LabMeta }) {
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['lab-profile', orgId], queryFn: () => clientFetch<ProfileResponse>(`/api/lab/my-labs/${orgId}/profile`) });
+  // Laboratoire tout juste créé : ses droits sont écrits par l'API en arrière-plan (quelques secondes) ; un refus 403
+  // est donc retenté quelques fois avant d'afficher « Accès refusé » (constaté sur une machine chargée, e2e-lab).
+  const q = useQuery({
+    queryKey: ['lab-profile', orgId],
+    queryFn: () => clientFetch<ProfileResponse>(`/api/lab/my-labs/${orgId}/profile`),
+    retry: (n, e) => (e instanceof ApiError && e.status === 403 ? n < 5 : n < 1 && !(e instanceof ApiError && e.status < 500)),
+    retryDelay: 1500,
+  });
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (q.isError) return <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>;
   return <EditorForm orgId={orgId} meta={meta} data={q.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['lab-profile', orgId] })} />;

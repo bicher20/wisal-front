@@ -31,10 +31,26 @@ export function useMapAdapter(ref: RefObject<HTMLDivElement | null>, init: { cen
   const [status, setStatus] = useState<MapStatus>('loading');
   const [forceSelfHosted, setForceSelfHosted] = useState(false);
   const initRef = useRef(init);
+  // parcours-18 : la bibliothèque de carte (≈ 500 Ko) n'est chargée qu'à l'approche de la carte dans l'écran
+  // (navigateurs sans IntersectionObserver : chargée tout de suite)
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined');
 
   useEffect(() => {
     const el = ref.current;
-    if (!cfg || !el) return;
+    if (!el || visible) return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        setVisible(true);
+        io.disconnect();
+      }
+    }, { rootMargin: '150px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, visible]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!cfg || !el || !visible) return;
     let cancelled = false;
     let made: MapAdapter | null = null;
     const kind: MapKind = forceSelfHosted ? 'selfhosted' : resolveMapKind(cfg);
@@ -58,7 +74,7 @@ export function useMapAdapter(ref: RefObject<HTMLDivElement | null>, init: { cen
       setAdapter(null);
       setStatus('loading');
     };
-  }, [cfg, forceSelfHosted, ref]);
+  }, [cfg, forceSelfHosted, ref, visible]);
 
   return { adapter, status, kind: adapter?.kind ?? null };
 }

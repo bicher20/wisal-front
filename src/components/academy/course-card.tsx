@@ -15,8 +15,8 @@ export async function CourseCard({ course, themes }: { course: Card; themes: Rec
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{themes[c.theme] ?? c.theme}</span>
         <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{FORMAT_SHORT[c.format]}</span>
+        <ExampleBadge show={course.isExample} />
       </div>
-      <ExampleBadge show={course.isExample} className="self-start" />
       <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
         <Link href={`/academy/${c.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
           {c.title}

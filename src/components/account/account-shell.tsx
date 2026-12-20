@@ -33,7 +33,7 @@ const NAV: NavEntry[] = [
   // Annonceurs de Cession (praticien, repreneur) et revendeurs de matériel (praticien)
   { href: '/espace/cessions', label: msg('espace.cessions.menu', 'Mes cessions'), icon: Handshake, primary: is('practitioner', 'buyer'), only: true },
   { href: '/espace/reventes', label: msg('espace.reventes.menu', 'Mes reventes'), icon: Wrench, primary: is('practitioner'), only: true },
-  { href: '/espace/projets', label: msg('espace.menu.amenagement_et_travaux', 'Aménagement et travaux'), icon: Compass, primary: or(is('practitioner'), hasOrg('design_firm', 'contractor')) },
+  { href: '/espace/projets', label: msg('espace.menu.amenagement_et_travaux', 'Aménagement et travaux'), icon: Compass, primary: or(is('practitioner', 'designbuild_pro'), hasOrg('design_firm', 'contractor')) },
   { href: '/espace/career', label: msg('espace.menu.emploi', 'Emploi'), icon: Briefcase, primary: or(is('practitioner', 'candidate', 'student'), hasOrg('cabinet', 'lab')) },
   { href: '/espace/academy', label: msg('espace.menu.formations', 'Formations'), icon: GraduationCap, primary: is('practitioner', 'training_org', 'candidate', 'student') },
   { href: '/espace/lab', label: msg('espace.menu.laboratoire', 'Laboratoire'), icon: Tooth, primary: or(is('practitioner', 'lab'), hasOrg('lab')) },
