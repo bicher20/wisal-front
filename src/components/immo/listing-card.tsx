@@ -74,7 +74,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
   // Mobile (< 640 px) : carte compacte en ligne (vignette 112 px + texte), comme les applications d'annonces ;
   // à partir de 640 px : grande photo au-dessus du texte. Favori en bas à droite de la photo (le coin haut droit reste libre).
   return (
-    <article className="group relative flex gap-3.5 rounded-[1.25rem] focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-4 focus-within:ring-offset-page sm:flex-col sm:rounded-[1.5rem]">
+    <article className="group relative flex gap-3.5 rounded-[1.25rem] focus-within:ring-2 focus-within:ring-brand focus-within:ring-offset-4 focus-within:ring-offset-card sm:flex-col sm:rounded-[1.5rem]">
       <div className="relative size-28 shrink-0 overflow-hidden rounded-[1.125rem] bg-page sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-[1.5rem]">
         {photo}
         <div className="hidden sm:block">{badges}</div>

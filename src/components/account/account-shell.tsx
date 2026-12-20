@@ -85,7 +85,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         <Link
           href={n.href}
           aria-current={active ? 'page' : undefined}
-          className={`flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${active ? 'bg-navy font-semibold text-white' : 'text-brand-ink hover:bg-card'}`}
+          className={`flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${active ? 'bg-navy font-semibold text-white' : 'text-brand-ink hover:bg-page'}`}
         >
           <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
           {dictionary.tm(n.label)}
@@ -104,7 +104,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           {primary.map(entry)}
           {secondary.length > 0 && (
             <li className="shrink-0">
-              <button type="button" aria-expanded={showMore} aria-controls="espace-menu-plus" onClick={() => setShowMore((v) => !v)} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-card">
+              <button type="button" aria-expanded={showMore} aria-controls="espace-menu-plus" onClick={() => setShowMore((v) => !v)} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
                 <DotsThreeOutline size={20} aria-hidden />
                 {showMore ? tf('espace.menu.moins', 'Moins') : tf('espace.menu.plus', 'Plus')}
                 <CaretDown size={14} aria-hidden className={`ml-auto transition-transform ${showMore ? 'rotate-180' : ''}`} />
@@ -117,7 +117,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             </li>
           )}
           <li className="shrink-0 lg:mt-3 lg:border-t lg:border-line lg:pt-3">
-            <button type="button" onClick={() => void logout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-card">
+            <button type="button" onClick={() => void logout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
               <SignOut size={20} aria-hidden />
               {tf('espace.menu.se_deconnecter', 'Se déconnecter')}
             </button>

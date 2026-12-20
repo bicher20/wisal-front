@@ -8,7 +8,7 @@ export async function SiteFooter() {
   const { footer, dictionary } = await getMenus();
   const { t } = dictTools(dictionary);
   return (
-    <footer className="mt-20 rounded-t-[2.25rem] bg-card">
+    <footer className="mt-20 rounded-t-[2.25rem] bg-page">
       <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_2fr] lg:px-8">
         <div className="flex flex-col gap-3">
           <Logo />

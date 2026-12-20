@@ -82,14 +82,14 @@ export async function Blocks({ blocks, rubrics, layout, media = {}, render, art 
 }
 
 /**
- * Bande de l'accueil : conteneur centré (1280 px), fond crème ou blanc (`tone`) pour alterner les sections ;
+ * Bande de l'accueil : conteneur centré (1280 px), fond blanc ou gris bleuté très clair (`tone`) pour alterner les sections ;
  * dans une page de rubrique : simple espacement vertical.
  */
-function Band({ ctx, children, label, tone = 'page' }: { ctx: Ctx; children: ReactNode; label?: string; tone?: 'page' | 'white' }) {
+function Band({ ctx, children, label, tone = 'page' }: { ctx: Ctx; children: ReactNode; label?: string; tone?: 'page' | 'alt' }) {
   if (ctx.layout === 'rubric') return <section className="mt-12" aria-label={label}>{children}</section>;
   const inner = <div className="mx-auto max-w-[1280px] px-4 sm:px-6 lg:px-8">{children}</div>;
-  return tone === 'white' ? (
-    <section className="bg-card py-14 sm:py-16" aria-label={label}>{inner}</section>
+  return tone === 'alt' ? (
+    <section className="bg-page py-14 sm:py-16" aria-label={label}>{inner}</section>
   ) : (
     <section className="py-10 sm:py-14" aria-label={label}>{inner}</section>
   );
@@ -133,8 +133,8 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
           <LatestListings rubric={b.rubric} city={b.city} limit={b.limit ?? 6} emptyText={b.emptyText} featured={b.featured === true} head={<SectionHead title={b.title} text={b.text} more={more} />} />
         </Suspense>
       );
-      // Accueil : dernières annonces sur une bande blanche (sections alternées) ; « À la une » sur le fond crème
-      return ctx.layout === 'home' ? <Band ctx={ctx} tone={b.featured ? 'page' : 'white'}>{body}</Band> : <section className="mt-12">{body}</section>;
+      // Accueil : dernières annonces sur une bande gris bleuté (sections alternées) ; « À la une » sur le fond blanc
+      return ctx.layout === 'home' ? <Band ctx={ctx} tone={b.featured ? 'page' : 'alt'}>{body}</Band> : <section className="mt-12">{body}</section>;
     }
     case 'rubric_grid':
       return (

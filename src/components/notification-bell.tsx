@@ -29,7 +29,7 @@ export function NotificationBell() {
   const label = unread > 1 ? tf('site.commun.notifications_non_lues', 'Notifications, {count} non lues', { count: unread }) : unread === 1 ? tf('site.commun.notifications_une_non_lue', 'Notifications, 1 non lue') : tf('site.commun.notifications', 'Notifications');
   return (
     <div className="relative">
-      <button type="button" {...pop.triggerProps} aria-label={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-brand-ink hover:bg-card">
+      <button type="button" {...pop.triggerProps} aria-label={label} className="relative flex size-11 shrink-0 items-center justify-center rounded-full text-brand-ink hover:bg-page">
         <Bell size={22} aria-hidden />
         <UnreadBadge count={unread} className="absolute right-0.5 top-0.5" />
       </button>

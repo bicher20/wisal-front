@@ -24,7 +24,7 @@ export function NotificationCenter() {
                 {tf('espace.notifications.tout_marquer_comme_lu', 'Tout marquer comme lu')}
               </Button>
             )}
-            <a href="#preferences" className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-brand-ink hover:bg-card">
+            <a href="#preferences" className="inline-flex h-10 items-center rounded-xl px-3 text-sm font-semibold text-brand-ink hover:bg-page">
               {tf('espace.notifications.regler_les_preferences', 'Régler les préférences')}
             </a>
           </div>

@@ -3,7 +3,8 @@
 
 /*
  * Design system Wisal — refonte visuelle du 20/12/2026 (piste A « Chaleureux et humain », validée par Marouane,
- * avec trois emprunts à la piste B : bande de chiffres clés, compteurs par rubrique, cartes « À la une » en photo pleine).
+ * avec trois emprunts à la piste B : bande de chiffres clés, compteurs par rubrique, cartes « À la une » en photo pleine),
+ * puis fond blanc au lieu du crème (Marouane : « le blanc est beaucoup plus parlant ») en gardant icônes, arrondis et cartes.
  * Toutes les couleurs, rayons, ombres et polices passent par ces variables : jamais de valeur en dur dans les composants.
  * Contrastes vérifiés par /home/claude/swarm/refonte/bin/contraste.mjs (texte ≥ 4,5:1). Pas de mode sombre.
  */
@@ -11,7 +12,7 @@
   /* Charte du client (logo Wisal.ma) : marine #02315F (titres), sarcelle #06A8A2 (accents décoratifs) */
   --navy: #02315f;
   --teal: #06a8a2; /* décoratif uniquement (pastilles, filets, icônes) : 2,8:1 sur blanc, jamais pour du texte */
-  /* Sarcelle foncé : boutons principaux, liens et textes sarcelle (blanc dessus 5,05:1 ; sur crème 4,77:1) */
+  /* Sarcelle foncé : boutons principaux, liens et textes sarcelle (blanc dessus 5,05:1 ; sur le gris bleuté des sections 4,75:1) */
   --accent: #067c77;
   --accent-hover: #05635f;
   --accent-foreground: #ffffff;
@@ -27,28 +28,32 @@
   --warning: #9a5b00;
   --warning-soft: #fdf3e2;
 
-  /* Fonds chauds : crème pour la page, blanc pour les sections alternées et les cartes */
-  --background: #fbf8f4;
+  /*
+   * Fonds : page blanche (choix de Marouane du 20/12/2026, au lieu du crème de la maquette), sections alternées et
+   * remplissages discrets en gris bleuté très clair (`bg-page` = --surface-alt), cartes blanches à bordure fine + ombre.
+   */
+  --background: #ffffff;
+  --surface-alt: #f6f8fb;
   --foreground: #1f2a37;
   --surface: #ffffff;
-  --surface-secondary: #f7f5f2;
-  --surface-tertiary: #f1ece5;
+  --surface-secondary: #f5f7fa;
+  --surface-tertiary: #eef1f5;
   --overlay: #ffffff;
-  --default: #f1ece5;
+  --default: #eef1f5;
   --default-foreground: #1f2a37;
   --muted: #4b5563;
-  --muted-2: #5b6472; /* ≥ 5:1 sur crème, blanc et fond de champ */
-  --border: #ede7df;
-  --separator: #ede7df;
+  --muted-2: #5b6472; /* ≥ 5:1 sur blanc, gris bleuté et fond de champ */
+  --border: #eef1f5;
+  --separator: #eef1f5;
   --focus: #067c77;
   --link: #067c77;
 
-  /* Champs : fond grège, coins 16 px, anneau sarcelle au focus */
-  --field-background: #f7f5f2;
+  /* Champs : gris très clair neutre avec bordure fine (visibles sur blanc), coins 16 px, anneau sarcelle au focus */
+  --field-background: #f5f7fa;
   --field-foreground: #1f2a37;
   --field-placeholder: #5b6472; /* 5,5:1 sur le fond des champs */
   --field-radius: 1rem;
-  --field-border: #e8e1d7;
+  --field-border: #e3e8ef;
   --field-border-width: 1.5px;
   --field-shadow: none;
   --field-ring: 0 0 0 4px rgb(6 168 162 / 0.18);
@@ -57,9 +62,9 @@
   --radius: 1.5rem;
   --radius-pill: 999px;
 
-  /* Ombres douces, teintées marine */
-  --shadow-card: 0 1px 2px rgb(2 49 95 / 0.05), 0 8px 24px rgb(2 49 95 / 0.06);
-  --shadow-raised: 0 18px 50px rgb(2 49 95 / 0.1), 0 2px 6px rgb(2 49 95 / 0.06);
+  /* Ombres douces, teintées marine ; les cartes ont en plus une bordure fine (anneau de 1 px) pour rester lisibles sur blanc */
+  --shadow-card: 0 0 0 1px var(--border), 0 1px 2px rgb(2 49 95 / 0.05), 0 8px 24px rgb(2 49 95 / 0.06);
+  --shadow-raised: 0 0 0 1px var(--border), 0 18px 50px rgb(2 49 95 / 0.1), 0 2px 6px rgb(2 49 95 / 0.06);
   --shadow-float: 0 16px 40px rgb(2 49 95 / 0.14);
   --shadow-cta: 0 6px 18px rgb(6 124 119 / 0.28);
   --overlay-shadow: 0 18px 40px rgb(2 49 95 / 0.16);
@@ -125,7 +130,8 @@
   --color-subtle: var(--muted);
   --color-subtle-2: var(--muted-2);
   --color-line: var(--border);
-  --color-page: var(--background);
+  /* `bg-page` : remplissage discret (sections alternées, vignettes, pastilles) ; le fond de la page est blanc */
+  --color-page: var(--surface-alt);
   --color-card: var(--surface);
   --color-field: var(--field-background);
   --color-line-strong: var(--field-border);
@@ -223,7 +229,7 @@ h3 {
   color: var(--brand-ink);
 }
 
-/* Champs : fond grège, coins 16 px, 48 px de haut, anneau sarcelle au focus, fond rosé en erreur */
+/* Champs : gris très clair à bordure fine, coins 16 px, 48 px de haut, anneau sarcelle au focus, fond rosé en erreur */
 .input,
 .textarea,
 .select__trigger,

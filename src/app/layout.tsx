@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
 };
 }
 
-export const viewport: Viewport = { themeColor: '#fbf8f4' };
+export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { t: tf } = await dict();
