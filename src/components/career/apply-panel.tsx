@@ -11,8 +11,8 @@ import type { CandidateProfile, CvMeta } from '@/lib/career/types';
 import { loginHref, useMe } from '@/lib/session';
 import { restoreApplyAnchor } from '@/lib/career/apply-anchor';
 import { SKELETON_ATTR } from '@/lib/session-hint';
+import { mb, useUploadLimits } from '@/lib/upload/limits';
 
-const MAX_BYTES = 25 * 1024 * 1024;
 /** Textes du panneau, modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 function useTexts() {
   const { t: tf } = useDictionary();
@@ -37,6 +37,7 @@ const ACCEPT = '.pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-o
 export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: string; statuses: Record<string, string> }) {
   const tx = useTexts();
   const { t: tf } = useDictionary();
+  const limits = useUploadLimits();
   const { data: me, isPending } = useMe();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
@@ -128,7 +129,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       </ConnectedFrame>
     );
 
-  const tooBig = file && file.size > MAX_BYTES;
+  const tooBig = file && file.size > mb(limits.cvMb);
   const canSend = !apply.isPending && (!useFile || (file && !tooBig));
 
   return (
@@ -175,10 +176,10 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
               <UploadSimple size={20} className="shrink-0 text-brand" aria-hidden />
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink">{file ? file.name : tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
-                <span className="text-xs text-subtle">{tf('form.candidature.pdf_ou_word_25_mo_maximum', 'PDF ou Word, 25 Mo maximum')}</span>
+                <span className="text-xs text-subtle">{tf('form.candidature.pdf_ou_word_max_mo', 'PDF ou Word, {max} Mo maximum', { max: limits.cvMb })}</span>
               </span>
             </label>
-            {tooBig && <p role="alert" className="mt-1 text-sm text-danger">{tf('form.candidature.fichier_trop_lourd_25_mo_maximum', 'Fichier trop lourd (25 Mo maximum).')}</p>}
+            {tooBig && <p role="alert" className="mt-1 text-sm text-danger">{tf('form.candidature.fichier_trop_lourd_max_mo', 'Fichier trop lourd ({max} Mo maximum).', { max: limits.cvMb })}</p>}
           </div>
         )}
         <TextField value={coverLetter} onChange={setCoverLetter} maxLength={4000} className="w-full">
@@ -216,6 +217,7 @@ function ConnectedFrame({ children }: { children: React.ReactNode }) {
 function FormSizer({ pulse = false }: { pulse?: boolean }) {
   const tx = useTexts();
   const { t: tf } = useDictionary();
+  const limits = useUploadLimits();
   const hide = pulse ? 'animate-pulse select-none rounded-md bg-page text-transparent' : '';
   return (
     <div className="flex flex-col gap-4" aria-hidden>
@@ -225,7 +227,7 @@ function FormSizer({ pulse = false }: { pulse?: boolean }) {
         <span className="size-5 shrink-0" />
         <span className="min-w-0">
           <span className="block truncate font-semibold">{tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
-          <span className="text-xs">{tf('form.candidature.pdf_ou_word_25_mo_maximum', 'PDF ou Word, 25 Mo maximum')}</span>
+          <span className="text-xs">{tf('form.candidature.pdf_ou_word_max_mo', 'PDF ou Word, {max} Mo maximum', { max: limits.cvMb })}</span>
         </span>
       </div>
       <TextField isReadOnly className={`w-full ${pulse ? 'animate-pulse [&_*]:!border-transparent [&_*]:!bg-page [&_*]:!text-transparent' : ''}`}>
