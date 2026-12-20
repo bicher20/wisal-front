@@ -18,6 +18,11 @@ export async function proxy(req: NextRequest) {
     const to = await mergedCategory(base, merged[1]!);
     if (to) return NextResponse.redirect(new URL(`/media/categorie/${to}`, req.url), 301);
   }
+  // Catégorie fusionnée dans une autre (Immobilier, Emploi, Équipement, Formation : tech-05) : redirection permanente
+  if (check.kind === 'category') {
+    const to = await mergedTaxonomyCategory(base, check.rubric, check.slug);
+    if (to) return NextResponse.redirect(new URL(to, req.url), 301);
+  }
   const exists = await resourceExists(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
   if (exists) return NextResponse.next();
   // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
@@ -31,6 +36,19 @@ async function mergedCategory(base: string, slug: string): Promise<string | null
     if (!res.ok) return null;
     const body = (await res.json()) as { redirectTo?: string };
     return body.redirectTo && /^[a-z0-9-]+$/.test(body.redirectTo) ? body.redirectTo : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Adresse de la catégorie cible d'une catégorie fusionnée (null : catégorie normale, inconnue ou API indisponible). */
+async function mergedTaxonomyCategory(base: string, rubric: string, slug: string): Promise<string | null> {
+  try {
+    const res = await fetch(new URL(`/api/seo/categories?rubric=${encodeURIComponent(rubric)}`, base), { headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { redirects?: { from: string; path: string }[] };
+    const r = body.redirects?.find((x) => x.from === slug);
+    return r && /^\/[a-z]+\/[a-z]+\/[a-z0-9-]+$/.test(r.path) ? r.path : null;
   } catch {
     return null;
   }

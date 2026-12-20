@@ -1,5 +1,6 @@
 import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
+import { clearNotFoundCache } from '@/lib/seo/not-found-proxy';
 
 /**
  * Revalidation immédiate du cache du site, appelée par l'API après la publication ou le retrait d'un contenu
@@ -23,5 +24,7 @@ export async function POST(req: Request) {
   if (!tags.length || tags.length > 50) return Response.json({ code: 'VALIDATION_ERROR', message: 'Liste d’étiquettes invalide.' }, { status: 400 });
   // expire: 0 — un contenu retiré (ex. page légale dépubliée) ne doit plus être servi, même périmé
   for (const t of tags) revalidateTag(t, { expire: 0 });
+  // Fiche retirée, mise à la corbeille ou supprimée : le proxy doit répondre 404 tout de suite (admin-20)
+  clearNotFoundCache();
   return Response.json({ revalidated: tags });
 }
