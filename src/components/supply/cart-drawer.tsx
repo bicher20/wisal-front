@@ -241,7 +241,7 @@ export function CartDrawer() {
                 href="/supply/panier"
                 onClick={() => setOpen(false)}
                 aria-disabled={hasBlocking}
-                className={`flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white ${hasBlocking ? "pointer-events-none opacity-50" : ""}`}
+                className={`flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white ${hasBlocking ? "pointer-events-none opacity-50" : ""}`}
               >
                 {tf('site.fournitures.commander', 'Commander')}</Link>
             </Drawer.Footer>

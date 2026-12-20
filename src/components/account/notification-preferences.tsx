@@ -50,7 +50,7 @@ export function NotificationPreferences() {
   return (
     <>
       <div id="preferences" className="mb-4 scroll-mt-24">
-        <h2 className="text-xl font-bold text-ink">{tf('espace.notifications.preferences_titre', 'Préférences de notification')}</h2>
+        <h2 className="text-xl font-bold text-brand-ink">{tf('espace.notifications.preferences_titre', 'Préférences de notification')}</h2>
         <p className="mt-1 text-sm text-subtle">{tf('espace.notifications.choisissez_ce_que_wisal_vous_envoie_par', 'Choisissez ce que Wisal vous envoie, par e-mail ou dans la cloche du site.')}</p>
       </div>
       {q.isPending ? (
@@ -61,17 +61,17 @@ export function NotificationPreferences() {
       ) : (
         <div className="grid gap-5">
           {q.data.emailPaused && (
-            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4">
+            <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4">
               <p className="text-sm text-ink">{tf('espace.notifications.vous_vous_etes_desinscrit_e_depuis_un_e', 'Vous vous êtes désinscrit(e) depuis un e-mail : seuls les messages liés à votre compte vous parviennent par e-mail.')}</p>
               <Button size="sm" className="bg-brand font-semibold text-white" isPending={save.isPending && save.variables?.resumeEmails} onPress={() => save.mutate({ resumeEmails: true })}>
                 {tf('espace.notifications.reprendre_les_e_mails', 'Reprendre les e-mails')}</Button>
             </div>
           )}
           {q.data.emailBlocked && (
-            <p role="alert" className="rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-ink">
+            <p role="alert" className="rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-ink">
               {tf('espace.notifications.les_e_mails_ne_parviennent_plus_a_votre', 'Les e-mails ne parviennent plus à votre adresse (rejet ou signalement). Vérifiez-la dans') + ' '}<Link href="/espace/profil" className="font-semibold text-brand-ink underline">{tf('espace.notifications.profil_et_securite', 'Profil et sécurité')}</Link>{' ' + tf('espace.notifications.ou_ecrivez_nous', 'ou écrivez-nous.')}</p>
           )}
-          <section className="overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+          <section className="overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{tf('espace.notifications.preferences_de_notification_par_type_et', 'Préférences de notification par type et par canal')}</caption>
               <thead className="border-b border-line bg-page text-xs uppercase tracking-wide text-subtle">

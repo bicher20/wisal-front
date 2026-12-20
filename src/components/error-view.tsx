@@ -9,22 +9,27 @@ type Texts = { title: string; eyebrow: string; heading: string; text: string; re
  */
 export function ErrorView({ texts, digest, onRetry }: { texts: Texts; digest?: string | undefined; onRetry: () => void }) {
   return (
-    <div role="alert" className="mx-auto flex max-w-[640px] flex-col items-start gap-4 px-4 py-20 sm:px-6">
+    <div className="mx-auto grid max-w-[1100px] items-center gap-10 px-4 py-14 sm:px-6 md:grid-cols-[minmax(0,1fr)_360px] md:py-20">
+      <div role="alert" className="flex flex-col items-start gap-4">
       <title>{texts.title}</title>
       <p className="text-sm font-semibold text-brand-ink">{texts.eyebrow}</p>
-      <h1 className="text-3xl font-bold text-ink sm:text-4xl">{texts.heading}</h1>
+      <h1 className="text-3xl font-bold text-brand-ink sm:text-4xl">{texts.heading}</h1>
       <p className="text-subtle">{texts.text}</p>
       <div className="mt-2 flex flex-wrap gap-2">
-        <button type="button" onClick={onRetry} className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-ink">
+        <button type="button" onClick={onRetry} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">
           <ArrowClockwise size={18} aria-hidden />
           {texts.retry}
         </button>
-        <Link href="/" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-5 font-semibold text-ink hover:bg-page">
+        <Link href="/" className="inline-flex h-11 items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-card px-5 font-semibold text-brand-ink hover:border-brand">
           <House size={18} aria-hidden />
           {texts.home}
         </Link>
       </div>
       {digest && <p className="text-xs text-subtle">{texts.reference.replace('{ref}', digest)}</p>}
+    </div>
+      {/* Illustration décorative du site (SVG original) */}
+      {/* eslint-disable-next-line @next/next/no-img-element -- SVG statique décoratif, aussi rendu par global-error (sans optimiseur d’images) */}
+      <img src="/illustrations/introuvable.svg" alt="" width={360} height={360} className="mx-auto hidden w-full max-w-[360px] rounded-[2rem] md:block" />
     </div>
   );
 }

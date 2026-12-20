@@ -35,7 +35,7 @@ export function MyApplications() {
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.emploi.impossible_de_charger_vos_candidatures', 'Impossible de charger vos candidatures.')}</p>
       ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((a) => (
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
@@ -56,7 +56,7 @@ export function MyApplications() {
           ))}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.emploi.aucune_candidature', 'Aucune candidature')} text={tf('espace.emploi.trouvez_une_offre_et_postulez_en_un_clic', 'Trouvez une offre et postulez en un clic avec votre profil.')} action={<Link href="/career" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.emploi.voir_les_offres', 'Voir les offres')}</Link>} />
+        <EmptyState title={tf('espace.emploi.aucune_candidature', 'Aucune candidature')} text={tf('espace.emploi.trouvez_une_offre_et_postulez_en_un_clic', 'Trouvez une offre et postulez en un clic avec votre profil.')} action={<Link href="/career" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.emploi.voir_les_offres', 'Voir les offres')}</Link>} />
       )}
     </>
   );

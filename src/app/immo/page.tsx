@@ -74,7 +74,7 @@ async function Results({ searchParams }: Props) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('immo.recherche.titre', 'Locaux pour cabinet dentaire {lieu}', { lieu: where })}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('immo.recherche.titre', 'Locaux pour cabinet dentaire {lieu}', { lieu: where })}</h1>
           <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
         </div>
         <SortSelect />
@@ -82,24 +82,28 @@ async function Results({ searchParams }: Props) {
       <ImmoFilters meta={meta} />
       <MapSyncProvider>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <section aria-label={tf('site.immo.resultats', 'Résultats')} className="flex flex-col gap-3">
+        <section aria-label={tf('site.immo.resultats', 'Résultats')} className="grid min-w-0 content-start gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-8">
           {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
-          <FeaturedBlock items={featured} priorityFirst />
+          <div className="min-w-0 sm:col-span-2 empty:hidden">
+            <FeaturedBlock items={featured} priorityFirst />
+          </div>
           {result.items.length === 0 ? (
+            <div className="sm:col-span-2">
             <EmptyState
               title={t('vide.immo.titre', 'Aucun local ne correspond à ces critères pour l’instant')}
               text={t('vide.immo.texte', 'Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget.')}
               action={<CreateAlertButton rubric="immo" filters={filters} name={t('immo.alerte', 'Locaux pour cabinet {lieu}', { lieu: where })} />}
               links={broaden('/immo', filters, [{ href: '/transfer', label: t('vide.immo.lien', 'Voir les cabinets à reprendre') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
             />
+            </div>
           ) : (
             result.items.map((l, i) => (
               <SyncedCard key={l.id} id={l.id}>
-                <ListingCard listing={l} priority={i < listPriority} headingLevel={2} />
+                <ListingCard listing={l} priority={i < listPriority} headingLevel={2} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
               </SyncedCard>
             ))
           )}
-          {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
+          {result.pages > 1 && <div className="sm:col-span-2"><Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} /></div>}
         </section>
         <aside aria-label={tf('site.immo.carte', 'Carte')} className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
           <MapPanel listings={result.items} />

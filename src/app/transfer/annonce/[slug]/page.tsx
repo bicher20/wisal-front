@@ -101,7 +101,7 @@ async function Teaser({ params }: Props) {
               <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.annonce_confidentielle', 'Annonce confidentielle')}</span>
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
-          <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 text-subtle">
             <MapPin size={18} className="mr-1 inline-block align-[-3px]" aria-hidden />
             {l.district ? `${l.district}, ` : ''}
@@ -111,7 +111,7 @@ async function Teaser({ params }: Props) {
 
           {figures.length > 0 && (
             <section aria-labelledby="chiffres" className="mt-6">
-              <h2 id="chiffres" className="text-xl font-bold text-ink">{tf('site.cession.chiffres_cles', 'Chiffres clés')}</h2>
+              <h2 id="chiffres" className="text-xl font-bold text-brand-ink">{tf('site.cession.chiffres_cles', 'Chiffres clés')}</h2>
               <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {figures.map((f) => (
                   <div key={f.label} className="rounded-xl border border-line bg-card p-3">
@@ -124,13 +124,13 @@ async function Teaser({ params }: Props) {
           )}
 
           <section className="mt-8" aria-labelledby="desc">
-            <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.cession.presentation', 'Présentation')}</h2>
+            <h2 id="desc" className="text-xl font-bold text-brand-ink">{tf('site.cession.presentation', 'Présentation')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
           </section>
 
           {more.length > 0 && (
             <section className="mt-8" aria-labelledby="infos">
-              <h2 id="infos" className="text-xl font-bold text-ink">{tf('site.cession.informations_complementaires', 'Informations complémentaires')}</h2>
+              <h2 id="infos" className="text-xl font-bold text-brand-ink">{tf('site.cession.informations_complementaires', 'Informations complémentaires')}</h2>
               <dl className="mt-3">
                 {more.map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm">
@@ -145,7 +145,7 @@ async function Teaser({ params }: Props) {
         </article>
 
         <aside id="dossier" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <RequestPanel listingId={l.id} slug={l.slug} wanted={wanted} nda={nda} />
           </div>
           <p className="mt-3 px-1 text-xs text-subtle">{tf('site.cession.wisal_ne_transmet_jamais_l_identite_du', 'Wisal ne transmet jamais l’identité du cédant sans son accord.')}</p>

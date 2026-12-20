@@ -1,6 +1,7 @@
 'use client';
 
-import { Label, ListBox, Select } from '@heroui/react';
+import { ListBox, Select } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 
 const ALL = '__all__';
 
@@ -12,6 +13,8 @@ export function FilterSelect({
   options,
   allLabel,
   className = '',
+  required = false,
+  optional = false,
 }: {
   label: string;
   value: string | null;
@@ -19,10 +22,13 @@ export function FilterSelect({
   options: [string, string][];
   allLabel: string;
   className?: string;
+  /** Dans un formulaire : choix obligatoire (aria-required) ou champ marqué « (facultatif) ». Filtres : ni l'un ni l'autre. */
+  required?: boolean;
+  optional?: boolean;
 }) {
   return (
-    <Select value={value ?? ALL} onChange={(v) => onChange(!v || v === ALL ? null : String(v))} className={`w-full ${className}`}>
-      <Label className="text-xs font-medium text-subtle-2">{label}</Label>
+    <Select value={value ?? ALL} onChange={(v) => onChange(!v || v === ALL ? null : String(v))} isRequired={required} className={`w-full ${className}`}>
+      <Label optional={optional} className="text-xs font-medium text-subtle-2">{label}</Label>
       <Select.Trigger className="h-11">
         <Select.Value />
         <Select.Indicator />

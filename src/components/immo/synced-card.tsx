@@ -20,7 +20,7 @@ export function SyncedCard({ id, children }: { id: string; children: ReactNode }
       onMouseLeave={() => setHovered(null)}
       onFocusCapture={() => setHovered(id)}
       onBlurCapture={() => setHovered(null)}
-      className={`rounded-[var(--radius)] transition-shadow ${selected ? 'ring-2 ring-brand ring-offset-2' : ''}`}
+      className={`rounded-[1.5rem] transition-shadow ${selected ? 'ring-2 ring-brand ring-offset-4 ring-offset-page' : ''}`}
     >
       {children}
     </div>

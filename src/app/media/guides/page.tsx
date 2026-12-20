@@ -39,7 +39,7 @@ async function Content({ searchParams }: Props) {
   const [categories, list] = await Promise.all([getCategories(), listArticles({ type: 'guide', page })]);
   return (
     <>
-      <h1 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">{tf('site.actualites.guides_pratiques', 'Guides pratiques')}</h1>
+      <h1 className="mt-4 text-3xl font-bold text-brand-ink sm:text-4xl">{tf('site.actualites.guides_pratiques', 'Guides pratiques')}</h1>
       <p className="mt-2 max-w-2xl text-subtle">{tf('site.actualites.les_etapes_cles_pour_s_installer', 'Les étapes clés pour s’installer, reprendre, financer et faire grandir son cabinet dentaire au Maroc.')}</p>
       <div className="mt-6">
         <CategoryNav categories={categories} current="guides" />

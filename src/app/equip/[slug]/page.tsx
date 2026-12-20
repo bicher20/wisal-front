@@ -97,7 +97,7 @@ async function ProductView({ params }: Props) {
           <div>
             {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}{p.model ? ` · ${p.model}` : ''}</p>}
             <ExampleBadge show={p.isExample} className="self-start" />
-            <h1 className="mt-1 text-2xl font-bold leading-tight text-ink sm:text-3xl">{p.name}</h1>
+            <h1 className="mt-1 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{p.name}</h1>
           </div>
           <PriceTag priceMode={p.priceMode} price={p.price} size="lg" />
           {p.priceMode !== 'quote' && p.sellerType === 'wisal' && <p className="-mt-2 text-xs text-subtle">{tf('site.equipement.prix_indicatif_hors_installation_le', 'Prix indicatif hors installation ; le devis précise livraison et options.')}</p>}
@@ -120,7 +120,7 @@ async function ProductView({ params }: Props) {
               })}
             </ul>
           )}
-          <div id="devis" className="scroll-mt-20 rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+          <div id="devis" className="scroll-mt-20 rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <QuoteForm productIds={[p.id]} productName={p.name} />
           </div>
         </div>
@@ -129,8 +129,8 @@ async function ProductView({ params }: Props) {
       <div className="mt-10 grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
         {specs.length > 0 && (
           <section aria-labelledby="carac">
-            <h2 id="carac" className="text-xl font-bold text-ink">{tf('site.equipement.caracteristiques', 'Caractéristiques')}</h2>
-            <table className="mt-3 w-full overflow-hidden rounded-[var(--radius)] border border-line bg-card text-sm">
+            <h2 id="carac" className="text-xl font-bold text-brand-ink">{tf('site.equipement.caracteristiques', 'Caractéristiques')}</h2>
+            <table className="mt-3 w-full overflow-hidden rounded-[var(--radius)] shadow-card bg-card text-sm">
               <tbody>
                 {specs.map(([k, v]) => (
                   <tr key={k} className="border-b border-line last:border-0">
@@ -144,7 +144,7 @@ async function ProductView({ params }: Props) {
         )}
         {p.description && (
           <section aria-labelledby="desc">
-            <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.equipement.description', 'Description')}</h2>
+            <h2 id="desc" className="text-xl font-bold text-brand-ink">{tf('site.equipement.description', 'Description')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{p.description}</p>
           </section>
         )}
@@ -152,7 +152,7 @@ async function ProductView({ params }: Props) {
 
       {p.related.length > 0 && (
         <section className="mt-12" aria-labelledby="similaires">
-          <h2 id="similaires" className="mb-4 text-xl font-bold text-ink">{tf('site.equipement.produits_similaires', 'Produits similaires')}</h2>
+          <h2 id="similaires" className="mb-4 text-xl font-bold text-brand-ink">{tf('site.equipement.produits_similaires', 'Produits similaires')}</h2>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {p.related.map((r) => (
               <li key={r.id}>

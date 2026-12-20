@@ -30,7 +30,7 @@ export async function EquipHeader({ current, title, subtitle }: { current: 'cata
     <div className="flex flex-col gap-4">
       <Breadcrumb items={current === 'catalogue' ? [{ rubric: 'equip' }] : [{ rubric: 'equip', href: '/equip' }, { t: ['ariane.occasion', 'Occasion vérifiée'] }]} />
       <div>
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{title}</h1>
         <p className="mt-1 max-w-2xl text-sm text-subtle sm:text-base">{subtitle}</p>
       </div>
       <div role="tablist" aria-label={tf('site.equipement.type_de_materiel', 'Type de matériel')} className="flex gap-1 self-start rounded-full bg-card p-1 shadow-card">

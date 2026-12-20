@@ -9,20 +9,17 @@ import { JsonLd, organizationLd, websiteLd } from '@/lib/seo/jsonld';
 import { SITE } from '@/lib/seo/site';
 import './globals.css';
 
-// Polices auto-hébergées (aucun appel à Google Fonts)
-const figtree = localFont({
-  src: [
-    { path: '../fonts/figtree-latin-wght-normal.woff2', weight: '300 900' },
-    { path: '../fonts/figtree-latin-ext-wght-normal.woff2', weight: '300 900' },
-  ],
-  variable: '--font-figtree',
+// Polices auto-hébergées (aucun appel à Google Fonts) : Inter pour le texte (refonte du 20/12/2026), sous-ensemble latin
+// (français complet, œ et ’ compris) ; les rares caractères hors latin passent par la police système.
+const inter = localFont({
+  src: [{ path: '../fonts/inter-latin-wght-normal.woff2', weight: '100 900' }],
+  variable: '--font-inter',
   display: 'swap',
 });
 // Lexend : police du logo Wisal.ma, utilisée pour les titres
 const lexend = localFont({
   src: [
     { path: '../fonts/lexend-latin-wght-normal.woff2', weight: '100 900' },
-    { path: '../fonts/lexend-latin-ext-wght-normal.woff2', weight: '100 900' },
   ],
   variable: '--font-lexend',
   display: 'swap',
@@ -43,12 +40,12 @@ export async function generateMetadata(): Promise<Metadata> {
 };
 }
 
-export const viewport: Viewport = { themeColor: '#054a87' };
+export const viewport: Viewport = { themeColor: '#fbf8f4' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { t: tf } = await dict();
   return (
-    <html lang="fr" className={`${figtree.variable} ${lexend.variable}`}>
+    <html lang="fr" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
         {/* Entité Wisal.ma (éditeur ALL MEDICAL SARL AU) et site : reliées par @id aux données des autres pages */}
         <JsonLd data={[organizationLd(), websiteLd()]} />

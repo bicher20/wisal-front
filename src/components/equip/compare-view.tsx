@@ -34,7 +34,7 @@ export function CompareView() {
       <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
         <p className="font-semibold text-ink">{ids.length === 1 ? tf('site.equipement.ajoutez_un_deuxieme_produit_pour', 'Ajoutez un deuxième produit pour comparer.') : tf('site.equipement.votre_comparateur_est_vide', 'Votre comparateur est vide.')}</p>
         <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{tf('site.equipement.touchez_comparer_sur_la_fiche_d_un', 'Touchez « Comparer » sur la fiche d’un produit : vous pouvez comparer jusqu’à 4 produits d’une même catégorie.')}</p>
-        <Link href={ids.length === 1 ? `/equip?category=${state.items[0]!.category.slug}` : '/equip'} className="mt-5 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white">
+        <Link href={ids.length === 1 ? `/equip?category=${state.items[0]!.category.slug}` : '/equip'} className="mt-5 inline-flex h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white">
           {ids.length === 1 ? tf('site.equipement.voir_les_v', 'Voir les {categorie}', { categorie: state.items[0]!.category.name.toLowerCase() }) : tf('site.equipement.parcourir_le_catalogue', 'Parcourir le catalogue')}
         </Link>
       </div>
@@ -42,7 +42,7 @@ export function CompareView() {
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (q.isError)
     return (
-      <div role="alert" className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm">
+      <div role="alert" className="rounded-[var(--radius)] shadow-card bg-card p-6 text-sm">
         <p className="text-ink">{errorMessage(q.error)}</p>
         <button type="button" onClick={() => setCompare({ items: [] })} className="mt-3 font-semibold text-brand-ink hover:underline">{tf('site.equipement.vider_le_comparateur', 'Vider le comparateur')}</button>
       </div>
@@ -63,7 +63,7 @@ export function CompareView() {
         </Switch>
       </div>
       <div className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-        <table className="w-full min-w-[560px] border-separate border-spacing-0 overflow-hidden rounded-[var(--radius)] border border-line bg-card text-sm">
+        <table className="w-full min-w-[560px] border-separate border-spacing-0 overflow-hidden rounded-[var(--radius)] shadow-card bg-card text-sm">
           <thead>
             <tr>
               <th scope="col" className="sticky left-0 z-10 w-28 border-b border-line bg-card p-3 text-left align-bottom text-xs font-medium text-subtle-2 sm:w-48">{tf('site.equipement.produit_2', 'Produit')}</th>
@@ -96,7 +96,7 @@ export function CompareView() {
           </tbody>
         </table>
       </div>
-      <div className="mx-auto w-full max-w-xl rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+      <div className="mx-auto w-full max-w-xl rounded-[var(--radius)] shadow-card bg-card p-5 ">
         <QuoteForm productIds={ids} productName={tf('site.equipement.length_produits_compares', '{length} produits comparés', { length: items.length })} />
       </div>
     </div>

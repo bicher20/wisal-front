@@ -110,7 +110,7 @@ async function Job({ params }: Props) {
             )}
           </div>
           <ExampleBadge show={j.isExample} className="self-start" />
-          <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{j.title}</h1>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{j.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-subtle">
             {j.publisher && <span className="font-medium text-ink">{j.publisher}</span>}
             <span className="inline-flex items-center gap-1">
@@ -134,21 +134,21 @@ async function Job({ params }: Props) {
             ))}
           </dl>
           <section className="mt-8" aria-labelledby="poste">
-            <h2 id="poste" className="text-xl font-bold text-ink">{tf('site.emploi.le_poste', 'Le poste')}</h2>
+            <h2 id="poste" className="text-xl font-bold text-brand-ink">{tf('site.emploi.le_poste', 'Le poste')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{j.description}</p>
           </section>
           {(d.specialties?.length ?? 0) + (j.tags?.length ?? 0) + (d.benefits?.length ?? 0) > 0 && (
             <section className="mt-8 grid gap-6 sm:grid-cols-2">
               {j.tags?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')}</h2>
+                  <h2 className="text-lg font-bold text-brand-ink">{tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')}</h2>
                   <div className="mt-2">
                     <TagChips tags={j.tags} hrefFor={(t) => `/career?tag=${t}`} label={tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')} />
                   </div>
                 </div>
               ) : d.specialties?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.activites_du_cabinet', 'Activités du cabinet')}</h2>
+                  <h2 className="text-lg font-bold text-brand-ink">{tf('site.emploi.activites_du_cabinet', 'Activités du cabinet')}</h2>
                   <ul className="mt-2 flex flex-wrap gap-2">
                     {d.specialties.map((s) => (
                       <li key={s} className="rounded-full bg-page px-3 py-1 text-sm text-ink">{label(meta.specialties, s)}</li>
@@ -158,7 +158,7 @@ async function Job({ params }: Props) {
               ) : null}
               {d.benefits?.length ? (
                 <div>
-                  <h2 className="text-lg font-bold text-ink">{tf('site.emploi.avantages', 'Avantages')}</h2>
+                  <h2 className="text-lg font-bold text-brand-ink">{tf('site.emploi.avantages', 'Avantages')}</h2>
                   <ul className="mt-2 grid gap-1 text-sm text-ink">
                     {d.benefits.map((b) => (
                       <li key={b} className="flex items-center gap-2">
@@ -181,7 +181,7 @@ async function Job({ params }: Props) {
         </article>
         <aside id="postuler" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
           <SessionHintScript />
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <ApplyPanel jobId={j.id} slug={j.slug} statuses={meta.applicationStatuses} />
           </div>
         </aside>

@@ -18,7 +18,7 @@ export function EmptyState({ title, text, action, links = [], compact = false }:
         <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           {action}
           {links.map((l) => (
-            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:border-line-strong">
+            <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink hover:border-line-strong">
               {l.label}
             </Link>
           ))}

@@ -74,7 +74,7 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
           {label}
         </span>
         {!readOnly && (
-          <div role="radiogroup" aria-label={tf('site.labo.dentition', 'Dentition')} className="flex rounded-full bg-page p-1 text-xs">
+          <div role="radiogroup" aria-required aria-label={tf('site.labo.dentition', 'Dentition')} className="flex rounded-full bg-page p-1 text-xs">
             {[
               [false, tf('site.labo.dentition_permanente', 'Permanente')],
               [true, tf('site.labo.dentition_temporaire', 'Temporaire')],

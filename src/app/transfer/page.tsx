@@ -75,7 +75,7 @@ async function Results({ searchParams }: Props) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('transfer.recherche.titre', 'Cabinets dentaires à reprendre {lieu}', { lieu: where })}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('transfer.recherche.titre', 'Cabinets dentaires à reprendre {lieu}', { lieu: where })}</h1>
           <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })}</p>
         </div>
         <TransferSort />
@@ -96,8 +96,8 @@ async function Results({ searchParams }: Props) {
           {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">{t('transfer.etapes_titre', 'Comment ça marche')}</h2>
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <h2 className="text-lg font-bold text-brand-ink">{t('transfer.etapes_titre', 'Comment ça marche')}</h2>
             <ol className="mt-3 grid gap-3 text-sm text-subtle">
               {steps.map((s, i) => {
                 const Icon = STEP_ICONS[i] ?? ShieldCheck;
@@ -107,14 +107,14 @@ async function Results({ searchParams }: Props) {
               })}
             </ol>
           </div>
-          <Link href="/transfer/estimation" className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-card p-5 transition-colors hover:border-line-strong">
+          <Link href="/transfer/estimation" className="flex items-center gap-3 rounded-[var(--radius)] shadow-card bg-card p-5 transition-colors hover:shadow-raised">
             <Calculator size={28} className="shrink-0 text-brand" aria-hidden />
             <span>
               <span className="block font-semibold text-ink">{t('transfer.estimer_titre', 'Estimer un cabinet')}</span>
               <span className="text-sm text-subtle">{t('transfer.estimer_texte', 'Fourchette indicative en 1 minute')}</span>
             </span>
           </Link>
-          <Link href="/transfer/ceder" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
+          <Link href="/transfer/ceder" className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
             {t('transfer.ceder_bouton', 'Céder mon cabinet')}
           </Link>
         </aside>

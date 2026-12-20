@@ -8,11 +8,11 @@ export async function SiteFooter() {
   const { footer, dictionary } = await getMenus();
   const { t } = dictTools(dictionary);
   return (
-    <footer className="mt-16 border-t border-line bg-card">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.2fr_2fr] lg:px-8">
+    <footer className="mt-20 rounded-t-[2.25rem] bg-card">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.2fr_2fr] lg:px-8">
         <div className="flex flex-col gap-3">
           <Logo />
-          <p className="max-w-sm text-sm text-subtle">{t('footer.tagline', 'L’écosystème dentaire au Maroc. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.')}</p>
+          <p className="max-w-sm text-[0.9375rem] leading-relaxed text-subtle">{t('footer.tagline', 'L’écosystème dentaire au Maroc. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.')}</p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4">
           {footer.map((col, i) => {
@@ -20,11 +20,11 @@ export async function SiteFooter() {
             const wide = i === 0 && col.children.length > 6;
             return (
               <div key={col.key} className={wide ? 'col-span-2 sm:col-span-1 lg:col-span-2' : undefined}>
-                <h2 className="mb-3 text-sm font-semibold text-ink">{col.label}</h2>
-                <ul className={wide ? 'grid grid-cols-3 text-sm text-subtle sm:grid-cols-1 sm:gap-2 lg:grid-cols-2 lg:gap-x-8' : 'grid text-sm text-subtle sm:gap-2'}>
+                <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-brand">{col.label}</h2>
+                <ul className={wide ? 'grid grid-cols-3 text-[0.9375rem] text-brand-ink sm:grid-cols-1 sm:gap-2 lg:grid-cols-2 lg:gap-x-8' : 'grid text-[0.9375rem] text-brand-ink sm:gap-2'}>
                   {(col.children.length ? col.children : [col]).map((l) => (
                     <li key={l.key}>
-                      <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">
+                      <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-brand sm:min-h-0">
                         {l.title ?? l.label}
                       </Link>
                     </li>
@@ -36,7 +36,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1440px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">{t('footer.copyright', '© Wisal.ma — édité par ALL MEDICAL SARL AU, Meknès — Tous droits réservés')}</p>
+        <p className="mx-auto max-w-[1280px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">{t('footer.copyright', '© Wisal.ma — édité par ALL MEDICAL SARL AU, Meknès — Tous droits réservés')}</p>
       </div>
     </footer>
   );

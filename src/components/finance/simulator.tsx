@@ -35,8 +35,8 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <section aria-labelledby="sim-title" className="rounded-[var(--radius)] border border-line bg-card p-5 sm:p-6">
-        <h2 id="sim-title" className="text-xl font-bold text-ink">{tf('site.financement.simulez_votre_financement', 'Simulez votre financement')}</h2>
+      <section aria-labelledby="sim-title" className="rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
+        <h2 id="sim-title" className="text-xl font-bold text-brand-ink">{tf('site.financement.simulez_votre_financement', 'Simulez votre financement')}</h2>
         <Tabs selectedKey={kind} onSelectionChange={(k) => setKind(k as Kind)} className="mt-4">
           <Tabs.ListContainer>
             <Tabs.List aria-label={tf('site.financement.type_de_financement', 'Type de financement')} className="w-full">
@@ -78,37 +78,37 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
       </section>
 
       <aside aria-live="polite" className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
-        <div className="rounded-[var(--radius)] bg-brand p-6 text-white shadow-card">
-          <p className="text-sm text-white/80">{kind === 'credit' ? tf('site.financement.mensualite_estimee', 'Mensualité estimée') : tf('site.financement.loyer_mensuel_estime', 'Loyer mensuel estimé')}</p>
+        <div className="rounded-[1.75rem] bg-navy p-6 text-white shadow-card">
+          <p className="text-sm text-navy-soft">{kind === 'credit' ? tf('site.financement.mensualite_estimee', 'Mensualité estimée') : tf('site.financement.loyer_mensuel_estime', 'Loyer mensuel estimé')}</p>
           <p className="mt-1 font-display text-4xl font-bold" data-testid="monthly">{formatMad(result.monthlyPayment)}</p>
-          <p className="mt-1 text-sm text-white/80">{tf('site.financement.pendant', 'pendant') + ' '}{formatDuration(months)}, à {pct.format(rate)} %</p>
+          <p className="mt-1 text-sm text-navy-soft">{tf('site.financement.pendant', 'pendant') + ' '}{formatDuration(months)}, à {pct.format(rate)} %</p>
           <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-white/20 pt-4 text-sm">
             <div>
-              <dt className="text-white/70">{tf('site.financement.montant_finance', 'Montant financé')}</dt>
+              <dt className="text-navy-soft">{tf('site.financement.montant_finance', 'Montant financé')}</dt>
               <dd className="font-semibold">{formatMad(result.financed)}</dd>
             </div>
             <div>
-              <dt className="text-white/70">{tf('site.financement.cout_total_estime', 'Coût total estimé')}</dt>
+              <dt className="text-navy-soft">{tf('site.financement.cout_total_estime', 'Coût total estimé')}</dt>
               <dd className="font-semibold">{formatMad(result.totalCost)}</dd>
             </div>
             <div>
-              <dt className="text-white/70">{tf('site.financement.total_rembourse', 'Total remboursé')}</dt>
+              <dt className="text-navy-soft">{tf('site.financement.total_rembourse', 'Total remboursé')}</dt>
               <dd className="font-semibold">{formatMad(result.totalPaid)}</dd>
             </div>
             {kind === 'leasing' && (
               <div>
-                <dt className="text-white/70">{tf('site.financement.rachat_en_fin_de_contrat', 'Rachat en fin de contrat')}</dt>
+                <dt className="text-navy-soft">{tf('site.financement.rachat_en_fin_de_contrat', 'Rachat en fin de contrat')}</dt>
                 <dd className="font-semibold">{formatMad(result.residualValue)}</dd>
               </div>
             )}
           </dl>
-          <Link href={requestHref} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-xl bg-white font-semibold text-brand-ink hover:bg-white/90">
+          <Link href={requestHref} className="mt-5 flex h-12 items-center justify-center gap-2 rounded-full bg-white font-semibold text-brand-ink hover:bg-brand-soft">
             {tf('site.financement.demander_ce_financement', 'Demander ce financement') + ' '}<ArrowRight size={18} aria-hidden />
           </Link>
-          <p className="mt-2 text-center text-xs text-white/75">{tf('site.financement.gratuit_et_sans_engagement_un_conseiller_2', 'Gratuit et sans engagement : un conseiller Wisal étudie votre dossier.')}</p>
+          <p className="mt-2 text-center text-xs text-navy-soft">{tf('site.financement.gratuit_et_sans_engagement_un_conseiller_2', 'Gratuit et sans engagement : un conseiller Wisal étudie votre dossier.')}</p>
         </div>
 
-        <Disclosure className="rounded-[var(--radius)] border border-line bg-card">
+        <Disclosure className="rounded-[var(--radius)] shadow-card bg-card">
           <Disclosure.Heading>
             <button slot="trigger" className="flex w-full items-center justify-between px-5 py-4 text-left font-semibold text-ink">
               {tf('site.financement.resume_par_annee', 'Résumé par année')}<Disclosure.Indicator />

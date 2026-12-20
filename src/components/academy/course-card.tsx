@@ -11,13 +11,13 @@ export async function CourseCard({ course, themes }: { course: Card; themes: Rec
   const c = course;
   const elearning = c.format === 'elearning';
   return (
-    <article className="group relative flex h-full flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card transition-colors hover:border-line-strong sm:p-5">
+    <article className="group relative flex h-full flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  transition-colors hover:shadow-raised sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{themes[c.theme] ?? c.theme}</span>
         <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{FORMAT_SHORT[c.format]}</span>
         <ExampleBadge show={course.isExample} />
       </div>
-      <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+      <h3 className="text-lg font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
         <Link href={`/academy/${c.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
           {c.title}
         </Link>

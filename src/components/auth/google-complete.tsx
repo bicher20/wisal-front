@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, Label, TextField } from '@heroui/react';
+import { Button, Form, Input, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';

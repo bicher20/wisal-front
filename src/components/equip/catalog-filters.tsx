@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Drawer, Input, Label, TextField } from '@heroui/react';
+import { Button, Drawer, Input, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { Funnel, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
@@ -70,7 +71,7 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
 
   return (
     <div aria-busy={pending}>
-      <div className="hidden rounded-[var(--radius)] border border-line bg-card p-4 shadow-card lg:block">
+      <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">
         {body}
         {active > 0 && (
           <button

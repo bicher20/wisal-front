@@ -115,7 +115,7 @@ export function MyAdCard({
   return (
     <li
       ref={ref}
-      className={`flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-[var(--radius)] border bg-card p-3 ${highlight ? 'border-brand ring-2 ring-brand/30' : 'border-line'}`}
+      className={`flex min-w-0 scroll-mt-24 flex-col gap-3 rounded-[var(--radius)] bg-card p-3 ${highlight ? 'border-brand ring-2 ring-brand/30' : 'shadow-card'}`}
       data-ad={ad.id}
       data-status={ad.status}
       data-highlight={highlight || undefined}

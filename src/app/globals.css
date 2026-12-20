@@ -2,50 +2,121 @@
 @import "@heroui/styles";
 
 /*
- * Design system Wisal — piste B (HeroUI) + charte du client (logo Wisal.ma) appliquée le 17/12/2026.
- * Toutes les couleurs de l'interface passent par ces variables : jamais de couleur en dur dans les composants.
- * Pas de mode sombre.
+ * Design system Wisal — refonte visuelle du 20/12/2026 (piste A « Chaleureux et humain », validée par Marouane,
+ * avec trois emprunts à la piste B : bande de chiffres clés, compteurs par rubrique, cartes « À la une » en photo pleine).
+ * Toutes les couleurs, rayons, ombres et polices passent par ces variables : jamais de valeur en dur dans les composants.
+ * Contrastes vérifiés par /home/claude/swarm/refonte/bin/contraste.mjs (texte ≥ 4,5:1). Pas de mode sombre.
  */
 :root {
-  /* Charte du client (logo Wisal.ma, 17/12/2026) : marine #02315F, bleu royal #054A87, sarcelle #06A8A2 → #027373 */
+  /* Charte du client (logo Wisal.ma) : marine #02315F (titres), sarcelle #06A8A2 (accents décoratifs) */
   --navy: #02315f;
-  --teal: #06a8a2; /* décoratif uniquement : contraste insuffisant pour du texte sur blanc (2,9:1) */
-  --accent: #054a87; /* boutons, liens : blanc dessus 9,0:1 */
+  --teal: #06a8a2; /* décoratif uniquement (pastilles, filets, icônes) : 2,8:1 sur blanc, jamais pour du texte */
+  /* Sarcelle foncé : boutons principaux, liens et textes sarcelle (blanc dessus 5,05:1 ; sur crème 4,77:1) */
+  --accent: #067c77;
+  --accent-hover: #05635f;
   --accent-foreground: #ffffff;
-  --accent-soft: #e6f0f8;
+  --accent-soft: #e6f6f5;
   --brand-ink: #02315f;
-  --success: #027373; /* vérifié, succès : blanc dessus 5,7:1 */
+  --success: #067c77;
   --success-foreground: #ffffff;
-  --success-soft: #e3f6f5;
-  /* Rouge des actions destructives (« Supprimer ») : 5,6:1 sur blanc (le rouge HeroUI #ff383c ne faisait que 3,56:1) — parcours-13 */
-  --danger: #c62828;
+  --success-soft: #e6f6f5;
+  /* Rouge des erreurs et actions destructives : 5,6:1 sur blanc */
+  --danger: #b42318;
   --danger-foreground: #ffffff;
+  --danger-soft: #fdf2f2;
+  --warning: #9a5b00;
+  --warning-soft: #fdf3e2;
 
-  /* Neutres ardoise légèrement bleutés */
-  --background: #f4f7fb;
-  --foreground: #0e2238;
+  /* Fonds chauds : crème pour la page, blanc pour les sections alternées et les cartes */
+  --background: #fbf8f4;
+  --foreground: #1f2a37;
   --surface: #ffffff;
-  --surface-secondary: #f8fafc;
-  --surface-tertiary: #f1f5f9;
-  --muted: #475569;
-  --muted-2: #5b6b80; /* ≥ 4,9:1 sur tous les fonds (WCAG AA) */
-  --border: #e2e8f0;
-  --separator: #e2e8f0;
-  --focus: #054a87;
-  --link: #054a87;
+  --surface-secondary: #f7f5f2;
+  --surface-tertiary: #f1ece5;
+  --overlay: #ffffff;
+  --default: #f1ece5;
+  --default-foreground: #1f2a37;
+  --muted: #4b5563;
+  --muted-2: #5b6472; /* ≥ 5:1 sur crème, blanc et fond de champ */
+  --border: #ede7df;
+  --separator: #ede7df;
+  --focus: #067c77;
+  --link: #067c77;
 
-  /* Formes */
-  --radius: 0.875rem;
-  --field-radius: 0.75rem;
-  --field-border: #d5dee8;
-  --field-border-width: 1px;
-  --shadow-card: 0 1px 2px rgba(2, 49, 95, 0.04), 0 4px 14px rgba(2, 49, 95, 0.07);
+  /* Champs : fond grège, coins 16 px, anneau sarcelle au focus */
+  --field-background: #f7f5f2;
+  --field-foreground: #1f2a37;
+  --field-placeholder: #5b6472; /* 5,5:1 sur le fond des champs */
+  --field-radius: 1rem;
+  --field-border: #e8e1d7;
+  --field-border-width: 1.5px;
+  --field-shadow: none;
+  --field-ring: 0 0 0 4px rgb(6 168 162 / 0.18);
+
+  /* Formes : cartes 24 px (rounded-[var(--radius)]), pastilles et boutons 999 px */
+  --radius: 1.5rem;
+  --radius-pill: 999px;
+
+  /* Ombres douces, teintées marine */
+  --shadow-card: 0 1px 2px rgb(2 49 95 / 0.05), 0 8px 24px rgb(2 49 95 / 0.06);
+  --shadow-raised: 0 18px 50px rgb(2 49 95 / 0.1), 0 2px 6px rgb(2 49 95 / 0.06);
+  --shadow-float: 0 16px 40px rgb(2 49 95 / 0.14);
+  --shadow-cta: 0 6px 18px rgb(6 124 119 / 0.28);
+  --overlay-shadow: 0 18px 40px rgb(2 49 95 / 0.16);
+
+  /*
+   * Tons doux par rubrique (icônes, étiquettes) : un ton défini une fois, réutilisé partout (accueil, menus, cartes).
+   * Couleur du dessus ≥ 4,5:1 sur son fond clair : utilisable aussi pour un petit texte.
+   */
+  --tone-teal: #067c77;
+  --tone-teal-soft: #e6f6f5;
+  --tone-orange: #b4501a;
+  --tone-orange-soft: #fdeee3;
+  --tone-blue: #054a87;
+  --tone-blue-soft: #eaf0fb;
+  --tone-violet: #6d3fb2;
+  --tone-violet-soft: #f3ecfb;
+  --tone-rose: #a8325e;
+  --tone-rose-soft: #fbebf1;
+  --tone-ochre: #855500;
+  --tone-ochre-soft: #fbf0dc;
+  --tone-immo: #067c77;
+  --tone-immo-soft: #e6f6f5;
+  --tone-transfer: #b4501a;
+  --tone-transfer-soft: #fdeee3;
+  --tone-finance: #855500;
+  --tone-finance-soft: #fbf0dc;
+  --tone-equip: #a8325e;
+  --tone-equip-soft: #fbebf1;
+  --tone-career: #054a87;
+  --tone-career-soft: #eaf0fb;
+  --tone-academy: #6d3fb2;
+  --tone-academy-soft: #f3ecfb;
+  --tone-design: #067c77;
+  --tone-design-soft: #e6f6f5;
+  --tone-build: #b4501a;
+  --tone-build-soft: #fdeee3;
+  --tone-supply: #6d3fb2;
+  --tone-supply-soft: #f3ecfb;
+  --tone-campus: #054a87;
+  --tone-campus-soft: #eaf0fb;
+  --tone-lab: #a8325e;
+  --tone-lab-soft: #fbebf1;
+  --tone-media: #855500;
+  --tone-media-soft: #fbf0dc;
+
+  /* Bandeau marine (encarts) : texte secondaire 8,4:1 sur marine */
+  --navy-text-soft: #c9d8e8;
+  --navy-raised: #0b4377;
 }
 
 @theme inline {
   --color-navy: var(--navy);
+  --color-navy-raised: var(--navy-raised);
+  --color-navy-soft: var(--navy-text-soft);
   --color-teal: var(--teal);
   --color-brand: var(--accent);
+  --color-brand-hover: var(--accent-hover);
   --color-brand-soft: var(--accent-soft);
   --color-brand-ink: var(--brand-ink);
   --color-ok: var(--success);
@@ -56,10 +127,35 @@
   --color-line: var(--border);
   --color-page: var(--background);
   --color-card: var(--surface);
+  --color-field: var(--field-background);
   --color-line-strong: var(--field-border);
-  --font-sans: var(--font-figtree), system-ui, sans-serif;
-  --font-display: var(--font-lexend), var(--font-figtree), sans-serif;
+  --color-danger-soft: var(--danger-soft);
+  --color-tone-teal: var(--tone-teal);
+  --color-tone-teal-soft: var(--tone-teal-soft);
+  --color-tone-orange: var(--tone-orange);
+  --color-tone-orange-soft: var(--tone-orange-soft);
+  --color-tone-blue: var(--tone-blue);
+  --color-tone-blue-soft: var(--tone-blue-soft);
+  --color-tone-violet: var(--tone-violet);
+  --color-tone-violet-soft: var(--tone-violet-soft);
+  --color-tone-rose: var(--tone-rose);
+  --color-tone-rose-soft: var(--tone-rose-soft);
+  --color-tone-ochre: var(--tone-ochre);
+  --color-tone-ochre-soft: var(--tone-ochre-soft);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-lexend), var(--font-inter), sans-serif;
   --shadow-card: var(--shadow-card);
+  --shadow-raised: var(--shadow-raised);
+  --shadow-float: var(--shadow-float);
+  --shadow-cta: var(--shadow-cta);
+  /* Rayons de Tailwind fixés (HeroUI les calcule sinon depuis --radius, qui sert ici aux cartes) */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.5rem;
+  --radius-3xl: 1.75rem;
+  --radius-4xl: 2.25rem;
 }
 
 html {
@@ -79,6 +175,13 @@ h3 {
   font-family: var(--font-display);
   letter-spacing: -0.02em;
 }
+/* Titres en marine (couleur de marque) ; couche « base » : une classe du titre (texte blanc sur marine) l'emporte */
+@layer base {
+  h1,
+  h2 {
+    color: var(--brand-ink);
+  }
+}
 
 /* Focus clavier toujours visible */
 :focus-visible {
@@ -95,10 +198,234 @@ h3 {
   }
 }
 
+/* ===================================================================================================================
+ * Composants HeroUI restylés une fois pour tout le site (maquette « Composants » : formulaires après).
+ * Même couche que HeroUI (« components »), déclarée après lui : ces règles remplacent ses styles de base, et les classes
+ * utilitaires posées sur un composant (couche « utilities ») gardent le dernier mot.
+ * =================================================================================================================== */
+@layer components {
+
+/* Plus d'astérisques : les champs obligatoires gardent aria-required ; les facultatifs affichent « (facultatif) » */
+.label--required::after,
+[data-required='true'] > .label::after {
+  content: none !important;
+}
+.label {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
+.label .label-optional {
+  font-weight: 400;
+  color: var(--muted-2);
+}
+[data-invalid='true'] > .label {
+  color: var(--brand-ink);
+}
+
+/* Champs : fond grège, coins 16 px, 48 px de haut, anneau sarcelle au focus, fond rosé en erreur */
+.input,
+.textarea,
+.select__trigger,
+.input-group,
+.number-field__group,
+.search-field__group,
+.date-input-group,
+.combo-box__input-group,
+.autocomplete__trigger {
+  border-radius: var(--field-radius);
+  border: var(--field-border-width) solid var(--field-border);
+  background: var(--field-background);
+  box-shadow: none;
+  font-size: 1rem;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s,
+    background-color 0.15s;
+}
+.input,
+.select__trigger,
+.input-group,
+.number-field__group,
+.search-field__group,
+.date-input-group {
+  min-height: 3rem;
+}
+.input,
+.textarea {
+  padding-inline: 1rem;
+  /* un champ dans une rangée flexible peut rétrécir (largeur intrinsèque de 20 caractères sinon) */
+  min-width: 0;
+}
+.textfield {
+  min-width: 0;
+}
+.select__trigger {
+  padding-inline: 1rem 2.5rem;
+  font-weight: 500;
+}
+.select__value {
+  font-size: 1rem;
+}
+.input:hover,
+.textarea:hover,
+.select__trigger:hover,
+.input-group:hover {
+  border-color: color-mix(in oklab, var(--field-border) 70%, var(--brand-ink) 18%);
+}
+.input[data-focused='true'],
+.textarea[data-focused='true'],
+.select__trigger[data-focus-visible='true'],
+.select__trigger[data-open='true'],
+.select[data-open='true'] .select__trigger,
+.input-group[data-focus-within='true'],
+.number-field__group[data-focus-within='true'],
+.search-field__group[data-focus-within='true'],
+.date-input-group[data-focus-within='true'] {
+  border-color: var(--accent);
+  background: var(--surface);
+  box-shadow: var(--field-ring);
+  outline: none;
+}
+.input[data-invalid='true'],
+.textarea[data-invalid='true'],
+[data-invalid='true'] > .select__trigger,
+.input-group[data-invalid='true'],
+[data-invalid='true'] .input,
+[data-invalid='true'] .textarea,
+[data-invalid='true'] .input-group {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  outline: none;
+  box-shadow: none;
+}
+.input-group__input {
+  font-size: 1rem;
+}
+/* Erreur en clair sous le champ (phrase complète, pas une couleur seule) */
+.field-error {
+  font-size: 0.875rem;
+  color: var(--danger);
+  padding-inline: 0.125rem;
+}
+.description {
+  font-size: 0.8125rem;
+  color: var(--muted-2);
+}
+
+/* Liste déroulante : menu blanc aux coins ronds, option cochée sur fond sarcelle clair */
+.popover {
+  border-radius: 1.125rem;
+  box-shadow: var(--overlay-shadow);
+}
+.select__popover,
+.popover:has(> .list-box),
+.popover:has(.list-box) {
+  padding: 0.5rem;
+}
+.list-box-item {
+  min-height: 2.75rem;
+  border-radius: 0.75rem;
+  padding-inline: 0.875rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.list-box-item[data-focus='true'],
+.list-box-item[data-hovered='true'] {
+  background: var(--surface-secondary);
+}
+.list-box-item[aria-selected='true'],
+.list-box-item[data-selected='true'] {
+  background: var(--accent-soft);
+}
+.list-box-item__indicator,
+.list-box-item [data-slot='list-box-item-indicator'] {
+  color: var(--accent);
+}
+
+/* Boutons : pilules ; primaire sarcelle foncé avec ombre douce, secondaire en contour, tertiaire en texte */
+.button {
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+.button--primary {
+  box-shadow: var(--shadow-cta);
+}
+.button--primary[data-hovered='true'] {
+  background: var(--accent-hover);
+}
+.button--secondary,
+.button--outline {
+  background: var(--surface);
+  border: 1.5px solid var(--field-border);
+  color: var(--brand-ink);
+}
+.button--tertiary,
+.button--ghost {
+  color: var(--brand-ink);
+}
+.button--lg {
+  height: 3.25rem;
+  padding-inline: 1.75rem;
+  font-size: 1rem;
+}
+
+/* Cases, boutons radio, interrupteurs aux couleurs de la marque */
+.checkbox__control,
+.radio__control {
+  border-width: 1.5px;
+  border-color: var(--field-border);
+  background: var(--surface);
+}
+.checkbox__control {
+  border-radius: 0.4rem;
+}
+.checkbox[data-selected='true'] .checkbox__control,
+.radio[data-selected='true'] .radio__control {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+.switch[data-selected='true'] .switch__control {
+  background: var(--accent);
+}
+
+/* Onglets : pastilles */
+.tabs__list {
+  border-radius: var(--radius-pill);
+}
+.tabs__tab {
+  border-radius: var(--radius-pill);
+}
+
+/* Recherche du bandeau d'accueil : « Je cherche » sans cadre, dans la pilule blanche */
+.hero-search__select {
+  gap: 0;
+}
+.hero-search__select .select__trigger.hero-search__trigger {
+  min-height: 2rem;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding-block: 0 0.5rem;
+  padding-inline: 1.25rem 2.5rem;
+}
+@media (min-width: 640px) {
+  .hero-search__select .select__trigger.hero-search__trigger {
+    padding-bottom: 0.25rem;
+  }
+}
+
+/* Bloc de champs facultatifs (Label) : mention discrète */
+.optional-mark {
+  font-weight: 400;
+  color: var(--muted-2);
+}
+}
+
 /*
  * Cibles tactiles (simplification UX 18/12) : sur écran tactile, tout bouton et toute case à cocher offrent au moins
- * 44 × 44 px (Apple HIG, WCAG 2.5.5 ; Material : 48 dp). Les boutons HeroUI font 40 px par défaut (36 en « sm »).
- * Sans effet à la souris : la mise en page bureau ne change pas.
+ * 44 × 44 px (Apple HIG, WCAG 2.5.5 ; Material : 48 dp). Sans effet à la souris : la mise en page bureau ne change pas.
  */
 @media (pointer: coarse) {
   .button {

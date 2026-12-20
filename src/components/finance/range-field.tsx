@@ -1,6 +1,7 @@
 'use client';
 
-import { Label, NumberField, Slider } from '@heroui/react';
+import { NumberField, Slider } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 
 /**
  * Curseur + saisie au clavier synchronisés (comme les simulateurs bancaires) :

@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { ArrowLeft, DownloadSimple, EnvelopeSimple, Eye, Phone, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -57,7 +58,7 @@ export function MyJobs() {
         title={tf('espace.emploi.mes_offres', 'Mes offres')}
         subtitle={tf('espace.emploi.les_candidatures_arrivent_ici_avec_le_cv', 'Les candidatures arrivent ici avec le CV. Répondez vite : les candidats sont prévenus à chaque étape.')}
         action={
-          <Link href="/espace/career/offres/nouvelle" className="inline-flex h-11 items-center gap-1 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+          <Link href="/espace/career/offres/nouvelle" className="inline-flex h-11 items-center gap-1 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
             <Plus size={16} aria-hidden />{' ' + tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>
         }
       />
@@ -66,7 +67,7 @@ export function MyJobs() {
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((j) => {
             const st = LISTING_STATUS[j.status] ?? { label: j.status, tone: 'bg-page text-subtle' };
             return (
@@ -97,7 +98,7 @@ export function MyJobs() {
           })}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.emploi.aucune_offre', 'Aucune offre')} text={tf('espace.emploi.publiez_votre_premiere_offre_gratuite', 'Publiez votre première offre : gratuite, vérifiée par l’équipe Wisal, en ligne 60 jours.')} action={<Link href="/espace/career/offres/nouvelle" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>} />
+        <EmptyState title={tf('espace.emploi.aucune_offre', 'Aucune offre')} text={tf('espace.emploi.publiez_votre_premiere_offre_gratuite', 'Publiez votre première offre : gratuite, vérifiée par l’équipe Wisal, en ligne 60 jours.')} action={<Link href="/espace/career/offres/nouvelle" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>} />
       )}
     </>
   );
@@ -156,7 +157,7 @@ export function ManageJob() {
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.emploi.mes_offres', 'Mes offres')}</Link>
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-2xl font-bold text-ink">{summary.title}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink">{summary.title}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-subtle">
             <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}>{st.label}</span>
             {summary.city} · {summary.viewsCount}{' '}{summary.viewsCount > 1 ? tf('espace.emploi.vue_pluriel', 'vues') : tf('espace.emploi.vue', 'vue')}
@@ -217,7 +218,7 @@ export function ManageJob() {
           {apps.isPending ? (
             <div className="h-48 animate-pulse rounded-[var(--radius)] bg-card" />
           ) : apps.data?.items.length ? (
-            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+            <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
               {apps.data.items.map((a) => (
                 <li key={a.id}>
                   <Link href={`/espace/career/candidatures-recues/${a.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">
@@ -236,7 +237,7 @@ export function ManageJob() {
               ))}
             </ul>
           ) : (
-            <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">
+            <p className="rounded-[var(--radius)] shadow-card bg-card p-6 text-sm text-subtle">
               {summary.status === 'published' ? tf('espace.emploi.pas_encore_de_candidature_a_cette_etape', 'Pas encore de candidature à cette étape.') : tf('espace.emploi.les_candidatures_arriveront_des_que_l', 'Les candidatures arriveront dès que l’offre sera en ligne.')}
             </p>
           )}
@@ -292,10 +293,10 @@ export function ReceivedApplicationView() {
       </Link>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="grid gap-5">
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h1 className="text-2xl font-bold text-ink">{a.candidate.firstName} {a.candidate.lastName}</h1>
+                <h1 className="text-2xl font-bold text-brand-ink">{a.candidate.firstName} {a.candidate.lastName}</h1>
                 {a.profile && <p className="text-subtle">{a.profile.headline}</p>}
               </div>
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
@@ -304,14 +305,14 @@ export function ReceivedApplicationView() {
               <a href={`mailto:${a.candidate.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><EnvelopeSimple size={18} aria-hidden /> {a.candidate.email}</a>
               {a.candidate.phone && <a href={`tel:${a.candidate.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><Phone size={18} aria-hidden /> {a.candidate.phone}</a>}
               {a.cv && (
-                <button type="button" onClick={() => void openSignedLink(`/api/career/received/${a.id}/cv-link`)} className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-ink">
+                <button type="button" onClick={() => void openSignedLink(`/api/career/received/${a.id}/cv-link`)} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-hover">
                   <DownloadSimple size={18} aria-hidden />{' ' + tf('espace.emploi.cv', 'CV (')}{a.cv.filename})
                 </button>
               )}
             </div>
             {a.coverLetter && (
               <div className="mt-5">
-                <h2 className="text-sm font-semibold text-ink">{tf('espace.emploi.message_du_candidat', 'Message du candidat')}</h2>
+                <h2 className="text-sm font-semibold text-brand-ink">{tf('espace.emploi.message_du_candidat', 'Message du candidat')}</h2>
                 <p className="mt-1 whitespace-pre-line rounded-xl bg-page p-3 text-sm text-ink">{a.coverLetter}</p>
               </div>
             )}
@@ -319,8 +320,8 @@ export function ReceivedApplicationView() {
           {a.profile && m && <ProfileSummary p={a.profile} meta={m} />}
         </div>
         <aside className="grid gap-5 lg:sticky lg:top-24 lg:self-start">
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="mb-3 font-bold text-ink">{tf('espace.emploi.etape', 'Étape')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <h2 className="mb-3 font-bold text-brand-ink">{tf('espace.emploi.etape', 'Étape')}</h2>
             {a.status === 'withdrawn' ? (
               <p className="text-sm text-subtle">{tf('espace.emploi.le_candidat_a_retire_sa_candidature', 'Le candidat a retiré sa candidature.')}</p>
             ) : (
@@ -334,7 +335,7 @@ export function ReceivedApplicationView() {
             )}
             <p className="mt-3 text-xs text-subtle-2">{tf('espace.emploi.le_candidat_est_prevenu_par_email_sauf', 'Le candidat est prévenu par email (sauf pour la simple lecture).')}</p>
           </section>
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
             <TextField value={noteValue} onChange={setNote} maxLength={2000}>
               <Label>{tf('espace.emploi.note_privee', 'Note privée')}</Label>
               <TextArea rows={3} placeholder={tf('espace.emploi.visible_uniquement_par_votre_equipe', 'Visible uniquement par votre équipe')} />
@@ -342,8 +343,8 @@ export function ReceivedApplicationView() {
             <Button size="sm" variant="outline" className="mt-2" isDisabled={note === null} isPending={move.isPending && move.variables?.note !== undefined} onPress={() => move.mutate({ status: a.status === 'submitted' ? 'viewed' : (a.status as 'viewed'), note: noteValue })}>
               {tf('espace.emploi.enregistrer_la_note', 'Enregistrer la note')}</Button>
           </section>
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="mb-2 font-bold text-ink">{tf('espace.emploi.historique', 'Historique')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <h2 className="mb-2 font-bold text-brand-ink">{tf('espace.emploi.historique', 'Historique')}</h2>
             <ol className="grid gap-1 text-sm">
               {a.timeline.map((t, i) => (
                 <li key={i} className="flex justify-between gap-2"><span className="text-ink">{statuses[t.toStatus] ?? t.toStatus}</span><span className="text-subtle">{formatDate(t.createdAt)}</span></li>
@@ -359,8 +360,8 @@ export function ReceivedApplicationView() {
 export function ProfileSummary({ p, meta }: { p: FullCandidate; meta: NonNullable<ReturnType<typeof useCareerMeta>['data']> }) {
   const { t: tf } = useDictionary();
   return (
-    <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-      <h2 className="mb-3 text-lg font-bold text-ink">{tf('espace.emploi.profil', 'Profil')}</h2>
+    <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+      <h2 className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.emploi.profil', 'Profil')}</h2>
       <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
         <div><dt className="text-subtle">{tf('espace.emploi.metier', 'Métier')}</dt><dd className="font-semibold text-ink">{label(meta.professions, p.profession)}</dd></div>
         <div><dt className="text-subtle">{tf('espace.emploi.experience', 'Expérience')}</dt><dd className="font-semibold text-ink">{label(meta.experienceLevels, p.experienceLevel)}{p.yearsExperience > 0 ? (p.yearsExperience > 1 ? tf('espace.emploi.annees_experience_n', ' · {n} ans', { n: p.yearsExperience }) : tf('espace.emploi.annees_experience_1', ' · {n} an', { n: p.yearsExperience })) : ''}</dd></div>
@@ -372,13 +373,13 @@ export function ProfileSummary({ p, meta }: { p: FullCandidate; meta: NonNullabl
       {p.summary && <p className="mt-4 whitespace-pre-line text-sm text-ink">{p.summary}</p>}
       {p.experiences.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-sm font-semibold text-ink">{tf('espace.emploi.experiences', 'Expériences')}</h3>
+          <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.emploi.experiences', 'Expériences')}</h3>
           <ul className="mt-1 grid gap-1 text-sm text-ink">{p.experiences.map((e, i) => <li key={i}>{e.title} — {e.employer} <span className="text-subtle">({e.from}{e.to ? ` → ${e.to}` : tf('espace.emploi.aujourd_hui', ' → aujourd’hui')})</span></li>)}</ul>
         </div>
       )}
       {p.education.length > 0 && (
         <div className="mt-4">
-          <h3 className="text-sm font-semibold text-ink">{tf('espace.emploi.formation', 'Formation')}</h3>
+          <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.emploi.formation', 'Formation')}</h3>
           <ul className="mt-1 grid gap-1 text-sm text-ink">{p.education.map((e, i) => <li key={i}>{e.diploma} — {e.school}{e.year ? ` (${e.year})` : ''}</li>)}</ul>
         </div>
       )}

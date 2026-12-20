@@ -30,7 +30,7 @@ export async function CandidatesBlocks({ blocks, media }: { blocks: Block[]; med
         return (
           <>
             {b.eyebrow && <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">{b.eyebrow}</p>}
-            <h1 className="max-w-3xl text-3xl font-bold leading-tight text-ink sm:text-5xl">{b.title}</h1>
+            <h1 className="max-w-3xl text-3xl font-bold leading-tight text-brand-ink sm:text-5xl">{b.title}</h1>
             {b.text && <p className="mt-4 max-w-2xl text-lg text-subtle">{b.text}</p>}
           </>
         );
@@ -45,12 +45,12 @@ export async function CandidatesBlocks({ blocks, media }: { blocks: Block[]; med
         const id = i === blocks.findIndex((x) => x.type === 'steps') ? 'etapes' : `etapes-${i}`;
         return (
           <section aria-labelledby={id} className="mt-14">
-            {b.title && <h2 id={id} className="text-2xl font-bold text-ink">{b.title}</h2>}
+            {b.title && <h2 id={id} className="text-2xl font-bold text-brand-ink">{b.title}</h2>}
             <ol className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {b.items.map((s, n) => {
                 const Icon = STEP_ICONS[n] ?? CheckCircle;
                 return (
-                  <li key={s.title} className="rounded-[var(--radius)] border border-line bg-card p-5">
+                  <li key={s.title} className="rounded-[var(--radius)] shadow-card bg-card p-5">
                     <Icon size={26} className="text-brand" aria-hidden />
                     <p className="mt-3 text-xs font-semibold text-subtle-2">{t('commun.etape', 'Étape {n}', { n: n + 1 })}</p>
                     <p className="font-semibold text-ink">{s.title}</p>

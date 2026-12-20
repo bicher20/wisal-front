@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -125,7 +126,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
           save.mutate(canSubmit);
         }}
       >
-        <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 sm:p-5">
+        <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 sm:p-5">
           <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
             <Label>{tx('espace.cessions.champ_titre')}</Label>
             <Input />
@@ -178,8 +179,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         </fieldset>
 
         {!archived && (
-          <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-            <h2 className="mb-3 text-base font-bold text-ink">{tx('espace.cessions.photos')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+            <h2 className="mb-3 text-base font-bold text-brand-ink">{tx('espace.cessions.photos')}</h2>
             <PhotoManager
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}

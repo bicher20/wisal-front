@@ -20,7 +20,7 @@ export default async function OccasionPage({ searchParams }: { searchParams: Sea
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <EquipHeader current="occasion" title={tf('site.equipement.occasion_verifiee', 'Occasion vérifiée')} subtitle={tf('site.equipement.du_materiel_revendu_par_des_praticiens', 'Du matériel revendu par des praticiens, contrôlé par l’équipe Wisal avant publication : photos, état et documents vérifiés.')} />
-      <p className="flex items-start gap-2 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-subtle">
+      <p className="flex items-start gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-subtle">
         <SealCheck size={20} weight="fill" className="mt-px shrink-0 text-ok" aria-hidden />
         <span>
           {tf('site.equipement.le_badge', 'Le badge') + ' '}<strong className="text-ink">{tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</strong>{' ' + tf('site.equipement.signifie_que_l_annonce_et_ses_photos_ont', 'signifie que l’annonce et ses photos ont été contrôlées. Vous voulez revendre votre matériel ? Publiez-le depuis votre espace : l’équipe le vérifie avant mise en ligne.')}</span>

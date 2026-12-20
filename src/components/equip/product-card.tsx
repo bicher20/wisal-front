@@ -13,7 +13,7 @@ export async function ProductCard({ product, priority = false }: { product: Card
   const { t: tf } = await dict();
   const p = product;
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
       <div className="relative aspect-[4/3] bg-page">
         {p.photo ? (
           <CardImage src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.equipement.photo_a_venir', 'Photo à venir')}</div>} />
@@ -35,7 +35,7 @@ export async function ProductCard({ product, priority = false }: { product: Card
             <ExampleBadge show={product.isExample} />
           </div>
         )}
-        <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <h3 className="text-sm font-semibold leading-snug text-brand-ink sm:text-base" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/equip/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {p.name}
           </Link>

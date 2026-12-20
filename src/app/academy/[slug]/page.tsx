@@ -113,7 +113,7 @@ async function CourseView({ params }: Props) {
         <article className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.themes[c.theme] ?? c.theme} · {meta.levels[c.level] ?? c.level}</p>
           <ExampleBadge show={c.isExample} className="self-start" />
-          <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{c.title}</h1>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{c.title}</h1>
           <p className="mt-3 text-lg text-subtle">{c.summary}</p>
           <p className="mt-4 flex items-center gap-1.5 text-sm text-ink">
             {c.organization.verified && <SealCheck size={18} weight="fill" className="text-ok" aria-label={tf('site.formation.organisme_verifie', 'Organisme vérifié')} />}
@@ -131,7 +131,7 @@ async function CourseView({ params }: Props) {
 
           {c.objectives.length > 0 && (
             <section className="mt-8" aria-labelledby="objectifs">
-              <h2 id="objectifs" className="text-xl font-bold text-ink">{tf('site.formation.objectifs', 'Objectifs')}</h2>
+              <h2 id="objectifs" className="text-xl font-bold text-brand-ink">{tf('site.formation.objectifs', 'Objectifs')}</h2>
               <ul className="mt-3 grid gap-2">
                 {c.objectives.map((o) => (
                   <li key={o} className="flex gap-2 text-ink">
@@ -143,7 +143,7 @@ async function CourseView({ params }: Props) {
           )}
 
           <section className="mt-8" aria-labelledby="programme">
-            <h2 id="programme" className="text-xl font-bold text-ink">{tf('site.formation.programme', 'Programme')}</h2>
+            <h2 id="programme" className="text-xl font-bold text-brand-ink">{tf('site.formation.programme', 'Programme')}</h2>
             <div className="mt-3 flex max-w-[68ch] flex-col gap-3 leading-relaxed text-ink/90">
               {paragraphs(c.description).map((p, i) => (
                 <p key={i} className="whitespace-pre-line">{p}</p>
@@ -153,14 +153,14 @@ async function CourseView({ params }: Props) {
 
           {c.trainers && (
             <section className="mt-8" aria-labelledby="formateurs">
-              <h2 id="formateurs" className="text-xl font-bold text-ink">{c.trainers.includes(',') ? tf('site.formation.formateur_pluriel', 'Formateurs') : tf('site.formation.formateur', 'Formateur')}</h2>
+              <h2 id="formateurs" className="text-xl font-bold text-brand-ink">{c.trainers.includes(',') ? tf('site.formation.formateur_pluriel', 'Formateurs') : tf('site.formation.formateur', 'Formateur')}</h2>
               <p className="mt-2 text-ink">{c.trainers}</p>
             </section>
           )}
 
           {c.tags?.length ? (
             <section className="mt-8" aria-labelledby="sujets">
-              <h2 id="sujets" className="text-xl font-bold text-ink">{tf('site.formation.sujets', 'Sujets')}</h2>
+              <h2 id="sujets" className="text-xl font-bold text-brand-ink">{tf('site.formation.sujets', 'Sujets')}</h2>
               <div className="mt-3">
                 <TagChips tags={c.tags} hrefFor={(t) => `/academy?tag=${t}`} label={tf('site.formation.sujets_de_la_formation', 'Sujets de la formation')} />
               </div>
@@ -176,7 +176,7 @@ async function CourseView({ params }: Props) {
         </article>
 
         <aside id="sessions" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <SessionsPanel initial={c} />
           </div>
           <p className="mt-3 px-1 text-xs text-subtle">{tf('site.formation.wisal_reference_les_formations_et', 'Wisal référence les formations et transmet votre inscription à l’organisateur. Le contenu et l’accréditation relèvent de l’organisme.')}</p>
@@ -184,7 +184,7 @@ async function CourseView({ params }: Props) {
       </div>
 
       {c.format !== 'elearning' && c.sessions.length > 0 && (
-        <a href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white shadow-card lg:hidden">
+        <a href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white shadow-card lg:hidden">
           {tf('site.formation.voir_les_dates_et_s_inscrire', 'Voir les dates et s’inscrire ·') + ' '}{formatPriceMad(Math.min(...c.sessions.map((s) => s.price)))}
         </a>
       )}

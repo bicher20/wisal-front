@@ -55,13 +55,13 @@ export function CreateAlertButton({ rubric, filters, name, className }: Props) {
     const back = new URLSearchParams(sp.toString());
     back.set('alerte', '1');
     return (
-      <Link href={loginHref(`${pathname}?${back.toString()}`)} className={`${base} bg-brand text-white hover:bg-brand-ink`} data-testid="create-alert">
+      <Link href={loginHref(`${pathname}?${back.toString()}`)} className={`${base} bg-brand text-white hover:bg-brand-hover`} data-testid="create-alert">
         <BellRinging size={18} aria-hidden />{' ' + tf('site.commun.creer_une_alerte', 'Créer une alerte')}</Link>
     );
   }
   return (
     <span className="inline-flex flex-col items-center gap-1">
-      <button type="button" onClick={() => void create()} disabled={state === 'pending' || me.isPending} className={`${base} bg-brand text-white hover:bg-brand-ink disabled:opacity-60`} data-testid="create-alert">
+      <button type="button" onClick={() => void create()} disabled={state === 'pending' || me.isPending} className={`${base} bg-brand text-white hover:bg-brand-hover disabled:opacity-60`} data-testid="create-alert">
         <BellRinging size={18} aria-hidden />{' ' + tf('site.commun.creer_une_alerte', 'Créer une alerte')}</button>
       {message && <span role="alert" className="text-sm text-danger">{message}</span>}
     </span>

@@ -22,7 +22,7 @@ export default function MyListings() {
   const act = useAdActions('/api/immo/my-listings', KEY);
   const { focus, promote } = useFocusParams();
   const action = (
-    <Link href="/immo/publier" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+    <Link href="/immo/publier" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white">
       <Plus size={18} aria-hidden />{' ' + tf('espace.annonces.publier_une_annonce', 'Publier une annonce')}</Link>
   );
   return (

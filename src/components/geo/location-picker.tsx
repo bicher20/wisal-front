@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Collection, ComboBox, EmptyState, Input, Label, ListBox, Select, Spinner, TextField } from '@heroui/react';
+import { Button, Collection, ComboBox, EmptyState, Input, ListBox, Select, Spinner, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, CheckCircle, MapPin, PencilSimple } from '@phosphor-icons/react/dist/ssr';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { env } from '@/lib/env';
@@ -178,7 +179,7 @@ export function LocationPicker({ value, onConfirm, onUnconfirm, onPendingChange,
 
   if (s.confirmed) {
     return (
-      <div className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4" role="status" data-location-confirmed="true">
+      <div className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4" role="status" data-location-confirmed="true">
         <p className="flex items-center gap-2 font-semibold text-ink">
           <CheckCircle size={20} weight="fill" className="text-ok" aria-hidden />{' ' + tf('site.commun.position_confirmee', 'Position confirmée')}</p>
         <p className="text-sm text-subtle">

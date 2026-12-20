@@ -19,13 +19,13 @@ export async function RelatedBlock({ target, id, want, limit = 3 }: { target: Pu
     <div className="flex flex-col gap-6">
       {blocks.map((w) => (
         <section key={w} aria-labelledby={`related-${w}`}>
-          <h2 id={`related-${w}`} className="mb-3 text-lg font-bold text-ink">
+          <h2 id={`related-${w}`} className="mb-3 text-lg font-bold text-brand-ink">
             {TITLES[w] ?? TARGET_TITLES[w]}
           </h2>
           <ul className="flex flex-col gap-2">
             {groups[w]!.map((p) => (
               <li key={p.id}>
-                <Link href={previewHref(p)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius)] border border-line bg-card p-3 transition-colors hover:border-line-strong">
+                <Link href={previewHref(p)} className="flex min-h-11 items-center gap-3 rounded-[var(--radius)] shadow-card bg-card p-3 transition-colors hover:shadow-raised">
                   {p.image ? <Image src={p.image} alt="" width={56} height={42} className="h-[42px] w-14 shrink-0 rounded object-cover" /> : null}
                   <span className="min-w-0">
                     <span className="block font-medium leading-snug text-ink">{p.title}</span>

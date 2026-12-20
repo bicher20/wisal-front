@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="Praticien et conseiller autour d’un dossier">
+  <rect width="640" height="400" fill="#0B4377"/>
+  <circle cx="520" cy="80" r="120" fill="#0E4F8A"/>
+  <rect x="80" y="270" width="480" height="24" rx="12" fill="#06A8A2" opacity=".9"/>
+  <rect x="120" y="294" width="16" height="106" fill="#06A8A2" opacity=".6"/>
+  <rect x="504" y="294" width="16" height="106" fill="#06A8A2" opacity=".6"/>
+  <circle cx="190" cy="130" r="38" fill="#F3D9C4"/>
+  <path d="M152 124 C 152 96 170 84 192 84 C 214 84 228 98 228 118 C 214 110 176 112 152 124 Z" fill="#3A2A20"/>
+  <path d="M110 270 C 110 210 146 180 190 180 C 234 180 270 210 270 270 Z" fill="#F8F3EC"/>
+  <path d="M172 184 L 190 230 L 208 184 Z" fill="#DCEFED"/>
+  <circle cx="450" cy="130" r="38" fill="#C99A78"/>
+  <path d="M412 122 C 414 98 430 86 452 86 C 474 86 488 100 488 122 C 470 106 440 108 412 122 Z" fill="#1B1B1B"/>
+  <path d="M370 270 C 370 210 406 180 450 180 C 494 180 530 210 530 270 Z" fill="#02315F"/>
+  <path d="M434 184 L 450 214 L 466 184 Z" fill="#F8F3EC"/>
+  <rect x="268" y="226" width="104" height="44" rx="6" fill="#F8F3EC" transform="rotate(-4 320 248)"/>
+  <rect x="282" y="238" width="60" height="6" rx="3" fill="#C9D8E8" transform="rotate(-4 320 248)"/>
+  <rect x="282" y="252" width="40" height="6" rx="3" fill="#C9D8E8" transform="rotate(-4 320 248)"/>
+  <path d="M250 236 C 270 232 290 236 300 246" stroke="#F3D9C4" stroke-width="16" stroke-linecap="round" fill="none"/>
+  <path d="M392 236 C 372 232 352 236 342 246" stroke="#C99A78" stroke-width="16" stroke-linecap="round" fill="none"/>
+</svg>

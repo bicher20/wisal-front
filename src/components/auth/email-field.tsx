@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Input, Label, TextField } from '@heroui/react';
+import { Input, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useState } from 'react';
 import { suggestEmail } from '@/lib/email-typo';

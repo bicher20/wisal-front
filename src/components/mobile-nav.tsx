@@ -3,6 +3,7 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Bell, Gauge, List, SignOut, X } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
+import { RubricIcon } from './ui/rubric-icon';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -83,18 +84,18 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
     <div ref={panelRef} role="dialog" aria-modal="true" aria-label={menuLabel} className="fixed inset-0 z-50 flex flex-col bg-card lg:hidden">
       <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-4">
         <p className="font-semibold text-ink">{menuLabel}</p>
-        <button type="button" aria-label={tf('site.commun.fermer_le_menu', 'Fermer le menu')} onClick={close} className="flex size-11 items-center justify-center rounded-xl text-ink hover:bg-page">
+        <button type="button" aria-label={tf('site.commun.fermer_le_menu', 'Fermer le menu')} onClick={close} className="flex size-11 items-center justify-center rounded-full text-brand-ink hover:bg-page">
           <X size={24} aria-hidden />
         </button>
       </div>
       <nav aria-label={tf('site.commun.rubriques', 'Rubriques')} onClick={(e) => { if ((e.target as HTMLElement).closest('a')) setOpen(false); }} className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-4">
         {me && (
           <div className="mb-5 grid gap-2">
-            <Link href="/espace" className="flex h-12 items-center gap-3 rounded-xl border border-line px-4 font-semibold text-ink">
+            <Link href="/espace" className="flex h-12 items-center gap-3 rounded-full border-[1.5px] border-line-strong px-4 font-semibold text-ink">
               <Gauge size={22} aria-hidden />
               {tf('site.commun.mon_espace', 'Mon espace')}
             </Link>
-            <Link href="/espace/notifications" className="flex h-12 items-center gap-3 rounded-xl border border-line px-4 font-semibold text-ink">
+            <Link href="/espace/notifications" className="flex h-12 items-center gap-3 rounded-full border-[1.5px] border-line-strong px-4 font-semibold text-ink">
               <Bell size={22} aria-hidden />
               <span className="flex-1">{tf('site.commun.notifications', 'Notifications')}</span>
               {unread > 0 && <span className="sr-only">{unread > 1 ? tf('site.commun.count_non_lues', '{count} non lues', { count: unread }) : tf('site.commun.une_non_lue', '1 non lue')}</span>}
@@ -105,25 +106,26 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
         <ul className="grid grid-cols-2 gap-2">
           {links.map((r) => (
             <li key={r.key}>
-              <Link href={r.href} className="flex min-h-14 flex-col justify-center rounded-xl border border-line px-4 py-3">
-                <span className="font-semibold text-ink">{r.label}</span>
-                {r.description && <span className="text-sm text-subtle">{r.description}</span>}
+              <Link href={r.href} className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-[1.125rem] bg-page px-3 py-3">
+                <span className="col-start-2 font-semibold text-brand-ink">{r.label}</span>
+                {r.description && <span className="col-start-2 text-sm text-subtle">{r.description}</span>}
+                <RubricIcon rubric={r.key} size="sm" className="col-start-1 row-span-2 row-start-1" />
               </Link>
             </li>
           ))}
         </ul>
         <div className="mt-6 grid gap-2">
-          {primary && <Link href={primary.href} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">{primary.label}</Link>}
+          {primary && <Link href={primary.href} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">{primary.label}</Link>}
           {secondary.map((a) => (
-            <Link key={a.key} href={a.href} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-brand-ink">{a.label}</Link>
+            <Link key={a.key} href={a.href} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-brand-ink">{a.label}</Link>
           ))}
           {me ? (
-            <button type="button" onClick={() => void logout()} className="flex h-12 items-center justify-center gap-2 rounded-xl border border-line font-semibold text-ink">
+            <button type="button" onClick={() => void logout()} className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-line-strong font-semibold text-ink">
               <SignOut size={20} aria-hidden />
               {tf('site.commun.se_deconnecter', 'Se déconnecter')}
             </button>
           ) : (
-            <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); setOpen(false); router.push(loginHrefFrom(location.pathname + location.search)); }} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink">{loginLabel}</Link>
+            <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); setOpen(false); router.push(loginHrefFrom(location.pathname + location.search)); }} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-ink">{loginLabel}</Link>
           )}
         </div>
       </nav>
@@ -132,7 +134,7 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
 
   return (
     <div className="lg:hidden">
-      <button ref={toggleRef} type="button" aria-label={open ? tf('site.commun.fermer_le_menu', 'Fermer le menu') : openLabel} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)} className="relative flex size-11 items-center justify-center rounded-xl text-ink hover:bg-page">
+      <button ref={toggleRef} type="button" aria-label={open ? tf('site.commun.fermer_le_menu', 'Fermer le menu') : openLabel} aria-expanded={open} aria-haspopup="dialog" onClick={() => setOpen((o) => !o)} className="relative flex size-11 items-center justify-center rounded-full text-brand-ink hover:bg-page">
         {open ? <X size={24} /> : <List size={24} />}
         {!open && unread > 0 && <span aria-hidden className="absolute right-1.5 top-1.5 size-2.5 rounded-full bg-brand ring-2 ring-card" />}
       </button>

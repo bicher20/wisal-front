@@ -13,7 +13,7 @@ export const formatEventDate = (e: Pick<CampusEvent, 'startsAt' | 'endsAt'>) =>
 export function EventCard({ event, kinds }: { event: CampusEvent; kinds: Record<string, string> }) {
   const d = new Date(event.startsAt);
   return (
-    <article className="relative flex gap-4 rounded-[var(--radius)] border border-line bg-card p-4 transition-colors hover:border-line-strong">
+    <article className="relative flex gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 transition-colors hover:shadow-raised">
       <div className="flex size-16 shrink-0 flex-col items-center justify-center rounded-xl bg-brand-soft text-brand-ink" aria-hidden>
         <span className="font-display text-2xl font-bold leading-none">{new Intl.DateTimeFormat('fr-MA', { day: 'numeric', timeZone: 'Africa/Casablanca' }).format(d)}</span>
         <span className="text-xs font-semibold uppercase">{new Intl.DateTimeFormat('fr-MA', { month: 'short', timeZone: 'Africa/Casablanca' }).format(d)}</span>
@@ -21,7 +21,7 @@ export function EventCard({ event, kinds }: { event: CampusEvent; kinds: Record<
       <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{kinds[event.kind] ?? event.kind}</p>
         <ExampleBadge show={event.isExample} className="self-start" />
-        <h3 className="font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <h3 className="font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/campus/evenements/${event.slug}`} className="after:absolute after:inset-0 after:content-['']">{event.title}</Link>
         </h3>
         <p className="mt-1 flex flex-wrap gap-x-3 text-sm text-subtle">

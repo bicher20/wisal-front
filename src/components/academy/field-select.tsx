@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Description, Label, ListBox, Select } from '@heroui/react';
+import { Description, ListBox, Select } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 
 /** Liste déroulante de formulaire (choix obligatoire), même rendu que les filtres du site. */
 export function FieldSelect({
@@ -25,7 +26,7 @@ export function FieldSelect({
 }) {
   return (
     <Select value={value ?? null} onChange={(v) => v && onChange(String(v))} isRequired={isRequired} placeholder={placeholder} name={name} className="w-full">
-      <Label>{label}</Label>
+      <Label optional={!isRequired}>{label}</Label>
       <Select.Trigger className="h-11">
         <Select.Value />
         <Select.Indicator />

@@ -32,12 +32,12 @@ export function RenewBanner() {
     onError: (e) => toast.danger(errorMessage(e)),
   });
   if (!valid || q.isPending) return null;
-  if (q.isError) return <p role="alert" className="mb-5 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-ink">{tf('espace.menu.cette_annonce_est_introuvable_ou_ne_vous', 'Cette annonce est introuvable ou ne vous appartient pas.')}</p>;
+  if (q.isError) return <p role="alert" className="mb-5 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-ink">{tf('espace.menu.cette_annonce_est_introuvable_ou_ne_vous', 'Cette annonce est introuvable ou ne vous appartient pas.')}</p>;
   const l = q.data;
   return (
     <section aria-labelledby="renew-title" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="renew-banner">
       <div>
-        <h2 id="renew-title" className="font-semibold text-ink">
+        <h2 id="renew-title" className="font-semibold text-brand-ink">
           {l.renewable ? tf('espace.menu.renouveler_title', 'Renouveler « {title} »', { title: l.title }) : `« ${l.title} »`}
         </h2>
         <p className="text-sm text-subtle">

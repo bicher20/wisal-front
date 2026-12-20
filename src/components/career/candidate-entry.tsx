@@ -13,15 +13,15 @@ export function CandidateEntry(props: { profile: 'candidate' | 'student'; icon: 
   const { data: me, isPending } = useMe();
   const signup = `/inscription?profil=${props.profile}&suite=${encodeURIComponent('/espace/career/profil')}`;
   return (
-    <div className="flex flex-col rounded-[var(--radius)] border border-line bg-card p-6 shadow-card">
+    <div className="flex flex-col rounded-[var(--radius)] shadow-card bg-card p-6 ">
       {props.icon}
-      <h2 className="mt-3 text-xl font-bold text-ink">{props.title}</h2>
+      <h2 className="mt-3 text-xl font-bold text-brand-ink">{props.title}</h2>
       <p className="mt-1 flex-1 text-sm text-subtle">{props.text}</p>
       <div className="mt-5 flex flex-col gap-2 sm:flex-row">
         {isPending ? (
           <span className="h-11 flex-1 animate-pulse rounded-xl bg-page" aria-hidden />
         ) : (
-          <Link href={me ? '/espace/career/profil' : signup} className="flex h-11 flex-1 items-center justify-center rounded-xl bg-brand px-4 font-semibold text-white hover:bg-brand-ink">
+          <Link href={me ? '/espace/career/profil' : signup} className="flex h-11 flex-1 items-center justify-center rounded-full bg-brand px-4 font-semibold text-white hover:bg-brand-hover">
             {me ? tf('site.emploi.completer_mon_profil', 'Compléter mon profil') : props.profile === 'student' ? tf('site.emploi.creer_mon_profil_etudiant', 'Créer mon profil étudiant') : tf('site.emploi.creer_mon_profil_candidat', 'Créer mon profil candidat')}
           </Link>
         )}

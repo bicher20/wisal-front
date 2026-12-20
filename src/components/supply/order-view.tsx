@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Button, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -27,7 +28,7 @@ export function OrderLookup({ initialCode = '', onFound }: { initialCode?: strin
   const [pending, setPending] = useState(false);
   return (
     <Form
-      className="flex max-w-md flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5"
+      className="flex max-w-md flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={async (e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -166,16 +167,16 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
             </div>
           </div>
         )}
-        <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
           <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-            <h2 className="text-lg font-bold text-ink">{tf('site.fournitures.commande', 'Commande') + ' '}{o.code}</h2>
+            <h2 className="text-lg font-bold text-brand-ink">{tf('site.fournitures.commande', 'Commande') + ' '}{o.code}</h2>
             <span className="text-sm text-subtle">{tf('site.fournitures.passee_le', 'Passée le') + ' '}{formatDate(o.createdAt)}</span>
           </div>
           <Timeline order={o} />
           {o.shipping.trackingNumber && <p className="mt-3 text-sm text-ink">{tf('site.fournitures.numero_de_suivi_transporteur', 'Numéro de suivi transporteur :') + ' '}<strong>{o.shipping.trackingNumber}</strong></p>}
         </section>
-        <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5" aria-labelledby="articles">
-          <h2 id="articles" className="text-lg font-bold text-ink">{tf('site.fournitures.articles', 'Articles')}</h2>
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5" aria-labelledby="articles">
+          <h2 id="articles" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.articles', 'Articles')}</h2>
           <ul className="mt-2 divide-y divide-line">
             {o.items.map((i) => (
               <li key={i.sku} className="flex justify-between gap-3 py-3 text-sm">
@@ -188,13 +189,13 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
             ))}
           </ul>
         </section>
-        <section className="rounded-[var(--radius)] border border-line bg-card p-4 text-sm sm:p-5" aria-labelledby="adresse">
-          <h2 id="adresse" className="text-lg font-bold text-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-4 text-sm sm:p-5" aria-labelledby="adresse">
+          <h2 id="adresse" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
           <p className="mt-2 text-ink">{o.contact.firstName} {o.contact.lastName} · {formatPhone(o.contact.phone)}</p>
           <p className="text-subtle">{o.shipping.address}, {o.shipping.postalCode ? `${o.shipping.postalCode} ` : ''}{o.shipping.city}</p>
         </section>
       </div>
-      <aside className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5 lg:sticky lg:top-24">
+      <aside className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  sm:p-5 lg:sticky lg:top-24">
         <p className="text-sm text-subtle">
           {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? tf('site.fournitures.paiement_a_la_livraison', 'Paiement à la livraison') : tf('site.fournitures.carte_bancaire', 'Carte bancaire')} · <strong className="text-ink">{PAYMENT_STATE_LABEL[o.paymentState]}</strong>
         </p>

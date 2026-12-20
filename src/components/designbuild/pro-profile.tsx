@@ -25,7 +25,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
           <header className="flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <ExampleBadge show={pro.isExample} className="self-start" />
-              <h1 className="text-3xl font-bold text-ink">{pro.name}</h1>
+              <h1 className="text-3xl font-bold text-brand-ink">{pro.name}</h1>
               {pro.verified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
                   <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.projets.verifie_par_wisal', 'Vérifié par Wisal')}</span>
@@ -47,26 +47,26 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
           )}
           {pro.description && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-xl font-bold text-ink">{tf('site.projets.presentation', 'Présentation')}</h2>
+              <h2 className="text-xl font-bold text-brand-ink">{tf('site.projets.presentation', 'Présentation')}</h2>
               <p className="whitespace-pre-line text-ink">{pro.description}</p>
             </section>
           )}
           {pro.services.length > 0 && (
             <section className="flex flex-col gap-2">
-              <h2 className="text-xl font-bold text-ink">{tf('site.projets.prestations', 'Prestations')}</h2>
+              <h2 className="text-xl font-bold text-brand-ink">{tf('site.projets.prestations', 'Prestations')}</h2>
               <ul className="flex flex-wrap gap-2">
                 {pro.services.map((s) => <li key={s} className="rounded-full border border-line bg-card px-3 py-1 text-sm text-ink">{labels[s] ?? s}</li>)}
               </ul>
             </section>
           )}
         </div>
-        <aside className="flex flex-col gap-4 self-start rounded-[var(--radius)] border border-line bg-card p-5 shadow-card lg:sticky lg:top-24">
+        <aside className="flex flex-col gap-4 self-start rounded-[var(--radius)] shadow-card bg-card p-5  lg:sticky lg:top-24">
           <dl className="grid grid-cols-2 gap-3 text-sm">
             <div className="col-span-2"><dt className="text-subtle-2">{tf('site.projets.tarif_indicatif', 'Tarif indicatif')}</dt><dd className="font-semibold text-ink">{price ?? tf('site.projets.sur_devis', 'Sur devis')}</dd></div>
             {pro.yearsExperience !== null && <div><dt className="text-subtle-2">{tf('site.projets.experience', 'Expérience')}</dt><dd className="font-semibold text-ink">{pro.yearsExperience}{' ' + tf('site.projets.ans', 'ans')}</dd></div>}
             {pro.dentalProjectsCount !== null && <div><dt className="text-subtle-2">{tf('site.projets.cabinets_realises_2', 'Cabinets réalisés')}</dt><dd className="font-semibold text-ink">{pro.dentalProjectsCount}</dd></div>}
           </dl>
-          <Link href={`${copy.requestPath}?pro=${pro.slug}`} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">{copy.request}</Link>
+          <Link href={`${copy.requestPath}?pro=${pro.slug}`} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">{copy.request}</Link>
           <p className="text-xs text-subtle-2">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la transmet à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
           {pro.website && (
             <a href={pro.website} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">

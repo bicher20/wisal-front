@@ -55,13 +55,13 @@ export default async function FinancePage() {
       </Suspense>
 
       <section aria-labelledby="objets" className="mt-12">
-        <h2 id="objets" className="text-2xl font-bold text-ink">{t('finance.objets_titre', 'Ce que nous finançons')}</h2>
+        <h2 id="objets" className="text-2xl font-bold text-brand-ink">{t('finance.objets_titre', 'Ce que nous finançons')}</h2>
         <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {Object.entries(FALLBACK_META.objects).map(([k, label]) => {
             const Icon = OBJECT_ICONS[k as keyof typeof OBJECT_ICONS] ?? Wallet;
             return (
               <li key={k}>
-                <Link href={`/finance/demande?objet=${k}`} className="flex h-full flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 transition-colors hover:border-line-strong">
+                <Link href={`/finance/demande?objet=${k}`} className="flex h-full flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 transition-colors hover:shadow-raised">
                   <Icon size={28} className="text-brand" aria-hidden />
                   <span className="font-semibold text-ink">{label}</span>
                 </Link>

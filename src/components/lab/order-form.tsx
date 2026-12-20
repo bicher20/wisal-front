@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FileArrowUp, MagnifyingGlass, Trash, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -67,7 +68,7 @@ export function OrderForm() {
 
   if (me && me.accountType !== 'practitioner') {
     return (
-      <div className="rounded-[var(--radius)] border border-line bg-card p-6">
+      <div className="rounded-[var(--radius)] shadow-card bg-card p-6">
         <p className="font-semibold text-ink">{tf('form.lab.les_bons_de_travail_sont_envoyes_par_les', 'Les bons de travail sont envoyés par les comptes praticiens.')}</p>
         <p className="mt-1 text-sm text-subtle">{tf('form.lab.votre_compte_n_est_pas_un_compte', 'Votre compte n’est pas un compte praticien. Pour toute question, écrivez à l’équipe Wisal depuis vos messages.')}</p>
       </div>
@@ -142,8 +143,8 @@ export function OrderForm() {
         }
       }}
     >
-      <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="text-lg font-bold text-ink">{tf('form.lab.1_laboratoire_et_patient', '1. Laboratoire et patient')}</h2>
+      <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.lab.1_laboratoire_et_patient', '1. Laboratoire et patient')}</h2>
         <div role="search">
           <TextField value={labQuery} onChange={setLabQuery}>
             <Label>{tf('form.lab.rechercher_un_laboratoire_verifie', 'Rechercher un laboratoire vérifié')}</Label>
@@ -164,6 +165,7 @@ export function OrderForm() {
         </div>
         <FilterSelect
           label={tf('form.lab.laboratoire_destinataire', 'Laboratoire destinataire')}
+          required
           value={labId}
           onChange={setLabId}
           options={preselected ? [[labId!, lastLab?.id === labId ? tf('form.lab.nom_dernier_laboratoire', '{nom} (votre dernier laboratoire)', { nom: lastLab.name }) : tf('form.lab.laboratoire_choisi_annuaire', 'Laboratoire choisi depuis l’annuaire')], ...labOptions] : labOptions}
@@ -180,11 +182,12 @@ export function OrderForm() {
         </TextField>
       </section>
 
-      <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="text-lg font-bold text-ink">{tf('form.lab.2_travail_demande', '2. Travail demandé')}</h2>
+      <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.lab.2_travail_demande', '2. Travail demandé')}</h2>
         <div>
           <FilterSelect
             label={tf('form.lab.type_de_travail', 'Type de travail')}
+            required
             value={workType}
             onChange={(v) => {
               setWorkType(v);
@@ -199,9 +202,10 @@ export function OrderForm() {
           <ToothChart value={teeth} onChange={setTeeth} label={wt?.teeth === 'required' ? tf('form.lab.dents_concernees_obligatoire', 'Dents concernées (obligatoire)') : tf('form.lab.dents_concernees_facultatif', 'Dents concernées (facultatif)')} error={errors.teeth ?? null} />
         )}
         <div className="grid gap-4 sm:grid-cols-3">
-          <FilterSelect label={tf('form.lab.materiau', 'Matériau')} value={material} onChange={setMaterial} options={Object.entries(m.materials)} allLabel={tf('form.lab.au_choix_du_laboratoire', 'Au choix du laboratoire')} />
+          <FilterSelect optional label={tf('form.lab.materiau', 'Matériau')} value={material} onChange={setMaterial} options={Object.entries(m.materials)} allLabel={tf('form.lab.au_choix_du_laboratoire', 'Au choix du laboratoire')} />
           <FilterSelect
             label={tf('form.lab.teintier', 'Teintier')}
+            optional
             value={shadeSystem}
             onChange={(v) => {
               setShadeSystem(v);
@@ -222,14 +226,14 @@ export function OrderForm() {
           {errors.dueDate && <span role="alert" className="text-sm font-normal text-danger">{errors.dueDate}</span>}
         </label>
         <TextField name="notes" maxLength={3000}>
-          <Label>{tf('form.lab.instructions_pour_le_laboratoire', 'Instructions pour le laboratoire')}</Label>
+          <Label optional>{tf('form.lab.instructions_pour_le_laboratoire', 'Instructions pour le laboratoire')}</Label>
           <TextArea rows={4} placeholder={tf('form.lab.limite_cervicale_contacts_occlusion', 'Limite cervicale, contacts, occlusion, caractérisation, implant (système, diamètre)…')} />
           <FieldError />
         </TextField>
       </section>
 
-      <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="text-lg font-bold text-ink">{tf('form.lab.3_empreintes_et_documents', '3. Empreintes et documents')}</h2>
+      <section className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.lab.3_empreintes_et_documents', '3. Empreintes et documents')}</h2>
         <p className="text-sm text-subtle">{tf('form.lab.empreintes_optiques_stl_ou_ply_photos_de', 'Empreintes optiques STL ou PLY, photos de teinte, ordonnance PDF. 50 Mo par fichier,')}{' '}{m.files.maxPerOrder} {' '}{tf('form.lab.fichiers_maximum_empreintes_physiques', 'fichiers maximum. Empreintes physiques : imprimez le bon de travail et joignez-le au colis.')}</p>
         <div
           onDragOver={(e) => {

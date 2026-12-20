@@ -37,7 +37,7 @@ export default function Favorites() {
     onSettled: () => void qc.invalidateQueries({ queryKey: QK }),
   });
   const removeButton = (l: Fav) => (
-    <button type="button" onClick={() => remove.mutate(l.id)} aria-label={tf('espace.favoris.retirer_titre', 'Retirer « {titre} » des favoris', { titre: l.title })} className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
+    <button type="button" onClick={() => remove.mutate(l.id)} aria-label={tf('espace.favoris.retirer_titre', 'Retirer « {titre} » des favoris', { titre: l.title })} className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
       <HeartBreak size={18} aria-hidden />
       {tf('espace.favoris.retirer', 'Retirer')}
     </button>
@@ -48,7 +48,7 @@ export default function Favorites() {
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.data?.items.length ? (
-        <ul className="grid gap-4" data-testid="favoris">
+        <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2" data-testid="favoris">
           {q.data.items.map((l) =>
             l.available ? (
               <li key={l.id} className="grid gap-2">
@@ -59,7 +59,7 @@ export default function Favorites() {
               <li key={l.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-4">
                 <div className="min-w-0">
                   <p className="text-xs font-semibold uppercase tracking-wide text-subtle">{tf('espace.favoris.annonce_plus_disponible', 'Annonce plus disponible')}</p>
-                  <h2 className="mt-1 font-semibold text-ink">{l.title}</h2>
+                  <h2 className="mt-1 font-semibold text-brand-ink">{l.title}</h2>
                   <p className="mt-0.5 flex items-center gap-1 text-sm text-subtle">
                     <MapPin size={16} aria-hidden />
                     {l.district ? `${l.district}, ` : ''}
@@ -77,7 +77,7 @@ export default function Favorites() {
           )}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.favoris.aucun_favori', 'Aucun favori')} text={tf('espace.favoris.touchez_sauvegarder_sur_une_annonce_pour', 'Touchez « Sauvegarder » sur une annonce pour la retrouver ici.')} action={<Link href="/immo" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.favoris.voir_les_annonces', 'Voir les annonces')}</Link>} />
+        <EmptyState title={tf('espace.favoris.aucun_favori', 'Aucun favori')} text={tf('espace.favoris.touchez_sauvegarder_sur_une_annonce_pour', 'Touchez « Sauvegarder » sur une annonce pour la retrouver ici.')} action={<Link href="/immo" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.favoris.voir_les_annonces', 'Voir les annonces')}</Link>} />
       )}
     </>
   );

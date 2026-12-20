@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -113,7 +114,7 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
           save.mutate(canSubmit);
         }}
       >
-        <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 sm:p-5">
+        <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 sm:p-5">
           <TextField value={d.name} onChange={(v) => set('name', v)} name="name" isRequired minLength={3} maxLength={160} className="sm:col-span-2">
             <Label>{tx('espace.reventes.champ_nom')}</Label>
             <Input />
@@ -147,8 +148,8 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
         </fieldset>
 
         {resale && !archived && (
-          <section className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-            <h2 className="mb-3 text-base font-bold text-ink">{tx('espace.reventes.photos')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+            <h2 className="mb-3 text-base font-bold text-brand-ink">{tx('espace.reventes.photos')}</h2>
             <PhotoManager listingId={resale.id} endpoint={`/api/equip/my-resales/${resale.id}`} photos={resale.photos} onChanged={() => qc.invalidateQueries({ queryKey: ['my-resale', resale.id] })} />
           </section>
         )}

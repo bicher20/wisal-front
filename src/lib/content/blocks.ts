@@ -15,6 +15,8 @@ export type HeroBlock = {
   searchPlaceholder?: string;
   bullets?: string[];
   tiles?: string[];
+  /** Raccourcis en pastilles sous la recherche (« Cabinets à céder »…) */
+  links?: { label: string; href: string }[];
 };
 export type Block =
   | HeroBlock
@@ -23,12 +25,12 @@ export type Block =
   | { type: 'cards'; title?: string; items: { title: string; text?: string; href?: string; icon?: string }[] }
   | { type: 'faq'; title?: string; items: { question: string; answer: string }[] }
   | { type: 'testimonials'; items: { quote: string; author: string; role?: string }[] }
-  | { type: 'cta'; title: string; text?: string; ctaLabel: string; ctaHref: string }
-  | { type: 'listings'; title?: string; rubric: 'immo' | 'transfer'; city?: string; limit?: number; moreLabel?: string; moreHref?: string; emptyText?: string }
+  | { type: 'cta'; title: string; text?: string; ctaLabel: string; ctaHref: string; image?: string; tone?: 'soft' | 'navy' }
+  | { type: 'listings'; title?: string; text?: string; rubric: 'immo' | 'transfer'; city?: string; limit?: number; moreLabel?: string; moreHref?: string; emptyText?: string; featured?: boolean }
   | { type: 'image'; image: string; alt: string; caption?: string }
   | { type: 'partners'; title?: string; items: { name: string; logo?: string; href?: string }[] }
   | { type: 'ad_slot'; placement: string }
-  | { type: 'rubric_grid'; title?: string; items: { rubric: string; badge?: string }[] }
+  | { type: 'rubric_grid'; title?: string; text?: string; items: { rubric: string; badge?: string }[] }
   | { type: 'steps'; title?: string; numbering?: 'badge' | 'label'; items: { title: string; text?: string }[] }
   | { type: 'intro'; eyebrow?: string; title: string; text?: string }
   | { type: 'notice'; label?: string; text: string }

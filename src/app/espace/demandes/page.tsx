@@ -33,20 +33,20 @@ export default function Requests() {
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.demandes.impossible_de_charger_vos_demandes', 'Impossible de charger vos demandes. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((l) => (
             <LeadRow key={l.id} lead={l} />
           ))}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.demandes.aucune_demande', 'Aucune demande')} text={tf('espace.demandes.contactez_une_annonce_ou_faites_une', 'Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement.')} action={<Link href="/immo" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.demandes.voir_les_annonces', 'Voir les annonces')}</Link>} />
+        <EmptyState title={tf('espace.demandes.aucune_demande', 'Aucune demande')} text={tf('espace.demandes.contactez_une_annonce_ou_faites_une', 'Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement.')} action={<Link href="/immo" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.demandes.voir_les_annonces', 'Voir les annonces')}</Link>} />
       )}
 
       {access.data && access.data.items.length > 0 && (
         <section className="mt-8" aria-labelledby="dossiers-cession">
-          <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-ink">{tf('espace.demandes.dossiers_de_cession_demandes', 'Dossiers de cession demandés')}</h2>
+          <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-brand-ink">{tf('espace.demandes.dossiers_de_cession_demandes', 'Dossiers de cession demandés')}</h2>
           <p className="mb-3 text-sm text-subtle">{tf('espace.demandes.acces_aux_dossiers_confidentiels_apres', 'Accès aux dossiers confidentiels, après engagement de confidentialité.')}</p>
-          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             {access.data.items.map((r) => {
               const st = ACCESS_STATUS[r.status];
               return (

@@ -65,7 +65,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
 
   const signupLink = (
     <div className="flex flex-col gap-2">
-      <Link href={`/inscription?suite=${encodeURIComponent(next)}`} className="flex h-11 items-center justify-center rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+      <Link href={`/inscription?suite=${encodeURIComponent(next)}`} className="flex h-11 items-center justify-center rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
         {tf('site.formation.creer_un_compte_pour_s_inscrire', 'Créer un compte pour s’inscrire')}</Link>
       <Link href={`/connexion?suite=${encodeURIComponent(next)}`} className="text-center text-sm font-semibold text-brand-ink hover:underline">
         {tf('site.formation.deja_inscrit_sur_wisal_se_connecter', 'Déjà inscrit sur Wisal ? Se connecter')}</Link>
@@ -109,7 +109,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   if (course.format === 'elearning') {
     return (
       <div className="flex flex-col gap-4">
-        <h2 className="text-lg font-bold text-ink">{tf('site.formation.e_learning_a_votre_rythme', 'E-learning, à votre rythme')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('site.formation.e_learning_a_votre_rythme', 'E-learning, à votre rythme')}</h2>
         <p className="font-display text-3xl font-bold text-ink">{formatPriceMad(course.elearningPrice)}</p>
         {action(null)}
         {course.elearningUrl && (
@@ -124,7 +124,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const upcoming = course.sessions;
   return (
     <div className="flex flex-col gap-4">
-      <h2 className="text-lg font-bold text-ink">{upcoming.length > 1 ? tf('site.formation.length_sessions_a_venir', '{length} sessions à venir', { length: upcoming.length }) : tf('site.formation.prochaine_session', 'Prochaine session')}</h2>
+      <h2 className="text-lg font-bold text-brand-ink">{upcoming.length > 1 ? tf('site.formation.length_sessions_a_venir', '{length} sessions à venir', { length: upcoming.length }) : tf('site.formation.prochaine_session', 'Prochaine session')}</h2>
       {upcoming.length === 0 ? (
         <p className="text-sm text-subtle">{tf('site.formation.aucune_session_programmee_pour_le_moment', 'Aucune session programmée pour le moment.')}</p>
       ) : (

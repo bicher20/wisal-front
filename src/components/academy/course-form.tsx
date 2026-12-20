@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Description, Form, Input, Label, TextArea, TextField } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Description, Form, Input, TextArea, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useState } from 'react';
 import { fieldErrors } from '@/lib/auth';
@@ -151,12 +152,12 @@ export function CourseForm({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <TextField name="durationHours" type="number" defaultValue={initial?.durationHours?.toString() ?? ''}>
-          <Label>{tf('form.formation.duree_heures', 'Durée (heures)')}</Label>
+          <Label optional>{tf('form.formation.duree_heures', 'Durée (heures)')}</Label>
           <Input inputMode="numeric" min={1} max={500} />
           <FieldError />
         </TextField>
         <TextField name="trainers" maxLength={300} defaultValue={initial?.trainers ?? ''}>
-          <Label>{tf('form.formation.formateur_s', 'Formateur(s)')}</Label>
+          <Label optional>{tf('form.formation.formateur_s', 'Formateur(s)')}</Label>
           <Input placeholder={tf('form.formation.dr_salma_idrissi_dr_karim_alami', 'Dr Salma Idrissi, Dr Karim Alami')} />
           <FieldError />
         </TextField>

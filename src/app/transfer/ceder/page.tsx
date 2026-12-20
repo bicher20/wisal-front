@@ -23,7 +23,7 @@ export default async function Page() {
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { t: ['ariane.ceder', 'Céder mon cabinet'] }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{tf('site.cession.ceder_mon_cabinet', 'Céder mon cabinet')}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{tf('site.cession.ceder_mon_cabinet', 'Céder mon cabinet')}</h1>
           <p className="mb-6 mt-1 max-w-2xl text-subtle">{tf('site.cession.decrivez_votre_projet_un_conseiller', 'Décrivez votre projet : un conseiller Wisal vous rappelle, prépare avec vous une annonce anonyme et ne transmet votre dossier qu’à des repreneurs vérifiés.')}</p>
           <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />}>
             <Form />
@@ -35,7 +35,7 @@ export default async function Page() {
             { icon: UserCircleCheck, t: tf('site.cession.argument_repreneurs', 'Repreneurs vérifiés'), d: tf('site.cession.argument_repreneurs_texte', 'Chaque demande est étudiée par l’équipe Wisal avant de vous être présentée.') },
             { icon: ShieldCheck, t: tf('site.cession.argument_confidentialite', 'Confidentialité signée'), d: tf('site.cession.argument_confidentialite_texte', 'Les repreneurs acceptent un engagement de confidentialité avant tout accès au dossier.') },
           ].map((x) => (
-            <div key={x.t} className="flex gap-3 rounded-[var(--radius)] border border-line bg-card p-4">
+            <div key={x.t} className="flex gap-3 rounded-[var(--radius)] shadow-card bg-card p-4">
               <x.icon size={24} className="shrink-0 text-brand" aria-hidden />
               <span>
                 <span className="block font-semibold text-ink">{x.t}</span>

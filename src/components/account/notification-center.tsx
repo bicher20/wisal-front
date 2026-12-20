@@ -30,7 +30,7 @@ export function NotificationCenter() {
           </div>
         }
       />
-      <section aria-label={tf('espace.notifications.liste', 'Dernières notifications')} className="mb-10 rounded-[var(--radius)] border border-line bg-card p-2">
+      <section aria-label={tf('espace.notifications.liste', 'Dernières notifications')} className="mb-10 rounded-[var(--radius)] shadow-card bg-card p-2">
         {q.isPending ? (
           <div className="h-40 animate-pulse rounded-xl bg-page" aria-busy />
         ) : q.isError ? (

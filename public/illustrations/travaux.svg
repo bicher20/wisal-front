@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-label="Travaux d’aménagement d’un cabinet">
+  <rect width="640" height="480" fill="#FDEEE3"/>
+  <rect x="0" y="380" width="640" height="100" fill="#F6DCC7"/>
+  <rect x="90" y="120" width="300" height="260" fill="#FFFFFF"/>
+  <rect x="90" y="120" width="300" height="20" fill="#E9D3BF"/>
+  <rect x="130" y="180" width="90" height="110" rx="8" fill="#DCEFED"/>
+  <rect x="250" y="180" width="100" height="200" rx="4" fill="#F4E6D8"/>
+  <circle cx="335" cy="285" r="6" fill="#C2581B"/>
+  <path d="M430 380 L 470 120 L 490 120 L 530 380" stroke="#02315F" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <path d="M444 290 H 516 M 452 230 H 508 M 460 170 H 500" stroke="#02315F" stroke-width="8"/>
+  <rect x="120" y="330" width="80" height="50" rx="6" fill="#06A8A2"/>
+  <rect x="140" y="318" width="40" height="14" rx="4" fill="#067C77"/>
+  <path d="M560 360 l 30 -70" stroke="#C2581B" stroke-width="14" stroke-linecap="round"/>
+  <rect x="566" y="262" width="56" height="22" rx="6" fill="#02315F" transform="rotate(-24 594 273)"/>
+  <path d="M60 380 C 60 340 80 320 100 320" stroke="#06A8A2" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <circle cx="540" cy="70" r="36" fill="#F8C9A6"/>
+</svg>

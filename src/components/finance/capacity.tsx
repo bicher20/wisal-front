@@ -17,9 +17,9 @@ export function CapacityCalculator({ meta }: { meta: FinanceMeta }) {
   const rate = (meta.indicativeRates.credit.min + meta.indicativeRates.credit.max) / 2;
   const r = useMemo(() => capacity({ monthlyIncome: income, monthlyCharges: charges, durationMonths: months, annualRate: rate, maxDebtRatio: meta.indicativeRates.maxDebtRatio }), [income, charges, months, rate, meta]);
   return (
-    <section aria-labelledby="cap-title" className="grid gap-5 rounded-[var(--radius)] border border-line bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <section aria-labelledby="cap-title" className="grid gap-5 rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       <div>
-        <h2 id="cap-title" className="text-xl font-bold text-ink">{tf('site.financement.combien_pouvez_vous_emprunter', 'Combien pouvez-vous emprunter ?')}</h2>
+        <h2 id="cap-title" className="text-xl font-bold text-brand-ink">{tf('site.financement.combien_pouvez_vous_emprunter', 'Combien pouvez-vous emprunter ?')}</h2>
         <p className="mt-1 text-sm text-subtle">
           {tf('site.financement.estimation_basee_sur_un_taux_d', 'Estimation basée sur un taux d’endettement de') + ' '}{Math.round(meta.indicativeRates.maxDebtRatio * 100)}{' ' + tf('site.financement.de_vos_revenus_la_regle_la_plus_courante', '% de vos revenus, la règle la plus courante des banques.')}</p>
         <div className="mt-6 grid gap-6">

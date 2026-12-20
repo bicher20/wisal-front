@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Description, Label, Modal, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Modal, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { Flag } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';

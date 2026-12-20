@@ -32,7 +32,7 @@ export function MobileApplyBar({ price, targetId, cta = ct('site.emploi.postuler
             el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             window.setTimeout(() => el?.querySelector<HTMLElement>('textarea, input, a')?.focus({ preventScroll: true }), 450);
           }}
-          className="flex h-12 shrink-0 items-center rounded-xl bg-brand px-6 font-semibold text-white"
+          className="flex h-12 shrink-0 items-center rounded-full bg-brand px-6 font-semibold text-white"
         >
           {cta}
         </a>

@@ -2,7 +2,8 @@
 import { ct } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -26,8 +27,8 @@ function device(ua: string | null) {
 
 function Card({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-      <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
+    <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+      <h2 className="mb-4 text-lg font-bold text-brand-ink">{title}</h2>
       {children}
     </section>
   );

@@ -39,10 +39,10 @@ export default function LabSpace() {
         subtitle={isLab ? tf('espace.labo.bons_de_travail_recus_par_votre', 'Bons de travail reçus par votre laboratoire et votre fiche dans l’annuaire des laboratoires.') : tf('espace.labo.vos_bons_de_travail_envoyes_aux', 'Vos bons de travail envoyés aux laboratoires et leur avancement.')}
         action={
           isDentist ? (
-            <Link href="/espace/lab/nouveau" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+            <Link href="/espace/lab/nouveau" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
               <Plus size={18} aria-hidden />{' ' + tf('espace.labo.nouveau_bon_de_travail', 'Nouveau bon de travail')}</Link>
           ) : isLab ? (
-            <Link href="/espace/lab/fiche" className="inline-flex h-11 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
+            <Link href="/espace/lab/fiche" className="inline-flex h-11 items-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
               {tf('espace.labo.ma_fiche_laboratoire', 'Ma fiche laboratoire')}</Link>
           ) : null
         }
@@ -87,14 +87,14 @@ export default function LabSpace() {
         <p role="alert" className="text-sm text-danger">{tf('espace.labo.impossible_de_charger_les_bons_de', 'Impossible de charger les bons de travail.')}</p>
       ) : orders.data.items.length === 0 ? (
         current === 'lab' ? (
-          <EmptyState title={tf('espace.labo.aucun_bon_de_travail', 'Aucun bon de travail')} text={tf('espace.labo.les_bons_envoyes_par_les_praticiens', 'Les bons envoyés par les praticiens apparaîtront ici. Complétez votre fiche pour être trouvé dans l’annuaire.')} action={<Link href="/espace/lab/fiche" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.completer_ma_fiche', 'Compléter ma fiche')}</Link>} />
+          <EmptyState title={tf('espace.labo.aucun_bon_de_travail', 'Aucun bon de travail')} text={tf('espace.labo.les_bons_envoyes_par_les_praticiens', 'Les bons envoyés par les praticiens apparaîtront ici. Complétez votre fiche pour être trouvé dans l’annuaire.')} action={<Link href="/espace/lab/fiche" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.completer_ma_fiche', 'Compléter ma fiche')}</Link>} />
         ) : isDentist ? (
-          <EmptyState title={tf('espace.labo.aucun_bon_de_travail', 'Aucun bon de travail')} text={tf('espace.labo.choisissez_un_laboratoire_verifie_et', 'Choisissez un laboratoire vérifié et envoyez votre premier bon de travail : schéma dentaire, teinte, fichiers STL.')} action={<Link href="/lab" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.trouver_un_laboratoire', 'Trouver un laboratoire')}</Link>} />
+          <EmptyState title={tf('espace.labo.aucun_bon_de_travail', 'Aucun bon de travail')} text={tf('espace.labo.choisissez_un_laboratoire_verifie_et', 'Choisissez un laboratoire vérifié et envoyez votre premier bon de travail : schéma dentaire, teinte, fichiers STL.')} action={<Link href="/lab" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.trouver_un_laboratoire', 'Trouver un laboratoire')}</Link>} />
         ) : (
-          <EmptyState title={tf('espace.labo.reserve_aux_praticiens_et_laboratoires', 'Réservé aux praticiens et laboratoires')} text={tf('espace.labo.les_bons_de_travail_sont_envoyes_par_les', 'Les bons de travail sont envoyés par les comptes praticiens. Vous êtes un laboratoire ? Créez un compte laboratoire pour apparaître dans l’annuaire.')} action={<Link href="/inscription" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.creer_un_compte', 'Créer un compte')}</Link>} />
+          <EmptyState title={tf('espace.labo.reserve_aux_praticiens_et_laboratoires', 'Réservé aux praticiens et laboratoires')} text={tf('espace.labo.les_bons_de_travail_sont_envoyes_par_les', 'Les bons de travail sont envoyés par les comptes praticiens. Vous êtes un laboratoire ? Créez un compte laboratoire pour apparaître dans l’annuaire.')} action={<Link href="/inscription" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.creer_un_compte', 'Créer un compte')}</Link>} />
         )
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {orders.data.items.map((o) => (
             <li key={o.id}>
               <Link href={`/espace/lab/commandes/${o.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">

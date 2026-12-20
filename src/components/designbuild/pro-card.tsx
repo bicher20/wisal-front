@@ -13,7 +13,7 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
   const price = priceRange(pro, meta.priceUnits);
   const services = pro.services.filter((s) => labels[s]).slice(0, 3);
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
+    <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
       <div className="relative aspect-[4/3] w-full bg-page">
         {pro.cover ? (
           <CardImage src={pro.cover} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.projets.realisations_a_venir', 'Réalisations à venir')}</div>} />
@@ -25,7 +25,7 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
           <ExampleBadge show={pro.isExample} className="self-start" />
-          <h3 className="text-base font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+          <h3 className="text-base font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
             <Link href={`/${rubric}/pro/${pro.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
               {pro.name}
             </Link>

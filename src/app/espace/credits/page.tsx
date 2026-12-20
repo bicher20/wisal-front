@@ -2,7 +2,8 @@
 import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
@@ -57,8 +58,8 @@ export default function CreditsPage() {
     <>
       <PageTitle title={tf('espace.credits.credits', 'Crédits')} subtitle={tf('espace.credits.les_credits_servent_a_consulter_les_cv', 'Les crédits servent à consulter les CV de la rubrique Emploi ({cvUnlock} crédit par CV).', { cvUnlock: d.costs.cvUnlock })} />
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">{anyForSale ? tf('espace.credits.acheter_des_credits', 'Acheter des crédits') : tf('espace.credits.demander_des_credits', 'Demander des crédits')}</h2>
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+          <h2 className="text-lg font-bold text-brand-ink">{anyForSale ? tf('espace.credits.acheter_des_credits', 'Acheter des crédits') : tf('espace.credits.demander_des_credits', 'Demander des crédits')}</h2>
           <p className="mt-1 text-sm text-subtle">
             {anyForSale
               ? tf('espace.credits.choisissez_un_pack_et_payez_par_carte', 'Choisissez un pack et payez par carte bancaire sur la page sécurisée du CMI : les crédits sont ajoutés dès l’accord de la banque. Vous préférez le virement ? Envoyez une demande à l’équipe.')
@@ -92,16 +93,16 @@ export default function CreditsPage() {
             {anyForSale ? tf('espace.credits.demander_a_l_equipe_virement', 'Demander à l’équipe (virement)') : tf('espace.credits.envoyer_la_demande', 'Envoyer la demande')}
           </Button>
         </section>
-        <aside className="rounded-[var(--radius)] border border-line bg-card p-5 lg:self-start">
+        <aside className="rounded-[var(--radius)] shadow-card bg-card p-5 lg:self-start">
           <p className="text-sm text-subtle">{tf('espace.credits.solde_actuel', 'Solde actuel')}</p>
           <p className="font-display text-5xl font-bold text-ink">{d.balance}</p>
           <p className="text-sm text-subtle">{d.balance > 1 ? tf('espace.credits.credit_pluriel', 'crédits') : tf('espace.credits.credit', 'crédit')}</p>
         </aside>
       </div>
       <section className="mt-6">
-        <h2 className="mb-3 text-lg font-bold text-ink">{tf('espace.credits.historique', 'Historique')}</h2>
+        <h2 className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.credits.historique', 'Historique')}</h2>
         {d.history.length ? (
-          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+          <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             {d.history.map((t) => (
               <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
@@ -113,7 +114,7 @@ export default function CreditsPage() {
             ))}
           </ul>
         ) : (
-          <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{tf('espace.credits.aucun_mouvement_pour_l_instant', 'Aucun mouvement pour l’instant.')}</p>
+          <p className="rounded-[var(--radius)] shadow-card bg-card p-6 text-sm text-subtle">{tf('espace.credits.aucun_mouvement_pour_l_instant', 'Aucun mouvement pour l’instant.')}</p>
         )}
       </section>
     </>

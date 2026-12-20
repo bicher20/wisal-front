@@ -65,7 +65,7 @@ async function Content({ params }: Props) {
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: d.tag.label, path: `/tags/${d.tag.slug}` }])} />
       <Breadcrumb items={[{ label: d.tag.label }]} />
       <p className="mt-4 text-sm font-medium text-subtle">{d.tag.facetLabel}</p>
-      <h1 className="mt-1 text-3xl font-bold text-ink sm:text-4xl">{d.tag.label}</h1>
+      <h1 className="mt-1 text-3xl font-bold text-brand-ink sm:text-4xl">{d.tag.label}</h1>
       {d.tag.description ? <p className="mt-2 max-w-2xl text-subtle">{d.tag.description}</p> : null}
       {groups.length ? (
         <div className="mt-8 flex flex-col gap-10">
@@ -74,7 +74,7 @@ async function Content({ params }: Props) {
             return (
               <section key={t} aria-labelledby={`tag-${t}`}>
                 <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-                  <h2 id={`tag-${t}`} className="text-xl font-bold text-ink">
+                  <h2 id={`tag-${t}`} className="text-xl font-bold text-brand-ink">
                     {TARGET_TITLES[t]}
                   </h2>
                   {g.total > g.items.length ? (
@@ -85,9 +85,9 @@ async function Content({ params }: Props) {
                 </div>
                 <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {g.items.map((p) => (
-                    <li key={p.id} className="relative flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card transition-colors hover:border-line-strong">
+                    <li key={p.id} className="relative flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  transition-colors hover:shadow-raised">
                       {p.image ? <Image src={p.image} alt="" width={400} height={225} className="aspect-video w-full rounded object-cover" /> : null}
-                      <h3 className="text-base font-semibold leading-snug text-ink">
+                      <h3 className="text-base font-semibold leading-snug text-brand-ink">
                         <Link href={previewHref(p)} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
                           {p.title}
                         </Link>

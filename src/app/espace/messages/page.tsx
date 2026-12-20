@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -28,7 +29,7 @@ export default function Messages() {
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.data?.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((c) => (
             <li key={c.id}>
               <Link href={`/espace/messages/${c.id}`} className="flex items-center justify-between gap-3 px-4 py-3 hover:bg-page">
@@ -65,7 +66,7 @@ function NewConversation({ onCancel }: { onCancel: () => void }) {
   });
   return (
     <Form
-      className="mb-6 flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5"
+      className="mb-6 flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);

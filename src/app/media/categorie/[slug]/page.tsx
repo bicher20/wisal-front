@@ -49,7 +49,7 @@ async function Content({ params, searchParams }: Props) {
   return (
     <>
       <Breadcrumb items={[{ rubric: 'media', href: '/media' }, { label: category.name }]} />
-      <h1 className="mt-4 text-3xl font-bold text-ink sm:text-4xl">{category.name}</h1>
+      <h1 className="mt-4 text-3xl font-bold text-brand-ink sm:text-4xl">{category.name}</h1>
       {category.description && <p className="mt-2 max-w-2xl text-subtle">{category.description}</p>}
       <div className="mt-6">
         <CategoryNav categories={categories} current={category.slug} />

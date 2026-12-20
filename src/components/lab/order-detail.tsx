@@ -2,7 +2,8 @@
 import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { ArrowLeft, Check, DownloadSimple, FilePdf, FileArrowUp, PaperPlaneRight } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -104,14 +105,14 @@ export function OrderDetailView() {
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.labo.bons_de_travail', 'Bons de travail')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{o.workTypeLabel}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{o.workTypeLabel}</h1>
           <p className="mt-1 text-sm text-subtle">
             {o.reference}{' ' + tf('espace.labo.envoye_le', '· envoyé le') + ' '}{formatDate(o.createdAt)} · {role.isLab ? dentist?.name : lab?.name}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <StatusBadge status={o.status} label={o.statusLabel} />
-          <a href={`${env.NEXT_PUBLIC_API_URL}/api/lab/orders/${o.id}/pdf`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
+          <a href={`${env.NEXT_PUBLIC_API_URL}/api/lab/orders/${o.id}/pdf`} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
             <FilePdf size={18} aria-hidden />{' ' + tf('espace.labo.pdf', 'PDF')}</a>
         </div>
       </header>
@@ -159,8 +160,8 @@ export function OrderDetailView() {
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="flex flex-col gap-5">
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="prescription">
-            <h2 id="prescription" className="text-lg font-bold text-ink">{tf('espace.labo.prescription', 'Prescription')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="prescription">
+            <h2 id="prescription" className="text-lg font-bold text-brand-ink">{tf('espace.labo.prescription', 'Prescription')}</h2>
             <dl className="mt-3 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
               <Item k={tf('espace.labo.reference_patient', 'Référence patient')} v={o.patientRef} />
               <Item k={tf('espace.labo.dents_fdi', 'Dents (FDI)')} v={o.teeth.length ? formatTeeth(o.teeth) : tf('espace.labo.arcade_entiere_non_precise', 'Arcade entière / non précisé')} />
@@ -183,9 +184,9 @@ export function OrderDetailView() {
             )}
           </section>
 
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="fichiers">
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="fichiers">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 id="fichiers" className="text-lg font-bold text-ink">{tf('espace.labo.fichiers', 'Fichiers')}</h2>
+              <h2 id="fichiers" className="text-lg font-bold text-brand-ink">{tf('espace.labo.fichiers', 'Fichiers')}</h2>
               {(role.isDentist || role.isLab) && !closed && (
                 <>
                   <Button variant="outline" size="sm" isPending={!!upload} onPress={() => fileInput.current?.click()}>
@@ -214,8 +215,8 @@ export function OrderDetailView() {
             )}
           </section>
 
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="historique">
-            <h2 id="historique" className="text-lg font-bold text-ink">{tf('espace.labo.historique', 'Historique')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="historique">
+            <h2 id="historique" className="text-lg font-bold text-brand-ink">{tf('espace.labo.historique', 'Historique')}</h2>
             <ol className="mt-3 flex flex-col gap-3 border-l-2 border-line pl-4">
               {events.map((e, i) => (
                 <li key={i} className="text-sm">
@@ -227,7 +228,7 @@ export function OrderDetailView() {
           </section>
 
           {canCancel && !closed && (
-            <section className="rounded-[var(--radius)] border border-line bg-card p-5">
+            <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
               {cancelling ? (
                 <div className="flex flex-col gap-3">
                   <TextField value={reason} onChange={setReason} isRequired minLength={3} maxLength={500}>
@@ -290,8 +291,8 @@ function Messages({ orderId, canWrite, closed, otherName }: { orderId: string; c
     if (n) void qc.invalidateQueries({ queryKey: ['lab-orders'] });
   }, [n, qc]);
   return (
-    <section aria-labelledby="messages" className="flex flex-col rounded-[var(--radius)] border border-line bg-card lg:sticky lg:top-24 lg:self-start">
-      <h2 id="messages" className="border-b border-line px-4 py-3 text-lg font-bold text-ink">
+    <section aria-labelledby="messages" className="flex flex-col rounded-[var(--radius)] shadow-card bg-card lg:sticky lg:top-24 lg:self-start">
+      <h2 id="messages" className="border-b border-line px-4 py-3 text-lg font-bold text-brand-ink">
         {tf('espace.labo.messages', 'Messages')}</h2>
       <div className="flex max-h-[50dvh] min-h-48 flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
         {q.isPending ? (
@@ -300,7 +301,7 @@ function Messages({ orderId, canWrite, closed, otherName }: { orderId: string; c
           <p className="text-sm text-subtle">{tf('espace.labo.echangez_ici_avec', 'Échangez ici avec') + ' '}{otherName}{' ' + tf('espace.labo.au_sujet_de_ce_bon_uniquement', 'au sujet de ce bon uniquement.')}</p>
         ) : (
           q.data!.items.map((m) => (
-            <div key={m.id} className={`max-w-[88%] rounded-2xl px-4 py-2.5 text-sm ${m.mine ? 'self-end bg-brand text-white' : 'self-start bg-page text-ink'}`}>
+            <div key={m.id} className={`max-w-[88%] rounded-full px-4 py-2.5 text-sm ${m.mine ? 'self-end bg-brand text-white' : 'self-start bg-page text-ink'}`}>
               <p className="mb-0.5 text-[11px] font-semibold opacity-75">
                 {m.mine ? tf('espace.labo.vous', 'Vous') : m.fromLab ? tf('espace.labo.laboratoire', 'Laboratoire') : tf('espace.labo.praticien', 'Praticien')} · {time(m.createdAt)}
               </p>

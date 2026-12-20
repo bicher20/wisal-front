@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, Label, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -44,7 +45,7 @@ export function ProfileEditorPage() {
       <EmptyState
         title={tf('espace.labo.aucun_laboratoire_rattache_a_votre', 'Aucun laboratoire rattaché à votre compte')}
         text={tf('espace.labo.la_fiche_laboratoire_est_creee_avec_un', 'La fiche laboratoire est créée avec un compte « Laboratoire de prothèse ». Inscrivez votre laboratoire gratuitement : l’équipe Wisal le vérifie, puis les praticiens peuvent vous envoyer leurs bons de travail.')}
-        action={<Link href="/inscription" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.inscrire_mon_laboratoire', 'Inscrire mon laboratoire')}</Link>}
+        action={<Link href="/inscription" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.labo.inscrire_mon_laboratoire', 'Inscrire mon laboratoire')}</Link>}
       />
     );
   }
@@ -156,7 +157,7 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
       </div>
       <Form
         validationErrors={errors}
-        className="flex flex-col gap-5 rounded-[var(--radius)] border border-line bg-card p-5"
+        className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {
           e.preventDefault();
           const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -229,9 +230,9 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
           {tf('espace.labo.enregistrer_la_fiche', 'Enregistrer la fiche')}</Button>
       </Form>
 
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="photos">
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="photos">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 id="photos" className="text-lg font-bold text-ink">{tf('espace.labo.photos', 'Photos')}</h2>
+          <h2 id="photos" className="text-lg font-bold text-brand-ink">{tf('espace.labo.photos', 'Photos')}</h2>
           <Button variant="outline" size="sm" isPending={addPhoto.isPending} onPress={() => photoInput.current?.click()} isDisabled={!p}>
             <UploadSimple size={16} aria-hidden />{' ' + tf('espace.labo.ajouter_une_photo', 'Ajouter une photo')}</Button>
           <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" aria-label={tf('espace.labo.ajouter_une_photo', 'Ajouter une photo')} onChange={(e) => e.target.files?.[0] && addPhoto.mutate(e.target.files[0])} />

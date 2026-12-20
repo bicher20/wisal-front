@@ -19,17 +19,16 @@ La plateforme sera lancée publiquement avec toutes les rubriques ; le développ
 Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, **HeroUI v3** (piste B retenue le 17/12/2026, restylé aux couleurs Wisal), Phosphor Icons, TanStack Query, nuqs (filtres dans l'URL), Leaflet pour les cartes. Liste complète : `wisal-backend/docs/08-ui-ux-bibliotheques.md`. Rendu serveur pour toutes les pages publiques. Images via `next/image` uniquement.
 
 ## Design — règles obligatoires
-Style **pro et sobre**, inspiré des meilleures plateformes d'annonces (filtres clairs, carte + liste côte à côte, fiches denses mais aérées) avec les codes de confiance du médical (badges « vérifié », profils complets). Responsive **au même niveau** sur mobile, tablette et ordinateur : tester les trois.
+Refonte visuelle du 20/12/2026 (piste A « Chaleureux et humain » validée par Marouane, avec trois emprunts à la piste B : bande de chiffres clés, compteurs par rubrique, cartes « À la une » en photo pleine). Maquettes : `wisal-design/project/` (Main, Premium, Composants). Détails et justifications : `docs/decisions-front.md`.
 
-Interdits (anti « look IA ») :
-- dégradés décoratifs, texte en dégradé, halos et reflets lumineux
-- mode sombre « néon » par défaut
-- rangées de grandes icônes aux coins arrondis au-dessus de chaque titre
-- emojis dans l'interface
-- animations rebondissantes ou élastiques ; préférer des transitions courtes et sobres
-- textes génériques ou de remplissage ; chaque phrase dit quelque chose de précis
-- cartes imbriquées dans des cartes, ombres dramatiques, coins trop arrondis
-Identité : terre cuite `#C2410C` (marque), vert `#0F766E` (accent), neutres zinc ; titres Bricolage Grotesque, texte Figtree. Utiliser uniquement les tokens du design system (`src/app/globals.css`), jamais de couleur en dur. Pas de mode sombre.
+- **Jetons uniquement** (`src/app/globals.css`) : fond crème `--background #FBF8F4` (sections alternées blanches), titres marine `#02315F`, sarcelle de marque `#06A8A2` en décor seulement, sarcelle foncé `--accent #067C77` pour les boutons et textes sarcelle (≥ 4,5:1), un ton doux par rubrique (`--tone-<rubrique>`, composant `RubricIcon`). Jamais de couleur en dur (contrôle : `/home/claude/swarm/refonte/bin/jetons.mjs`). Pas de mode sombre.
+- **Formes** : champs 16 px, cartes 24 px (`rounded-[var(--radius)]`), pastilles et boutons en pilule ; ombres douces (`shadow-card`, `shadow-raised`, `shadow-float`) plutôt que des bordures.
+- **Polices** : Lexend (titres) et Inter (texte), auto-hébergées par `next/font/local` ; aucun appel à Google Fonts.
+- **Formulaires** : composants HeroUI restylés une fois dans `globals.css` (couche `components`) ; `Label` de `@/components/ui/field-label` ; **aucun astérisque** : `aria-required` sur les obligatoires, « (facultatif) » (prop `optional`, texte du dictionnaire) sur les autres ; choix courts et exclusifs en pastilles ; pas de `<select>` natif.
+- **Images** : chaque emplacement d'image du CMS (bandeau, bandeau d'action) a un visuel par défaut (SVG originaux de `public/illustrations/`) remplaçable dans l'admin ; photos d'annonces en grand, coins arrondis, favori rond.
+- **Icônes** : une seule famille, Phosphor ; pas d'emoji.
+- Interdits (anti « look IA ») : dégradés décoratifs, texte en dégradé, halos ; animations rebondissantes ; textes génériques ou de remplissage ; cartes imbriquées dans des cartes, ombres dramatiques. Les pastilles d'icônes colorées au-dessus des noms de rubriques sont admises (grille des rubriques, choix de Marouane du 20/12/2026).
+- Responsive au même niveau sur mobile (390 px d'abord), tablette et ordinateur.
 
 ## SEO et GEO
 - Métadonnées, sitemap et robots.txt générés via les API Next.js ; URL lisibles en français.

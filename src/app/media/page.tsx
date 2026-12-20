@@ -67,7 +67,7 @@ async function Content({ searchParams }: Props) {
     <>
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-ink sm:text-4xl">{heading}</h1>
+          <h1 className="text-3xl font-bold text-brand-ink sm:text-4xl">{heading}</h1>
           <p className="mt-1 text-subtle">{filtered ? (n > 1 ? t('media.total_n', '{n} contenus', { n }) : t('media.total_1', '{n} contenu', { n })) : t('media.texte', 'Actualités, guides et conseils pour les dentistes au Maroc.')}</p>
         </div>
         <MediaSearch defaultValue={filters.q} />

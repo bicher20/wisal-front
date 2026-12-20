@@ -48,7 +48,7 @@ export function PaymentResult() {
     const notFound = q.error instanceof ApiError && q.error.status === 404;
     return (
       <form
-        className="flex max-w-md flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5"
+        className="flex max-w-md flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {
           e.preventDefault();
           const v = String(new FormData(e.currentTarget).get('email') ?? '').trim();
@@ -61,7 +61,7 @@ export function PaymentResult() {
         {notFound && <p role="alert" className="text-sm text-danger">{tf('site.fournitures.paiement_introuvable_pour_cet_email', 'Paiement introuvable pour cet email.')}</p>}
         <label className="text-sm font-semibold text-ink" htmlFor="pay-email">{tf('site.fournitures.email_utilise_pour_la_commande', 'Email utilisé pour la commande')}</label>
         <input id="pay-email" name="email" type="email" required autoComplete="email" className="h-11 rounded-[var(--field-radius)] border border-line-strong bg-card px-3" />
-        <button type="submit" className="h-11 rounded-xl bg-brand font-semibold text-white">{tf('site.fournitures.voir_le_statut_du_paiement', 'Voir le statut du paiement')}</button>
+        <button type="submit" className="h-11 rounded-full bg-brand font-semibold text-white">{tf('site.fournitures.voir_le_statut_du_paiement', 'Voir le statut du paiement')}</button>
       </form>
     );
   }
@@ -88,7 +88,7 @@ export function PaymentResult() {
   if (p.status === 'paid')
     return (
       <Box tone="ok" title={t('paiement.accepte', 'Paiement accepté')} text={`${t('paiement.accepte_texte', '{objet}{montant} payés. Référence {reference}.', { objet: what, montant: formatMad(p.amountCents), reference: p.reference })}${p.payableType === 'supply_order' || p.payableType === 'academy_registration' ? ` ${t('paiement.email_envoye', 'Un email de confirmation vous a été envoyé.')}` : ''}`}>
-        <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{next.label}</Link>
+        <Link href={next.href} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">{next.label}</Link>
       </Box>
     );
   if (p.status === 'created')
@@ -111,7 +111,7 @@ export function PaymentResult() {
           : t('site.paiement.annule_texte', 'Ce paiement a été annulé.');
   return (
     <Box tone="ko" title={p.status === 'refunded' ? t('paiement.rembourse', 'Paiement remboursé') : t('paiement.echec', 'Paiement non abouti')} text={tf('site.fournitures.text_reference_reference', '{text} Référence {reference}.', { text, reference: p.reference })}>
-      <Link href={next.href} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+      <Link href={next.href} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
         {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? tf('site.fournitures.reessayer_depuis_la_commande', 'Réessayer depuis la commande') : tf('site.fournitures.reessayer_depuis_mes_formations', 'Réessayer depuis mes formations')) : next.label}
       </Link>
     </Box>
@@ -122,9 +122,9 @@ function Box({ tone, title, text, children }: { tone: 'ok' | 'ko' | 'wait' | 'ne
   const Icon = tone === 'ok' ? CheckCircle : tone === 'ko' ? XCircle : Clock;
   const color = tone === 'ok' ? 'text-ok' : tone === 'ko' ? 'text-danger' : 'text-brand';
   return (
-    <div role="status" className="flex max-w-xl flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6 shadow-card">
+    <div role="status" className="flex max-w-xl flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6 ">
       <Icon size={36} weight="fill" className={color} aria-hidden />
-      <h2 className="text-xl font-bold text-ink">{title}</h2>
+      <h2 className="text-xl font-bold text-brand-ink">{title}</h2>
       <p className="text-sm text-subtle">{text}</p>
       {children}
     </div>

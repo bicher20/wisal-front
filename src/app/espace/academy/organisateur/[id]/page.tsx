@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Description, Disclosure, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Disclosure, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, CalendarPlus, DownloadSimple, Eye, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -66,11 +67,11 @@ export default function ManageCourse() {
           <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.formation.mes_formations', 'Mes formations')}</Link>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-2xl font-bold text-ink sm:text-3xl">{c.title}</h1>
+            <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{c.title}</h1>
             <span className={`mt-2 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href={`/academy/${c.slug}`} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
+            <Link href={`/academy/${c.slug}`} target="_blank" className="inline-flex h-10 items-center gap-1.5 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
               <Eye size={16} aria-hidden /> {c.status === 'published' ? tf('espace.formation.voir_la_page', 'Voir la page') : tf('espace.formation.apercu', 'Aperçu')}
             </Link>
             {canSubmit && (
@@ -108,8 +109,8 @@ export default function ManageCourse() {
       </div>
 
       {c.format === 'elearning' ? (
-        <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">{tf('espace.formation.e_learning', 'E-learning')}</h2>
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+          <h2 className="text-lg font-bold text-brand-ink">{tf('espace.formation.e_learning', 'E-learning')}</h2>
           <p className="mt-1 text-sm text-subtle">
             {c.elearningEnrolled}{' '}{c.elearningEnrolled > 1 ? tf('espace.formation.inscrit_pluriel', 'inscrits') : tf('espace.formation.inscrit', 'inscrit')} · {formatPriceMad(c.elearningPrice)}
           </p>
@@ -125,7 +126,7 @@ export default function ManageCourse() {
           </Button>
         </Disclosure.Heading>
         <Disclosure.Content>
-          <Disclosure.Body className="mt-3 rounded-[var(--radius)] border border-line bg-card p-5">
+          <Disclosure.Body className="mt-3 rounded-[var(--radius)] shadow-card bg-card p-5">
             {c.status === 'published' && <p className="mb-4 rounded-xl bg-page p-3 text-sm text-subtle">{tf('espace.formation.la_formation_reste_en_ligne_pendant_vos', 'La formation reste en ligne pendant vos modifications.')}</p>}
             <CourseForm meta={meta.data} initial={c} submitLabel={tf('espace.formation.enregistrer_les_modifications', 'Enregistrer les modifications')} pending={update.isPending} error={update.error} onSubmit={(p) => update.mutate(p)} />
           </Disclosure.Body>
@@ -144,7 +145,7 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
   return (
     <section className="flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">{tf('espace.formation.sessions', 'Sessions')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('espace.formation.sessions', 'Sessions')}</h2>
         {!adding && (
           <Button variant="outline" onPress={() => setAdding(true)} className="h-10 bg-card font-semibold">
             <CalendarPlus size={18} aria-hidden />{' ' + tf('espace.formation.ajouter_une_session', 'Ajouter une session')}</Button>
@@ -165,7 +166,7 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
         <SessionCard key={s.id} session={s} onChange={onChange} />
       ))}
       {past.length > 0 && (
-        <details className="rounded-[var(--radius)] border border-line bg-card p-4">
+        <details className="rounded-[var(--radius)] shadow-card bg-card p-4">
           <summary className="cursor-pointer text-sm font-semibold text-ink">{tf('espace.formation.sessions_passees', 'Sessions passées (')}{past.length})</summary>
           <div className="mt-3 flex flex-col gap-3">
             {past.map((s) => (
@@ -194,7 +195,7 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
   return (
     <Form
       validationErrors={fieldErrors(create.error)}
-      className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-5 sm:grid-cols-2"
+      className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -312,7 +313,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
   const cancelled = s.status === 'cancelled';
 
   return (
-    <article className={`rounded-[var(--radius)] border border-line bg-card p-4 ${cancelled ? 'opacity-75' : ''}`}>
+    <article className={`rounded-[var(--radius)] shadow-card bg-card p-4 ${cancelled ? 'opacity-75' : ''}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1 text-sm">
           <p className="font-semibold text-ink">{formatSessionDates(s.startsAt, s.endsAt)}</p>

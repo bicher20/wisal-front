@@ -56,7 +56,7 @@ async function EventView({ params }: Props) {
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'campus', href: '/campus' }]} />
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.campusEventKinds[e.kind] ?? e.kind}</p>
       <ExampleBadge show={e.isExample} className="self-start" />
-      <h1 className="mt-1 text-3xl font-bold text-ink">{e.title}</h1>
+      <h1 className="mt-1 text-3xl font-bold text-brand-ink">{e.title}</h1>
       <ul className="mt-4 grid gap-2 text-ink">
         <li className="flex items-center gap-2"><CalendarBlank size={20} className="text-brand" aria-hidden /> {formatEventDate(e)}</li>
         <li className="flex items-center gap-2"><MapPin size={20} className="text-brand" aria-hidden /> {e.venue ? `${e.venue}, ` : ''}{e.city}</li>
@@ -64,7 +64,7 @@ async function EventView({ params }: Props) {
       </ul>
       <p className="mt-6 whitespace-pre-line leading-relaxed text-ink/90">{e.description}</p>
       {e.externalUrl && (
-        <a href={e.externalUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-ink">
+        <a href={e.externalUrl} target="_blank" rel="noopener noreferrer" className="mt-6 inline-flex h-12 items-center gap-2 rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">
           {tf('site.campus.site_de_l_evenement', 'Site de l’événement') + ' '}<ArrowSquareOut size={18} aria-hidden />
         </a>
       )}

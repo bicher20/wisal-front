@@ -29,7 +29,7 @@ export default function MyResales() {
   const act = useAdActions('/api/equip/my-resales', KEY);
   const { focus } = useFocusParams();
   const cta = (
-    <Link href="/espace/reventes/nouvelle" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+    <Link href="/espace/reventes/nouvelle" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white">
       <Plus size={18} aria-hidden /> {tx('espace.reventes.bouton')}
     </Link>
   );
