@@ -14,14 +14,14 @@ export async function SiteFooter() {
           <Logo />
           <p className="max-w-sm text-sm text-subtle">{t('footer.tagline', 'L’écosystème dentaire au Maroc. Plateforme marocaine pour s’installer, céder, financer et équiper son cabinet.')}</p>
         </div>
-        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+        <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-4">
           {footer.map((col, i) => {
-            // Colonne longue (la liste des rubriques) : sur 2 colonnes de large et 3 colonnes de liens sur mobile
+            // Colonne longue (la liste des rubriques) : 3 colonnes de liens sur mobile, 2 sur grand écran (pied de page moins haut)
             const wide = i === 0 && col.children.length > 6;
             return (
-              <div key={col.key} className={wide ? 'col-span-2 sm:col-span-1' : undefined}>
+              <div key={col.key} className={wide ? 'col-span-2 sm:col-span-1 lg:col-span-2' : undefined}>
                 <h2 className="mb-3 text-sm font-semibold text-ink">{col.label}</h2>
-                <ul className={wide ? 'grid grid-cols-3 text-sm text-subtle sm:grid-cols-1 sm:gap-2' : 'grid text-sm text-subtle sm:gap-2'}>
+                <ul className={wide ? 'grid grid-cols-3 text-sm text-subtle sm:grid-cols-1 sm:gap-2 lg:grid-cols-2 lg:gap-x-8' : 'grid text-sm text-subtle sm:gap-2'}>
                   {(col.children.length ? col.children : [col]).map((l) => (
                     <li key={l.key}>
                       <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-ink sm:min-h-0">

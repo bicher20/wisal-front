@@ -39,6 +39,12 @@ export const QUICK_ACTIONS: Record<string, QuickAction[]> = {
   ],
   supplier: [WRITE_TEAM, { label: msg('espace.apercu.voir_le_catalogue_d_equipement', 'Voir le catalogue d’équipement'), hint: msg('espace.apercu.equipements_presentes_aux_dentistes', 'Équipements présentés aux dentistes'), href: '/equip' }],
   advertiser: [WRITE_TEAM, { label: msg('espace.apercu.lire_les_actualites', 'Lire les actualités'), hint: msg('espace.apercu.actualites_et_guides_du_dentaire', 'Actualités et guides du dentaire'), href: '/media' }],
+  // parcours-24 : architectes et entreprises de travaux (profil professionnel Aménagement / Travaux)
+  designbuild_pro: [
+    { label: msg('espace.apercu.creer_mon_profil_professionnel', 'Créer mon profil professionnel'), hint: msg('espace.apercu.conception_ou_travaux_realisations_zones', 'Conception ou travaux, réalisations, zones d’intervention'), href: '/espace/pro' },
+    { label: msg('espace.apercu.voir_les_demandes_de_projet', 'Voir les demandes de projet'), hint: msg('espace.apercu.devis_et_suivi_des_chantiers', 'Devis et suivi des chantiers'), href: '/espace/pro/demandes' },
+    WRITE_TEAM,
+  ],
   candidate: [
     { label: msg('espace.apercu.completer_mon_profil_candidat', 'Compléter mon profil candidat'), hint: msg('espace.apercu.les_cabinets_vous_trouvent_dans_la', 'Les cabinets vous trouvent dans la CVthèque'), href: '/espace/career/profil' },
     { label: msg('espace.apercu.voir_les_offres_d_emploi', 'Voir les offres d’emploi'), hint: msg('espace.apercu.assistant_e_secretaire_prothesiste', 'Assistant(e), secrétaire, prothésiste…'), href: '/career' },

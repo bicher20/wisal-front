@@ -129,7 +129,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
           <div className="mb-5 flex items-end justify-between gap-4">
             {b.title && <h2 className="text-2xl font-bold text-ink sm:text-3xl">{b.title}</h2>}
             {b.moreLabel && b.moreHref && (
-              <Link href={b.moreHref} className="text-sm font-semibold text-brand-ink hover:underline">
+              <Link href={b.moreHref} className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm font-semibold text-brand-ink hover:underline">
                 {b.moreLabel}
               </Link>
             )}

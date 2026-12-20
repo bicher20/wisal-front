@@ -35,8 +35,8 @@ export function SupplyHeaderSkeleton() {
       <Breadcrumb items={[{ rubric: 'supply' }]} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div aria-hidden>
-          <p className="w-fit animate-pulse select-none rounded-lg bg-card text-2xl font-bold text-transparent sm:text-3xl">{SUPPLY_DEFAULT_HEADING.h1}</p>
-          <p className="mt-1 max-w-2xl animate-pulse select-none rounded-md bg-card text-sm text-transparent sm:text-base">{SUPPLY_DEFAULT_HEADING.subtitle}</p>
+          <p className="w-fit animate-pulse select-none rounded-lg bg-card text-2xl font-bold text-transparent sm:text-3xl" aria-hidden><span className="invisible">{SUPPLY_DEFAULT_HEADING.h1}</span></p>
+          <p className="mt-1 max-w-2xl animate-pulse select-none rounded-md bg-card text-sm text-transparent sm:text-base" aria-hidden><span className="invisible">{SUPPLY_DEFAULT_HEADING.subtitle}</span></p>
         </div>
         <SupplyToolbar />
       </div>

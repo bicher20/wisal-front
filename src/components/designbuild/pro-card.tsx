@@ -1,10 +1,10 @@
 import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
-import Image from 'next/image';
 import Link from 'next/link';
 import { priceRange } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, ProCard as Card, Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { CardImage } from '@/components/ui/card-image';
 
 /** Carte d'un professionnel : photo de réalisation, badge vérifié, villes, prestations et fourchette indicative. */
 export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Card; rubric: Rubric; meta: DesignBuildMeta; priority?: boolean }) {
@@ -16,7 +16,7 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
     <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card shadow-card transition-colors hover:border-line-strong">
       <div className="relative aspect-[4/3] w-full bg-page">
         {pro.cover ? (
-          <Image src={pro.cover} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} />
+          <CardImage src={pro.cover} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.projets.realisations_a_venir', 'Réalisations à venir')}</div>} />
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.projets.realisations_a_venir', 'Réalisations à venir')}</div>
         )}

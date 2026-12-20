@@ -13,7 +13,8 @@ import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDuration, formatMad } from '@/lib/finance/calc';
 import type { FinanceMeta } from '@/lib/finance/types';
 import { ACCEPTED_TYPES, checkFile, uploadFinanceDocument } from '@/lib/finance/upload';
-import { loginHref, useMe } from '@/lib/session';
+import { useMe } from '@/lib/session';
+import { RegisterFlow } from '@/components/auth/register-flow';
 
 type Situation = 'installed' | 'installing' | 'student';
 type Created = { id: string; reference: string; situation: Situation };
@@ -73,11 +74,11 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
             {months ? ` sur ${formatDuration(months)}` : ''}.
           </p>
         )}
-        <div className="mt-5 flex flex-col gap-2 sm:flex-row">
-          <Link href={`/inscription?suite=${encodeURIComponent(here)}`} className="flex h-12 items-center justify-center rounded-xl bg-brand sm:flex-1 font-semibold text-white hover:bg-brand-ink">
-            {tf('site.financement.creer_un_compte_gratuit', 'Créer un compte gratuit')}</Link>
-          <Link href={loginHref(here)} className="flex h-12 items-center justify-center rounded-xl border sm:flex-1 border-line font-semibold text-ink hover:bg-page">
-            {tf('site.financement.j_ai_deja_un_compte', 'J’ai déjà un compte')}</Link>
+        {/* parcours-17 : compte obligatoire (décision de Marouane), mais créé sur place — code e-mail saisi ici, puis le
+            formulaire de demande s'affiche avec la simulation conservée (benchmark : paiement invité puis compte de
+            Booking/Airbnb, création de compte dans le tunnel chez Pretto et Younited) */}
+        <div className="mt-5" data-testid="finance-inline-register">
+          <RegisterFlow suite={here} />
         </div>
       </div>
     );
