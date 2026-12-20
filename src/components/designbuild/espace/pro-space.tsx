@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Checkbox, CheckboxGroup, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Eye, ImageSquare, Trash, Tray } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export function ProSpace() {
         subtitle={tf('espace.projets.architectes_designers_et_entreprises_de', 'Architectes, designers et entreprises de travaux : votre profil dans l’annuaire Aménagement et Travaux de Wisal.')}
         action={
           profile && (
-            <Link href="/espace/pro/demandes" className="inline-flex h-10 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+            <Link href="/espace/pro/demandes" className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-semibold text-white">
               <Tray size={18} aria-hidden />{' ' + tf('espace.projets.demandes_recues', 'Demandes reçues')}</Link>
           )
         }
@@ -60,10 +61,10 @@ function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; m
   const canSubmit = p.status === 'draft' || p.status === 'rejected';
   return (
     <>
-      <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5">
+      <section className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-bold text-ink">{p.organizationName}</h2>
+            <h2 className="text-lg font-bold text-brand-ink">{p.organizationName}</h2>
             <span className={`mt-1 inline-block rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -86,7 +87,7 @@ function ExistingProfile({ profile: p, meta, onChange }: { profile: MyProfile; m
       </section>
       <Photos profile={p} onChange={onChange} />
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">{tf('espace.projets.informations_du_profil', 'Informations du profil')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.informations_du_profil', 'Informations du profil')}</h2>
         <ProfileForm meta={meta} initial={p} onSaved={onChange} />
       </section>
     </>
@@ -111,9 +112,9 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
     onError: (e) => toast.danger(errorMessage(e)),
   });
   return (
-    <section className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5">
+    <section className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-ink">{tf('espace.projets.realisations', 'Réalisations (')}{p.photos.length}/20)</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.realisations', 'Réalisations (')}{p.photos.length}/20)</h2>
         <input
           ref={ref}
           type="file"
@@ -173,7 +174,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
   return (
     <Form
       validationErrors={fieldErrors(save.error)}
-      className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-5 sm:grid-cols-2"
+      className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget));
@@ -224,7 +225,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         <FieldError />
       </TextField>
       <TextField name="description" maxLength={5000} defaultValue={initial?.description} className="sm:col-span-2">
-        <Label>{tf('espace.projets.presentation', 'Présentation')}</Label>
+        <Label optional>{tf('espace.projets.presentation', 'Présentation')}</Label>
         <TextArea rows={5} placeholder={tf('espace.projets.votre_approche_vos_references_de', 'Votre approche, vos références de cabinets, votre zone d’intervention…')} />
         <FieldError />
       </TextField>
@@ -257,23 +258,23 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         </div>
       </CheckboxGroup>
       <TextField name="priceMinMad" type="number" defaultValue={initial?.priceMinMad?.toString()}>
-        <Label>{tf('espace.projets.tarif_indicatif_minimum_mad', 'Tarif indicatif minimum (MAD)')}</Label>
+        <Label optional>{tf('espace.projets.tarif_indicatif_minimum_mad', 'Tarif indicatif minimum (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="priceMaxMad" type="number" defaultValue={initial?.priceMaxMad?.toString()}>
-        <Label>{tf('espace.projets.tarif_indicatif_maximum_mad', 'Tarif indicatif maximum (MAD)')}</Label>
+        <Label optional>{tf('espace.projets.tarif_indicatif_maximum_mad', 'Tarif indicatif maximum (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <FieldSelect label={tf('espace.projets.unite_du_tarif', 'Unité du tarif')} value={unit} onChange={setUnit} options={Object.entries(meta.priceUnits)} isRequired={false} placeholder={tf('espace.projets.aucune', 'Aucune')} />
       <TextField name="yearsExperience" type="number" defaultValue={initial?.yearsExperience?.toString()}>
-        <Label>{tf('espace.projets.annees_d_experience', 'Années d’expérience')}</Label>
+        <Label optional>{tf('espace.projets.annees_d_experience', 'Années d’expérience')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
       <TextField name="dentalProjectsCount" type="number" defaultValue={initial?.dentalProjectsCount?.toString()}>
-        <Label>{tf('espace.projets.cabinets_dentaires_realises', 'Cabinets dentaires réalisés')}</Label>
+        <Label optional>{tf('espace.projets.cabinets_dentaires_realises', 'Cabinets dentaires réalisés')}</Label>
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>

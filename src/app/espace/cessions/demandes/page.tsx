@@ -79,7 +79,7 @@ export default function SellerAccessRequests() {
           title={tx('espace.demandes.vide_titre')}
           text={tx('espace.demandes.vide_texte')}
           action={
-            <Link href="/espace/cessions" className="inline-flex h-11 items-center rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink">
+            <Link href="/espace/cessions" className="inline-flex h-11 items-center rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink">
               {tx('espace.cessions.titre')}
             </Link>
           }
@@ -89,7 +89,7 @@ export default function SellerAccessRequests() {
           {sorted.map((r) => {
             const busy = decide.isPending && decide.variables?.r.id === r.id;
             return (
-              <li key={r.id} data-request={r.id} data-status={r.status} className="flex min-w-0 flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-3 sm:p-4">
+              <li key={r.id} data-request={r.id} data-status={r.status} className="flex min-w-0 flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE[r.status] ?? ''}`}>{statusLabel(r.status)}</span>
                   <span className="text-xs text-subtle">{tx('espace.demandes.recue', { date: formatDate(r.createdAt) })}</span>

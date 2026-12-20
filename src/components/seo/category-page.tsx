@@ -34,7 +34,7 @@ export async function CategoryPage({ category, all, total, items, children }: Pr
       {items.length > 0 && <JsonLd data={itemListLd(texts.h1, items)} />}
       <Breadcrumb items={[{ rubric: category.rubric, href: `/${category.rubric}` }, ...(parent ? [{ label: parent.label, href: parent.path }] : []), { label: category.label }]} />
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{texts.h1}</h1>
+        <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{texts.h1}</h1>
         <p className="max-w-3xl text-subtle">{texts.intro}</p>
         <p>
           <Link href={searchHref(category)} className="text-sm font-semibold text-brand-ink hover:underline">{t('categorie.affiner', 'Affiner la recherche')}</Link>
@@ -44,7 +44,7 @@ export async function CategoryPage({ category, all, total, items, children }: Pr
       {category.description && <p className="max-w-3xl whitespace-pre-line leading-[1.75] text-ink/90">{category.description}</p>}
       {(children_.length > 0 || others.length > 0) && (
         <aside className="border-t border-line pt-6">
-          <h2 className="mb-2 text-base font-semibold text-ink">{t('categorie.autres', 'Autres catégories')}</h2>
+          <h2 className="mb-2 text-base font-semibold text-brand-ink">{t('categorie.autres', 'Autres catégories')}</h2>
           <ul className="flex flex-wrap gap-2 text-sm">
             {[...children_, ...others].map((c) => (
               <li key={c.slug}>

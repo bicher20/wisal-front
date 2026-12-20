@@ -53,7 +53,7 @@ export function CvTheque() {
           title={tf('espace.emploi.cvtheque_reservee_titre', 'CVthèque réservée aux recruteurs')}
           text={tf('espace.emploi.la_cvtheque_est_reservee_aux_structures', 'La CVthèque est réservée aux structures qui recrutent (cabinets, laboratoires, fournisseurs, organismes de formation).') + (seeker ? ' ' + tf('espace.emploi.cvtheque_reservee_candidat', 'Rendez votre profil visible : les recruteurs vous trouveront ici.') : '')}
           action={
-            <Link href={seeker ? '/espace/career/profil' : '/career'} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">
+            <Link href={seeker ? '/espace/career/profil' : '/career'} className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">
               {seeker ? tf('espace.emploi.cvtheque_mon_profil_candidat', 'Mon profil candidat') : tf('espace.emploi.cvtheque_voir_les_offres', 'Voir les offres d’emploi')}
             </Link>
           }
@@ -69,14 +69,14 @@ export function CvTheque() {
         subtitle={tf('espace.emploi.profils_de_candidats_disponibles', 'Profils de candidats disponibles, anonymes jusqu’au déblocage. Débloquer un profil donne accès à ses coordonnées et à son CV, définitivement.')}
         action={
           q.data && (
-            <Link href="/espace/credits" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
+            <Link href="/espace/credits" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
               <Coins size={18} className="text-brand" aria-hidden /> {q.data.balance}{' '}{q.data.balance > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}
             </Link>
           )
         }
       />
       {m && (
-        <div className="mb-4 grid gap-3 rounded-[var(--radius)] border border-line bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mb-4 grid gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 lg:grid-cols-5">
           <FilterSelect label={tf('espace.emploi.metier', 'Métier')} value={f.profession} onChange={(v) => set({ profession: v })} options={Object.entries(m.professions)} allLabel={tf('espace.emploi.tous_les_metiers', 'Tous les métiers')} />
           <FilterSelect label={tf('espace.emploi.ville', 'Ville')} value={f.city} onChange={(v) => set({ city: v })} options={CITIES.map((c) => [c, c])} allLabel={allCities} />
           <FilterSelect label={tf('espace.emploi.experience', 'Expérience')} value={f.experienceLevel} onChange={(v) => set({ experienceLevel: v })} options={Object.entries(m.experienceLevels)} allLabel={tf('espace.emploi.tous_niveaux', 'Tous niveaux')} />
@@ -93,7 +93,7 @@ export function CvTheque() {
           <p className="mb-2 text-sm text-subtle">{q.data.total}{' '}{q.data.total > 1 ? tf('espace.emploi.profil_2_pluriel', 'profils') : tf('espace.emploi.profil_2', 'profil')} · {q.data.unlockCost}{' '}{q.data.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}{' ' + tf('espace.emploi.par_deblocage', 'par déblocage')}</p>
           <ul className="grid gap-3 sm:grid-cols-2">
             {q.data.items.map((c) => (
-              <li key={c.id} className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4">
+              <li key={c.id} className="flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4">
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-semibold text-ink">{c.headline}</p>
                   {c.unlocked ? <LockKeyOpen size={20} className="shrink-0 text-ok" aria-label={tf('espace.emploi.debloque', 'Débloqué')} /> : <LockKey size={20} className="shrink-0 text-subtle-2" aria-label={tf('espace.emploi.anonyme', 'Anonyme')} />}
@@ -121,7 +121,7 @@ export function CvTheque() {
           )}
         </>
       ) : (
-        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{tf('espace.emploi.aucun_profil_ne_correspond_elargissez', 'Aucun profil ne correspond. Élargissez les filtres, ou publiez une offre pour recevoir des candidatures.')}</p>
+        <p className="rounded-[var(--radius)] shadow-card bg-card p-6 text-sm text-subtle">{tf('espace.emploi.aucun_profil_ne_correspond_elargissez', 'Aucun profil ne correspond. Élargissez les filtres, ou publiez une offre pour recevoir des candidatures.')}</p>
       )}
       {open && m && <CandidateModal id={open} meta={m} balance={q.data?.balance ?? 0} onClose={() => setOpen(null)} onUnlocked={() => void qc.invalidateQueries({ queryKey: ['career-cvtheque'] })} />}
     </>
@@ -183,7 +183,7 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
                             toast.danger(errorMessage(e));
                           }
                         }}
-                        className="inline-flex h-10 items-center gap-2 rounded-xl bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-ink"
+                        className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-hover"
                       >
                         <DownloadSimple size={18} aria-hidden />{' ' + tf('espace.emploi.telecharger_le_cv', 'Télécharger le CV')}</button>
                     )}
@@ -200,7 +200,7 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
                     {tf('espace.emploi.debloquer', 'Débloquer (')}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')})
                   </Button>
                 ) : (
-                  <Link href="/espace/credits" className="inline-flex h-10 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{tf('espace.emploi.obtenir_des_credits', 'Obtenir des crédits')}</Link>
+                  <Link href="/espace/credits" className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">{tf('espace.emploi.obtenir_des_credits', 'Obtenir des crédits')}</Link>
                 ))}
             </Modal.Footer>
           </Modal.Dialog>

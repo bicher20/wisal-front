@@ -49,10 +49,10 @@ export default async function CampusPage() {
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
               <GraduationCap size={16} aria-hidden /> {rubrics.find((r) => r.key === 'campus')?.label ?? tf('site.campus.campus', 'Campus')}
             </p>
-            <h1 className="text-3xl font-bold leading-tight text-ink sm:text-5xl">{t('campus.titre', 'Votre premier pas dans le dentaire.')}</h1>
+            <h1 className="text-3xl font-bold leading-tight text-brand-ink sm:text-5xl">{t('campus.titre', 'Votre premier pas dans le dentaire.')}</h1>
             <p className="mt-4 max-w-xl text-lg text-subtle">{t('campus.texte', 'Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.')}</p>
             <div className="mt-6 flex flex-wrap gap-2">
-              <Link href="/career?transaction=internship" className="inline-flex h-12 items-center rounded-xl bg-brand px-5 font-semibold text-white hover:bg-brand-ink">{t('campus.bouton_stage', 'Trouver un stage')}</Link>
+              <Link href="/career?transaction=internship" className="inline-flex h-12 items-center rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">{t('campus.bouton_stage', 'Trouver un stage')}</Link>
               <Link href="/candidats" className="inline-flex h-12 items-center gap-2 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-page">
                 <UserCircle size={20} aria-hidden /> {t('campus.bouton_profil', 'Créer mon profil étudiant')}
               </Link>
@@ -86,7 +86,7 @@ export default async function CampusPage() {
 function SectionHead({ id, title, href, cta }: { id?: string; title: string; href?: string | undefined; cta?: string | undefined }) {
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-      <h2 id={id} className="text-2xl font-bold text-ink">{title}</h2>
+      <h2 id={id} className="text-2xl font-bold text-brand-ink">{title}</h2>
       {href && (
         <Link href={href} className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-sm font-semibold text-brand-ink hover:underline">
           {cta} <ArrowRight size={14} aria-hidden />
@@ -166,7 +166,7 @@ async function Guides() {
       <ul className="grid gap-3 md:grid-cols-3">
         {guides.map((g) => (
           <li key={g.slug}>
-            <Link href={`/media/guides/${g.slug}`} className="flex h-full flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4 hover:border-line-strong">
+            <Link href={`/media/guides/${g.slug}`} className="flex h-full flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 hover:shadow-raised">
               <BookOpen size={22} className="text-brand" aria-hidden />
               <span className="font-semibold text-ink">{g.title}</span>
               {g.excerpt && <span className="text-sm text-subtle">{g.excerpt}</span>}

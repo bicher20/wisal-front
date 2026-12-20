@@ -22,7 +22,7 @@ export function CareerHub() {
   const fresh = jobs.data?.items.reduce((n, j) => n + j.newApplications, 0) ?? 0;
 
   const tile = (href: string, icon: React.ReactNode, title: string, text: string, badge?: number) => (
-    <Link href={href} className="group flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-5 transition-colors hover:border-line-strong">
+    <Link href={href} className="group flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-5 transition-colors hover:shadow-raised">
       <span className="flex items-center justify-between text-brand">
         {icon}
         {badge ? <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{badge}</span> : null}
@@ -41,8 +41,8 @@ export function CareerHub() {
       {recruiter && (
         <section className="mb-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-lg font-bold text-ink">{tf('espace.emploi.recrutement', 'Recrutement')}</h2>
-            <Link href="/espace/career/offres/nouvelle" className="inline-flex h-10 items-center gap-1 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+            <h2 className="text-lg font-bold text-brand-ink">{tf('espace.emploi.recrutement', 'Recrutement')}</h2>
+            <Link href="/espace/career/offres/nouvelle" className="inline-flex h-10 items-center gap-1 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
               <Plus size={16} aria-hidden />{' ' + tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
@@ -52,7 +52,7 @@ export function CareerHub() {
         </section>
       )}
       <section>
-        <h2 className="mb-3 text-lg font-bold text-ink">{tf('espace.emploi.candidat', 'Candidat')}</h2>
+        <h2 className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.emploi.candidat', 'Candidat')}</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           {tile(
             '/espace/career/profil',

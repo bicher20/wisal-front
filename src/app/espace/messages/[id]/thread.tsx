@@ -43,16 +43,16 @@ export function Thread() {
   if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.messages.conversation_introuvable', 'Conversation introuvable.')}</p>;
   const closed = q.data.conversation.status === 'closed';
   return (
-    <div className="flex flex-col rounded-[var(--radius)] border border-line bg-card">
+    <div className="flex flex-col rounded-[var(--radius)] shadow-card bg-card">
       <div className="flex items-center gap-3 border-b border-line px-4 py-3">
         <Link href="/espace/messages" aria-label={tf('espace.messages.retour_aux_messages', 'Retour aux messages')} className="flex size-10 items-center justify-center rounded-xl hover:bg-page">
           <ArrowLeft size={20} />
         </Link>
-        <h1 className="min-w-0 truncate text-lg font-bold text-ink">{q.data.conversation.subject}</h1>
+        <h1 className="min-w-0 truncate text-lg font-bold text-brand-ink">{q.data.conversation.subject}</h1>
       </div>
       <div className="flex max-h-[60dvh] min-h-64 flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
         {q.data.messages.map((m) => (
-          <div key={m.id} className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm ${m.fromStaff ? 'self-start bg-page text-ink' : 'self-end bg-brand text-white'}`}>
+          <div key={m.id} className={`max-w-[85%] rounded-full px-4 py-2.5 text-sm ${m.fromStaff ? 'self-start bg-page text-ink' : 'self-end bg-brand text-white'}`}>
             <p className="mb-0.5 text-[11px] font-semibold opacity-75">{m.fromStaff ? tf('espace.messages.equipe_wisal', 'Équipe Wisal') : tf('espace.messages.vous', 'Vous')} · {time(m.createdAt)}</p>
             <p className="whitespace-pre-line">{m.body}</p>
           </div>

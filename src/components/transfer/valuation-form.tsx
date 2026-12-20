@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Description, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Description, Form, Input, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -33,7 +34,7 @@ export function ValuationForm() {
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
       <Form
         validationErrors={errors}
-        className="grid gap-4 rounded-[var(--radius)] border border-line bg-card p-5 sm:grid-cols-2"
+        className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -82,7 +83,7 @@ export function ValuationForm() {
         </Checkbox>
         <Button type="submit" isPending={run.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:col-span-2">{tf('form.cession.estimer', 'Estimer')}</Button>
       </Form>
-      <section aria-live="polite" className="rounded-[var(--radius)] border border-line bg-card p-5 lg:self-start">
+      <section aria-live="polite" className="rounded-[var(--radius)] shadow-card bg-card p-5 lg:self-start">
         {run.data ? (
           <>
             <p className="text-sm text-subtle">{tf('form.cession.valeur_indicative_du_cabinet', 'Valeur indicative du cabinet')}</p>
@@ -95,7 +96,7 @@ export function ValuationForm() {
             </dl>
             {run.data.premisesNote && <p className="mt-3 text-sm text-subtle">{run.data.premisesNote}</p>}
             <p className="mt-4 rounded-xl bg-page p-3 text-xs text-subtle">{run.data.disclaimer}</p>
-            <Link href="/transfer/ceder" className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white hover:bg-brand-ink">{tf('form.cession.etre_accompagne_pour_ceder', 'Être accompagné pour céder')}</Link>
+            <Link href="/transfer/ceder" className="mt-4 flex h-11 items-center justify-center rounded-full bg-brand text-sm font-semibold text-white hover:bg-brand-hover">{tf('form.cession.etre_accompagne_pour_ceder', 'Être accompagné pour céder')}</Link>
           </>
         ) : (
           <>

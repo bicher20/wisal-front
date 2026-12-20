@@ -18,7 +18,7 @@ export default async function ComparePage() {
   return (
     <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric: 'equip', href: '/equip' }, { t: ['ariane.comparer', 'Comparer'] }]} />
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">{tf('site.equipement.comparer', 'Comparer')}</h1>
+      <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{tf('site.equipement.comparer', 'Comparer')}</h1>
       <CompareView />
     </div>
   );

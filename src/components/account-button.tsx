@@ -16,22 +16,22 @@ export function AccountButton({ className = '' }: { className?: string }) {
   const { data: me, isPending } = useMe();
   const router = useRouter();
   const pop = usePopover();
-  if (isPending) return <span className={`inline-block h-10 w-28 animate-pulse rounded-xl bg-page ${className}`} aria-hidden />;
+  if (isPending) return <span className={`inline-block h-10 w-28 animate-pulse rounded-full bg-card ${className}`} aria-hidden />;
   if (!me)
     return (
-      <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); router.push(loginHrefFrom(location.pathname + location.search)); }} className={`rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-page ${className}`}>
+      <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); router.push(loginHrefFrom(location.pathname + location.search)); }} className={`whitespace-nowrap rounded-full px-2 py-2.5 text-sm font-semibold text-brand-ink hover:bg-page xl:px-3 ${className}`}>
         {tf('site.commun.se_connecter', 'Se connecter')}</Link>
     );
   const item = 'flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink hover:bg-page';
   return (
     <div className={`relative ${className}`}>
-      <button type="button" {...pop.triggerProps} aria-label={tf('site.commun.menu_du_compte', 'Menu du compte de {prenom}', { prenom: me.firstName || '' })} className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink hover:bg-page">
+      <button type="button" {...pop.triggerProps} aria-label={tf('site.commun.menu_du_compte', 'Menu du compte de {prenom}', { prenom: me.firstName || '' })} className="inline-flex h-11 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-brand-ink hover:bg-page 2xl:gap-2 2xl:px-3">
         <UserCircle size={22} aria-hidden />
         {me.firstName || tf('site.commun.mon_espace', 'Mon espace')}
         <CaretDown size={14} aria-hidden />
       </button>
       {pop.open && (
-        <div {...pop.panelProps} className="absolute right-0 top-12 z-40 grid w-60 gap-0.5 rounded-2xl border border-line bg-card p-2 shadow-card">
+        <div {...pop.panelProps} className="absolute right-0 top-12 z-40 grid w-60 gap-0.5 rounded-[1.25rem] border border-line bg-card p-2 shadow-float">
           <Link href="/espace" onClick={() => pop.close()} className={item}><Gauge size={20} aria-hidden />{tf('site.commun.mon_espace', 'Mon espace')}</Link>
           <Link href="/espace/messages" onClick={() => pop.close()} className={item}><ChatCircleText size={20} aria-hidden />{tf('site.commun.messages', 'Messages')}</Link>
           <Link href="/espace/notifications" onClick={() => pop.close()} className={item}><Bell size={20} aria-hidden />{tf('site.commun.notifications', 'Notifications')}</Link>

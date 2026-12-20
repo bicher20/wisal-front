@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { Star } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';

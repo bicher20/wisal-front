@@ -72,7 +72,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">
             {filters.city ? t('academy.recherche.titre_ville', 'Formations continues {lieu}', { lieu: t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) }) : t('academy.recherche.titre', 'Formations continues')}
           </h1>
           <p className="mt-1 text-sm text-subtle">
@@ -98,7 +98,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
         </section>
       )}
       {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={linkTo(page - 1)} next={linkTo(page + 1)} />}
-      <aside className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+      <aside className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="font-semibold text-ink">{t('academy.organisateur_titre', 'Vous organisez des formations ?')}</p>
           <p className="text-sm text-subtle">{t('academy.organisateur_texte', 'Publiez vos sessions, gérez les inscriptions et la liste d’attente, exportez vos inscrits.')}</p>

@@ -40,11 +40,11 @@ export default function MyTransferListings() {
   const hasRequests = (requests.data?.items.length ?? 0) > 0;
   const buyer = me?.accountType === 'buyer';
   const cta = buyer ? (
-    <Link href="/transfer" className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-card px-4 text-sm font-semibold text-ink">
+    <Link href="/transfer" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink">
       {tx('espace.cessions.bouton_repreneur')}
     </Link>
   ) : (
-    <Link href="/transfer/ceder" className="inline-flex h-11 items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+    <Link href="/transfer/ceder" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white">
       <Plus size={18} aria-hidden /> {tx('espace.cessions.bouton')}
     </Link>
   );
@@ -53,7 +53,7 @@ export default function MyTransferListings() {
     <>
       <PageTitle title={tx('espace.cessions.titre')} subtitle={tx('espace.cessions.sous_titre')} action={empty ? undefined : cta} />
       {hasRequests && (
-        <Link href="/espace/cessions/demandes" className="mb-4 flex min-h-11 items-center gap-2 rounded-[var(--radius)] border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-page">
+        <Link href="/espace/cessions/demandes" className="mb-4 flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-page">
           <UsersThree size={20} className="text-brand" aria-hidden />
           <span className="flex-1">{tx('espace.demandes.lien')}</span>
           {todo() > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{tx('espace.demandes.a_traiter', { n: todo() })}</span>}

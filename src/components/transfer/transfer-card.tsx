@@ -17,7 +17,7 @@ export async function TransferCard({ listing, practiceTypes, revenueRanges = {},
     k?.yearsActive ? { label: tf('site.cession.anciennete', 'Ancienneté'), value: tf('site.cession.annees', '{n} ans', { n: k.yearsActive }) } : null,
   ].filter((x): x is { label: string; value: string } => x !== null);
   return (
-    <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-3 shadow-card transition-colors hover:border-line-strong sm:flex-row">
+    <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-3  transition-colors hover:shadow-raised sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
         {listing.photo ? (
           <CardImage src={listing.photo} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>} />
@@ -34,7 +34,7 @@ export async function TransferCard({ listing, practiceTypes, revenueRanges = {},
             <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.confidentielle', 'Confidentielle')}</span>
           <ExampleBadge show={listing.isExample} />
         </div>
-        <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <h3 className="text-lg font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={`/transfer/annonce/${listing.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {listing.title}
           </Link>

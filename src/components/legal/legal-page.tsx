@@ -85,13 +85,13 @@ export async function LegalPageView({ slug, locale }: { slug: LegalSlug; locale:
         </div>
         {page ? (
           <article>
-            <h1 className="text-3xl font-bold leading-tight text-ink sm:text-4xl" style={rtl ? { fontFamily: 'var(--font-arabic)', letterSpacing: 0 } : undefined}>
+            <h1 className="text-3xl font-bold leading-tight text-brand-ink sm:text-4xl" style={rtl ? { fontFamily: 'var(--font-arabic)', letterSpacing: 0 } : undefined}>
               {page.title}
             </h1>
             <p className="mt-3 text-sm text-subtle">
               {t.updated} : {date(page.updatedAt, locale)} · {t.version} {page.version}
             </p>
-            <div className="mt-8 rounded-[var(--radius)] border border-line bg-card p-5 sm:p-8">
+            <div className="mt-8 rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-8">
               {page.blocks.map((b, i) =>
                 b.type === 'rich_text' && typeof b.html === 'string' ? (
                   // HTML nettoyé par l'API à l'enregistrement (liste blanche de balises, sans script ni style)
@@ -102,12 +102,12 @@ export async function LegalPageView({ slug, locale }: { slug: LegalSlug; locale:
           </article>
         ) : (
           <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center" role="status">
-            <h1 className="text-2xl font-bold text-ink" style={rtl ? { fontFamily: 'var(--font-arabic)', letterSpacing: 0 } : undefined}>
+            <h1 className="text-2xl font-bold text-brand-ink" style={rtl ? { fontFamily: 'var(--font-arabic)', letterSpacing: 0 } : undefined}>
               {LEGAL_TITLES[slug][locale]}
             </h1>
             <p className="mt-3 font-semibold text-ink">{t.pending}</p>
             <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{t.pendingText}</p>
-            <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white">
+            <Link href="/" className="mt-6 inline-flex h-11 items-center rounded-full bg-brand px-5 text-sm font-semibold text-white">
               {t.home}
             </Link>
           </div>

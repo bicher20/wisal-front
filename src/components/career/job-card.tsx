@@ -13,14 +13,14 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
   const tf = ct;
   const salary = formatSalary(job);
   return (
-    <article className="relative flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card transition-colors hover:border-line-strong sm:p-5">
+    <article className="relative flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  transition-colors hover:shadow-raised sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">{label(meta.contractTypes, job.transaction)}</span>
         {job.job?.schedule && <span className="rounded-full bg-page px-2.5 py-0.5 text-xs font-medium text-subtle">{label(meta.schedules, job.job.schedule)}</span>}
         {job.featured && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">{tf('site.emploi.a_la_une', 'À la une')}</span>}
         <ExampleBadge show={job.isExample} />
       </div>
-      <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+      <h3 className="text-lg font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
         <Link href={`/career/${job.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
           {job.title}
         </Link>

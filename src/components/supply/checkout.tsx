@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Form, Input, Label, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Form, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -98,7 +99,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
     return (
       <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
         <p className="font-semibold text-ink">{tf('site.fournitures.votre_panier_est_vide', 'Votre panier est vide.')}</p>
-        <Link href="/supply" className="mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
+        <Link href="/supply" className="mt-4 inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
       </div>
     );
 
@@ -108,7 +109,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   return (
     <Form
       validationErrors={errors}
-      className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start"
+      className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0 lg:items-start"
       onSubmit={(e) => {
         e.preventDefault();
         if (!city) return setErrors({ city: tf('site.fournitures.choisissez_ville_livraison', 'Choisissez votre ville de livraison.') });
@@ -130,16 +131,16 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       }}
     >
       <div className="flex flex-col gap-6">
-        <section aria-labelledby="panier-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="panier-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.panier_2', 'Panier (')}{cart.count})</h2>
+        <section aria-labelledby="panier-titre" className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+          <h2 id="panier-titre" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.panier_2', 'Panier (')}{cart.count})</h2>
           <div className="mt-3 flex flex-col gap-3">
             <FreeShippingHint />
             <CartLines />
           </div>
         </section>
 
-        <section aria-labelledby="livraison-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="livraison-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
+        <section aria-labelledby="livraison-titre" className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+          <h2 id="livraison-titre" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.livraison', 'Livraison')}</h2>
           {!me && (
             <p className="mt-1 text-sm text-subtle">
               {tf('site.fournitures.commande_sans_compte_possible', 'Commande sans compte possible.') + ' '}<Link href="/connexion?suite=/supply/panier" className="font-semibold text-brand-ink underline">{tf('site.fournitures.se_connecter', 'Se connecter')}</Link>{' ' + tf('site.fournitures.pour_retrouver_vos_commandes_dans_votre', 'pour retrouver vos commandes dans votre espace.')}</p>
@@ -205,8 +206,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
           </div>
         </section>
 
-        <section aria-labelledby="paiement-titre" className="rounded-[var(--radius)] border border-line bg-card p-4 sm:p-5">
-          <h2 id="paiement-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.paiement', 'Paiement')}</h2>
+        <section aria-labelledby="paiement-titre" className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+          <h2 id="paiement-titre" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.paiement', 'Paiement')}</h2>
           <RadioGroup value={method} onChange={(v) => setMethod(v as 'cod' | 'cmi')} name="paymentMethod" className="mt-3 gap-2">
             <Label className="sr-only">{tf('site.fournitures.mode_de_paiement', 'Mode de paiement')}</Label>
             {meta.paymentMethods.cod && (
@@ -239,10 +240,10 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
         </section>
       </div>
 
-      <aside aria-labelledby="recap-titre" className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5 lg:sticky lg:top-24">
-        <h2 id="recap-titre" className="text-lg font-bold text-ink">{tf('site.fournitures.recapitulatif', 'Récapitulatif')}</h2>
+      <aside aria-labelledby="recap-titre" className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-4  sm:p-5 lg:sticky lg:top-24">
+        <h2 id="recap-titre" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.recapitulatif', 'Récapitulatif')}</h2>
         <div className="flex items-end gap-2">
-          <TextField value={promoInput} onChange={setPromoInput} maxLength={40} className="flex-1">
+          <TextField value={promoInput} onChange={setPromoInput} maxLength={40} className="min-w-0 flex-1">
             <Label className="text-sm">{tf('site.fournitures.code_promo', 'Code promo')}</Label>
             <Input className="h-11 uppercase" autoComplete="off" />
           </TextField>

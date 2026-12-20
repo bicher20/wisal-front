@@ -1,6 +1,7 @@
 'use client';
 
-import { InputOTP, Label } from '@heroui/react';
+import { InputOTP } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Code à 6 chiffres (email ou application d'authentification). Collage et remplissage automatique iOS/Android pris en charge. */

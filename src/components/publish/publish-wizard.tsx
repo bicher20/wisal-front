@@ -301,11 +301,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   if (!allowed)
     return (
       <div className="mx-auto max-w-[640px] px-4 py-16 text-center">
-        <h1 className="text-2xl font-bold text-ink">{tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
+        <h1 className="text-2xl font-bold text-brand-ink">{tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         <p className="mt-3 text-subtle">{tf('form.immo.la_publication_d_annonces_immobilieres', 'La publication d’annonces immobilières est ouverte aux chirurgiens-dentistes, aux propriétaires et aux agences. Votre profil actuel ne le permet pas.')}</p>
         <p className="mt-2 text-subtle">{tf('form.immo.une_erreur_de_profil_ecrivez_a_l_equipe', 'Une erreur de profil ? Écrivez à l’équipe Wisal, elle le corrige pour vous.')}</p>
         <div className="mt-6 flex justify-center gap-2">
-          <Link href="/espace/messages" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal')}</Link>
+          <Link href="/espace/messages" className="rounded-full bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.ecrire_a_l_equipe_wisal', 'Écrire à l’équipe Wisal')}</Link>
           <Link href="/immo" className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">{tf('form.immo.voir_les_annonces', 'Voir les annonces')}</Link>
         </div>
       </div>
@@ -316,10 +316,10 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     return (
       <div ref={top} className="mx-auto max-w-[640px] px-4 py-16" role="status">
         <CheckCircle size={48} weight="fill" className="text-ok" aria-hidden />
-        <h1 className="mt-4 text-3xl font-bold text-ink">{submitted === 'published' ? tf('form.immo.votre_annonce_est_en_ligne', 'Votre annonce est en ligne') : tf('form.immo.annonce_envoyee_en_verification', 'Annonce envoyée en vérification')}</h1>
+        <h1 className="mt-4 text-3xl font-bold text-brand-ink">{submitted === 'published' ? tf('form.immo.votre_annonce_est_en_ligne', 'Votre annonce est en ligne') : tf('form.immo.annonce_envoyee_en_verification', 'Annonce envoyée en vérification')}</h1>
         <p className="mt-3 text-subtle">{submitted === 'published' ? tf('form.immo.votre_structure_est_verifiee_l_annonce', 'Votre structure est vérifiée : l’annonce est publiée immédiatement pour 60 jours.') : tf('form.immo.envoyee_suite', '{statut} Vous recevez une notification dès qu’elle est en ligne.', { statut: st.hint })}</p>
         <div className="mt-8 flex flex-wrap gap-2">
-          <Link href="/espace/annonces" className="rounded-xl bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.voir_mes_annonces', 'Voir mes annonces')}</Link>
+          <Link href="/espace/annonces" className="rounded-full bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.voir_mes_annonces', 'Voir mes annonces')}</Link>
           <Link href={`/immo/annonce/${listing.slug}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">{tf('form.immo.apercu_de_l_annonce', 'Aperçu de l’annonce')}</Link>
           <button
             type="button"
@@ -354,7 +354,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <Link href={editSlug ? '/espace/annonces' : '/immo'} className="inline-flex items-center gap-1 text-sm text-subtle hover:text-ink">
             <ArrowLeft size={14} aria-hidden /> {editSlug ? tf('form.immo.mes_annonces', 'Mes annonces') : tf('form.immo.immobilier', 'Immobilier')}
           </Link>
-          <h1 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
+          <h1 className="mt-1 text-2xl font-bold text-brand-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
           {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_sur_cet_appareil', 'Brouillon gardé sur cet appareil')}
@@ -362,7 +362,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       </div>
 
       {listing && st && status !== 'draft' && (
-        <div className={`mb-6 flex gap-3 rounded-[var(--radius)] border p-4 text-sm ${status === 'rejected' ? 'border-danger/30 bg-danger/5' : 'border-line bg-card'}`}>
+        <div className={`mb-6 flex gap-3 rounded-[var(--radius)] p-4 text-sm ${status === 'rejected' ? 'border-danger/30 bg-danger/5' : 'shadow-card bg-card'}`}>
           {status === 'rejected' ? <WarningCircle size={20} className="shrink-0 text-danger" aria-hidden /> : <Info size={20} className="shrink-0 text-brand" aria-hidden />}
           <div>
             <p className="font-semibold text-ink">{tf('form.immo.statut', 'Statut :')}{' '}{st.label}</p>
@@ -376,14 +376,14 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
       <section
         aria-labelledby="etape"
-        className="mt-6 rounded-[var(--radius)] border border-line bg-card p-5 sm:p-8"
+        className="mt-6 rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-8"
         onFocus={(e) => {
           // Mobile : la barre « Continuer » est fixée en bas ; on garde le champ actif au centre de l'écran
           const t = e.target as HTMLElement;
           if (window.innerWidth < 640 && t.matches('input, textarea')) window.setTimeout(() => t.scrollIntoView({ block: 'center', behavior: 'smooth' }), 50);
         }}
       >
-        <h2 id="etape" className="mb-6 scroll-mt-24 text-xl font-bold text-ink">
+        <h2 id="etape" className="mb-6 scroll-mt-24 text-xl font-bold text-brand-ink">
           {STEPS[step]!.label}
         </h2>
         {showAlert && Object.values(errors).some(Boolean) && (

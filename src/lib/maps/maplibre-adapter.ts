@@ -1,5 +1,6 @@
 'use client';
 
+import { brandColor } from './colors';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import maplibregl, { type StyleSpecification } from 'maplibre-gl';
 import { Protocol } from 'pmtiles';
@@ -67,8 +68,8 @@ export async function createMapLibreAdapter(container: HTMLElement, opts: { tile
       return;
     }
     map.addSource(CIRCLE_SOURCE, { type: 'geojson', data });
-    map.addLayer({ id: `${CIRCLE_SOURCE}-fill`, type: 'fill', source: CIRCLE_SOURCE, paint: { 'fill-color': '#054A87', 'fill-opacity': 0.14 } });
-    map.addLayer({ id: `${CIRCLE_SOURCE}-line`, type: 'line', source: CIRCLE_SOURCE, paint: { 'line-color': '#054A87', 'line-width': 2, 'line-opacity': 0.7 } });
+    map.addLayer({ id: `${CIRCLE_SOURCE}-fill`, type: 'fill', source: CIRCLE_SOURCE, paint: { 'fill-color': brandColor(), 'fill-opacity': 0.14 } });
+    map.addLayer({ id: `${CIRCLE_SOURCE}-line`, type: 'line', source: CIRCLE_SOURCE, paint: { 'line-color': brandColor(), 'line-width': 2, 'line-opacity': 0.7 } });
   };
 
   const view = (): MapView => {

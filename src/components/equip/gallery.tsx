@@ -21,7 +21,7 @@ export function ProductGallery({ photos, name }: { photos: ProductDetail['photos
         ))}
       </div>
       <div className="hidden sm:block">
-        <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           <Image src={current.large} alt={tf('site.equipement.name_photo_v', '{name} — photo {numero}', { name, numero: active + 1 })} fill sizes="(min-width: 1200px) 640px, 55vw" className="object-contain" priority />
         </div>
         {photos.length > 1 && (

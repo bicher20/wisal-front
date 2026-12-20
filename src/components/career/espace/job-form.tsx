@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
@@ -135,8 +136,8 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
         save.mutate(canSubmitForReview);
       }}
     >
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.le_poste', 'Le poste')}</h2>
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.le_poste', 'Le poste')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
             <Label>{tf('espace.emploi.intitule', 'Intitulé')}</Label>
@@ -173,12 +174,12 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
         </div>
       </section>
 
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.remuneration', 'Rémunération')}</h2>
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.remuneration', 'Rémunération')}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           <FormSelect label={tf('espace.emploi.unite', 'Unité')} value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
           <TextField value={d.price} onChange={(v) => set('price', v)} name="price" inputMode="numeric">
-            <Label>{d.details.salaryPeriod === 'percent' ? tf('espace.emploi.pourcentage', 'Pourcentage') : tf('espace.emploi.minimum_mad', 'Minimum (MAD)')}</Label>
+            <Label optional>{d.details.salaryPeriod === 'percent' ? tf('espace.emploi.pourcentage', 'Pourcentage') : tf('espace.emploi.minimum_mad', 'Minimum (MAD)')}</Label>
             <Input />
             <FieldError />
           </TextField>
@@ -195,8 +196,8 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
         </div>
       </section>
 
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-        <h2 className="mb-4 text-lg font-bold text-ink">{tf('espace.emploi.precisions', 'Précisions')}</h2>
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+        <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.precisions', 'Précisions')}</h2>
         <div className="grid gap-5">
           {dentistJob && <ChipChoice label={tf('espace.emploi.activites_du_cabinet', 'Activités du cabinet')} options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
           <TagPicker label={tf('espace.emploi.competences_recherchees', 'Compétences recherchées')} description={tf('espace.emploi.choisies_dans_la_liste_commune_votre', 'Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont.')} facets={['skill']} value={skills} onChange={setSkills} />
@@ -204,7 +205,7 @@ export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
           <ChipChoice label={tf('espace.emploi.avantages', 'Avantages')} options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
           <div className="grid gap-4 sm:grid-cols-3">
             <TextField value={String(d.details.positions)} onChange={(v) => setDet('positions', Math.max(1, Math.min(50, Number(v.replace(/\D/g, '')) || 1)))} name="positions" inputMode="numeric">
-              <Label>{tf('espace.emploi.nombre_de_postes', 'Nombre de postes')}</Label>
+              <Label optional>{tf('espace.emploi.nombre_de_postes', 'Nombre de postes')}</Label>
               <Input />
               <FieldError />
             </TextField>

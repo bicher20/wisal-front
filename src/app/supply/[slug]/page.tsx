@@ -95,7 +95,7 @@ async function ProductView({ params }: Props) {
             <a href="#avis" className="flex items-center gap-1 text-sm text-subtle hover:text-ink">
               <Star size={16} weight="fill" className="text-navy" aria-hidden /> {p.rating.avg.toFixed(1).replace('.', ',')}{' ' + tf('site.fournitures.sur_5', 'sur 5 ·') + ' '}{p.rating.count}{' ' + tf('site.fournitures.avis', 'avis')}</a>
           )}
-          <div className="rounded-[var(--radius)] border border-line bg-card p-4 shadow-card sm:p-5">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-4  sm:p-5">
             <BuyBox product={p} />
           </div>
           <p className="text-sm text-subtle">
@@ -107,13 +107,13 @@ async function ProductView({ params }: Props) {
 
       {p.description && (
         <section aria-labelledby="desc" className="max-w-3xl">
-          <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.fournitures.description', 'Description')}</h2>
+          <h2 id="desc" className="text-xl font-bold text-brand-ink">{tf('site.fournitures.description', 'Description')}</h2>
           <div className={PROSE} dangerouslySetInnerHTML={{ __html: p.description }} />
         </section>
       )}
 
       <section aria-labelledby="avis-titre" id="avis" className="max-w-3xl scroll-mt-24">
-        <h2 id="avis-titre" className="text-xl font-bold text-ink">{tf('site.fournitures.avis_des_acheteurs', 'Avis des acheteurs')}</h2>
+        <h2 id="avis-titre" className="text-xl font-bold text-brand-ink">{tf('site.fournitures.avis_des_acheteurs', 'Avis des acheteurs')}</h2>
         <p className="mt-1 text-sm text-subtle">{tf('site.fournitures.seuls_les_clients_dont_la_commande_a_ete', 'Seuls les clients dont la commande a été livrée peuvent laisser un avis.')}</p>
         <ReviewForm slug={p.slug} />
         {p.reviews.length ? (

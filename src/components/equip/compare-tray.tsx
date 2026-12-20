@@ -41,7 +41,7 @@ export function CompareTray() {
         <button type="button" onClick={() => setCompare({ items: [] })} className="hidden h-11 shrink-0 px-2 text-sm font-semibold text-subtle hover:text-ink sm:block">
           {tf('site.equipement.vider', 'Vider')}</button>
         {ready ? (
-          <Link href="/equip/comparer" className="flex h-11 shrink-0 items-center gap-2 rounded-xl bg-brand px-5 text-sm font-semibold text-white">
+          <Link href="/equip/comparer" className="flex h-11 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-white">
             <Scales size={18} aria-hidden />{' ' + tf('site.equipement.comparer_2', 'Comparer (')}{state.items.length})
           </Link>
         ) : (

@@ -70,7 +70,7 @@ async function Results({ searchParams }: Props) {
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{title}</h1>
           <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('career.total_n', '{n} offres', { n }) : t('career.total_1', '{n} offre', { n })}</p>
         </div>
         <JobSort />
@@ -102,16 +102,16 @@ async function Results({ searchParams }: Props) {
           {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5">
             <Briefcase size={28} className="text-brand" aria-hidden />
-            <h2 className="mt-2 text-lg font-bold text-ink">{t('career.recruteur_titre', 'Vous recrutez ?')}</h2>
+            <h2 className="mt-2 text-lg font-bold text-brand-ink">{t('career.recruteur_titre', 'Vous recrutez ?')}</h2>
             <p className="mt-1 text-sm text-subtle">{t('career.recruteur_texte', 'Publiez votre offre gratuitement, recevez les candidatures avec CV et consultez la CVthèque.')}</p>
-            <Link href="/espace/career/offres/nouvelle" className="mt-4 flex h-11 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
+            <Link href="/espace/career/offres/nouvelle" className="mt-4 flex h-11 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
               {t('career.recruteur_bouton', 'Publier une offre')}
             </Link>
           </div>
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">{t('career.candidat_titre', 'Vous cherchez un poste ?')}</h2>
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <h2 className="text-lg font-bold text-brand-ink">{t('career.candidat_titre', 'Vous cherchez un poste ?')}</h2>
             <ul className="mt-3 grid gap-2 text-sm text-subtle">
               <li className="flex gap-2"><ShieldCheck size={18} className="mt-px shrink-0 text-ok" aria-hidden />{t('career.candidat_profil', 'Profil visible seulement par les recruteurs choisis')}</li>
               <li className="flex gap-2"><Handshake size={18} className="mt-px shrink-0 text-ok" aria-hidden />{t('career.candidat_suivi', 'Suivi de chaque candidature, étape par étape')}</li>

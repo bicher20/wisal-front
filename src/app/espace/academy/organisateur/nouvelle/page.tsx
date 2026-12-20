@@ -30,7 +30,7 @@ export default function NewCourse() {
   return (
     <>
       <PageTitle title={tf('espace.formation.nouvelle_formation', 'Nouvelle formation')} subtitle={tf('espace.formation.etape_1_sur_2_la_description_les_dates', 'Étape 1 sur 2 : la description. Les dates se programment ensuite.')} />
-      <div className="rounded-[var(--radius)] border border-line bg-card p-5">
+      <div className="rounded-[var(--radius)] shadow-card bg-card p-5">
         <CourseForm meta={meta.data} organizations={orgs.data?.items ?? []} canPublishAsWisal={isStaff} submitLabel={tf('espace.formation.enregistrer_et_ajouter_les_sessions', 'Enregistrer et ajouter les sessions')} pending={create.isPending} error={create.error} onSubmit={(p) => create.mutate(p)} />
       </div>
     </>

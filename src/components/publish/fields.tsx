@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Description, Input, Label, ListBox, Select, TextArea, TextField } from '@heroui/react';
+import { Description, Input, ListBox, Select, TextArea, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 
 /** Champs du formulaire de publication : HeroUI + message d'erreur affiché sous le champ. */
@@ -35,7 +36,7 @@ export function Text({
 }) {
   return (
     <TextField value={value} onChange={onChange} isInvalid={!!error} isRequired={required} type={type} maxLength={maxLength} className="w-full">
-      <Label>{label}</Label>
+      <Label optional={!required}>{label}</Label>
       <div className="relative">
         <Input placeholder={placeholder} inputMode={inputMode} autoComplete={autoComplete} className={`w-full ${suffix ? 'pr-16' : ''}`} />
         {suffix && <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-subtle-2">{suffix}</span>}
@@ -103,10 +104,8 @@ export function Choice({
 export function Segmented({ label, value, onChange, options, error }: { label: string; value: string; onChange: (v: string) => void; options: [string, string][]; error?: string | undefined }) {
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-sm font-medium text-ink">
-        {label} <span className="text-danger" aria-hidden>*</span>
-      </legend>
-      <div role="radiogroup" aria-label={label} aria-invalid={!!error} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <legend className="mb-2 text-[0.9375rem] font-semibold text-brand-ink">{label}</legend>
+      <div role="radiogroup" aria-label={label} aria-required aria-invalid={!!error} className="flex flex-wrap gap-2">
         {options.map(([v, l]) => {
           const on = value === v;
           return (
@@ -116,7 +115,7 @@ export function Segmented({ label, value, onChange, options, error }: { label: s
               role="radio"
               aria-checked={on}
               onClick={() => onChange(v)}
-              className={`min-h-12 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors ${on ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-ink hover:border-line-strong'}`}
+              className={`min-h-11 rounded-full border-[1.5px] px-[1.125rem] py-2 text-[0.9375rem] transition-colors ${on ? 'border-navy bg-navy font-semibold text-white' : 'border-line-strong bg-card font-medium text-ink hover:border-brand'}`}
             >
               {l}
             </button>

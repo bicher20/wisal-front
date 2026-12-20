@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Description, Form, Input, Label, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Description, Form, Input, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,8 +65,8 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
     const amount = num(sp.get('montant'), 10_000, 100_000_000);
     const months = num(sp.get('duree'), 6, 300);
     return (
-      <div className="rounded-[var(--radius)] border border-line bg-card p-6">
-        <h2 className="text-xl font-bold text-ink">{tf('site.financement.creez_votre_compte_pour_deposer_votre', 'Créez votre compte pour déposer votre dossier')}</h2>
+      <div className="rounded-[var(--radius)] shadow-card bg-card p-6">
+        <h2 className="text-xl font-bold text-brand-ink">{tf('site.financement.creez_votre_compte_pour_deposer_votre', 'Créez votre compte pour déposer votre dossier')}</h2>
         <p className="mt-2 text-sm text-subtle">
           {tf('site.financement.un_compte_protege_vos_pieces', 'Un compte protège vos pièces justificatives (diplôme, relevés, bilans) : elles ne sont visibles que par vous et par le conseiller Wisal qui suit votre dossier. Deux minutes suffisent.')}</p>
         {amount && (
@@ -86,13 +87,13 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
 
   if (finished && created)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6" role="status">
+      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6" role="status">
         <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-xl font-bold text-ink">{tf('site.financement.dossier_transmis', 'Dossier transmis')}</h2>
+        <h2 className="text-xl font-bold text-brand-ink">{tf('site.financement.dossier_transmis', 'Dossier transmis')}</h2>
         <p className="text-sm text-subtle">
           {tf('site.financement.reference', 'Référence') + ' '}<strong className="text-ink">{created.reference}</strong>{tf('site.financement.un_conseiller_wisal_vous_rappelle_sous_2', '. Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour faire le point et vous indiquer les pièces éventuellement manquantes.')}</p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/espace/demandes" className="inline-flex h-11 items-center rounded-xl bg-brand px-5 font-semibold text-white">{tf('site.financement.suivre_ma_demande', 'Suivre ma demande')}</Link>
+          <Link href="/espace/demandes" className="inline-flex h-11 items-center rounded-full bg-brand px-5 font-semibold text-white">{tf('site.financement.suivre_ma_demande', 'Suivre ma demande')}</Link>
           <Link href="/finance" className="inline-flex h-11 items-center rounded-xl border border-line px-5 font-semibold text-ink">{tf('site.financement.retour_au_simulateur', 'Retour au simulateur')}</Link>
         </div>
       </div>
@@ -147,7 +148,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
   return (
     <Form
       validationErrors={errors}
-      className="grid gap-5 rounded-[var(--radius)] border border-line bg-card p-5 sm:grid-cols-2 sm:p-6"
+      className="grid gap-5 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2 sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
@@ -260,8 +261,8 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5 sm:p-6">
-        <h2 className="text-lg font-bold text-ink">{tf('site.financement.ajoutez_vos_pieces_justificatives', 'Ajoutez vos pièces justificatives')}</h2>
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
+        <h2 className="text-lg font-bold text-brand-ink">{tf('site.financement.ajoutez_vos_pieces_justificatives', 'Ajoutez vos pièces justificatives')}</h2>
         <p className="mt-1 text-sm text-subtle">{tf('site.financement.demande', 'Demande') + ' '}{request.reference}{' ' + tf('site.financement.creee_les_pieces_accelerent_l_etude_si', 'créée. Les pièces accélèrent l’étude ; si vous ne les avez pas toutes, le conseiller vous dira lesquelles manquent.')}</p>
         <div
           onDragOver={(e) => {
@@ -323,8 +324,8 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
           {uploading && <span className="text-sm text-subtle">{tf('site.financement.envoi_en_cours', 'Envoi en cours…')}</span>}
         </div>
       </section>
-      <aside className="rounded-[var(--radius)] border border-line bg-card p-5 lg:self-start">
-        <h3 className="font-semibold text-ink">{tf('site.financement.pieces_a_preparer', 'Pièces à préparer')}</h3>
+      <aside className="rounded-[var(--radius)] shadow-card bg-card p-5 lg:self-start">
+        <h3 className="font-semibold text-brand-ink">{tf('site.financement.pieces_a_preparer', 'Pièces à préparer')}</h3>
         {checklist.isPending ? (
           <div className="mt-3 h-32 animate-pulse rounded-xl bg-page" />
         ) : (

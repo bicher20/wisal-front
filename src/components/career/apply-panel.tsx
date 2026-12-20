@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { CheckCircle, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -82,7 +83,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
     return (
       <>
         <div className="flex flex-col gap-3" aria-busy {...{ [SKELETON_ATTR]: 'guest' }}>
-          <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+          <h2 className="text-lg font-bold text-brand-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
           <p className="animate-pulse select-none rounded-md bg-page text-sm text-transparent" aria-hidden>
             {/* texte invisible (visibility: hidden) : réserve la hauteur sans être lu ni mesuré comme texte peu contrasté */}
             <span className="invisible">{tx.GUEST_TEXT}</span>
@@ -99,9 +100,9 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
   if (!me)
     return (
       <div className="flex flex-col gap-3">
-        <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
         <p className="text-sm text-subtle">{tx.GUEST_TEXT}</p>
-        <Link href={loginHref(`/career/${slug}`)} className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white hover:bg-brand-ink">
+        <Link href={loginHref(`/career/${slug}`)} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
           {tf('form.candidature.se_connecter_pour_postuler', 'Se connecter pour postuler')}</Link>
         <Link href={`/inscription?suite=${encodeURIComponent(`/career/${slug}`)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
           {tf('form.candidature.creer_un_compte_candidat', 'Créer un compte candidat')}</Link>
@@ -124,7 +125,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       <ConnectedFrame>
         <div className="flex flex-col items-start gap-3" role="status">
           <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-          <h2 className="text-lg font-bold text-ink">{apply.isSuccess ? tf('form.candidature.candidature_envoyee', 'Candidature envoyée') : tf('form.candidature.vous_avez_postule', 'Vous avez postulé')}</h2>
+          <h2 className="text-lg font-bold text-brand-ink">{apply.isSuccess ? tf('form.candidature.candidature_envoyee', 'Candidature envoyée') : tf('form.candidature.vous_avez_postule', 'Vous avez postulé')}</h2>
           {existing && <p className="text-sm text-subtle">{tf('form.candidature.statut', 'Statut :')}{' '}<strong className="text-ink">{statuses[existing.status] ?? existing.status}</strong></p>}
           <p className="text-sm text-subtle">{tf('form.candidature.vous_etes_prevenu_par_email_a_chaque', 'Vous êtes prévenu par email à chaque étape importante.')}</p>
           <Link href="/espace/career/candidatures" className="text-sm font-semibold text-brand-ink hover:underline">{tf('form.candidature.suivre_mes_candidatures', 'Suivre mes candidatures')}</Link>
@@ -144,7 +145,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
           if (canSend) apply.mutate();
         }}
       >
-        <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
         {profileCv ? (
           <RadioGroup value={source} onChange={(v) => setSource(v as 'profile' | 'file')} name="cvSource">
             <Label>{tf('form.candidature.cv_envoye', 'CV envoyé')}</Label>
@@ -225,7 +226,7 @@ function FormSizer({ pulse = false }: { pulse?: boolean }) {
   const inv = pulse ? 'invisible' : undefined;
   return (
     <div className="flex flex-col gap-4" aria-hidden>
-      <h2 className="text-lg font-bold text-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
+      <h2 className="text-lg font-bold text-brand-ink">{tf('form.candidature.postuler_a_cette_offre', 'Postuler à cette offre')}</h2>
       <p className={`text-sm text-subtle ${hide}`}><span className={inv}>{tx.NO_CV_TEXT}</span></p>
       <div className={`flex items-center gap-3 rounded-xl border border-dashed border-line-strong bg-page px-4 py-3 text-sm ${pulse ? 'animate-pulse border-transparent text-transparent' : ''}`}>
         <span className="size-5 shrink-0" />

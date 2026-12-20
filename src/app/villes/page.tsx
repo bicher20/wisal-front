@@ -28,7 +28,7 @@ export default async function VillesPage() {
     <div className="mx-auto flex max-w-[1100px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: t('villes.ariane', 'Villes'), path: '/villes' }])} />
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('villes.titre', 'Annonces dentaires par ville')}</h1>
+        <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('villes.titre', 'Annonces dentaires par ville')}</h1>
         <p className="max-w-3xl text-subtle">{t('villes.texte', 'Choisissez une ville pour voir les locaux pour cabinet dentaire, les cabinets à reprendre et les offres d’emploi publiés sur Wisal.ma.')}</p>
       </header>
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />}>
@@ -49,8 +49,8 @@ async function Cities() {
   return (
     <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {rows.map(({ city, slug }) => (
-        <li key={slug} className="rounded-[var(--radius)] border border-line bg-card p-4">
-          <h2 className="font-semibold text-ink">{city}</h2>
+        <li key={slug} className="rounded-[var(--radius)] shadow-card bg-card p-4">
+          <h2 className="font-semibold text-brand-ink">{city}</h2>
           <ul className="mt-2 grid gap-1 text-sm">
             {RUBRICS.map((r) => (
               <li key={r}>

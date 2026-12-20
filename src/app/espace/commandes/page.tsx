@@ -38,7 +38,7 @@ export default function MyOrdersPage() {
 
   return (
     <>
-      <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Boutique Supply')}</Link>} />
+      <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Boutique Supply')}</Link>} />
       <section aria-labelledby="cmd" className="flex flex-col gap-3">
         <h2 id="cmd" className="sr-only">{tf('espace.commandes.mes_commandes', 'Mes commandes')}</h2>
         {orders.isPending ? (
@@ -49,7 +49,7 @@ export default function MyOrdersPage() {
           <ul className="flex flex-col gap-2">
             {orders.data.items.map((o) => (
               <li key={o.code}>
-                <Link href={`/supply/commande/${o.code}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4 hover:border-line-strong">
+                <Link href={`/supply/commande/${o.code}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 hover:shadow-raised">
                   <div>
                     <p className="font-semibold text-ink">{o.code}</p>
                     <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount}{' '}{o.itemsCount > 1 ? tf('espace.commandes.article_pluriel', 'articles') : tf('espace.commandes.article', 'article')} · {o.paymentMethod === 'cod' ? tf('espace.commandes.a_la_livraison', 'à la livraison') : 'carte'}</p>
@@ -69,12 +69,12 @@ export default function MyOrdersPage() {
       </section>
 
       <section aria-labelledby="envies" className="mt-10">
-        <h2 id="envies" className="mb-3 text-lg font-bold text-ink">{tf('espace.commandes.liste_d_envies', 'Liste d’envies')}</h2>
+        <h2 id="envies" className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.commandes.liste_d_envies', 'Liste d’envies')}</h2>
         {wishes.data?.items.length ? (
           <ul className="grid gap-2 sm:grid-cols-2">
             {wishes.data.items.map((p) => (
               <li key={p.id}>
-                <Link href={`/supply/${p.slug}`} className="flex items-center gap-3 rounded-[var(--radius)] border border-line bg-card p-3 hover:border-line-strong">
+                <Link href={`/supply/${p.slug}`} className="flex items-center gap-3 rounded-[var(--radius)] shadow-card bg-card p-3 hover:shadow-raised">
                   <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-page">{p.image && <Image src={p.image.small} alt="" fill sizes="56px" className="object-cover" />}</div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{p.name}</p>
@@ -90,9 +90,9 @@ export default function MyOrdersPage() {
       </section>
 
       <section aria-labelledby="devis" className="mt-10">
-        <h2 id="devis" className="mb-3 text-lg font-bold text-ink">{tf('espace.commandes.devis', 'Devis')}</h2>
+        <h2 id="devis" className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.commandes.devis', 'Devis')}</h2>
         {quotes.data?.items.length ? (
-          <ul className="divide-y divide-line rounded-[var(--radius)] border border-line bg-card">
+          <ul className="divide-y divide-line rounded-[var(--radius)] shadow-card bg-card">
             {quotes.data.items.map((q) => (
               <li key={q.id} className="flex flex-wrap items-center justify-between gap-3 p-3">
                 <div>

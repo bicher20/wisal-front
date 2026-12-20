@@ -25,7 +25,7 @@ export function TransferMobileCta({ price, label, targetId }: { price: string; l
             el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             window.setTimeout(() => el?.querySelector<HTMLElement>('textarea, input, a')?.focus({ preventScroll: true }), 450);
           }}
-          className="flex h-12 shrink-0 items-center rounded-xl bg-brand px-5 font-semibold text-white"
+          className="flex h-12 shrink-0 items-center rounded-full bg-brand px-5 font-semibold text-white"
         >
           {label}
         </a>

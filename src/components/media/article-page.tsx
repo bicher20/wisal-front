@@ -100,7 +100,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
         <header className="max-w-[68ch]">
           <p className="text-sm font-semibold uppercase tracking-wide text-brand-ink">{a.type === 'guide' ? tf('site.actualites.guide_pratique', 'Guide pratique') : (a.category?.name ?? tf('site.actualites.article', 'Article'))}</p>
           <ExampleBadge show={a.isExample} className="self-start" />
-          <h1 className="mt-2 text-3xl font-bold leading-tight text-ink sm:text-4xl">{a.title}</h1>
+          <h1 className="mt-2 text-3xl font-bold leading-tight text-brand-ink sm:text-4xl">{a.title}</h1>
           {a.excerpt && <p className="mt-4 text-lg text-subtle">{a.excerpt}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-subtle">
             <span className="font-medium text-ink">{a.author.name}</span>
@@ -128,7 +128,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
 
             {a.sources.length > 0 && (
               <section aria-labelledby="sources" className="mt-10 max-w-[68ch] border-t border-line pt-6">
-                <h2 id="sources" className="text-base font-bold text-ink">{tf('site.actualites.sources', 'Sources')}</h2>
+                <h2 id="sources" className="text-base font-bold text-brand-ink">{tf('site.actualites.sources', 'Sources')}</h2>
                 <ol className="mt-2 list-decimal space-y-1 pl-5 text-sm text-subtle">
                   {a.sources.map((s) => (
                     <li key={s.url}>
@@ -161,7 +161,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
             {a.related.length > 0 && (
               <section aria-labelledby="related">
-                <h2 id="related" className="mb-4 text-lg font-bold text-ink">{tf('site.actualites.a_lire_aussi', 'À lire aussi')}</h2>
+                <h2 id="related" className="mb-4 text-lg font-bold text-brand-ink">{tf('site.actualites.a_lire_aussi', 'À lire aussi')}</h2>
                 <div className="flex flex-col gap-4">
                   {a.related.map((r) => (
                     <ArticleLink key={r.path} article={r} />

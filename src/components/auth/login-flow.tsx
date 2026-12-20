@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, Label, Link as HLink, TextField } from '@heroui/react';
+import { Button, Form, Input, Link as HLink, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -185,7 +186,7 @@ export function LoginFlow() {
     <>
       {quickCode && email === presetEmail && (
         <section aria-labelledby="quick-code" className="mb-6 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="quick-code">
-          <h2 id="quick-code" className="font-semibold text-ink">{tf('site.compte.reconnectez_vous_en_un_clic', 'Reconnectez-vous en un clic')}</h2>
+          <h2 id="quick-code" className="font-semibold text-brand-ink">{tf('site.compte.reconnectez_vous_en_un_clic', 'Reconnectez-vous en un clic')}</h2>
           <p className="mt-1 text-sm text-subtle">{tf('site.compte.recevez_un_code_a', 'Recevez un code à') + ' '}<strong className="text-ink">{presetEmail}</strong>{tf('site.compte.sans_mot_de_passe', ', sans mot de passe.')}</p>
           <Button type="button" isPending={pending} onPress={() => void requestCode()} className="mt-3 h-12 w-full bg-brand font-semibold text-white">
             {tf('site.compte.recevoir_mon_code', 'Recevoir mon code')}</Button>

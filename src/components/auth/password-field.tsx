@@ -2,7 +2,8 @@
 import { ct } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Description, Input, Label, TextField } from '@heroui/react';
+import { Description, Input, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Eye, EyeSlash } from '@phosphor-icons/react/dist/ssr';
 import { useState, type ReactNode } from 'react';

@@ -2,7 +2,8 @@
 
 import { msg, type Msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -73,8 +74,8 @@ export function ProfileEditor() {
 
 function Card({ title, children, id }: { title: string; children: React.ReactNode; id?: string }) {
   return (
-    <section id={id} className="rounded-[var(--radius)] border border-line bg-card p-5">
-      <h2 className="mb-4 text-lg font-bold text-ink">{title}</h2>
+    <section id={id} className="rounded-[var(--radius)] shadow-card bg-card p-5">
+      <h2 className="mb-4 text-lg font-bold text-brand-ink">{title}</h2>
       {children}
     </section>
   );
@@ -122,7 +123,7 @@ function CvBlock({ cv, hasProfile, onChange }: { cv: CvMeta; hasProfile: boolean
           ) : (
             <p className="text-sm text-subtle">{tf('espace.emploi.aucun_cv_ajoutez_le_pour_postuler_en_un', 'Aucun CV : ajoutez-le pour postuler en un clic.')}</p>
           )}
-          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-ink">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">
             <UploadSimple size={18} aria-hidden /> {upload.isPending ? tf('espace.emploi.envoi', 'Envoi…') : cv ? tf('espace.emploi.remplacer', 'Remplacer') : tf('espace.emploi.ajouter_mon_cv', 'Ajouter mon CV')}
             <input
               type="file"
@@ -205,18 +206,18 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
           <FormSelect label={tf('espace.emploi.niveau_d_experience', 'Niveau d’expérience')} value={d.experienceLevel || null} onChange={(v) => set('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
           <FormSelect label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
           <TextField value={String(d.yearsExperience)} onChange={(v) => set('yearsExperience', Math.max(0, Math.min(60, Number(v.replace(/\D/g, '')) || 0)))} name="yearsExperience" inputMode="numeric">
-            <Label>{tf('espace.emploi.annees_d_experience', 'Années d’expérience')}</Label>
+            <Label optional>{tf('espace.emploi.annees_d_experience', 'Années d’expérience')}</Label>
             <Input />
           </TextField>
           <TextField value={d.availableFrom ?? ''} onChange={(v) => set('availableFrom', v || null)} name="availableFrom" type="date">
-            <Label>{tf('espace.emploi.disponible_a_partir_du', 'Disponible à partir du')}</Label>
+            <Label optional>{tf('espace.emploi.disponible_a_partir_du', 'Disponible à partir du')}</Label>
             <Input />
           </TextField>
           <div className="sm:col-span-2">
             <TagPicker label={tf('espace.emploi.competences', 'Compétences')} description={tf('espace.emploi.choisies_dans_la_liste_commune_les', 'Choisies dans la liste commune : les recruteurs vous trouvent par ces compétences et nous vous proposons les offres qui les demandent.')} facets={['skill']} value={skills} onChange={setSkills} />
           </div>
           <TextField value={d.summary ?? ''} onChange={(v) => set('summary', v)} name="summary" maxLength={2000} className="sm:col-span-2">
-            <Label>{tf('espace.emploi.presentation', 'Présentation')}</Label>
+            <Label optional>{tf('espace.emploi.presentation', 'Présentation')}</Label>
             <TextArea rows={4} placeholder={tf('espace.emploi.votre_parcours_ce_que_vous_recherchez', 'Votre parcours, ce que vous recherchez…')} />
           </TextField>
         </div>
@@ -282,7 +283,7 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
       </Card>
 
       <Card title={tf('espace.emploi.confidentialite', 'Confidentialité')} id="visibilite">
-        <RadioGroup value={d.visibility} onChange={(v) => set('visibility', v as Draft['visibility'])} name="visibility" aria-label={tf('espace.emploi.visibilite_du_profil', 'Visibilité du profil')}>
+        <RadioGroup isRequired value={d.visibility} onChange={(v) => set('visibility', v as Draft['visibility'])} name="visibility" aria-label={tf('espace.emploi.visibilite_du_profil', 'Visibilité du profil')}>
           {VISIBILITY.map((o) => (
             <Radio key={o.value} value={o.value} className="rounded-xl border border-line p-3 data-[selected=true]:border-brand data-[selected=true]:bg-brand-soft">
               <Radio.Content className="items-start">
@@ -311,7 +312,7 @@ function Rows<T>({ title, addLabel, rows, onChange, empty, render }: { title: st
   const { t: tf } = useDictionary();
   return (
     <div>
-      <h3 className="mb-2 font-semibold text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>{title}</h3>
+      <h3 className="mb-2 font-semibold text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>{title}</h3>
       <div className="grid gap-3">
         {rows.map((r, i) => (
           <div key={i} className="relative rounded-xl border border-line p-3 pr-12">

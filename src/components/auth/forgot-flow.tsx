@@ -37,7 +37,7 @@ export function ForgotFlow() {
     return (
       <div className="flex flex-col gap-4" role="status">
         <p className="text-ink">{tf('form.compte.votre_mot_de_passe_a_ete_modifie_toutes', 'Votre mot de passe a été modifié. Toutes vos sessions ouvertes ont été fermées par sécurité.')}</p>
-        <Link href="/connexion" className="flex h-12 items-center justify-center rounded-xl bg-brand font-semibold text-white">{tf('form.compte.se_connecter', 'Se connecter')}</Link>
+        <Link href="/connexion" className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">{tf('form.compte.se_connecter', 'Se connecter')}</Link>
       </div>
     );
 

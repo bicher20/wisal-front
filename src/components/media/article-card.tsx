@@ -30,7 +30,7 @@ async function Kicker({ a }: { a: Card }) {
 /** Carte d'article : image, rubrique, titre, chapô, date et temps de lecture. Toute la carte est cliquable. */
 export function ArticleCard({ article: a, priority = false }: { article: Card; priority?: boolean }) {
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] border border-line bg-card transition-colors hover:border-line-strong">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card transition-colors hover:shadow-raised">
       <div className="relative aspect-[16/9] bg-page">
         {a.cover && <Image src={a.cover.large} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} />}
       </div>
@@ -39,7 +39,7 @@ export function ArticleCard({ article: a, priority = false }: { article: Card; p
           <Kicker a={a} />
           <ExampleBadge show={a.isExample} />
         </div>
-        <h3 className="text-lg font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <h3 className="text-lg font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={a.path} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {a.title}
           </Link>
@@ -57,7 +57,7 @@ export function ArticleCard({ article: a, priority = false }: { article: Card; p
 export async function FeaturedArticle({ article: a }: { article: Card }) {
   const { t: tf } = await dict();
   return (
-    <article className="group relative grid overflow-hidden rounded-[var(--radius)] border border-line bg-card md:grid-cols-[1.25fr_1fr]">
+    <article className="group relative grid overflow-hidden rounded-[var(--radius)] shadow-card bg-card md:grid-cols-[1.25fr_1fr]">
       <div className="relative aspect-[16/9] bg-page md:aspect-auto md:min-h-80">
         {a.cover && <Image src={a.cover.large} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" priority />}
       </div>
@@ -67,7 +67,7 @@ export async function FeaturedArticle({ article: a }: { article: Card }) {
           <Kicker a={a} />
           <ExampleBadge show={a.isExample} />
         </div>
-        <h2 className="text-2xl font-bold leading-tight text-ink lg:text-3xl">
+        <h2 className="text-2xl font-bold leading-tight text-brand-ink lg:text-3xl">
           <Link href={a.path} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
             {a.title}
           </Link>
@@ -89,7 +89,7 @@ export async function ArticleLink({ article: a }: { article: Card }) {
       </div>
       <div className="min-w-0">
         <Kicker a={a} />
-        <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
+        <h3 className="mt-0.5 line-clamp-2 text-sm font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
           <Link href={a.path} className="after:absolute after:inset-0 after:content-[''] group-hover:underline">
             {a.title}
           </Link>

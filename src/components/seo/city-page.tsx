@@ -87,7 +87,7 @@ export async function CityPage({ rubric, city, slug, total, items, intro, stats,
       {items.length > 0 && <JsonLd data={itemListLd(h1, items)} />}
       <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { label: city }]} />
       <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{h1}</h1>
+        <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{h1}</h1>
         <p className="max-w-3xl text-subtle">
           {l.intro(city, total)}
           {intro?.excerpt ? ` ${intro.excerpt}` : ''}
@@ -101,7 +101,7 @@ export async function CityPage({ rubric, city, slug, total, items, intro, stats,
         <aside className="grid gap-6 border-t border-line pt-6 sm:grid-cols-2">
           {others.length > 0 && (
             <div>
-              <h2 className="mb-2 text-base font-semibold text-ink">{t('ville.autres_villes', 'Autres villes')}</h2>
+              <h2 className="mb-2 text-base font-semibold text-brand-ink">{t('ville.autres_villes', 'Autres villes')}</h2>
               <ul className="flex flex-wrap gap-2 text-sm">
                 {others.map((s) => (
                   <li key={s.slug}><Link href={`/${rubric}/ville/${s.slug}`} className="inline-flex rounded-full border border-line px-3 py-1 text-subtle hover:border-line-strong hover:text-ink">{s.city} ({s.count})</Link></li>
@@ -111,7 +111,7 @@ export async function CityPage({ rubric, city, slug, total, items, intro, stats,
           )}
           {sameCity.length > 0 && (
             <div>
-              <h2 className="mb-2 text-base font-semibold text-ink">{withCity(t('ville.meme_ville', 'À {ville} sur Wisal.ma'), city)}</h2>
+              <h2 className="mb-2 text-base font-semibold text-brand-ink">{withCity(t('ville.meme_ville', 'À {ville} sur Wisal.ma'), city)}</h2>
               <ul className="grid gap-1 text-sm">
                 {sameCity.map((s) => (
                   <li key={s.rubric}><Link href={`/${s.rubric}/ville/${s.slug}`} className="text-brand-ink hover:underline">{labels[s.rubric].plural(city)} ({s.count})</Link></li>

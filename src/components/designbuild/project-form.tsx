@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -63,14 +64,14 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
 
   if (done)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6 shadow-card" role="status">
+      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6 " role="status">
         <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-xl font-bold text-ink">{tf('form.projet.demande', 'Demande')}{' '}{done.reference} {' '}{tf('form.projet.envoyee', 'envoyée')}</h2>
+        <h2 className="text-xl font-bold text-brand-ink">{tf('form.projet.demande', 'Demande')}{' '}{done.reference} {' '}{tf('form.projet.envoyee', 'envoyée')}</h2>
         <p className="text-sm text-subtle">
           {tf('form.projet.l_equipe_wisal_etudie_votre_projet_et_le', 'L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés')}{consent ? '' : tf('form.projet.apres_votre_accord_pour_partager_vos', ' après votre accord pour partager vos coordonnées')}{tf('form.projet.vous_recevez_leurs_propositions', '. Vous recevez leurs propositions')}{' '}{me ? tf('form.projet.dans_votre_espace', 'dans votre espace') : tf('form.projet.par_email', 'par email')}.
         </p>
         {me ? (
-          <Link href={`/espace/projets/${done.id}`} className="inline-flex h-11 items-center rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+          <Link href={`/espace/projets/${done.id}`} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
             {rubric === 'build' ? tf('form.projet.ajouter_des_plans_ou_photos', 'Ajouter des plans ou photos') : tf('form.projet.suivre_mon_projet', 'Suivre mon projet')}
           </Link>
         ) : (
@@ -86,7 +87,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
   return (
     <Form
       validationErrors={errors}
-      className="flex flex-col gap-5 rounded-[var(--radius)] border border-line bg-card p-5 shadow-card sm:p-6"
+      className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5  sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget));

@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Checkbox, Label, ListBox, Select } from '@heroui/react';
+import { Checkbox, ListBox, Select } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 
 /** Liste déroulante de formulaire (valeur obligatoire, sans option « tous »). */
 export function FormSelect({
@@ -23,7 +24,7 @@ export function FormSelect({
 }) {
   return (
     <Select value={value} onChange={(v) => v && onChange(String(v))} placeholder={placeholder} isRequired={isRequired} name={name} className="w-full">
-      <Label>{label}</Label>
+      <Label optional={!isRequired}>{label}</Label>
       <Select.Trigger className="h-11">
         <Select.Value />
         <Select.Indicator />

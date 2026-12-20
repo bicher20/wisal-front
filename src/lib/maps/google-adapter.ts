@@ -1,5 +1,6 @@
 'use client';
 
+import { brandColor } from './colors';
 import { importLibrary, setOptions } from '@googlemaps/js-api-loader';
 import type { LatLng } from '../geo/types';
 import type { Bounds, MapAdapter, MapView, MarkerHandle, MarkerOptions } from './types';
@@ -154,7 +155,7 @@ export async function createGoogleAdapter(container: HTMLElement, opts: { apiKey
         circle = null;
         return;
       }
-      const o = { center, radius: radiusM, strokeColor: '#054A87', strokeOpacity: 0.7, strokeWeight: 2, fillColor: '#054A87', fillOpacity: 0.14, clickable: false };
+      const o = { center, radius: radiusM, strokeColor: brandColor(), strokeOpacity: 0.7, strokeWeight: 2, fillColor: brandColor(), fillOpacity: 0.14, clickable: false };
       if (circle) circle.setOptions(o);
       else circle = new Circle({ ...o, map });
     },

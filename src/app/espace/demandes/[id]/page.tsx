@@ -92,8 +92,8 @@ export default function RequestDetail() {
       {back}
       <PageTitle title={l.title} subtitle={tf('espace.demandes.rubriclabel_ref_reference_envoyee_le', '{rubricLabel} · Réf. {reference} · envoyée le {formatDate}', { rubricLabel: l.rubricLabel, reference: l.reference, formatDate: formatDate(l.createdAt) })} action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>} />
 
-      <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="suivi">
-        <h2 id="suivi" className="mb-3 font-bold text-ink">{tf('espace.demandes.suivi', 'Suivi')}</h2>
+      <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="suivi">
+        <h2 id="suivi" className="mb-3 font-bold text-brand-ink">{tf('espace.demandes.suivi', 'Suivi')}</h2>
         <ol className="grid gap-2 text-sm">
           <li className="text-ink">{tf('espace.demandes.demande_recue_le', 'Demande reçue le') + ' '}{formatDate(l.createdAt)}</li>
           <li className={l.firstContactAt ? 'text-ink' : 'text-subtle-2'}>{l.firstContactAt ? tf('espace.demandes.premier_contact_le_formatdate', 'Premier contact le {formatDate}', { formatDate: formatDate(l.firstContactAt) }) : tf('espace.demandes.un_conseiller_vous_contacte_sous_2', 'Un conseiller vous contacte sous 2 heures ouvrées')}</li>
@@ -102,8 +102,8 @@ export default function RequestDetail() {
       </section>
 
       {(rows.length > 0 || l.message || l.city) && (
-        <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="contenu">
-          <h2 id="contenu" className="mb-3 font-bold text-ink">{tf('espace.demandes.votre_demande', 'Votre demande')}</h2>
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="contenu">
+          <h2 id="contenu" className="mb-3 font-bold text-brand-ink">{tf('espace.demandes.votre_demande', 'Votre demande')}</h2>
           <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
             {l.city && (
               <>
@@ -123,9 +123,9 @@ export default function RequestDetail() {
       )}
 
       {(l.documents.length > 0 || l.canAddDocuments) && (
-        <section className="rounded-[var(--radius)] border border-line bg-card p-5" aria-labelledby="pieces">
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="pieces">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <h2 id="pieces" className="font-bold text-ink">{tf('espace.demandes.pieces_jointes', 'Pièces jointes')}</h2>
+            <h2 id="pieces" className="font-bold text-brand-ink">{tf('espace.demandes.pieces_jointes', 'Pièces jointes')}</h2>
             {l.canAddDocuments && (
               <>
                 <input

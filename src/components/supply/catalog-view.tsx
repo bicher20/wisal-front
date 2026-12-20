@@ -19,7 +19,7 @@ export function SupplyHeader({ title, subtitle, crumbs = [] }: { title: string; 
       <Breadcrumb items={[{ rubric: 'supply', ...(crumbs.length ? { href: '/supply' } : {}) }, ...crumbs]} />
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{title}</h1>
           {subtitle && <p className="mt-1 max-w-2xl text-sm text-subtle sm:text-base">{subtitle}</p>}
         </div>
         <SupplyToolbar />

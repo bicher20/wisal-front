@@ -12,26 +12,58 @@ export const DEFAULT_HOME: Block[] = [
     subtitle: 'Trouver un local, reprendre un cabinet, financer son installation, s’équiper : un seul endroit, des annonces vérifiées et une équipe qui vous rappelle.',
     withSearch: true,
     searchLabel: 'Ville',
-    searchPlaceholder: 'Ville : Casablanca, Rabat, Tanger…',
+    searchPlaceholder: 'Casablanca, Rabat, Tanger…',
     ctaLabel: 'Chercher un local',
     ctaHref: '/immo',
     bullets: ['Annonceurs vérifiés', 'Réponse sous 2 h ouvrées', 'Gratuit pour les praticiens'],
-    tiles: ['immo', 'transfer', 'finance', 'equip'],
+    // Refonte du 20/12/2026 : les tuiles deviennent les choix de « Je cherche » dans la recherche du bandeau
+    tiles: ['immo', 'transfer', 'career', 'academy'],
+    links: [
+      { label: 'Cabinets à reprendre', href: '/transfer' },
+      { label: 'Offres d’emploi', href: '/career' },
+      { label: 'Équipement d’occasion', href: '/equip' },
+      { label: 'Formations', href: '/academy' },
+    ],
+  },
+  {
+    type: 'stats',
+    items: [
+      { value: '12', label: 'rubriques pour tout le parcours du cabinet' },
+      { value: '2 h', label: 'pour être rappelé, en heures ouvrées' },
+      { value: '0 MAD', label: 'pour chercher et contacter, côté praticien' },
+    ],
+  },
+  {
+    type: 'rubric_grid',
+    title: 'Par où commencer ?',
+    text: '12 rubriques pour chaque étape de votre vie professionnelle.',
+    // Toutes les rubriques sont lancées (19/12/2026) : plus de badge « Bientôt » (l'équipe peut en remettre dans l'admin)
+    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => ({ rubric })),
   },
   {
     type: 'listings',
     title: 'Dernières annonces immobilières',
+    text: 'Locaux et cabinets relus par l’équipe Wisal avant publication.',
     rubric: 'immo',
-    limit: 4,
-    moreLabel: 'Tout voir',
+    limit: 3,
+    moreLabel: 'Voir toutes les annonces',
     moreHref: '/immo',
     emptyText: 'Les premières annonces arrivent bientôt.',
   },
   {
-    type: 'rubric_grid',
-    title: 'Les 12 rubriques',
-    // Toutes les rubriques sont lancées (19/12/2026) : plus de badge « Bientôt » (l'équipe peut en remettre dans l'admin)
-    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => ({ rubric })),
+    type: 'listings',
+    title: 'À la une',
+    rubric: 'immo',
+    limit: 3,
+    featured: true,
+  },
+  {
+    type: 'cta',
+    title: 'Vous cédez votre cabinet ?',
+    text: 'Un conseiller Wisal prépare avec vous une annonce anonyme et ne transmet votre dossier qu’à des repreneurs vérifiés. Gratuit et confidentiel.',
+    ctaLabel: 'Estimer mon cabinet',
+    ctaHref: '/transfer/estimation',
+    tone: 'navy',
   },
 ];
 

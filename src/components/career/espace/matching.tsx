@@ -55,7 +55,7 @@ export function MatchingProfiles({ jobId }: { jobId: string }) {
   const m = meta.data;
   return (
     <section className="mt-8" aria-labelledby="profils-correspondants" data-testid="matching-profiles">
-      <h2 id="profils-correspondants" className="flex items-center gap-2 text-lg font-bold text-ink">
+      <h2 id="profils-correspondants" className="flex items-center gap-2 text-lg font-bold text-brand-ink">
         <Sparkle size={20} className="text-brand" aria-hidden /> {t('espace.correspondance.titre_profils', 'Profils correspondants')}
       </h2>
       <p className="mb-3 mt-1 text-sm text-subtle">{t('espace.correspondance.intro_profils', 'Candidats de la CVthèque dont le profil correspond à cette offre : tags en commun, ville, expérience, métier. Anonymes jusqu’au déblocage.')}</p>
@@ -64,7 +64,7 @@ export function MatchingProfiles({ jobId }: { jobId: string }) {
       ) : q.data.items.length ? (
         <ul className="grid gap-3 sm:grid-cols-2">
           {q.data.items.map((c) => (
-            <li key={c.id} className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4" data-candidate={c.id}>
+            <li key={c.id} className="flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4" data-candidate={c.id}>
               <div className="flex items-start justify-between gap-2">
                 <p className="font-semibold text-ink">{c.headline}</p>
                 {c.unlocked ? <LockKeyOpen size={20} className="shrink-0 text-ok" aria-hidden /> : <LockKey size={20} className="shrink-0 text-subtle-2" aria-hidden />}
@@ -82,7 +82,7 @@ export function MatchingProfiles({ jobId }: { jobId: string }) {
           ))}
         </ul>
       ) : (
-        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{t('espace.correspondance.aucun_profil', 'Aucun profil de la CVthèque ne correspond encore à cette offre. Ajoutez des tags (compétences, spécialités) à l’offre pour élargir la recherche.')}</p>
+        <p className="rounded-[var(--radius)] shadow-card bg-card p-6 text-sm text-subtle">{t('espace.correspondance.aucun_profil', 'Aucun profil de la CVthèque ne correspond encore à cette offre. Ajoutez des tags (compétences, spécialités) à l’offre pour élargir la recherche.')}</p>
       )}
       {open && m && <CandidateModal id={open} meta={m} balance={me?.credits ?? 0} onClose={() => setOpen(null)} onUnlocked={() => void qc.invalidateQueries({ queryKey: ['career-job-matches', jobId] })} />}
     </section>
@@ -97,15 +97,15 @@ export function JobsForYou() {
   if (q.isError) return null;
   return (
     <section className="mt-8" aria-labelledby="offres-pour-vous" data-testid="jobs-for-you">
-      <h2 id="offres-pour-vous" className="flex items-center gap-2 text-lg font-bold text-ink">
+      <h2 id="offres-pour-vous" className="flex items-center gap-2 text-lg font-bold text-brand-ink">
         <Sparkle size={20} className="text-brand" aria-hidden /> {t('espace.correspondance.titre_offres', 'Offres pour vous')}
       </h2>
       {q.isPending || !meta.data ? (
         <div className="mt-3 h-40 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : !q.data.profile ? (
-        <p className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-subtle">
+        <p className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-subtle">
           {t('espace.correspondance.sans_profil', 'Créez votre profil candidat pour recevoir des offres qui vous correspondent.')}
-          <Link href="/espace/career/profil" className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white">{t('espace.correspondance.creer_profil', 'Créer mon profil')}</Link>
+          <Link href="/espace/career/profil" className="rounded-full bg-brand px-4 py-2 text-sm font-semibold text-white">{t('espace.correspondance.creer_profil', 'Créer mon profil')}</Link>
         </p>
       ) : q.data.items.length ? (
         <>
@@ -120,7 +120,7 @@ export function JobsForYou() {
           </ul>
         </>
       ) : (
-        <p className="mt-3 rounded-[var(--radius)] border border-line bg-card p-4 text-sm text-subtle">{t('espace.correspondance.aucune_offre', 'Aucune offre ne correspond à votre profil pour le moment. Ajoutez vos compétences à votre profil pour en recevoir davantage.')}</p>
+        <p className="mt-3 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-subtle">{t('espace.correspondance.aucune_offre', 'Aucune offre ne correspond à votre profil pour le moment. Ajoutez vos compétences à votre profil pour en recevoir davantage.')}</p>
       )}
     </section>
   );

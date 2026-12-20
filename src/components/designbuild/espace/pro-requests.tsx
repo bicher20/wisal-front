@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, Envelope, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -34,7 +35,7 @@ export function ProRequests() {
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((r) => {
             const st = FORWARD_STATUS[r.status]!;
             const facts = projectFacts(r.details, meta.data).slice(0, 2).map(([, v]) => v).join(' · ');
@@ -52,7 +53,7 @@ export function ProRequests() {
           })}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.projets.aucune_demande_pour_l_instant', 'Aucune demande pour l’instant')} text={tf('espace.projets.des_que_l_equipe_wisal_vous_transmet_un', 'Dès que l’équipe Wisal vous transmet un projet, vous êtes prévenu par email et il apparaît ici. Un profil complet, avec des photos de réalisations, est sélectionné plus souvent.')} action={<Link href="/espace/pro" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.completer_mon_profil', 'Compléter mon profil')}</Link>} />
+        <EmptyState title={tf('espace.projets.aucune_demande_pour_l_instant', 'Aucune demande pour l’instant')} text={tf('espace.projets.des_que_l_equipe_wisal_vous_transmet_un', 'Dès que l’équipe Wisal vous transmet un projet, vous êtes prévenu par email et il apparaît ici. Un profil complet, avec des photos de réalisations, est sélectionné plus souvent.')} action={<Link href="/espace/pro" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.completer_mon_profil', 'Compléter mon profil')}</Link>} />
       )}
     </>
   );
@@ -84,27 +85,27 @@ export function ProRequestView() {
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.demandes_recues', 'Demandes reçues')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{RUBRIC_COPY[r.rubric].name} · {r.city}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{RUBRIC_COPY[r.rubric].name} · {r.city}</h1>
           <p className="mt-1 text-sm text-subtle">{tf('espace.projets.demande', 'Demande') + ' '}{r.reference}{tf('espace.projets.transmise_le', ', transmise le') + ' '}{formatDate(r.forwardedAt)}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
       </header>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">{tf('espace.projets.le_projet', 'Le projet')}</h2>
+        <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
+          <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.le_projet', 'Le projet')}</h2>
           <Facts items={projectFacts(r.details, meta.data)} />
           {r.message && <p className="whitespace-pre-line border-t border-line pt-3 text-sm text-ink">{r.message}</p>}
           {r.noteFromWisal && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink"><strong>{tf('espace.projets.note_de_l_equipe_wisal', 'Note de l’équipe Wisal :')}</strong> {r.noteFromWisal}</p>}
           {r.documents.length > 0 && (
             <div className="flex flex-col gap-1 border-t border-line pt-3">
-              <h3 className="text-sm font-semibold text-ink">{tf('espace.projets.plans_et_photos_du_demandeur', 'Plans et photos du demandeur')}</h3>
+              <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.projets.plans_et_photos_du_demandeur', 'Plans et photos du demandeur')}</h3>
               {r.documents.map((d) => <DocButton key={d.id} id={d.id} label={d.filename} open={openDoc} />)}
             </div>
           )}
         </section>
         <aside className="flex flex-col gap-4 self-start">
-          <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-            <h2 className="text-lg font-bold text-ink">{tf('espace.projets.contact', 'Contact')}</h2>
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.contact', 'Contact')}</h2>
             {r.contact ? (
               <div className="mt-2 flex flex-col gap-1 text-sm">
                 <p className="font-semibold text-ink">{r.contact.name}</p>
@@ -116,8 +117,8 @@ export function ProRequestView() {
             )}
           </section>
           {r.quote ? (
-            <section className="rounded-[var(--radius)] border border-line bg-card p-5">
-              <h2 className="text-lg font-bold text-ink">{tf('espace.projets.votre_devis', 'Votre devis')}</h2>
+            <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+              <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.votre_devis', 'Votre devis')}</h2>
               <p className="mt-2 font-display text-xl font-bold text-ink">{r.quote.amountMad !== null ? mad(r.quote.amountMad) : tf('espace.projets.montant_dans_le_pdf', 'Montant dans le PDF')}</p>
               {r.quote.delayWeeks && <p className="text-sm text-subtle">{tf('espace.projets.delai', 'Délai :') + ' '}{r.quote.delayWeeks}{' ' + tf('espace.projets.semaines', 'semaines')}</p>}
               <p className="mt-2 whitespace-pre-line text-sm text-ink">{r.quote.message}</p>
@@ -155,7 +156,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
   if (declining)
     return (
       <Form
-        className="flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-5"
+        className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {
           e.preventDefault();
           decline.mutate(String(new FormData(e.currentTarget).get('reason') ?? '').trim());
@@ -175,7 +176,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
     <Form
       validationErrors={fieldErrors(send.error)}
       encType="multipart/form-data"
-      className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5"
+      className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();
         const raw = new FormData(e.currentTarget);
@@ -189,7 +190,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
         send.mutate(form);
       }}
     >
-      <h2 className="text-lg font-bold text-ink">{tf('espace.projets.repondre_par_un_devis', 'Répondre par un devis')}</h2>
+      <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.repondre_par_un_devis', 'Répondre par un devis')}</h2>
       <TextField name="amountMad" type="number">
         <Label>{tf('espace.projets.montant_ttc_mad', 'Montant TTC (MAD)')}</Label>
         <Input inputMode="numeric" min={0} />

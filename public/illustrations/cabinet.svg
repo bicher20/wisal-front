@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 648" role="img" aria-label="Cabinet dentaire lumineux">
+  <rect width="600" height="648" fill="#EFE6DA"/>
+  <rect x="0" y="470" width="600" height="178" fill="#E4D6C5"/>
+  <rect x="64" y="72" width="220" height="280" rx="18" fill="#F8F3EC"/>
+  <rect x="80" y="88" width="90" height="248" rx="10" fill="#DCEFED"/>
+  <rect x="178" y="88" width="90" height="248" rx="10" fill="#CFE8E6"/>
+  <path d="M80 300 L170 210 L170 336 L80 336 Z" fill="#C2E2DF"/>
+  <path d="M178 336 L268 250 L268 336 Z" fill="#B5DBD8"/>
+  <path d="M420 150 C 440 150 452 170 452 196 L 452 214 L 380 214 L 380 196 C 380 170 398 150 420 150 Z" fill="#F8F3EC"/>
+  <rect x="412" y="214" width="8" height="70" fill="#C9B7A1"/>
+  <path d="M416 284 C 380 292 340 300 300 318" stroke="#C9B7A1" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <ellipse cx="416" cy="212" rx="40" ry="8" fill="#FFF7E6"/>
+  <path d="M120 520 L 470 520 C 486 520 494 508 488 494 L 470 452 C 464 438 452 432 438 432 L 300 432 L 270 360 C 264 346 250 338 236 338 L 168 338 C 150 338 140 354 146 370 L 190 470 L 120 470 C 104 470 96 482 96 496 C 96 510 106 520 120 520 Z" fill="#02315F"/>
+  <path d="M168 338 L 236 338 C 250 338 264 346 270 360 L 300 432 L 220 432 Z" fill="#0B4377"/>
+  <rect x="270" y="520" width="56" height="64" fill="#0B4377"/>
+  <rect x="216" y="580" width="164" height="22" rx="11" fill="#02315F"/>
+  <rect x="470" y="380" width="70" height="12" rx="6" fill="#06A8A2"/>
+  <rect x="500" y="392" width="10" height="190" fill="#C9B7A1"/>
+  <rect x="470" y="578" width="70" height="14" rx="7" fill="#C9B7A1"/>
+  <circle cx="490" cy="372" r="8" fill="#F8F3EC"/>
+  <circle cx="518" cy="372" r="8" fill="#F8F3EC"/>
+  <path d="M60 560 C 60 520 92 500 92 500 C 92 500 124 520 124 560 Z" fill="#06A8A2" opacity=".55"/>
+  <rect x="70" y="556" width="44" height="50" rx="8" fill="#C2581B" opacity=".75"/>
+</svg>

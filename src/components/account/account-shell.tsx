@@ -85,26 +85,26 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         <Link
           href={n.href}
           aria-current={active ? 'page' : undefined}
-          className={`flex h-11 items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium transition-colors ${active ? 'bg-brand-soft text-brand-ink' : 'text-subtle hover:bg-card hover:text-ink'}`}
+          className={`flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${active ? 'bg-navy font-semibold text-white' : 'text-brand-ink hover:bg-page'}`}
         >
           <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
           {dictionary.tm(n.label)}
-          {count > 0 && <span className="ml-auto rounded-full bg-brand px-1.5 text-xs font-bold text-white" aria-label={count > 1 ? tf('espace.menu.count_non_lus', '{count} non lus', { count }) : tf('espace.menu.un_non_lu', '1 non lu')}>{count}</span>}
+          {count > 0 && <span className="ml-auto rounded-full bg-teal px-1.5 text-xs font-bold text-navy" aria-label={count > 1 ? tf('espace.menu.count_non_lus', '{count} non lus', { count }) : tf('espace.menu.un_non_lu', '1 non lu')}>{count}</span>}
         </Link>
       </li>
     );
   };
   return (
-    <div className="mx-auto grid max-w-[1200px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
-      <nav ref={navRef} aria-label={tf('espace.menu.mon_espace', 'Mon espace')} className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:overflow-visible lg:px-0">
-        <p className="mb-4 hidden text-sm text-subtle lg:block">
+    <div className="mx-auto grid max-w-[1280px] gap-6 px-4 py-6 sm:px-6 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-10">
+      <nav ref={navRef} aria-label={tf('espace.menu.mon_espace', 'Mon espace')} className="-mx-4 overflow-x-auto px-4 lg:sticky lg:top-24 lg:mx-0 lg:self-start lg:overflow-visible lg:rounded-[1.75rem] lg:bg-card lg:p-4 lg:shadow-card">
+        <p className="mb-3 hidden px-4 pt-1 text-[0.9375rem] text-subtle lg:block">
           {tf('espace.menu.bonjour', 'Bonjour') + ' '}<strong className="text-ink">{me.firstName}</strong>
         </p>
         <ul className="flex gap-1 lg:flex-col">
           {primary.map(entry)}
           {secondary.length > 0 && (
             <li className="shrink-0">
-              <button type="button" aria-expanded={showMore} aria-controls="espace-menu-plus" onClick={() => setShowMore((v) => !v)} className="flex h-11 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-subtle hover:bg-card hover:text-ink">
+              <button type="button" aria-expanded={showMore} aria-controls="espace-menu-plus" onClick={() => setShowMore((v) => !v)} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
                 <DotsThreeOutline size={20} aria-hidden />
                 {showMore ? tf('espace.menu.moins', 'Moins') : tf('espace.menu.plus', 'Plus')}
                 <CaretDown size={14} aria-hidden className={`ml-auto transition-transform ${showMore ? 'rotate-180' : ''}`} />
@@ -117,7 +117,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             </li>
           )}
           <li className="shrink-0 lg:mt-3 lg:border-t lg:border-line lg:pt-3">
-            <button type="button" onClick={() => void logout()} className="flex h-11 w-full items-center gap-2 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-subtle hover:bg-card hover:text-ink">
+            <button type="button" onClick={() => void logout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
               <SignOut size={20} aria-hidden />
               {tf('espace.menu.se_deconnecter', 'Se déconnecter')}
             </button>
@@ -133,8 +133,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-2xl font-bold text-ink sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-subtle">{subtitle}</p>}
+        <h1 className="text-[1.75rem] font-bold leading-tight text-brand-ink sm:text-[2.125rem]">{title}</h1>
+        {subtitle && <p className="mt-1.5 text-[1.0625rem] text-subtle">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -143,8 +143,8 @@ export function PageTitle({ title, subtitle, action }: { title: string; subtitle
 
 export function EmptyState({ title, text, action }: { title: string; text: string; action?: React.ReactNode }) {
   return (
-    <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
-      <p className="font-semibold text-ink">{title}</p>
+    <div className="rounded-[var(--radius)] bg-card p-10 text-center shadow-card">
+      <p className="font-display text-lg font-semibold text-brand-ink">{title}</p>
       <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{text}</p>
       {action && <div className="mt-5 flex justify-center">{action}</div>}
     </div>

@@ -2,7 +2,8 @@
 import { clabel, dictArray } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -54,7 +55,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
     return (
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">{tf('site.equipement.demande_envoyee', 'Demande envoyée')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('site.equipement.demande_envoyee', 'Demande envoyée')}</h2>
         <p className="text-sm text-subtle">{tf('site.equipement.reference', 'Référence') + ' '}{send.data.reference}{tf('site.equipement.un_conseiller_wisal_vous_recontacte_sous', '. Un conseiller Wisal vous recontacte sous 2 heures ouvrées.')}</p>
         {me ? (
           <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.equipement.suivre_ma_demande', 'Suivre ma demande')}</Link>
@@ -72,8 +73,8 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         send.mutate(me ? undefined : guestContactFrom(Object.fromEntries(new FormData(e.currentTarget))));
       }}
     >
-      <h2 className="text-lg font-bold text-ink">{tf('site.equipement.demander_a_wisal', 'Demander à Wisal')}</h2>
-      <div role="radiogroup" aria-label={tf('site.equipement.type_de_demande', 'Type de demande')} className="grid grid-cols-3 gap-1 rounded-2xl bg-page p-1">
+      <h2 className="text-lg font-bold text-brand-ink">{tf('site.equipement.demander_a_wisal', 'Demander à Wisal')}</h2>
+      <div role="radiogroup" aria-required aria-label={tf('site.equipement.type_de_demande', 'Type de demande')} className="grid grid-cols-3 gap-1 rounded-2xl bg-page p-1">
         {ACTIONS.map(([v, l]) => (
           <button key={v} type="button" role="radio" aria-checked={action === v} onClick={() => setAction(v)} className={`h-10 rounded-xl px-2 text-sm font-medium transition-colors ${action === v ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
             {l}
@@ -82,7 +83,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
       </div>
       {!me && <GuestContactFields />}
       <TextField value={city} onChange={setCity} maxLength={80} autoComplete="address-level2">
-        <Label>{tf('site.equipement.ville_du_cabinet', 'Ville du cabinet')}</Label>
+        <Label optional>{tf('site.equipement.ville_du_cabinet', 'Ville du cabinet')}</Label>
         <Input placeholder={tf('site.equipement.casablanca', 'Casablanca')} />
       </TextField>
       <TextField value={message} onChange={setMessage} maxLength={3000}>

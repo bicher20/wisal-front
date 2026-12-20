@@ -34,7 +34,7 @@ export function MyProjects() {
       ) : q.isError ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.projets.impossible_de_charger_vos_projets', 'Impossible de charger vos projets. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] border border-line bg-card">
+        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((p) => {
             const st = PROJECT_STATUS[p.status];
             return (
@@ -56,7 +56,7 @@ export function MyProjects() {
           text={tf('espace.projets.decrivez_votre_futur_cabinet_ou_demandez', 'Décrivez votre futur cabinet ou demandez des devis de travaux : l’équipe Wisal vous met en relation avec des professionnels vérifiés.')}
           action={
             <div className="flex flex-wrap gap-2">
-              <Link href="/design/projet" className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.projet_de_conception', 'Projet de conception')}</Link>
+              <Link href="/design/projet" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.projet_de_conception', 'Projet de conception')}</Link>
               <Link href="/build/devis" className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink">{tf('espace.projets.devis_de_travaux', 'Devis de travaux')}</Link>
             </div>
           }
@@ -116,18 +116,18 @@ export function MyProjectDetail() {
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.mes_projets', 'Mes projets')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{RUBRIC_COPY[p.rubric].name} · {p.city}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{RUBRIC_COPY[p.rubric].name} · {p.city}</h1>
           <p className="mt-1 text-sm text-subtle">{tf('espace.projets.demande', 'Demande') + ' '}{p.reference}{' ' + tf('espace.projets.du', 'du') + ' '}{formatDate(p.createdAt)}</p>
         </div>
         <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
       </header>
 
       <section aria-labelledby="devis" className="flex flex-col gap-3">
-        <h2 id="devis" className="text-lg font-bold text-ink">{tf('espace.projets.propositions_recues', 'Propositions reçues')}</h2>
+        <h2 id="devis" className="text-lg font-bold text-brand-ink">{tf('espace.projets.propositions_recues', 'Propositions reçues')}</h2>
         {p.quotes.length ? (
           <ul className="grid gap-3 sm:grid-cols-2">
             {p.quotes.map((qt) => (
-              <li key={qt.forwardId} className="flex flex-col gap-2 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card">
+              <li key={qt.forwardId} className="flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 ">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/${p.rubric}/pro/${qt.profileSlug}`} className="font-semibold text-ink hover:underline">{qt.proName}</Link>
                   {qt.verified && <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">{tf('espace.projets.verifie', 'Vérifié')}</span>}
@@ -150,13 +150,13 @@ export function MyProjectDetail() {
       </section>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section className="flex flex-col gap-4 rounded-[var(--radius)] border border-line bg-card p-5">
-          <h2 className="text-lg font-bold text-ink">{tf('espace.projets.votre_demande', 'Votre demande')}</h2>
+        <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
+          <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.votre_demande', 'Votre demande')}</h2>
           <Facts items={projectFacts(p.details, meta.data)} />
           {p.message && <p className="whitespace-pre-line border-t border-line pt-3 text-sm text-ink">{p.message}</p>}
           <p className="text-xs text-subtle-2">{p.partnerConsent ? tf('espace.projets.vous_avez_accepte_que_vos_coordonnees', 'Vous avez accepté que vos coordonnées soient transmises aux professionnels sélectionnés.') : tf('espace.projets.vos_coordonnees_ne_sont_pas_transmises', 'Vos coordonnées ne sont pas transmises : les professionnels répondent via Wisal.')}</p>
           <div className="flex flex-col gap-2 border-t border-line pt-3">
-            <h3 className="text-sm font-semibold text-ink">{tf('espace.projets.plans_et_photos', 'Plans et photos')}</h3>
+            <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.projets.plans_et_photos', 'Plans et photos')}</h3>
             {p.documents.length ? (
               <ul className="flex flex-col gap-1">
                 {p.documents.map((d) => (
@@ -187,7 +187,7 @@ export function MyProjectDetail() {
           </div>
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-ink">{tf('espace.projets.suivi', 'Suivi')}</h2>
+          <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.suivi', 'Suivi')}</h2>
           <ol className="relative flex flex-col gap-4 border-l border-line pl-5">
             {p.timeline.map((ev, i) => (
               <li key={i} className="relative">

@@ -67,7 +67,7 @@ async function Intro() {
     <>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-ink sm:text-3xl">{t('lab.titre', 'Laboratoires de prothèse dentaire')}</h1>
+          <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('lab.titre', 'Laboratoires de prothèse dentaire')}</h1>
           <p className="mt-1 max-w-2xl text-sm text-subtle sm:text-base">{t('lab.texte', 'Trouvez un laboratoire vérifié, envoyez votre bon de travail avec vos empreintes numériques et suivez chaque étape, de la réception à la livraison.')}</p>
         </div>
         <Link href="/espace/lab/fiche" className="shrink-0 text-sm font-semibold text-brand-ink hover:underline">
@@ -78,7 +78,7 @@ async function Intro() {
         {list('lab.etapes', STEPS).map((s, i) => {
           const I = STEP_ICONS[i] ?? ListChecks;
           return (
-            <li key={s.value} className="flex gap-3 rounded-[var(--radius)] border border-line bg-card p-4">
+            <li key={s.value} className="flex gap-3 rounded-[var(--radius)] shadow-card bg-card p-4">
               <I size={24} className="shrink-0 text-brand" aria-hidden />
               <span>
                 <span className="block font-semibold text-ink">{s.label}</span>

@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Drawer, Input, Label, TextField } from '@heroui/react';
+import { Button, Drawer, Input, TextField } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { Funnel, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
@@ -70,7 +71,7 @@ export function DirectoryFilters({ meta }: { meta: LabMeta }) {
 
   return (
     <div aria-busy={pending}>
-      <div className="hidden rounded-[var(--radius)] border border-line bg-card p-4 shadow-card lg:block">{body}</div>
+      <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">{body}</div>
       <div className="lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">

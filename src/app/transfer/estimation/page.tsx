@@ -21,7 +21,7 @@ export default async function Page() {
   return (
     <div className="mx-auto max-w-[1100px] px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { t: ['ariane.estimation', 'Estimation'] }]} />
-      <h1 className="text-2xl font-bold text-ink sm:text-3xl">{tf('site.cession.estimer_la_valeur_d_un_cabinet', 'Estimer la valeur d’un cabinet')}</h1>
+      <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{tf('site.cession.estimer_la_valeur_d_un_cabinet', 'Estimer la valeur d’un cabinet')}</h1>
       <p className="mb-6 mt-1 max-w-2xl text-subtle">{tf('site.cession.une_premiere_fourchette_en_une_minute', 'Une première fourchette en une minute, sans inscription. Pour une évaluation précise, l’équipe Wisal vous met en relation avec un expert.')}</p>
       <ValuationForm />
     </div>

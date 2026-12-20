@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Form, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Form, TextArea, TextField, toast } from '@heroui/react';
+import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -55,9 +56,9 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   if (isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (send.isSuccess)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] border border-line bg-card p-6" role="status">
+      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-lg font-bold text-ink">{tf('form.cession.demande', 'Demande')}{' '}{send.data.reference} {' '}{tf('form.cession.recue', 'reçue')}</h2>
+        <h2 className="text-lg font-bold text-brand-ink">{tf('form.cession.demande', 'Demande')}{' '}{send.data.reference} {' '}{tf('form.cession.recue', 'reçue')}</h2>
         <p className="text-sm text-subtle">{tf('form.cession.un_conseiller_wisal_vous_rappelle_sous_2', 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour préparer votre annonce anonyme et votre dossier. Rien n’est publié sans votre accord.')}</p>
         {me ? (
           <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('form.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
@@ -70,7 +71,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   return (
     <Form
       validationErrors={errors}
-      className="relative grid gap-4 rounded-[var(--radius)] border border-line bg-card p-5 sm:grid-cols-2"
+      className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget));
@@ -82,10 +83,10 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         <p className="self-end text-xs text-subtle-2">
           {tf('form.cession.deja_inscrit', 'Déjà inscrit ?')}{' '}<Link href={loginHref('/transfer/ceder')} className="font-semibold text-brand-ink hover:underline">{tf('form.cession.se_connecter', 'Se connecter')}</Link> {' '}{tf('form.cession.pour_suivre_la_demande_dans_votre_espace', 'pour suivre la demande dans votre espace.')}</p>
       )}
-      <FilterSelect label={tf('form.cession.type_d_operation', 'Type d’opération')} value={tx} onChange={setTx} options={Object.entries(meta.transactions).filter(([k]) => k !== 'wanted')} allLabel={tf('form.cession.je_ne_sais_pas_encore', 'Je ne sais pas encore')} />
-      <FilterSelect label={tf('form.cession.ville_du_cabinet', 'Ville du cabinet')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} allLabel={tf('form.cession.choisir_une_ville', 'Choisir une ville')} />
-      <FilterSelect label={tf('form.cession.chiffre_d_affaires_annuel', 'Chiffre d’affaires annuel')} value={revenue} onChange={setRevenue} options={Object.entries(meta.revenueRanges)} allLabel={tf('form.cession.prefere_ne_pas_indiquer', 'Préfère ne pas indiquer')} />
-      <FilterSelect label={tf('form.cession.calendrier_souhaite', 'Calendrier souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(TIMELINE)} allLabel={tf('form.cession.a_definir', 'À définir')} />
+      <FilterSelect label={tf('form.cession.type_d_operation', 'Type d’opération')} value={tx} onChange={setTx} options={Object.entries(meta.transactions).filter(([k]) => k !== 'wanted')} allLabel={tf('form.cession.je_ne_sais_pas_encore', 'Je ne sais pas encore')} optional />
+      <FilterSelect label={tf('form.cession.ville_du_cabinet', 'Ville du cabinet')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} allLabel={tf('form.cession.choisir_une_ville', 'Choisir une ville')} optional />
+      <FilterSelect label={tf('form.cession.chiffre_d_affaires_annuel', 'Chiffre d’affaires annuel')} value={revenue} onChange={setRevenue} options={Object.entries(meta.revenueRanges)} allLabel={tf('form.cession.prefere_ne_pas_indiquer', 'Préfère ne pas indiquer')} optional />
+      <FilterSelect label={tf('form.cession.calendrier_souhaite', 'Calendrier souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(TIMELINE)} allLabel={tf('form.cession.a_definir', 'À définir')} optional />
       <TextField name="message" isRequired minLength={20} maxLength={3000} className="sm:col-span-2">
         <Label>{tf('form.cession.votre_projet', 'Votre projet')}</Label>
         <TextArea rows={5} placeholder={tf('form.cession.activite_nombre_de_fauteuils_equipe', 'Activité, nombre de fauteuils, équipe, raisons de la cession, accompagnement envisagé…')} />

@@ -97,7 +97,7 @@ async function Listing({ params }: Props) {
             )}
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
-          <h1 className="mt-2 text-2xl font-bold leading-tight text-ink sm:text-3xl">{l.title}</h1>
+          <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
             <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">{tf('site.immo.position_approximative', '— position approximative')}</span>
           </p>
@@ -110,13 +110,13 @@ async function Listing({ params }: Props) {
           </div>
 
           <section className="mt-6" aria-labelledby="desc">
-            <h2 id="desc" className="text-xl font-bold text-ink">{tf('site.immo.description', 'Description')}</h2>
+            <h2 id="desc" className="text-xl font-bold text-brand-ink">{tf('site.immo.description', 'Description')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
           </section>
 
           {l.lat !== null && l.lng !== null && (
             <section className="mt-8" aria-labelledby="situation">
-              <h2 id="situation" className="text-xl font-bold text-ink">{tf('site.immo.situation', 'Situation')}</h2>
+              <h2 id="situation" className="text-xl font-bold text-brand-ink">{tf('site.immo.situation', 'Situation')}</h2>
               <p className="mt-1 text-sm text-subtle">{tf('site.immo.zone_approximative_environ_600_m_l', 'Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.')}</p>
               <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
                 <AreaMap center={{ lat: l.lat, lng: l.lng }} label={tf('site.immo.zone_approximative_du_bien_a_city', 'Zone approximative du bien à {city}', { city: l.city })} />
@@ -126,7 +126,7 @@ async function Listing({ params }: Props) {
 
           {facts.length > 0 && (
             <section className="mt-8" aria-labelledby="carac">
-              <h2 id="carac" className="text-xl font-bold text-ink">{tf('site.immo.caracteristiques', 'Caractéristiques')}</h2>
+              <h2 id="carac" className="text-xl font-bold text-brand-ink">{tf('site.immo.caracteristiques', 'Caractéristiques')}</h2>
               <dl className="mt-3 grid gap-x-8 sm:grid-cols-2">
                 {facts.map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 border-b border-line py-3 text-sm">
@@ -151,7 +151,7 @@ async function Listing({ params }: Props) {
         </article>
 
         <aside id="contact" className="scroll-mt-20 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-[var(--radius)] border border-line bg-card p-5 shadow-card">
+          <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <ContactPanel listingId={l.id} slug={l.slug} title={l.title} contactMode={l.contactMode} />
           </div>
           <p className="mt-3 flex items-start gap-2 px-1 text-xs text-subtle">
