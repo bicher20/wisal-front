@@ -14,13 +14,19 @@ type Offer = { key: string; label: string; days: number; priceMad: number };
 type Offers = { cardPayment: boolean; offers: Offer[] };
 type PromotionOrder = { id: string; listingId: string; label: string; status: 'pending' | 'paid' | 'cancelled'; startsAt: string | null; endsAt: string | null; live: boolean };
 
-const mad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;
+const mad = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n)} MAD`;
 
 /** Formules et achats de l'utilisateur : une seule requête pour toute la liste « Mes annonces ». */
 export function usePromotionData() {
   const offers = useQuery({ queryKey: ['promotion-offers'], queryFn: () => clientFetch<Offers>('/api/promotions/offers'), staleTime: 60_000 });
   const mine = useQuery({ queryKey: ['promotion-orders'], queryFn: () => clientFetch<{ items: PromotionOrder[] }>('/api/promotions/mine') });
   return { offers: offers.data, orders: mine.data?.items ?? [] };
+}
+
+/** Fin de la mise en avant payée en cours ou programmée d'une annonce (null s'il n'y en a pas). */
+export function featuredUntil(listingId: string, orders: PromotionOrder[], now = Date.now()): string | null {
+  const ends = orders.filter((o) => o.listingId === listingId && o.status === 'paid' && o.endsAt && new Date(o.endsAt).getTime() > now).map((o) => o.endsAt!);
+  return ends.sort().at(-1) ?? null;
 }
 
 /**

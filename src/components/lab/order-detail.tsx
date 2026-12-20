@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatPhone } from '@/lib/format';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
@@ -167,8 +167,8 @@ export function OrderDetailView() {
               <Item k={tf('espace.labo.materiau', 'Matériau')} v={o.materialLabel ?? tf('espace.labo.au_choix_du_laboratoire', 'Au choix du laboratoire')} />
               <Item k={tf('espace.labo.teinte', 'Teinte')} v={o.shade ? `${o.shade}` : tf('espace.labo.non_precisee', 'Non précisée')} />
               <Item k={tf('espace.labo.date_souhaitee', 'Date souhaitée')} v={o.dueDate ? formatDate(o.dueDate) : tf('espace.labo.non_precisee', 'Non précisée')} />
-              {role.isLab && dentist && <Item k={tf('espace.labo.praticien', 'Praticien')} v={`${dentist.name}${dentist.phone ? ` · ${dentist.phone}` : ''}`} />}
-              {!role.isLab && lab && <Item k={tf('espace.labo.laboratoire', 'Laboratoire')} v={`${lab.name}${lab.phone ? ` · ${lab.phone}` : ''}`} />}
+              {role.isLab && dentist && <Item k={tf('espace.labo.praticien', 'Praticien')} v={`${dentist.name}${dentist.phone ? ` · ${formatPhone(dentist.phone)}` : ''}`} />}
+              {!role.isLab && lab && <Item k={tf('espace.labo.laboratoire', 'Laboratoire')} v={`${lab.name}${lab.phone ? ` · ${formatPhone(lab.phone)}` : ''}`} />}
             </dl>
             {o.notes && (
               <>

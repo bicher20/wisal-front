@@ -2,7 +2,8 @@
 
 import { msg, type Msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, FieldError, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Form, Input, Label, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { TagPicker } from '@/components/tags/tag-picker';

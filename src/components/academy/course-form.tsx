@@ -1,10 +1,12 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Description, FieldError, Form, Input, Label, TextArea, TextField } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Description, Form, Input, Label, TextArea, TextField } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { useState } from 'react';
 import { fieldErrors } from '@/lib/auth';
 import type { AcademyMeta, ManagedCourse } from '@/lib/academy/types';
+import { stripHtml } from '@/lib/text';
 import { FieldSelect } from './field-select';
 
 export type CoursePayload = {
@@ -135,7 +137,7 @@ export function CourseForm({
         {errors.audiences && <p className="text-sm text-danger">{errors.audiences}</p>}
       </CheckboxGroup>
 
-      <TextField name="description" isRequired minLength={50} maxLength={8000} defaultValue={initial?.description}>
+      <TextField name="description" isRequired minLength={50} maxLength={8000} defaultValue={initial ? stripHtml(initial.description) : undefined}>
         <Label>{tf('form.formation.programme_detaille', 'Programme détaillé')}</Label>
         <TextArea rows={8} placeholder={tf('form.formation.deroule_de_la_formation_methodes_theorie', 'Déroulé de la formation, méthodes (théorie, travaux pratiques, cas cliniques), prérequis, matériel à apporter…')} />
         <Description>{tf('form.formation.texte_simple_separez_les_paragraphes_par', 'Texte simple ; séparez les paragraphes par une ligne vide.')}</Description>

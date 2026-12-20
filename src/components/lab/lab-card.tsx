@@ -6,14 +6,15 @@ import type { LabCard as Card, LabMeta } from '@/lib/lab/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 
 /** Carte d'un laboratoire dans l'annuaire. */
-export async function LabCard({ lab, meta }: { lab: Card; meta: LabMeta | null }) {
+/** `priority` : première carte visible (image LCP sur mobile, parcours-18) chargée en priorité, sans attente du lazy-loading. */
+export async function LabCard({ lab, meta, priority = false }: { lab: Card; meta: LabMeta | null; priority?: boolean }) {
   const { t: tf } = await dict();
   const works = lab.workTypes.slice(0, 4).map((k) => meta?.workTypes[k]?.label ?? k);
   return (
     <article className="relative flex flex-col gap-3 rounded-[var(--radius)] border border-line bg-card p-4 shadow-card transition-colors hover:border-line-strong sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-44">
         {lab.photo ? (
-          <Image src={lab.photo} alt="" fill sizes="(min-width: 640px) 176px, 100vw" className="object-cover" />
+          <Image src={lab.photo} alt="" fill sizes="(min-width: 640px) 176px, 100vw" className="object-cover" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} />
         ) : (
           <div className="flex h-full items-center justify-center text-subtle-2">
             <Cube size={36} aria-hidden />

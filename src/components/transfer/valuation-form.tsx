@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Description, FieldError, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Description, Form, Input, Label, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';

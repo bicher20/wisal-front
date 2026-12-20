@@ -5,7 +5,8 @@ import { Coins, DownloadSimple, EnvelopeSimple, LockKey, LockKeyOpen, Phone } fr
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
-import { PageTitle } from '@/components/account/account-shell';
+import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { useMe } from '@/lib/session';
 import { FilterSelect } from '@/components/ui/filter-select';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
@@ -29,6 +30,7 @@ export function CvTheque() {
   const CITIES = useCities();
   const allCities = useDictionary().t('commun.toutes_villes', 'Toutes les villes');
   const meta = useCareerMeta();
+  const { data: me } = useMe();
   const qc = useQueryClient();
   const [f, setF] = useState<Filters>({ profession: null, city: null, experienceLevel: null, contractType: null, student: null });
   const [page, setPage] = useState(1);
@@ -41,13 +43,24 @@ export function CvTheque() {
   };
   const m = meta.data;
 
-  if (q.isError && q.error instanceof ApiError && q.error.status === 403)
+  // parcours-11 : profil non recruteur (candidat, étudiant, agence…) → explication et chemin utile, jamais une zone vide
+  if (q.isError && q.error instanceof ApiError && q.error.status === 403) {
+    const seeker = me?.accountType === 'candidate' || me?.accountType === 'student';
     return (
       <>
         <PageTitle title={tf('espace.emploi.cvtheque', 'CVthèque')} />
-        <p className="rounded-[var(--radius)] border border-line bg-card p-6 text-sm text-subtle">{tf('espace.emploi.la_cvtheque_est_reservee_aux_structures', 'La CVthèque est réservée aux structures qui recrutent (cabinets, laboratoires, fournisseurs, organismes de formation).')}</p>
+        <EmptyState
+          title={tf('espace.emploi.cvtheque_reservee_titre', 'CVthèque réservée aux recruteurs')}
+          text={tf('espace.emploi.la_cvtheque_est_reservee_aux_structures', 'La CVthèque est réservée aux structures qui recrutent (cabinets, laboratoires, fournisseurs, organismes de formation).') + (seeker ? ' ' + tf('espace.emploi.cvtheque_reservee_candidat', 'Rendez votre profil visible : les recruteurs vous trouveront ici.') : '')}
+          action={
+            <Link href={seeker ? '/espace/career/profil' : '/career'} className="rounded-xl bg-brand px-4 py-2.5 text-sm font-semibold text-white">
+              {seeker ? tf('espace.emploi.cvtheque_mon_profil_candidat', 'Mon profil candidat') : tf('espace.emploi.cvtheque_voir_les_offres', 'Voir les offres d’emploi')}
+            </Link>
+          }
+        />
       </>
     );
+  }
 
   return (
     <>

@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, FieldError, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Form, Input, Label, TextArea, TextField, toast } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';

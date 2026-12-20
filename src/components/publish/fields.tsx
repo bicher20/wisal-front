@@ -1,7 +1,8 @@
 'use client';
 import { ct } from '@/lib/content/current';
 
-import { Description, FieldError, Input, Label, ListBox, Select, TextArea, TextField } from '@heroui/react';
+import { Description, Input, Label, ListBox, Select, TextArea, TextField } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 
 /** Champs du formulaire de publication : HeroUI + message d'erreur affiché sous le champ. */
 

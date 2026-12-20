@@ -1,11 +1,12 @@
 'use client';
 
+import { useDictionary } from '@/lib/content/use-dictionary';
 import { ChatCircleText, Eye, Plus, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { MyAdCard, MyAdsSkeleton, useAdActions, useAdsTexts, useFocusParams, type MyAd } from '@/components/account/my-ads';
-import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
+import { FeatureListing, featuredUntil, usePromotionData } from '@/components/promotions/feature-listing';
 import { clientFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
 import { useMe } from '@/lib/session';
@@ -26,6 +27,7 @@ const KEY = ['my-transfer-listings'] as const;
 /** Mes annonces de cession : même liste et mêmes actions que « Mes annonces » (Immo), annonce anonyme. */
 export default function MyTransferListings() {
   const { tx } = useAdsTexts();
+  const { t: tf } = useDictionary();
   const { data: me } = useMe();
   const q = useQuery({ queryKey: KEY, queryFn: () => clientFetch<{ items: MyTransfer[] }>('/api/transfer/my-listings') });
   const meta = useQuery({ queryKey: ['transfer-meta'], queryFn: () => clientFetch<TransferMeta>('/api/transfer/meta'), staleTime: 3_600_000 });
@@ -83,6 +85,10 @@ export default function MyTransferListings() {
               canRenew
               pending={act.isPending && act.variables?.id === l.id ? act.variables.action : null}
               onAction={(a) => act.mutate({ id: l.id, action: a })}
+              archiveWarning={(() => {
+                const until = featuredUntil(l.id, promo.orders);
+                return until ? tf('espace.annonces.retrait_a_la_une', 'Elle est « À la une » jusqu’au {date} : une fois retirée, elle n’apparaîtra plus à la une.', { date: formatDate(until) }) : null;
+              })()}
             >
               {todo(l.id) > 0 && (
                 <Link href={`/espace/cessions/demandes?annonce=${l.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">

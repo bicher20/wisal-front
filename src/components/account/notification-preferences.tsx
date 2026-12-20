@@ -4,7 +4,6 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Switch, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 
@@ -50,7 +49,10 @@ export function NotificationPreferences() {
 
   return (
     <>
-      <PageTitle title={tf('espace.notifications.notifications', 'Notifications')} subtitle={tf('espace.notifications.choisissez_ce_que_wisal_vous_envoie_par', 'Choisissez ce que Wisal vous envoie, par e-mail ou dans la cloche du site.')} />
+      <div id="preferences" className="mb-4 scroll-mt-24">
+        <h2 className="text-xl font-bold text-ink">{tf('espace.notifications.preferences_titre', 'Préférences de notification')}</h2>
+        <p className="mt-1 text-sm text-subtle">{tf('espace.notifications.choisissez_ce_que_wisal_vous_envoie_par', 'Choisissez ce que Wisal vous envoie, par e-mail ou dans la cloche du site.')}</p>
+      </div>
       {q.isPending ? (
         <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : q.isError ? (

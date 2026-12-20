@@ -6,7 +6,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { MyAdCard, MyAdsSkeleton, useAdActions, useAdsTexts, useFocusParams, type MyAd } from '@/components/account/my-ads';
-import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
+import { FeatureListing, featuredUntil, usePromotionData } from '@/components/promotions/feature-listing';
 import { RenewBanner } from '@/components/account/renew-banner';
 import { clientFetch } from '@/lib/api';
 import { formatDate, formatPrice } from '@/lib/format';
@@ -60,6 +60,10 @@ export default function MyListings() {
               canRenew
               pending={act.isPending && act.variables?.id === l.id ? act.variables.action : null}
               onAction={(a) => act.mutate({ id: l.id, action: a })}
+              archiveWarning={(() => {
+                const until = featuredUntil(l.id, promo.orders);
+                return until ? tf('espace.annonces.retrait_a_la_une', 'Elle est « À la une » jusqu’au {date} : une fois retirée, elle n’apparaîtra plus à la une.', { date: formatDate(until) }) : null;
+              })()}
             >
               {l.status === 'published' && <FeatureListing listingId={l.id} offers={promo.offers} orders={promo.orders} defaultOpen={promote === l.id} />}
             </MyAdCard>

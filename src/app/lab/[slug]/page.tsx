@@ -8,6 +8,7 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { LocalBusiness, WithContext } from 'schema-dts';
 import { env } from '@/lib/env';
+import { formatPhone } from '@/lib/format';
 import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
@@ -86,7 +87,7 @@ async function Profile({ params }: Props) {
             )}
           </p>
           {lab.photos.length > 0 && (
-            <div className="-mx-4 mt-5 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <div role="region" tabIndex={0} aria-label={tf('site.labo.photos_du_laboratoire', 'Photos du laboratoire')} className="-mx-4 mt-5 flex snap-x gap-2 overflow-x-auto px-4 focus-visible:outline-offset-[-2px] sm:mx-0 sm:px-0">
               {lab.photos.map((p, i) => (
                 <div key={p.large} className="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-72">
                   <Image src={p.large} alt={tf('site.labo.name_photo_v', '{name} — photo {numero}', { name: lab.name, numero: i + 1 })} fill sizes="(min-width: 640px) 288px, 80vw" className="object-cover" priority={i === 0} />
@@ -142,7 +143,7 @@ async function Profile({ params }: Props) {
               <ul className="mt-4 grid gap-2 border-t border-line pt-4 text-sm">
                 {lab.phone && (
                   <li>
-                    <a href={`tel:${lab.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"><Phone size={18} aria-hidden /> {lab.phone}</a>
+                    <a href={`tel:${lab.phone.replace(/\s/g, '')}`} className="inline-flex items-center gap-2 font-semibold text-ink hover:underline"><Phone size={18} aria-hidden /> {formatPhone(lab.phone)}</a>
                   </li>
                 )}
                 {lab.website && (

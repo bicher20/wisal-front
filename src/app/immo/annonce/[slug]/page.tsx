@@ -50,7 +50,7 @@ export default function ListingPage({ params }: Props) {
 function fmt(v: unknown): string | null {
   if (v === true) return ct('site.immo.oui', 'Oui');
   if (v === false) return ct('site.immo.non', 'Non');
-  if (typeof v === 'number') return new Intl.NumberFormat('fr-MA').format(v);
+  if (typeof v === 'number') return new Intl.NumberFormat('fr-FR').format(v);
   if (typeof v === 'string' && v) return /^\d{4}-\d{2}-\d{2}/.test(v) ? formatDate(v) : v;
   if (Array.isArray(v) && v.length) return v.join(', ');
   return null;

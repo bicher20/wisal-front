@@ -1,26 +1,45 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { UserCircle } from '@phosphor-icons/react/dist/ssr';
+import { Bell, CaretDown, ChatCircleText, Gauge, SignOut, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { loginHrefFrom, useMe } from '@/lib/session';
+import { usePopover } from '@/components/ui/use-popover';
+import { loginHrefFrom, logout, useMe } from '@/lib/session';
 
-/** « Se connecter » pour un visiteur, « Mon espace » une fois connecté. */
+/**
+ * « Se connecter » pour un visiteur ; une fois connecté, menu du compte (prénom ▾) : Mon espace, Messages,
+ * Notifications, Profil et sécurité, Se déconnecter (benchmark Leboncoin, Airbnb, Doctolib : déconnexion en 2 clics).
+ */
 export function AccountButton({ className = '' }: { className?: string }) {
   const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const router = useRouter();
+  const pop = usePopover();
   if (isPending) return <span className={`inline-block h-10 w-28 animate-pulse rounded-xl bg-page ${className}`} aria-hidden />;
   if (!me)
     return (
       <Link href="/connexion" onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; e.preventDefault(); router.push(loginHrefFrom(location.pathname + location.search)); }} className={`rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-page ${className}`}>
         {tf('site.commun.se_connecter', 'Se connecter')}</Link>
     );
+  const item = 'flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-medium text-ink hover:bg-page';
   return (
-    <Link href="/espace" className={`inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-ink hover:bg-page ${className}`}>
-      <UserCircle size={22} aria-hidden />
-      {me.firstName || tf('site.commun.mon_espace', 'Mon espace')}
-    </Link>
+    <div className={`relative ${className}`}>
+      <button type="button" {...pop.triggerProps} aria-label={tf('site.commun.menu_du_compte', 'Menu du compte de {prenom}', { prenom: me.firstName || '' })} className="inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold text-ink hover:bg-page">
+        <UserCircle size={22} aria-hidden />
+        {me.firstName || tf('site.commun.mon_espace', 'Mon espace')}
+        <CaretDown size={14} aria-hidden />
+      </button>
+      {pop.open && (
+        <div {...pop.panelProps} className="absolute right-0 top-12 z-40 grid w-60 gap-0.5 rounded-2xl border border-line bg-card p-2 shadow-card">
+          <Link href="/espace" onClick={() => pop.close()} className={item}><Gauge size={20} aria-hidden />{tf('site.commun.mon_espace', 'Mon espace')}</Link>
+          <Link href="/espace/messages" onClick={() => pop.close()} className={item}><ChatCircleText size={20} aria-hidden />{tf('site.commun.messages', 'Messages')}</Link>
+          <Link href="/espace/notifications" onClick={() => pop.close()} className={item}><Bell size={20} aria-hidden />{tf('site.commun.notifications', 'Notifications')}</Link>
+          <Link href="/espace/profil" onClick={() => pop.close()} className={item}><UserCircle size={20} aria-hidden />{tf('site.commun.profil_et_securite', 'Profil et sécurité')}</Link>
+          <hr className="my-1 border-line" />
+          <button type="button" onClick={() => void logout()} className={`${item} w-full text-left`}><SignOut size={20} aria-hidden />{tf('site.commun.se_deconnecter', 'Se déconnecter')}</button>
+        </div>
+      )}
+    </div>
   );
 }

@@ -187,7 +187,7 @@ async function Inspirations({ rubric }: { rubric: Rubric }) {
   return (
     <section aria-labelledby="inspi" className="flex flex-col gap-4">
       <h2 id="inspi" className="text-2xl font-bold text-ink">{t('designbuild.inspirations', 'Inspirations')}</h2>
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+      <ul tabIndex={0} aria-labelledby="inspi" className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 focus-visible:outline-offset-[-2px] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
         {items.slice(0, 6).map((i) => (
           <li key={i.id} className="w-72 shrink-0 snap-start sm:w-auto">
             <figure className="overflow-hidden rounded-[var(--radius)] border border-line bg-card">

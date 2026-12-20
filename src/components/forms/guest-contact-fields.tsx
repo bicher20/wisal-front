@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { FieldError, Input, Label, TextField } from '@heroui/react';
+import { Input, Label, TextField } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 
 /**
  * Coordonnées d'un visiteur sans compte (nom, téléphone, email) et piège à robots « website »

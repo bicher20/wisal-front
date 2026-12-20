@@ -34,9 +34,12 @@ export async function serverGet<T>(path: string, init?: { query?: Record<string,
   return parse<T>(await fetch(url, { headers, signal: AbortSignal.timeout(8000) }));
 }
 
-/** Vrai si l'API n'a pas pu répondre (réseau, délai dépassé, erreur 5xx), par opposition à une réponse métier (404…). */
+/**
+ * Vrai si l'API n'a pas pu répondre (réseau, délai dépassé, erreur 5xx, limite de requêtes 429 ou délai 408), par
+ * opposition à une réponse métier (404…) : la page affiche alors son état « momentanément indisponible » (parcours-07).
+ */
 export function isApiUnavailable(err: unknown): boolean {
-  return !(err instanceof ApiError) || err.status >= 500;
+  return !(err instanceof ApiError) || err.status >= 500 || err.status === 429 || err.status === 408;
 }
 
 // ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
@@ -68,5 +71,13 @@ export async function clientFetch<T>(path: string, init: { method?: string; body
     const refreshed = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': await csrf() } });
     if (refreshed.ok) res = await doFetch();
   }
-  return parse<T>(res);
+  try {
+    return await parse<T>(res);
+  } catch (e) {
+    // #62 (CORRECTIFS-A) : conditions d'utilisation à (ré)accepter avant toute écriture → écran d'acceptation, puis retour ici
+    if (e instanceof ApiError && e.code === 'TERMS_REQUIRED' && typeof window !== 'undefined' && !location.pathname.startsWith('/conditions/accepter')) {
+      window.location.assign(`/conditions/accepter?suite=${encodeURIComponent(location.pathname + location.search)}`);
+    }
+    throw e;
+  }
 }

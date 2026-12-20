@@ -15,7 +15,7 @@ export type Me = {
   accountType: string;
   mfaEnabled: boolean;
   credits?: number;
-  organizations?: { id: string; name: string; type: string; role: string }[];
+  organizations?: { id: string; name: string; type: string; role: string; verificationStatus?: 'pending' | 'approved' | 'rejected' }[];
   /** #59 : conditions d'utilisation à (ré)accepter avant d'utiliser l'espace. */
   termsRequired?: boolean;
   termsAcceptedAt?: string | null;
@@ -70,4 +70,14 @@ export function loginHref(next: string) {
 export function loginHrefFrom(pathname: string | null | undefined) {
   if (!pathname || pathname === '/' || /^\/(connexion|inscription|mot-de-passe-oublie)(\/|\?|$)/.test(pathname)) return '/connexion';
   return loginHref(pathname);
+}
+
+/**
+ * Déconnexion depuis n'importe quel écran (menu du compte, menu mobile, espace) : l'API efface les cookies, puis
+ * rechargement complet vers l'accueil, qui vide les caches en mémoire et évite la redirection de garde vers la connexion.
+ */
+export async function logout(all = false) {
+  await clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+  rememberSession(false);
+  window.location.assign('/');
 }

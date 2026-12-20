@@ -13,7 +13,7 @@ export function ProductGallery({ photos, name }: { photos: ProductDetail['photos
   const current = photos[Math.min(active, photos.length - 1)]!;
   return (
     <div>
-      <div className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:hidden" aria-label={tf('site.equipement.photos', 'Photos')}>
+      <div role="region" tabIndex={0} className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 focus-visible:outline-offset-[-2px] sm:hidden" aria-label={tf('site.equipement.photos', 'Photos')}>
         {photos.map((p, i) => (
           <div key={p.id} className="relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page">
             <Image src={p.large} alt={tf('site.equipement.name_photo_v', '{name} — photo {numero}', { name, numero: i + 1 })} fill sizes="88vw" className="object-contain" priority={i === 0} />

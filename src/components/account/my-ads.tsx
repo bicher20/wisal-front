@@ -85,8 +85,11 @@ export function MyAdCard({
   badges,
   children,
   highlight = false,
+  archiveWarning,
 }: {
   ad: MyAd;
+  /** parcours-16 : avertissement ajouté à la confirmation du retrait (mise en avant « À la une » en cours ou programmée). */
+  archiveWarning?: string | null | undefined;
   /** Annonce visée par un lien (notification, e-mail : ?annonce= ou ?promouvoir=) : mise en évidence et défilement. */
   highlight?: boolean;
   subtitle?: React.ReactNode;
@@ -146,7 +149,10 @@ export function MyAdCard({
 
         {confirm === 'archive' && (
           <div role="group" aria-label={tx('espace.annonces.retirer')} className="flex flex-wrap items-center gap-2 rounded-lg bg-page p-2 text-sm text-ink">
-            <span className="min-w-0 flex-1">{tx('espace.annonces.retirer_question')}</span>
+            <span className="min-w-0 flex-1">
+              {tx('espace.annonces.retirer_question')}
+              {archiveWarning && <strong className="mt-1 block font-semibold text-ink" data-testid="retrait-a-la-une">{archiveWarning}</strong>}
+            </span>
             <Button size="sm" variant="danger-soft" isPending={pending === 'archive'} onPress={() => onAction('archive')}>
               {tx('espace.annonces.retirer')}
             </Button>

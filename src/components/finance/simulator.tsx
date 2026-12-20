@@ -48,12 +48,14 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
               </Tabs.Tab>
             </Tabs.List>
           </Tabs.ListContainer>
+          {/* parcours-13 : un panneau par onglet (aria-controls valide), qui décrit le type de financement choisi */}
+          <Tabs.Panel id="credit" className="mt-3 p-0 text-sm text-subtle">
+            {tf('site.financement.vous_empruntez_et_devenez_proprietaire', 'Vous empruntez et devenez propriétaire tout de suite : adapté au local, à la reprise d’un cabinet ou aux travaux.')}
+          </Tabs.Panel>
+          <Tabs.Panel id="leasing" className="mt-3 p-0 text-sm text-subtle">
+            {tf('site.financement.la_societe_de_leasing_achete_le_materiel', 'La société de leasing achète le matériel et vous le loue ; vous pouvez le racheter en fin de contrat pour la valeur résiduelle. Adapté à l’équipement.')}
+          </Tabs.Panel>
         </Tabs>
-        <p className="mt-3 text-sm text-subtle">
-          {kind === 'credit'
-            ? tf('site.financement.vous_empruntez_et_devenez_proprietaire', 'Vous empruntez et devenez propriétaire tout de suite : adapté au local, à la reprise d’un cabinet ou aux travaux.')
-            : tf('site.financement.la_societe_de_leasing_achete_le_materiel', 'La société de leasing achète le matériel et vous le loue ; vous pouvez le racheter en fin de contrat pour la valeur résiduelle. Adapté à l’équipement.')}
-        </p>
         <div className="mt-6 grid gap-6">
           <RangeField label={tf('site.financement.montant_du_projet_mad', 'Montant du projet (MAD)')} value={amount} onChange={setAmount} min={50_000} max={5_000_000} step={10_000} format={formatMad} />
           <RangeField label={tf('site.financement.apport_personnel_mad', 'Apport personnel (MAD)')} value={Math.max(0, safeDown)} onChange={setDown} min={0} max={Math.max(0, amount - 10_000)} step={5_000} format={formatMad} />

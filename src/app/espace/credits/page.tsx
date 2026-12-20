@@ -52,7 +52,7 @@ export default function CreditsPage() {
   const selected = d.packs.find((p) => p.key === pack);
   const canBuy = !!d.cardPayment && !!selected && selected.priceMad > 0;
   const anyForSale = !!d.cardPayment && d.packs.some((p) => p.priceMad > 0);
-  const mad = (n: number) => `${new Intl.NumberFormat('fr-MA').format(n)} MAD`;
+  const mad = (n: number) => `${new Intl.NumberFormat('fr-FR').format(n)} MAD`;
   return (
     <>
       <PageTitle title={tf('espace.credits.credits', 'Crédits')} subtitle={tf('espace.credits.les_credits_servent_a_consulter_les_cv', 'Les crédits servent à consulter les CV de la rubrique Emploi ({cvUnlock} crédit par CV).', { cvUnlock: d.costs.cvUnlock })} />
