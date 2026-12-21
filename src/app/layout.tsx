@@ -5,7 +5,9 @@ import localFont from 'next/font/local';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Providers } from '@/components/providers';
+import { StatsTracker } from '@/components/stats/stats-tracker';
 import { WhatsAppButton } from '@/components/whatsapp/whatsapp-button';
+import { getStatsConfig } from '@/lib/stats/config';
 import { SiteInfoProvider } from '@/lib/site/context';
 import { getSiteInfo } from '@/lib/site/info';
 import { env } from '@/lib/env';
@@ -47,7 +49,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [{ t: tf }, siteInfo] = await Promise.all([dict(), getSiteInfo()]);
+  const [{ t: tf }, siteInfo, statsConfig] = await Promise.all([dict(), getSiteInfo(), getStatsConfig()]);
   return (
     <html lang="fr" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
@@ -68,6 +70,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <WhatsAppButton />
             </Suspense>
           </SiteInfoProvider>
+          {/* Mesure d'audience sans cookie : après le contenu (contexte des fiches posé avant la page vue) */}
+          <Suspense fallback={null}>
+            <StatsTracker config={statsConfig} />
+          </Suspense>
         </Providers>
       </body>
     </html>

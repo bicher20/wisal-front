@@ -10,6 +10,7 @@ import { dict } from '@/lib/content/dictionary';
 import { getAcademyMeta, searchCourses, type AcademyFilters as Filters } from '@/lib/academy/data';
 import { formatNumber } from '@/lib/format';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -75,6 +76,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">
             {filters.city ? t('academy.recherche.titre_ville', 'Formations continues {lieu}', { lieu: t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) }) : t('academy.recherche.titre', 'Formations continues')}
           </h1>
+          <StatsSearch rubrique="academy" filtres={filters} resultats={result.total} />
           <p className="mt-1 text-sm text-subtle">
             {result.total > 1
               ? t('academy.total_n', '{n} formations pour chirurgiens-dentistes, assistant(e)s et prothésistes. Inscription gratuite sur Wisal, règlement auprès de l’organisateur.', { n })

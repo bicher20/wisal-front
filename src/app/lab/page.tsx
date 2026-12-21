@@ -11,6 +11,7 @@ import { formatNumber } from '@/lib/format';
 import { getLabMeta, searchLabs, type DirectoryFilters as Filters } from '@/lib/lab/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { listSearchMetadata } from '@/lib/seo/search-metadata';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -100,6 +101,7 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       {meta && <DirectoryFilters meta={meta} />}
+      <StatsSearch rubrique="lab" filtres={filters} resultats={result.total} />
       <p className="text-sm text-subtle" aria-live="polite">
         {result.total > 1 ? t('lab.total_n', '{n} laboratoires', { n }) : t('lab.total_1', '{n} laboratoire', { n })}
       </p>

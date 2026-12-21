@@ -11,6 +11,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -56,6 +57,7 @@ async function EventView({ params }: Props) {
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'campus', href: '/campus' }]} />
       <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.campusEventKinds[e.kind] ?? e.kind}</p>
       <ExampleBadge show={e.isExample} className="self-start" />
+      <StatsFiche rubrique="campus" ville={e.city} type="evenement" exemple={e.isExample} />
       <h1 className="mt-1 text-3xl font-bold text-brand-ink">{e.title}</h1>
       <ul className="mt-4 grid gap-2 text-ink">
         <li className="flex items-center gap-2"><CalendarBlank size={20} className="text-brand" aria-hidden /> {formatEventDate(e)}</li>
