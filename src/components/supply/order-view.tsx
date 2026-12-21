@@ -1,4 +1,5 @@
 'use client';
+import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { ct } from '@/lib/content/current';
 
 import { Button, Form, Input, TextField, toast } from '@heroui/react';
@@ -232,6 +233,8 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
           ) : (
             <button type="button" onClick={() => setConfirmCancel(true)} className="h-11 text-sm font-semibold text-subtle hover:text-danger">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande')}</button>
           ))}
+        {/* Question sur le paiement ou la commande : WhatsApp (référence citée), téléphone, e-mail (21/12/2026) */}
+        <PaymentHelp reference={o.code} transfer={false} />
         <p className="text-xs text-subtle">{tf('site.fournitures.vendu_par', 'Vendu par') + ' '}{o.seller}{tf('site.fournitures.le_recu_et_chaque_etape_de_la_livraison', '. Le reçu et chaque étape de la livraison vous sont aussi envoyés par email.')}</p>
       </aside>
     </div>

@@ -19,7 +19,7 @@ export function CompareTray() {
     <>
       {/* Réserve la place du bac pour qu'il ne masque pas le bas de page */}
       <div aria-hidden className="h-20" />
-      <div role="region" aria-label={tf('site.equipement.comparateur', 'Comparateur')} className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_14px_rgba(15,30,46,0.06)] backdrop-blur">
+      <div role="region" aria-label={tf('site.equipement.comparateur', 'Comparateur')} data-bottom-bar="always" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-4px_14px_rgba(15,30,46,0.06)] backdrop-blur">
       <div className="mx-auto flex max-w-[1200px] items-center gap-3 px-4 sm:px-6 lg:px-8">
         <ul className="hidden min-w-0 flex-1 gap-2 sm:flex">
           {state.items.map((i) => (

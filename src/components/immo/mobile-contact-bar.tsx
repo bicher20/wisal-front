@@ -20,7 +20,7 @@ export function MobileContactBar({ price, targetId }: { price: string; targetId:
   return (
     <div
       aria-hidden={hidden}
-      className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-200 lg:hidden ${hidden ? 'translate-y-full' : ''}`}
+      data-bottom-bar="mobile" className={`fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur transition-transform duration-200 lg:hidden ${hidden ? 'translate-y-full' : ''}`}
     >
       <div className="mx-auto flex max-w-[640px] items-center justify-between gap-3">
         <p className="min-w-0 truncate font-display text-lg font-bold text-ink">{price}</p>

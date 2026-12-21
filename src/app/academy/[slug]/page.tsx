@@ -184,7 +184,7 @@ async function CourseView({ params }: Props) {
       </div>
 
       {c.format !== 'elearning' && c.sessions.length > 0 && (
-        <a href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white shadow-card lg:hidden">
+        <a data-bottom-bar="mobile" href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white shadow-card lg:hidden">
           {tf('site.formation.voir_les_dates_et_s_inscrire', 'Voir les dates et s’inscrire ·') + ' '}{formatPriceMad(Math.min(...c.sessions.map((s) => s.price)))}
         </a>
       )}
