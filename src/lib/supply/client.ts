@@ -3,6 +3,7 @@
 import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
+import { onApiSuccess } from '../stats/auto';
 
 /**
  * Appels Supply depuis le navigateur : mêmes règles que clientFetch (cookies httpOnly, jeton CSRF,
@@ -52,6 +53,7 @@ export async function supplyFetch<T>(path: string, init: { method?: string; body
     const token = getCartToken();
     if (token) headers['X-Cart-Token'] = token;
     if (method !== 'GET') headers['X-CSRF-Token'] = await csrf();
+    if (method !== 'GET' && typeof location !== 'undefined') headers['X-Wisal-Page'] = `${location.pathname}${location.search}`.slice(0, 500);
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     return fetch(url, { method, credentials: 'include', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined });
   };
@@ -68,7 +70,9 @@ export async function supplyFetch<T>(path: string, init: { method?: string; body
       res = await run();
     }
   }
-  return parse<T>(res);
+  const out = await parse<T>(res);
+  onApiSuccess(method, path, init.body, out);
+  return out;
 }
 
 /** Envoie le formulaire signé vers la page de paiement de la banque (CMI) : le navigateur quitte le site. */

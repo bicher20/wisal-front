@@ -17,6 +17,7 @@ import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -101,6 +102,7 @@ async function Teaser({ params }: Props) {
               <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.annonce_confidentielle', 'Annonce confidentielle')}</span>
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
+          <StatsFiche rubrique="transfer" categorie={l.category} ville={l.city} exemple={l.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 text-subtle">
             <MapPin size={18} className="mr-1 inline-block align-[-3px]" aria-hidden />

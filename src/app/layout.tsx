@@ -1,9 +1,12 @@
 import { dict } from '@/lib/content/dictionary';
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Providers } from '@/components/providers';
+import { StatsTracker } from '@/components/stats/stats-tracker';
+import { getStatsConfig } from '@/lib/stats/config';
 import { env } from '@/lib/env';
 import { JsonLd, organizationLd, websiteLd } from '@/lib/seo/jsonld';
 import { SITE } from '@/lib/seo/site';
@@ -44,6 +47,7 @@ export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const { t: tf } = await dict();
+  const statsConfig = await getStatsConfig();
   return (
     <html lang="fr" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
@@ -57,6 +61,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {children}
           </main>
           <SiteFooter />
+          {/* Mesure d'audience sans cookie : après le contenu (contexte des fiches posé avant la page vue) */}
+          <Suspense fallback={null}>
+            <StatsTracker config={statsConfig} />
+          </Suspense>
         </Providers>
       </body>
     </html>

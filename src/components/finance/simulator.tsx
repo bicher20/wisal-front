@@ -4,7 +4,8 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Disclosure, Tabs } from '@heroui/react';
 import { ArrowRight, Info } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { track } from '@/lib/stats/tracker';
 import { formatDuration, formatMad, simulate, yearlySummary } from '@/lib/finance/calc';
 import type { FinanceMeta } from '@/lib/finance/types';
 import { RangeField } from './range-field';
@@ -31,6 +32,20 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
   );
   const years = useMemo(() => yearlySummary(result.schedule), [result]);
   const range = meta.indicativeRates[kind];
+  // Mesure d'audience : une simulation comptée par affichage, au premier réglage du visiteur (pas à l'ouverture)
+  const touched = useRef<'init' | 'ready' | 'sent'>('init');
+  useEffect(() => {
+    if (touched.current === 'init') {
+      touched.current = 'ready';
+      return;
+    }
+    if (touched.current === 'sent') return;
+    const id = setTimeout(() => {
+      touched.current = 'sent';
+      track('simulation', { rubrique: 'finance', type: kind });
+    }, 1500);
+    return () => clearTimeout(id);
+  }, [kind, amount, months, rate, safeDown, residual]);
   const requestHref = `/finance/demande?type=${kind}&montant=${amount}&duree=${months}&apport=${Math.max(0, safeDown)}`;
 
   return (
