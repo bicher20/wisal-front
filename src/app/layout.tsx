@@ -1,9 +1,13 @@
+import { Suspense } from 'react';
 import { dict } from '@/lib/content/dictionary';
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { SiteFooter } from '@/components/site-footer';
 import { SiteHeader } from '@/components/site-header';
 import { Providers } from '@/components/providers';
+import { WhatsAppButton } from '@/components/whatsapp/whatsapp-button';
+import { SiteInfoProvider } from '@/lib/site/context';
+import { getSiteInfo } from '@/lib/site/info';
 import { env } from '@/lib/env';
 import { JsonLd, organizationLd, websiteLd } from '@/lib/seo/jsonld';
 import { SITE } from '@/lib/seo/site';
@@ -43,7 +47,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export const viewport: Viewport = { themeColor: '#ffffff' };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const { t: tf } = await dict();
+  const [{ t: tf }, siteInfo] = await Promise.all([dict(), getSiteInfo()]);
   return (
     <html lang="fr" className={`${inter.variable} ${lexend.variable}`}>
       <body className="min-h-dvh flex flex-col">
@@ -52,11 +56,18 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <a href="#contenu" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2">
           {tf('site.commun.aller_au_contenu', 'Aller au contenu')}</a>
         <Providers>
-          <SiteHeader />
-          <main id="contenu" className="min-h-[calc(100dvh-4rem)] flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          {/* Identité de l'éditeur, contact et WhatsApp (Paramètres › Société et contact) pour les écrans du navigateur */}
+          <SiteInfoProvider value={siteInfo}>
+            <SiteHeader />
+            <main id="contenu" className="min-h-[calc(100dvh-4rem)] flex-1">
+              {children}
+            </main>
+            <SiteFooter />
+            {/* Adresse courante (usePathname) : rendu côté navigateur, hors du pré-rendu statique */}
+            <Suspense fallback={null}>
+              <WhatsAppButton />
+            </Suspense>
+          </SiteInfoProvider>
         </Providers>
       </body>
     </html>
