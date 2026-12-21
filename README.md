@@ -55,3 +55,7 @@ La CI publie `ghcr.io/bicher20/wisal-front` (valeurs d'exemple) pour vérifier q
 ## CI
 
 GitHub Actions (`.github/workflows/ci.yml`) : lint, types, tests, build, puis image Docker poussée sur ghcr.io à chaque push sur `main`.
+
+## Déploiement
+
+**Déploiement** : dépôt séparé `bicher20/wisal-deploy` (guide de mise en ligne, compose Dokploy, versions déployées dans `versions.env`). Dokploy construit ce dépôt avec son `Dockerfile` depuis la branche d'environnement `production` (ou `recette`), placée sur le commit choisi par `wisal-deploy/scripts/versions.sh publier` : ne jamais committer sur ces deux branches. Arguments de construction (`NEXT_PUBLIC_*`) : `docs/09-deploiement.md` § 8 de wisal-deploy.

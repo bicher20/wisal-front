@@ -7,6 +7,8 @@ Wisal est une plateforme web pour les professionnels du dentaire au Maroc, dont 
 
 **La documentation de référence est dans `bicher20/wisal-backend/docs/`** — lire d'abord `00-decisions.md`, puis `02-cahier-technique.md`. En cas de doute, elle fait foi.
 
+**Déploiement** : dépôt séparé `bicher20/wisal-deploy` (guide de mise en ligne, compose Dokploy, versions déployées dans `versions.env`). Dokploy construit ce dépôt avec son `Dockerfile` depuis la branche d'environnement `production` (ou `recette`), placée sur le commit choisi par `wisal-deploy/scripts/versions.sh publier` : ne jamais committer sur ces deux branches.
+
 Langue : **français uniquement** (décision du 17/12/2026 : pas d'arabe ni de darija prévus).
 
 ## Phases
