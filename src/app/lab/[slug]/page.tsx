@@ -2,7 +2,6 @@ import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, Clock, Globe, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -13,6 +12,7 @@ import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { MediaGallery } from '@/components/media/media-gallery';
 import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -86,15 +86,12 @@ async function Profile({ params }: Props) {
                 <Clock size={18} aria-hidden />{' ' + tf('site.labo.delai_habituel_environ', 'Délai habituel : environ') + ' '}{lab.turnaroundDays}{' ' + tf('site.labo.jours', 'jours')}</span>
             )}
           </p>
-          {lab.photos.length > 0 && (
-            <div role="region" tabIndex={0} aria-label={tf('site.labo.photos_du_laboratoire', 'Photos du laboratoire')} className="-mx-4 mt-5 flex snap-x gap-2 overflow-x-auto px-4 focus-visible:outline-offset-[-2px] sm:mx-0 sm:px-0">
-              {lab.photos.map((p, i) => (
-                <div key={p.large} className="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-72">
-                  <Image src={p.large} alt={tf('site.labo.name_photo_v', '{name} — photo {numero}', { name: lab.name, numero: i + 1 })} fill sizes="(min-width: 640px) 288px, 80vw" className="object-cover" priority={i === 0} />
-                </div>
-              ))}
-            </div>
-          )}
+          <MediaGallery
+            layout="strip"
+            className="mt-5"
+            label={tf('site.labo.photos_du_laboratoire', 'Photos du laboratoire')}
+            photos={lab.photos.map((p, i) => ({ key: p.large, large: p.large, small: p.small, alt: tf('site.labo.name_photo_v', '{name} — photo {numero}', { name: lab.name, numero: i + 1 }) }))}
+          />
           <section className="mt-6" aria-labelledby="presentation">
             <h2 id="presentation" className="text-xl font-bold text-brand-ink">{tf('site.labo.presentation', 'Présentation')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{lab.description}</p>

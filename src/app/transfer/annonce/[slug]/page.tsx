@@ -1,7 +1,6 @@
 import { dict } from '@/lib/content/dictionary';
 import { Calendar, Chair, ChartBar, Clock, LockKey, MapPin, Users } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -16,6 +15,7 @@ import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { MediaGallery } from '@/components/media/media-gallery';
 import { withExampleRobots } from '@/lib/seo/example';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -88,11 +88,19 @@ async function Teaser({ params }: Props) {
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { label: l.city, href: `/transfer/ville/${citySlug(l.city)}` }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <article className="min-w-0">
-          {l.photos[0] && (
-            <div className="relative mb-6 aspect-[16/8] overflow-hidden rounded-[var(--radius)] bg-page">
-              <Image src={l.photos[0].large} alt={tf('site.cession.photo_d_illustration_du_cabinet', 'Photo d’illustration du cabinet')} fill sizes="(min-width: 1024px) 760px, 100vw" className="object-cover" priority />
-            </div>
-          )}
+          <MediaGallery
+            layout="hero"
+            className="mb-6"
+            label={tf('site.cession.photos_du_cabinet', 'Photos du cabinet ({n})', { n: l.photos.length })}
+            photos={l.photos.map((p, i) => ({
+              key: p.id,
+              large: p.large,
+              small: p.small,
+              width: p.width,
+              height: p.height,
+              alt: i === 0 ? tf('site.cession.photo_d_illustration_du_cabinet', 'Photo d’illustration du cabinet') : tf('site.cession.photo_d_illustration_du_cabinet_v', 'Photo d’illustration du cabinet {numero}', { numero: i + 1 }),
+            }))}
+          />
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
             <span className="text-xs text-subtle-2">·</span>
