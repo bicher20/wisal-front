@@ -83,3 +83,17 @@ Constat de Marouane : site « étatique » (beaucoup de bleu marine, rectangles,
 - Photos de démonstration : régénérées **sans tampon « EXEMPLE »** (`wisal-backend/scripts/demo-client/images.ts`, aux couleurs de la charte) ; le badge « Exemple » en pastille est le seul marquage.
 - Mesures (mobile bridé, médiane de 3) : LCP < 2,5 s et CLS 0 sur les 9 pages clés ; axe-core 0 violation sérieuse sur 60 écrans (30 pages en 390 et 1440 px).
 - **Fond blanc (retour de Marouane, 20/12/2026)** : « Je préfère le blanc, c'est beaucoup plus parlant, mais j'ai bien aimé les icônes du blanc cassé. » Le crème `#FBF8F4` devient blanc partout (site et admin) ; on garde arrondis, champs, pastilles d'icônes colorées par rubrique, cartes, accueil et illustrations. Sections alternées blanc / gris bleuté `#F6F8FB`, champs `#F5F7FA` avec bordure `#E3E8EF`, cartes avec bordure fine `#EEF1F5` (anneau de 1 px intégré à `--shadow-card`) + ombre douce. Comparatifs : `/home/claude/swarm/refonte/captures/comparatifs-blanc/`.
+
+## Étapes suivantes de votre projet — 22/12/2026 (lot L-ETAPES, diagnostic V5 § C)
+Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au besoin suivant. Bloc `src/components/projet/etapes-suivantes.tsx`, règles dans `src/lib/projet/etapes.ts`, lecture des paramètres dans `src/lib/projet/prefill.ts` (tests : `src/lib/projet/__tests__/`). Textes : clés `site.etapes.*`, `site.financement.montant_repris_de_l_annonce` et `form.projet.repris_de_l_annonce` du registre de l'API.
+- **Chaque action affiche la donnée de l'annonce qui la justifie** ; sans donnée, pas d'action (aucune recommandation inventée) :
+
+| Action | Affichée quand | Lien |
+|---|---|---|
+| Financer | toujours (sauf recherche de cabinet `wanted`) | `/finance?montant=<prix>&objet=<premises\|transfer>#simulateur` seulement si le prix est connu, est un prix de vente (Immo `sale` ou `lease_transfer`, ou cession) et tient dans le curseur (50 000 à 5 000 000 MAD) ; sinon `/finance#simulateur` sans paramètre (prix inconnu, loyer, prix hors plage) |
+| Aménager | ville connue | `/design/projet?ville=…&surface=…` (+ `annonce=<id>` pour une annonce Immo : champ existant « Local trouvé sur Wisal » ; l'API refuse une cession à cet endroit) |
+| Équiper | Immo : catégorie autre que « Cabinet déjà équipé » ; cession : équipement ou fauteuils déclarés | `/equip`, **lien simple** : le catalogue n'a aucun filtre qu'une donnée de l'annonce renseigne proprement |
+| Recruter | Immo : « Cabinet déjà équipé » ; cession : toujours (taille de l'équipe affichée si connue) | `/espace/career/offres/nouvelle?ville=…` : formulaire de publication d'offre plutôt que la liste `/career` (qui sert aux candidats) ; la ville est préremplie |
+
+- **Sous le contrôle du visiteur** : seulement des paramètres d'URL, aucune donnée personnelle ; chaque page cible valide ce qu'elle lit (bornes du champ, ville présente dans la liste du dictionnaire), préremplit les champs existants une seule fois et l'indique (« Montant repris de l'annonce : vous pouvez le modifier. »). Le type de projet (`objet`) passe du simulateur à la demande de financement, qui le lisait déjà.
+- Le simulateur `/finance` lit l'URL avec `useSearchParams` (même lecture que `/finance/demande`), à l'intérieur de la frontière `Suspense` existante des calculateurs.

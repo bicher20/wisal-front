@@ -4,19 +4,27 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Disclosure, Tabs } from '@heroui/react';
 import { ArrowRight, Info } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useMemo, useState } from 'react';
 import { formatDuration, formatMad, simulate, yearlySummary } from '@/lib/finance/calc';
 import type { FinanceMeta } from '@/lib/finance/types';
+import { lirePrefillFinance, MONTANT_SIMULATEUR } from '@/lib/projet/prefill';
 import { RangeField } from './range-field';
 
 type Kind = 'credit' | 'leasing';
 const pct = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 
-/** Simulateur crédit / leasing : calcul instantané dans le navigateur avec la même formule que l'API. */
+/**
+ * Simulateur crédit / leasing : calcul instantané dans le navigateur avec la même formule que l'API.
+ * Préremplissage depuis une fiche d'annonce (bloc « Étapes suivantes ») : `?montant=` et `?objet=`, lus une fois ;
+ * le visiteur modifie ensuite librement, et le type de projet est transmis à la demande de financement.
+ */
 export function Simulator({ meta }: { meta: FinanceMeta }) {
   const { t: tf } = useDictionary();
+  const sp = useSearchParams();
+  const [prefill] = useState(() => lirePrefillFinance(sp));
   const [kind, setKind] = useState<Kind>('credit');
-  const [amount, setAmount] = useState(500_000);
+  const [amount, setAmount] = useState(prefill.montant ?? 500_000);
   const [down, setDown] = useState(0);
   const [months, setMonths] = useState(84);
   const mid = (k: Kind) => Math.round(((meta.indicativeRates[k].min + meta.indicativeRates[k].max) / 2) * 100) / 100;
@@ -31,12 +39,15 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
   );
   const years = useMemo(() => yearlySummary(result.schedule), [result]);
   const range = meta.indicativeRates[kind];
-  const requestHref = `/finance/demande?type=${kind}&montant=${amount}&duree=${months}&apport=${Math.max(0, safeDown)}`;
+  const requestHref = `/finance/demande?type=${kind}&montant=${amount}&duree=${months}&apport=${Math.max(0, safeDown)}${prefill.objet ? `&objet=${prefill.objet}` : ''}`;
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
-      <section aria-labelledby="sim-title" className="rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
+      <section id="simulateur" aria-labelledby="sim-title" className="scroll-mt-24 rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
         <h2 id="sim-title" className="text-xl font-bold text-brand-ink">{tf('site.financement.simulez_votre_financement', 'Simulez votre financement')}</h2>
+        {prefill.montant !== undefined && (
+          <p className="mt-1 text-sm text-subtle" data-testid="montant-repris">{tf('site.financement.montant_repris_de_l_annonce', 'Montant repris de l’annonce : vous pouvez le modifier.')}</p>
+        )}
         <Tabs selectedKey={kind} onSelectionChange={(k) => setKind(k as Kind)} className="mt-4">
           <Tabs.ListContainer>
             <Tabs.List aria-label={tf('site.financement.type_de_financement', 'Type de financement')} className="w-full">
@@ -57,7 +68,7 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
           </Tabs.Panel>
         </Tabs>
         <div className="mt-6 grid gap-6">
-          <RangeField label={tf('site.financement.montant_du_projet_mad', 'Montant du projet (MAD)')} value={amount} onChange={setAmount} min={50_000} max={5_000_000} step={10_000} format={formatMad} />
+          <RangeField label={tf('site.financement.montant_du_projet_mad', 'Montant du projet (MAD)')} value={amount} onChange={setAmount} min={MONTANT_SIMULATEUR.min} max={MONTANT_SIMULATEUR.max} step={10_000} format={formatMad} />
           <RangeField label={tf('site.financement.apport_personnel_mad', 'Apport personnel (MAD)')} value={Math.max(0, safeDown)} onChange={setDown} min={0} max={Math.max(0, amount - 10_000)} step={5_000} format={formatMad} />
           <RangeField label={tf('site.financement.duree_mois', 'Durée (mois)')} value={months} onChange={setMonths} min={12} max={kind === 'leasing' ? 84 : 180} step={6} format={formatDuration} hint={formatDuration(months)} />
           <RangeField

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/field-label';
 import { ArrowLeft, DownloadSimple, EnvelopeSimple, Eye, Phone, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useParams, useRouter } from 'next/navigation';
+import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { DeleteControl, useFocusParams } from '@/components/account/my-ads';
@@ -15,6 +15,7 @@ import { errorMessage } from '@/lib/auth';
 import { label, STATUS_TONE } from '@/lib/career/format';
 import type { CvMeta, FullCandidate, JobDetail, ManagedJob, ReceivedApplication } from '@/lib/career/types';
 import { formatDate } from '@/lib/format';
+import { lirePrefillOffre } from '@/lib/projet/prefill';
 import { FocusRow } from './focus-row';
 import { JobForm } from './job-form';
 import { MatchingProfiles } from './matching';
@@ -107,10 +108,11 @@ export function MyJobs() {
 export function NewJob() {
   const { t: tf } = useDictionary();
   const meta = useCareerMeta();
+  const sp = useSearchParams();
   return (
     <>
       <PageTitle title={tf('espace.emploi.publier_une_offre', 'Publier une offre')} subtitle={tf('espace.emploi.quelques_minutes_suffisent_les', 'Quelques minutes suffisent. Les candidatures arrivent dans votre espace, avec le CV.')} />
-      {meta.data ? <JobForm meta={meta.data} /> : <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />}
+      {meta.data ? <JobForm meta={meta.data} prefill={lirePrefillOffre(sp)} /> : <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />}
     </>
   );
 }
