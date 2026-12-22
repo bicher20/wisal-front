@@ -1,9 +1,10 @@
 import { dict } from '@/lib/content/dictionary';
-import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { priceRange } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, ProCard as Card, Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { CardImage } from '@/components/ui/card-image';
 
 /** Carte d'un professionnel : photo de réalisation, badge vérifié, villes, prestations et fourchette indicative. */
@@ -30,10 +31,7 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
               {pro.name}
             </Link>
           </h3>
-          {pro.verified && (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.projets.verifie', 'Vérifié')}</span>
-          )}
+          <StatutConfiance statut={pro.verified && 'professionnel'} />
         </div>
         <p className="line-clamp-2 text-sm text-subtle">{pro.headline}</p>
         <p className="flex items-center gap-1 text-sm text-subtle">

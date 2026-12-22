@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -130,7 +131,7 @@ export function MyProjectDetail() {
               <li key={qt.forwardId} className="flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 ">
                 <div className="flex items-start justify-between gap-2">
                   <Link href={`/${p.rubric}/pro/${qt.profileSlug}`} className="font-semibold text-ink hover:underline">{qt.proName}</Link>
-                  {qt.verified && <span className="rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">{tf('espace.projets.verifie', 'Vérifié')}</span>}
+                  <StatutConfiance statut={qt.verified && 'professionnel'} />
                 </div>
                 <p className="font-display text-xl font-bold text-ink">{qt.amountMad !== null ? mad(qt.amountMad) : tf('espace.projets.montant_dans_le_devis', 'Montant dans le devis')}</p>
                 <p className="text-sm text-subtle">
