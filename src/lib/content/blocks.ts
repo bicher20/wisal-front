@@ -1,3 +1,4 @@
+import type { ImageVariant } from '@/lib/media/variants';
 /** Blocs de page du CMS (mêmes types que l'API, src/modules/cms/cms.schema.ts). */
 export type HeroBlock = {
   type: 'hero';
@@ -49,6 +50,8 @@ export type MediaInfo = {
   height: number | null;
   large?: string;
   small?: string;
+  /** Variantes de largeur (22/12/2026) ; vide ou absent : `large` seule. */
+  variants?: ImageVariant[];
   video?: string;
   poster?: string;
   /** Sous-titres WebVTT d'une vidéo (facultatifs) */

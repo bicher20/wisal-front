@@ -1,5 +1,6 @@
 import { ArrowRight, Plus, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
+import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import type { FAQPage, WithContext } from 'schema-dts';
@@ -44,6 +45,8 @@ function pic(key: string, ctx: Ctx, size: 'large' | 'small' = 'large') {
     src: m?.[size] ?? `${env.NEXT_PUBLIC_MEDIA_URL}/${key}-${size === 'large' ? 'lg' : 'sm'}.webp`,
     alt: m?.alt ?? '',
     position: m ? `${m.focalX}% ${m.focalY}%` : '50% 50%',
+    /** Variantes de largeur (22/12/2026) pour la grande taille ; absentes : `src` seule (next/image habituel). */
+    variants: size === 'large' ? m?.variants : undefined,
   };
 }
 const isInternal = (href: string) => href.startsWith('/');
@@ -271,7 +274,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
       return (
         <Band ctx={ctx}>
           <figure>
-            <Image src={p.src} alt={b.alt || p.alt} width={1600} height={900} sizes="(min-width: 1280px) 1280px, 100vw" style={{ objectPosition: p.position }} className="h-auto w-full rounded-[1.75rem] bg-page" />
+            <VariantImage variants={p.variants} src={p.src} alt={b.alt || p.alt} width={1600} height={900} sizes="(min-width: 1280px) 1280px, 100vw" style={{ objectPosition: p.position }} className="h-auto w-full rounded-[1.75rem] bg-page" />
             {b.caption && <figcaption className="mt-2 text-sm text-subtle">{b.caption}</figcaption>}
           </figure>
         </Band>
@@ -460,7 +463,7 @@ function HeroMedia({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
     const p = pic(b.image, ctx);
     return (
       <div className={frame}>
-        <Image src={p.src} alt={p.alt} fill priority sizes="(min-width: 1024px) 540px, 100vw" style={{ objectPosition: p.position }} className="object-cover" />
+        <VariantImage variants={p.variants} src={p.src} alt={p.alt} fill priority sizes="(min-width: 1024px) 540px, 100vw" style={{ objectPosition: p.position }} className="object-cover" />
       </div>
     );
   }
@@ -549,7 +552,7 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
       </div>
       <div className="relative aspect-[16/10] overflow-hidden rounded-[1.625rem] bg-navy-raised">
         {src ? (
-          <Image src={src.src} alt={src.alt} fill sizes="(min-width: 1024px) 480px, 100vw" style={{ objectPosition: src.position }} className="object-cover" />
+          <VariantImage variants={src.variants} src={src.src} alt={src.alt} fill sizes="(min-width: 1024px) 480px, 100vw" style={{ objectPosition: src.position }} className="object-cover" />
         ) : (
           <Image src={ART_SRC.cession} alt="" fill unoptimized sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
         )}

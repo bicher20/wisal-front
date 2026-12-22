@@ -2,7 +2,7 @@
 
 import { Images } from '@phosphor-icons/react/dist/ssr';
 import dynamic from 'next/dynamic';
-import Image from 'next/image';
+import { VariantImage } from '@/components/ui/variant-image';
 import { useMemo, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { fill } from '@/lib/content/shared';
 import { clampIndex, hiddenCount, MOSAIC_MAX, mosaicTile, showsMoreBadge, stepIndex, toSlides, type GalleryPhoto, type MosaicTile } from '@/lib/media/gallery';
@@ -40,7 +40,8 @@ const MOSAIC_SIZES: Record<MosaicTile, string> = {
 const PILL = 'absolute bottom-3 right-3 items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink shadow-card hover:bg-white';
 
 /**
- * Partie navigateur de MediaGallery : vignettes (next/image, rendues par le serveur) et plein écran.
+ * Partie navigateur de MediaGallery : vignettes (next/image, rendues par le serveur ; srcset des variantes de largeur
+ * quand l'API les fournit, voir VariantImage) et plein écran (plus grande variante).
  * Une seule image préchargée (`preload`) : la première, la même balise sur mobile et sur ordinateur.
  */
 export function GalleryView({ photos, label, layout, fit, labels, className }: Props) {
@@ -75,7 +76,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
           const tile = mosaicTile(i, total);
           return (
             <div key={p.key} className={`relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden bg-page max-sm:rounded-[var(--radius)] sm:aspect-auto sm:w-auto ${MOSAIC_CLASS[tile]}`}>
-              {zoom(p, i, <Image src={p.large} alt={p.alt} fill sizes={MOSAIC_SIZES[tile]} className={objectFit} preload={i === 0} />)}
+              {zoom(p, i, <VariantImage variants={p.variants} src={p.large} alt={p.alt} fill sizes={MOSAIC_SIZES[tile]} className={objectFit} preload={i === 0} />)}
               {showsMoreBadge(i, total) && (
                 <button type="button" onClick={onOpen} data-open={MOSAIC_MAX} aria-label={fill(labels.seeAll, { total })} className={`${PILL} hidden sm:inline-flex`} data-e2e="galerie-plus">
                   <Images size={16} aria-hidden />
@@ -101,7 +102,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
         <div role="region" aria-label={label} className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:block sm:overflow-visible sm:px-0">
           {photos.map((p, i) => (
             <div key={p.key} className={`relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-full sm:bg-card sm:shadow-card ${i === active ? '' : 'sm:hidden'}`}>
-              {zoom(p, i, <Image src={p.large} alt={p.alt} fill sizes="(min-width: 1200px) 640px, (min-width: 640px) 55vw, 88vw" className={objectFit} preload={i === 0} />)}
+              {zoom(p, i, <VariantImage variants={p.variants} src={p.large} alt={p.alt} fill sizes="(min-width: 1200px) 640px, (min-width: 640px) 55vw, 88vw" className={objectFit} preload={i === 0} />)}
             </div>
           ))}
         </div>
@@ -117,7 +118,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
                 onClick={() => setActive(i)}
                 className={`relative size-16 overflow-hidden rounded-lg border-2 bg-page ${i === active ? 'border-brand' : 'border-transparent hover:border-line-strong'}`}
               >
-                <Image src={p.small} alt="" fill sizes="64px" className="object-cover" />
+                <VariantImage variants={p.variants} src={p.small} alt="" fill sizes="64px" className="object-cover" />
               </button>
             ))}
           </div>
@@ -130,7 +131,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
         {photos.map((p, i) => (
           <li key={p.key} className={i === 0 ? 'col-span-2 row-span-2' : ''}>
             <figure className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page">
-              {zoom(p, i, <Image src={i === 0 ? p.large : p.small} alt={p.alt} fill sizes={i === 0 ? '(min-width: 1024px) 560px, 100vw' : '(min-width: 1024px) 280px, 50vw'} className={objectFit} preload={i === 0} />)}
+              {zoom(p, i, <VariantImage variants={p.variants} src={i === 0 ? p.large : p.small} alt={p.alt} fill sizes={i === 0 ? '(min-width: 1024px) 560px, 100vw' : '(min-width: 1024px) 280px, 50vw'} className={objectFit} preload={i === 0} />)}
             </figure>
           </li>
         ))}
@@ -141,7 +142,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
       <div role="region" aria-label={label} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
         {photos.map((p, i) => (
           <div key={p.key} className="relative aspect-[4/3] w-[80%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-72">
-            {zoom(p, i, <Image src={p.large} alt={p.alt} fill sizes="(min-width: 640px) 288px, 80vw" className={objectFit} preload={i === 0} />)}
+            {zoom(p, i, <VariantImage variants={p.variants} src={p.large} alt={p.alt} fill sizes="(min-width: 640px) 288px, 80vw" className={objectFit} preload={i === 0} />)}
           </div>
         ))}
       </div>
@@ -150,7 +151,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
     const first = photos[0]!;
     content = (
       <div role="region" aria-label={label} className="relative aspect-[16/8] overflow-hidden rounded-[var(--radius)] bg-page">
-        {zoom(first, 0, <Image src={first.large} alt={first.alt} fill sizes="(min-width: 1024px) 760px, 100vw" className={objectFit} preload />)}
+        {zoom(first, 0, <VariantImage variants={first.variants} src={first.large} alt={first.alt} fill sizes="(min-width: 1024px) 760px, 100vw" className={objectFit} preload />)}
         {total > 1 && (
           <button type="button" onClick={onOpen} data-open={0} aria-label={fill(labels.seeAll, { total })} className={`${PILL} inline-flex`} data-e2e="galerie-plus">
             <Images size={16} aria-hidden />

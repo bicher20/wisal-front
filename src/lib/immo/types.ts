@@ -1,3 +1,4 @@
+import type { ImageVariant } from '@/lib/media/variants';
 export type ListingCard = {
   /** Donnée d'exemple (démo) : badge « Exemple ». */
   isExample?: boolean;
@@ -17,6 +18,8 @@ export type ListingCard = {
   publisher: string | null;
   publishedAt: string | null;
   photo: string | null;
+  /** Variantes de largeur de la première photo (22/12/2026) ; vide ou absent : `photo` seule. */
+  photoVariants?: ImageVariant[];
   photosCount: number;
   lat: number | null;
   lng: number | null;
@@ -31,7 +34,8 @@ export type ListingDetail = ListingCard & {
   description: string;
   details: Record<string, unknown>;
   contactMode: 'wisal' | 'direct';
-  photos: { id: string; large: string; small: string; width: number; height: number }[];
+  /** `variants` : champ additif du 22/12/2026 (vide ou absent pour une photo antérieure). */
+  photos: { id: string; large: string; small: string; width: number; height: number; variants?: ImageVariant[] }[];
 };
 
 export type ImmoMeta = { transactions: Record<string, string>; categories: Record<string, string>; priceUnits: Record<string, string> };

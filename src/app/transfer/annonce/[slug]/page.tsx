@@ -100,6 +100,7 @@ async function Teaser({ params }: Props) {
               small: p.small,
               width: p.width,
               height: p.height,
+              variants: p.variants,
               alt: i === 0 ? tf('site.cession.photo_d_illustration_du_cabinet', 'Photo d’illustration du cabinet') : tf('site.cession.photo_d_illustration_du_cabinet_v', 'Photo d’illustration du cabinet {numero}', { numero: i + 1 }),
             }))}
           />
