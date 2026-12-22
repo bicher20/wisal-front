@@ -5,13 +5,13 @@ import { Bell, BellRinging, Briefcase, Buildings, CaretDown, ChatCircleText, Coi
 import type { Icon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { termsHref } from '@/components/auth/terms-acceptance';
 import { useNotifications } from '@/lib/notifications';
-import { loginHref, logout, useMe } from '@/lib/session';
+import { loginHref, logout, pathWithSearch, useMe } from '@/lib/session';
 
 type Me = NonNullable<ReturnType<typeof useMe>['data']>;
 type NavEntry = { href: string; label: Msg; icon: Icon; exact?: boolean; badge?: 'chat' | 'notif'; primary?: (me: Me) => boolean; /** Réservée aux profils `primary` (jamais sous « Plus ») */ only?: boolean };
@@ -58,11 +58,14 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: 30_000, queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const notifications = useNotifications(!!me);
 
+  // Adresse complète (chemin + paramètres) : un lien prérempli (ex. ?ville= du bloc « Étapes suivantes ») survit à la connexion
+  const search = useSearchParams().toString();
   useEffect(() => {
-    if (!isPending && !me) router.replace(loginHref(pathname));
+    const here = pathWithSearch(pathname, search);
+    if (!isPending && !me) router.replace(loginHref(here));
     // #59 : conditions à accepter (compte créé par l'équipe, nouvelle version) avant d'utiliser l'espace
-    else if (me?.termsRequired) router.replace(termsHref(pathname));
-  }, [isPending, me, pathname, router]);
+    else if (me?.termsRequired) router.replace(termsHref(here));
+  }, [isPending, me, pathname, search, router]);
 
   // parcours-12 : sur mobile (onglets défilants), l'onglet de la page affichée est ramené au centre
   useEffect(() => {
