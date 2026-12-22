@@ -103,3 +103,10 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - Chaque badge porte une infobulle (`title`) et le même texte pour les lecteurs d'écran (`sr-only`) : ce qui a été vérifié et par qui. Contrastes ≥ 4,5:1 vérifiés par le test `src/lib/__tests__/statut-confiance.test.ts` à partir des jetons.
 - Page « Ce que signifient nos badges » : `/badges-de-confiance`, textes du dictionnaire (clés `site.confiance.*`, registre de l'API), lien dans le menu de pied de page par défaut et le plan du site. Pas de page CMS : les pages CMS de type `legal` sont réservées aux textes juridiques.
 - `ExampleBadge` devient la variante « exemple » de `StatutConfiance` (même texte, même marqueur `data-example-badge`).
+
+## Vidéos courtes de marque — 22/12/2026 (lot L-VIDEO)
+- Le bloc « Vidéo » existant sert les vidéos de marque de la médiathèque (~17 s, 16:9 ou 9:16, voix off) : composant `VideoCourte` (`src/components/content/video-courte.tsx`), `<video>` natif, aucun lecteur tiers ; YouTube et Vimeo restent sur `VideoFacade`.
+- `preload="none"`, affiche WebP de la médiathèque, `playsinline`, muette tant que le visiteur n'a pas cliqué : **jamais de son sans clic**. Bouton « Lire la vidéo : … » (libellé du dictionnaire, focus visible), contrôles natifs ensuite.
+- Option du bloc « lecture automatique muette » : boucle muette seulement quand la vidéo est au moins à moitié visible (IntersectionObserver) et sans `prefers-reduced-motion: reduce` (suivi en direct) ; sinon l'affiche reste fixe. Bouton « Mettre la vidéo en pause » (WCAG 2.2.2) ; « Lire avec le son » reprend au début.
+- Sous-titres WebVTT de la médiathèque en `<track kind="subtitles" srclang="fr" default>` ; lecteur alors en `crossorigin="anonymous"` (CORS des `.mp4`/`.vtt` ouvert aux origines Wisal sur media.<domaine>).
+- Cadre au ratio de la vidéo (largeur/hauteur de la médiathèque, 16:9 par défaut), portrait limité à `max-w-sm` : aucun décalage de mise en page.

@@ -34,7 +34,8 @@ export type Block =
   | { type: 'steps'; title?: string; numbering?: 'badge' | 'label'; items: { title: string; text?: string }[] }
   | { type: 'intro'; eyebrow?: string; title: string; text?: string }
   | { type: 'notice'; label?: string; text: string }
-  | { type: 'video'; source: 'youtube' | 'vimeo' | 'file'; url?: string; media?: string; title: string; caption?: string }
+  /** `autoplayMuted` : lecture muette en boucle quand la vidéo (de la médiathèque) est visible, sans « réduire les animations » */
+  | { type: 'video'; source: 'youtube' | 'vimeo' | 'file'; url?: string; media?: string; title: string; caption?: string; autoplayMuted?: boolean }
   | { type: 'main' };
 
 /** Média de la médiathèque tel que servi avec une page : texte alternatif, point focal (%), version, adresses. */
@@ -50,6 +51,8 @@ export type MediaInfo = {
   small?: string;
   video?: string;
   poster?: string;
+  /** Sous-titres WebVTT d'une vidéo (facultatifs) */
+  captions?: string;
 };
 export type MediaMap = Record<string, MediaInfo>;
 
