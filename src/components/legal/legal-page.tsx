@@ -43,6 +43,8 @@ const PROSE = [
   '[&_p]:my-3',
   '[&_ul]:my-3 [&_ul]:list-disc [&_ul]:ps-[1.4rem] [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:ps-[1.4rem] [&_li]:my-1.5',
   '[&_a]:text-[var(--link)] [&_a]:underline',
+  // Numéro de téléphone lisible de gauche à droite, y compris dans la page arabe
+  '[&_a[href^=tel]]:[direction:ltr] [&_a[href^=tel]]:[unicode-bidi:isolate]',
   '[&_blockquote]:mb-6 [&_blockquote]:rounded-xl [&_blockquote]:border-s-4 [&_blockquote]:border-brand [&_blockquote]:bg-brand-soft [&_blockquote]:px-[1.1rem] [&_blockquote]:py-[0.9rem] [&_blockquote]:text-[0.95rem]',
   '[&_table]:my-4 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:border-collapse [&_table]:text-[0.95rem]',
   '[&_th]:border [&_th]:border-line [&_th]:bg-[var(--surface-tertiary)] [&_th]:px-3 [&_th]:py-2.5 [&_th]:text-start [&_th]:align-top [&_th]:font-semibold',
@@ -95,7 +97,8 @@ export async function LegalPageView({ slug, locale }: { slug: LegalSlug; locale:
               {page.blocks.map((b, i) =>
                 b.type === 'rich_text' && typeof b.html === 'string' ? (
                   // HTML nettoyé par l'API à l'enregistrement (liste blanche de balises, sans script ni style)
-                  <div key={i} className={PROSE} dangerouslySetInnerHTML={{ __html: b.html }} />
+                  // data-e2e-ignore-hydration : liens du texte (tel:, mailto:) en HTML simple, jamais hydratés par React
+                  <div key={i} className={PROSE} data-e2e-ignore-hydration dangerouslySetInnerHTML={{ __html: b.html }} />
                 ) : null,
               )}
             </div>

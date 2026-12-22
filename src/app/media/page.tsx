@@ -11,6 +11,7 @@ import { NewsletterBox } from '@/components/media/newsletter-box';
 import { getCategories, listArticles } from '@/lib/media/data';
 import type { ListFilters } from '@/lib/media/types';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -68,6 +69,7 @@ async function Content({ searchParams }: Props) {
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-brand-ink sm:text-4xl">{heading}</h1>
+          <StatsSearch rubrique="media" filtres={filters} resultats={n} />
           <p className="mt-1 text-subtle">{filtered ? (n > 1 ? t('media.total_n', '{n} contenus', { n }) : t('media.total_1', '{n} contenu', { n })) : t('media.texte', 'Actualités, guides et conseils pour les dentistes au Maroc.')}</p>
         </div>
         <MediaSearch defaultValue={filters.q} />
