@@ -6,6 +6,7 @@ import { formatNumber } from '@/lib/format';
 import { findCategory, getEquipMeta, searchEquip, type EquipFilters } from '@/lib/equip/data';
 import { CatalogFilters, CatalogSort } from './catalog-filters';
 import { ProductCard } from './product-card';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 const KEYS = ['q', 'category', 'brand', 'condition', 'maxPrice', 'sort', 'page'] as const;
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -73,6 +74,7 @@ export async function CatalogResults({ searchParams, seller, base }: { searchPar
               <strong className="text-ink">{cat.category.name}</strong>
             </p>
           )}
+          <StatsSearch rubrique="equip" filtres={filters} resultats={result.total} />
           <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.equipement.produit_pluriel', 'produits') : tf('site.equipement.produit', 'produit')}</p>
         </div>
         <CatalogSort />

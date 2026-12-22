@@ -20,6 +20,7 @@ import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -95,6 +96,7 @@ async function Listing({ params }: Props) {
             <StatutConfiance statut={l.verified && 'annonceur'} />
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
+          <StatsFiche rubrique="immo" categorie={l.category} ville={l.city} type={l.transaction} aLaUne={l.featured} exemple={l.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
             <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">{tf('site.immo.position_approximative', '— position approximative')}</span>

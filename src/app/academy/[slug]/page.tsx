@@ -19,6 +19,7 @@ import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
 import { paragraphs } from '@/lib/academy/text';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -114,6 +115,7 @@ async function CourseView({ params }: Props) {
         <article className="min-w-0">
           <p className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.themes[c.theme] ?? c.theme} · {meta.levels[c.level] ?? c.level}</p>
           <ExampleBadge show={c.isExample} className="self-start" />
+          <StatsFiche rubrique="academy" categorie={c.theme} exemple={c.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{c.title}</h1>
           <p className="mt-3 text-lg text-subtle">{c.summary}</p>
           <p className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-ink">
@@ -185,7 +187,7 @@ async function CourseView({ params }: Props) {
       </div>
 
       {c.format !== 'elearning' && c.sessions.length > 0 && (
-        <a href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white shadow-card lg:hidden">
+        <a data-bottom-bar="mobile" href="#sessions" className="fixed inset-x-4 bottom-4 z-30 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white shadow-card lg:hidden">
           {tf('site.formation.voir_les_dates_et_s_inscrire', 'Voir les dates et s’inscrire ·') + ' '}{formatPriceMad(Math.min(...c.sessions.map((s) => s.price)))}
         </a>
       )}

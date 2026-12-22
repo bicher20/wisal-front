@@ -1,5 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { env } from './env';
+import { onApiSuccess } from './stats/auto';
 
 /** Erreur renvoyée par l'API Wisal : toujours { code, message, details? }, message en français. */
 export class ApiError extends Error {
@@ -58,6 +59,8 @@ export async function clientFetch<T>(path: string, init: { method?: string; body
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (method !== 'GET') headers['X-CSRF-Token'] = await csrf();
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+  // Mesure d'audience : page d'où part l'action (rattache la conversion comptée par l'API à cette page)
+  if (method !== 'GET' && typeof location !== 'undefined') headers['X-Wisal-Page'] = `${location.pathname}${location.search}`.slice(0, 500);
   const doFetch = () =>
     fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
       method,
@@ -72,7 +75,10 @@ export async function clientFetch<T>(path: string, init: { method?: string; body
     if (refreshed.ok) res = await doFetch();
   }
   try {
-    return await parse<T>(res);
+    const out = await parse<T>(res);
+    // Mesure d'audience : gestes du site (favori, panier, connexion…) après une réponse réussie
+    if (typeof window !== 'undefined') onApiSuccess(method, path, init.body, out);
+    return out;
   } catch (e) {
     // #62 (CORRECTIFS-A) : conditions d'utilisation à (ré)accepter avant toute écriture → écran d'acceptation, puis retour ici
     if (e instanceof ApiError && e.code === 'TERMS_REQUIRED' && typeof window !== 'undefined' && !location.pathname.startsWith('/conditions/accepter')) {

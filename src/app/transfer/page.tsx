@@ -14,6 +14,7 @@ import { formatNumber } from '@/lib/format';
 import { getTransferMeta, searchTransfer, type TransferFilters as Filters } from '@/lib/transfer/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { citySearchMetadata } from '@/lib/seo/search-metadata';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -77,6 +78,7 @@ async function Results({ searchParams }: Props) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('transfer.recherche.titre', 'Cabinets dentaires à reprendre {lieu}', { lieu: where })}</h1>
+          <StatsSearch rubrique="transfer" filtres={filters} resultats={result.total} />
           <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })}</p>
         </div>
         <TransferSort />
