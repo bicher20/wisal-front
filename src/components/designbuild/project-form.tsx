@@ -14,8 +14,9 @@ import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { useMe } from '@/lib/session';
 import { useCities } from '@/lib/content/use-dictionary';
+import { villeConnue } from '@/lib/projet/prefill';
 
-type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null };
+type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null; prefill?: { ville?: string; surface?: number } };
 
 /** Erreurs de validation de l'API ramenées au dernier segment du chemin (details.surfaceM2 → surfaceM2). */
 function errorsByField(e: unknown): Record<string, string> {
@@ -36,13 +37,15 @@ const int = (v: FormDataEntryValue | undefined) => (v === undefined || v === '' 
  * Avec compte : la demande apparaît dans l'espace, où l'on peut joindre plans et photos.
  * La demande arrive à l'équipe Wisal, qui choisit les professionnels : rien n'est envoyé automatiquement.
  */
-export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
+export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Props) {
   const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const { data: me, isPending } = useMe();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [city, setCity] = useState<string | null>(null);
+  // Ville reprise d'une annonce seulement si elle figure dans la liste proposée ; le visiteur la change à son gré
+  const [city, setCity] = useState<string | null>(() => villeConnue(prefill?.ville, CITIES));
+  const repris = !!(villeConnue(prefill?.ville, CITIES) || prefill?.surface);
   const [timeline, setTimeline] = useState<string | null>(null);
   const [premises, setPremises] = useState<string | null>(listingId ? 'found_on_wisal' : null);
   const [items, setItems] = useState<string[]>([]);
@@ -121,13 +124,18 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId }: Props) {
           {tf('form.projet.vous_avez_choisi', 'Vous avez choisi')}{' '}<strong>{wishedPro.name}</strong>{tf('form.projet.l_equipe_wisal_lui_transmet_votre', '. L’équipe Wisal lui transmet votre demande en priorité.')}</p>
       )}
 
+      {repris && (
+        <p className="rounded-xl bg-page px-3 py-2 text-sm text-subtle" data-testid="projet-prerempli">
+          {tf('form.projet.repris_de_l_annonce', 'Informations reprises de l’annonce : vous pouvez les modifier.')}</p>
+      )}
+
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.votre_cabinet', 'Votre cabinet')}</legend>
         <div>
           <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} />
           {errors.city && <p className="mt-1 text-sm text-danger">{errors.city}</p>}
         </div>
-        <TextField name="surfaceM2" type="number" isRequired>
+        <TextField name="surfaceM2" type="number" isRequired defaultValue={prefill?.surface?.toString()}>
           <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
           <Input min={10} max={5000} inputMode="numeric" placeholder={tf('form.projet.ex_120', 'Ex. : 120')} />
           <FieldError />

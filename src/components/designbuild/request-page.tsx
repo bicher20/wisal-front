@@ -3,19 +3,23 @@ import Link from 'next/link';
 import { getDesignBuildMeta, getPro } from '@/lib/designbuild/data';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
+import { lirePrefillProjet } from '@/lib/projet/prefill';
 import { ProjectForm } from './project-form';
 import { Breadcrumb } from '@/components/breadcrumb';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Page du formulaire : professionnel souhaité (?pro=slug) et annonce Immo liée (?annonce=id) facultatifs. */
+/**
+ * Page du formulaire : professionnel souhaité (?pro=slug) et annonce Immo liée (?annonce=id) facultatifs ;
+ * ville et surface préremplies depuis une fiche d'annonce (?ville=, ?surface=, bloc « Étapes suivantes »), modifiables.
+ */
 export async function RequestPage({ rubric, searchParams }: { rubric: Rubric; searchParams: SP }) {
   const sp = await searchParams;
   const proSlug = typeof sp.pro === 'string' && /^[a-z0-9-]{3,120}$/.test(sp.pro) ? sp.pro : null;
   const listingId = typeof sp.annonce === 'string' && UUID.test(sp.annonce) ? sp.annonce : null;
   const [meta, pro] = await Promise.all([getDesignBuildMeta(), proSlug ? getPro(proSlug) : null]);
-  return <ProjectForm rubric={rubric} meta={meta} wishedPro={pro ? { id: pro.id, name: pro.name } : null} listingId={listingId} />;
+  return <ProjectForm rubric={rubric} meta={meta} wishedPro={pro ? { id: pro.id, name: pro.name } : null} listingId={listingId} prefill={lirePrefillProjet(sp)} />;
 }
 
 export async function RequestShell({ rubric, children }: { rubric: Rubric; children: React.ReactNode }) {

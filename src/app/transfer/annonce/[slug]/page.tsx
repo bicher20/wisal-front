@@ -16,6 +16,7 @@ import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
+import { EtapesSuivantes } from '@/components/projet/etapes-suivantes';
 import { withExampleRobots } from '@/lib/seo/example';
 import { StatsFiche } from '@/components/stats/stats-page';
 
@@ -151,6 +152,9 @@ async function Teaser({ params }: Props) {
               </dl>
             </section>
           )}
+          <EtapesSuivantes
+            contexte={{ source: 'transfer', transaction: l.transaction, city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2, chairs: d.chairs, staffCount: d.staffCount, equipmentSummary: d.equipmentSummary }}
+          />
           {l.publishedAt && <p className="mt-6 text-sm text-subtle-2">{tf('site.cession.annonce_publiee_le', 'Annonce publiée le') + ' '}{formatDate(l.publishedAt)}</p>}
         </article>
 
