@@ -14,6 +14,7 @@ import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
 import { useCities } from '@/lib/content/use-dictionary';
+import { villeConnue } from '@/lib/projet/prefill';
 
 type Draft = {
   title: string;
@@ -62,13 +63,14 @@ function fromJob(j?: JobDetail): Draft {
 const num = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/[^\d]/g, '')));
 
 /** Formulaire d'offre (création et modification), sur une page, sections comme Welcome to the Jungle. */
-export function JobForm({ meta, job }: { meta: CareerMeta; job?: JobDetail }) {
+export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDetail; prefill?: { ville?: string } }) {
   const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const router = useRouter();
   const qc = useQueryClient();
-  const [d, setD] = useState<Draft>(() => fromJob(job));
+  // Nouvelle offre depuis une fiche d'annonce (bloc « Étapes suivantes ») : ville reprise si elle est dans la liste, modifiable
+  const [d, setD] = useState<Draft>(() => (job ? fromJob(job) : { ...fromJob(), city: villeConnue(prefill?.ville, CITIES) ?? '' }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
   // Compétences demandées : vocabulaire commun (rapprochement avec les profils candidats)

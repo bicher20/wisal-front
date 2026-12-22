@@ -19,6 +19,7 @@ import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { EtapesSuivantes } from '@/components/projet/etapes-suivantes';
 import { withExampleRobots } from '@/lib/seo/example';
 import { StatsFiche } from '@/components/stats/stats-page';
 
@@ -140,6 +141,10 @@ async function Listing({ params }: Props) {
               </dl>
             </section>
           )}
+
+          <EtapesSuivantes
+            contexte={{ source: 'immo', id: l.id, transaction: l.transaction, category: l.category, categoryLabel: meta.categories[l.category] ?? '', city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2 }}
+          />
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-2">
             <span>

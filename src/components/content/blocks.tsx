@@ -7,6 +7,7 @@ import type { FAQPage, WithContext } from 'schema-dts';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
+import { VideoCourte } from './video-courte';
 import { VideoFacade } from './video-facade';
 import { HeroSearch } from './hero-search';
 import { RubricIcon, rubricInk } from '@/components/ui/rubric-icon';
@@ -289,9 +290,22 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
             {id ? (
               <VideoFacade source={b.source as 'youtube' | 'vimeo'} id={id} title={b.title} />
             ) : (
-              <video controls preload="none" poster={file!.poster} playsInline className="aspect-video w-full rounded-[1.75rem] bg-ink" aria-label={b.title}>
-                <source src={file!.video} type="video/mp4" />
-              </video>
+              <VideoCourte
+                src={file!.video!}
+                poster={file!.poster}
+                captions={file!.captions}
+                title={b.title}
+                width={file!.width}
+                height={file!.height}
+                autoplayMuted={b.autoplayMuted}
+                labels={{
+                  play: ctx.t('site.commun.lire_la_video_title', 'Lire la vidéo : {title}', { title: b.title }),
+                  playWithSound: ctx.t('site.commun.video_lire_avec_le_son_title', 'Lire avec le son : {title}', { title: b.title }),
+                  pause: ctx.t('site.commun.video_mettre_en_pause', 'Mettre la vidéo en pause'),
+                  resume: ctx.t('site.commun.video_reprendre', 'Reprendre la vidéo'),
+                  subtitles: ctx.t('site.commun.video_sous_titres', 'Français'),
+                }}
+              />
             )}
             {b.caption && <figcaption className="mt-2 text-sm text-subtle">{b.caption}</figcaption>}
           </figure>
