@@ -64,6 +64,14 @@ export function loginHref(next: string) {
 }
 
 /**
+ * Adresse de retour complète (chemin + paramètres) : un lien prérempli (ex. `?ville=` du bloc « Étapes suivantes »)
+ * doit survivre à la connexion. `search` : `useSearchParams().toString()`, sans « ? ».
+ */
+export function pathWithSearch(pathname: string, search: string) {
+  return search ? `${pathname}?${search}` : pathname;
+}
+
+/**
  * Lien « Se connecter » de l'en-tête : revient à la page consultée après connexion (Amazon, Leboncoin),
  * sauf depuis l'accueil et les pages de connexion elles-mêmes.
  */

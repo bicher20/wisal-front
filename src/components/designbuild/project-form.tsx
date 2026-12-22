@@ -7,12 +7,13 @@ import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
-import { useMe } from '@/lib/session';
+import { pathWithSearch, useMe } from '@/lib/session';
 import { useCities } from '@/lib/content/use-dictionary';
 import { villeConnue } from '@/lib/projet/prefill';
 
@@ -54,6 +55,9 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const [done, setDone] = useState<{ id: string; reference: string; email?: string } | null>(null);
   const copy = RUBRIC_COPY[rubric];
   const options = rubric === 'design' ? meta.designServices : meta.buildTrades;
+  // Retour après connexion sur la même adresse, paramètres compris (?ville=, ?surface=, ?annonce=, ?pro=) : rien n'est à ressaisir
+  const search = useSearchParams().toString();
+  const suite = pathWithSearch(copy.requestPath, search);
 
   const send = useMutation({
     mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/projects', { body }),
@@ -211,7 +215,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
             <FieldError />
           </TextField>
           <p className="text-xs text-subtle-2 sm:col-span-3">
-            {tf('form.projet.pour_joindre_plans_et_photos', 'Pour joindre plans et photos,')}{' '}<Link href={`/connexion?suite=${encodeURIComponent(copy.requestPath)}`} className="font-semibold text-brand-ink hover:underline">{tf('form.projet.connectez_vous', 'connectez-vous')}</Link> {' '}{tf('form.projet.les_fichiers_sont_analyses_puis_reserves', ': les fichiers sont analysés puis réservés aux professionnels choisis par Wisal.')}</p>
+            {tf('form.projet.pour_joindre_plans_et_photos', 'Pour joindre plans et photos,')}{' '}<Link href={`/connexion?suite=${encodeURIComponent(suite)}`} className="font-semibold text-brand-ink hover:underline">{tf('form.projet.connectez_vous', 'connectez-vous')}</Link> {' '}{tf('form.projet.les_fichiers_sont_analyses_puis_reserves', ': les fichiers sont analysés puis réservés aux professionnels choisis par Wisal.')}</p>
         </fieldset>
       )}
       {/* Piège à robots : invisible et ignoré par les lecteurs d'écran */}
