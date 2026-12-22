@@ -1,4 +1,4 @@
-import { ArrowsClockwise, Certificate, GraduationCap, SealCheck, ShieldCheck, Truck, Wrench, CurrencyCircleDollar } from '@phosphor-icons/react/dist/ssr';
+import { ArrowsClockwise, Certificate, GraduationCap, ShieldCheck, Truck, Wrench, CurrencyCircleDollar } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -14,6 +14,7 @@ import { getEquipProduct } from '@/lib/equip/data';
 import { CONDITION_LABEL, equipPrice, SERVICE_LABEL } from '@/lib/equip/labels';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { dict } from '@/lib/content/dictionary';
 import { getRubrics } from '@/lib/content/rubrics';
 import { withExampleRobots } from '@/lib/seo/example';
@@ -89,10 +90,7 @@ async function ProductView({ params }: Props) {
         <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-ink">{CONDITION_LABEL[p.condition]}</span>
-            {p.verifiedByWisal && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2.5 py-1 text-xs font-semibold text-ok">
-                <SealCheck size={14} weight="fill" aria-hidden />{' ' + tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</span>
-            )}
+            <StatutConfiance statut={p.verifiedByWisal && 'occasion'} />
             {p.sellerType === 'practitioner' && <span className="text-xs text-subtle">{tf('site.equipement.vendu_par_un_praticien', 'Vendu par un praticien')}</span>}
           </div>
           <div>

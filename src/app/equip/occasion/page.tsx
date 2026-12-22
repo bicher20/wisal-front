@@ -2,6 +2,7 @@ import { dict } from '@/lib/content/dictionary';
 import { SealCheck } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import { CatalogSuspense, EquipHeader, type SearchParams } from '@/components/equip/catalog-view';
+import { STATUTS_CONFIANCE } from '@/components/ui/statut-confiance';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -23,7 +24,7 @@ export default async function OccasionPage({ searchParams }: { searchParams: Sea
       <p className="flex items-start gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-subtle">
         <SealCheck size={20} weight="fill" className="mt-px shrink-0 text-ok" aria-hidden />
         <span>
-          {tf('site.equipement.le_badge', 'Le badge') + ' '}<strong className="text-ink">{tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</strong>{' ' + tf('site.equipement.signifie_que_l_annonce_et_ses_photos_ont', 'signifie que l’annonce et ses photos ont été contrôlées. Vous voulez revendre votre matériel ? Publiez-le depuis votre espace : l’équipe le vérifie avant mise en ligne.')}</span>
+          {tf('site.equipement.le_badge', 'Le badge') + ' '}<strong className="text-ink">{STATUTS_CONFIANCE.occasion.libelle()}</strong>{' ' + tf('site.equipement.signifie_que_l_annonce_et_ses_photos_ont', 'signifie que l’annonce et ses photos ont été contrôlées. Vous voulez revendre votre matériel ? Publiez-le depuis votre espace : l’équipe le vérifie avant mise en ligne.')}</span>
       </p>
       <CatalogSuspense searchParams={searchParams} seller="practitioner" base="/equip/occasion" />
     </div>

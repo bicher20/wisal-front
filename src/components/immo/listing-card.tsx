@@ -2,13 +2,14 @@
 import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { MapPin } from '@phosphor-icons/react/dist/ssr';
 import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatPrice } from '@/lib/format';
 import type { ListingCard as Card } from '@/lib/immo/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { FavoriteButton } from './contact-panel';
 
 // @dictionnaire option.transaction_courte
@@ -45,11 +46,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
   );
   const badges = (
     <div className="absolute left-3 top-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
-      {listing.verified && (
-        <span className="inline-flex items-center gap-1 rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-ok shadow-card">
-          <CheckCircle size={14} weight="bold" aria-hidden />
-          {tf('site.immo.verifie', 'Vérifié')}</span>
-      )}
+      <StatutConfiance statut={listing.verified && 'annonceur'} surface="photo" />
       {listing.featured && <span className="rounded-full bg-card px-2.5 py-1 text-xs font-semibold text-brand-ink shadow-card">{tf('site.immo.a_la_une', 'À la une')}</span>}
       <ExampleBadge show={listing.isExample} />
     </div>
@@ -94,7 +91,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
         <p className="mt-auto pt-1 font-semibold text-ink sm:text-lg">{formatPrice(listing.price, listing.priceUnit)}</p>
         {(listing.verified || listing.featured || listing.isExample) && (
           <div className="mt-1 flex flex-wrap gap-1.5 sm:hidden">
-            {listing.verified && <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok"><CheckCircle size={13} weight="bold" aria-hidden />{tf('site.immo.verifie', 'Vérifié')}</span>}
+            <StatutConfiance statut={listing.verified && 'annonceur'} />
             {listing.featured && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.immo.a_la_une', 'À la une')}</span>}
             <ExampleBadge show={listing.isExample} />
           </div>

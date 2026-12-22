@@ -1,10 +1,11 @@
 'use client';
 
-import { Images, Plus, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import { Images, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { MyAdCard, MyAdsSkeleton, useAdActions, useAdsTexts, useFocusParams, type MyAd } from '@/components/account/my-ads';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { clientFetch } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -51,11 +52,7 @@ export default function MyResales() {
               highlight={focus === p.id}
               ad={{ ...p, title: p.brand ? `${p.name} (${p.brand})` : p.name }}
               badges={
-                p.verifiedByWisal && p.status === 'published' ? (
-                  <span className="inline-flex items-center gap-1 text-xs font-semibold text-ok">
-                    <SealCheck size={14} weight="fill" aria-hidden /> {tx('espace.reventes.verifie')}
-                  </span>
-                ) : null
+                <StatutConfiance statut={p.verifiedByWisal && p.status === 'published' && 'occasion'} />
               }
               subtitle={[p.category?.name, dict.label('espace.reventes.etats', p.condition, p.conditionLabel), formatPrice(p.price, 'total')].filter(Boolean).join(' · ')}
               meta={

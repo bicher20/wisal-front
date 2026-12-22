@@ -17,6 +17,7 @@ import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
 import { StatsFiche } from '@/components/stats/stats-page';
@@ -92,10 +93,7 @@ async function Listing({ params }: Props) {
             <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
             <span className="text-xs text-subtle-2">·</span>
             <span className="text-xs font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
-            {l.verified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.immo.annonceur_verifie', 'Annonceur vérifié')}</span>
-            )}
+            <StatutConfiance statut={l.verified && 'annonceur'} />
           </div>
           <ExampleBadge show={l.isExample} className="self-start" />
           <StatsFiche rubrique="immo" categorie={l.category} ville={l.city} type={l.transaction} aLaUne={l.featured} exemple={l.isExample} />

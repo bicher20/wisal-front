@@ -1,8 +1,9 @@
 import { dict } from '@/lib/content/dictionary';
-import { CheckCircle, Clock, Cube, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { Clock, Cube, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { LabCard as Card, LabMeta } from '@/lib/lab/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { CardImage } from '@/components/ui/card-image';
 
 /** Carte d'un laboratoire dans l'annuaire. */
@@ -24,8 +25,7 @@ export async function LabCard({ lab, meta, priority = false }: { lab: Card; meta
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {lab.verified ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.labo.verifie', 'Vérifié')}</span>
+            <StatutConfiance statut="professionnel" />
           ) : (
             <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
           )}
