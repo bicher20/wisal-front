@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { Button, toast } from '@heroui/react';
 import { CalendarBlank, CheckCircle, Hourglass, LinkSimple, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -157,6 +158,8 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
         </ul>
       )}
       <p className="text-xs text-subtle-2">{note(upcoming.map((s) => s.price))}</p>
+      {/* Formation payante : virement sur demande et aide au paiement par WhatsApp (21/12/2026) */}
+      {upcoming.some((s) => paidOnline(s.price)) && <PaymentHelp subject={tf('site.formation.objet_paiement', 'la formation « {titre} »', { titre: course.title })} />}
     </div>
   );
 }

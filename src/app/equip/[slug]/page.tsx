@@ -17,6 +17,7 @@ import { ExampleBadge } from '@/components/ui/example-badge';
 import { dict } from '@/lib/content/dictionary';
 import { getRubrics } from '@/lib/content/rubrics';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -97,6 +98,7 @@ async function ProductView({ params }: Props) {
           <div>
             {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}{p.model ? ` · ${p.model}` : ''}</p>}
             <ExampleBadge show={p.isExample} className="self-start" />
+            <StatsFiche rubrique="equip" categorie={p.breadcrumb.at(-1)?.slug} exemple={p.isExample} />
             <h1 className="mt-1 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{p.name}</h1>
           </div>
           <PriceTag priceMode={p.priceMode} price={p.price} size="lg" />

@@ -20,6 +20,7 @@ import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -110,6 +111,7 @@ async function Job({ params }: Props) {
             )}
           </div>
           <ExampleBadge show={j.isExample} className="self-start" />
+          <StatsFiche rubrique="career" categorie={j.category} ville={j.city} type={j.transaction} aLaUne={j.featured} exemple={j.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{j.title}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-subtle">
             {j.publisher && <span className="font-medium text-ink">{j.publisher}</span>}

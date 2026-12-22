@@ -463,3 +463,30 @@ h3 {
 .maplibregl-ctrl-attrib a {
   text-decoration: underline;
 }
+
+/*
+ * Bouton WhatsApp flottant (21/12/2026) : en bas à droite, au-dessus des barres d'action fixes (contact d'une annonce,
+ * candidature, comparateur, assistant de publication), repérées par l'attribut data-bottom-bar :
+ * « mobile » = barre masquée à partir de lg ; « small » = masquée à partir de sm ; « always » = toujours visible.
+ */
+.wa-fab {
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+}
+body:has([data-bottom-bar='always']) .wa-fab {
+  bottom: calc(5.5rem + env(safe-area-inset-bottom));
+}
+@media (max-width: 1023.98px) {
+  body:has([data-bottom-bar='mobile']) .wa-fab {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 639.98px) {
+  body:has([data-bottom-bar='small']) .wa-fab {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}
+@media print {
+  .wa-fab {
+    display: none;
+  }
+}

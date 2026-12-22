@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, Form, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
 import { Label } from '@/components/ui/field-label';
@@ -237,6 +238,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
               </Radio>
             )}
           </RadioGroup>
+          {/* Virement sur demande et aide au paiement par WhatsApp (21/12/2026) */}
+          <PaymentHelp className="mt-3" subject={tf('site.fournitures.objet_paiement', 'ma commande de fournitures ({total} TTC)', { total: formatMad(totals?.totalCents ?? cart.subtotalCents) })} />
         </section>
       </div>
 
