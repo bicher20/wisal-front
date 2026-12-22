@@ -41,7 +41,8 @@ describe('données d’exemple : noindex et flux', () => {
   });
 
   it('couvre toutes les fiches de toutes les rubriques (contrôle positif)', () => {
-    const rel = detailPages.map((p) => path.relative(appDir, p));
+    // Séparateurs normalisés : sous Windows, path.relative renvoie « immo\annonce\[slug]\page.tsx »
+    const rel = detailPages.map((p) => path.relative(appDir, p).split(path.sep).join('/'));
     for (const r of ['immo/annonce/[slug]', 'transfer/annonce/[slug]', 'career/[slug]', 'equip/[slug]', 'academy/[slug]', 'campus/evenements/[slug]', 'lab/[slug]', 'supply/[slug]', 'design/pro/[slug]', 'build/pro/[slug]', 'media/[slug]', 'media/guides/[slug]']) {
       expect(rel).toContain(`${r}/page.tsx`);
     }
