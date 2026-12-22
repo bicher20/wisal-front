@@ -4,6 +4,7 @@ import { CreateAlertButton } from '@/components/alerts/create-alert-button';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { broaden, EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
+import { SearchBox } from '@/components/search/search-box';
 import { dict } from '@/lib/content/dictionary';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
 import { FeaturedBlock } from '@/components/immo/featured-block';
@@ -79,6 +80,7 @@ async function Results({ searchParams }: Props) {
         </div>
         <SortSelect />
       </div>
+      <SearchBox rubric="immo" placeholder={t('recherche.immo.exemple', 'Quartier, type de local, mot-clé…')} />
       <ImmoFilters meta={meta} />
       <MapSyncProvider>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
@@ -91,9 +93,9 @@ async function Results({ searchParams }: Props) {
             <div className="sm:col-span-2">
             <EmptyState
               title={t('vide.immo.titre', 'Aucun local ne correspond à ces critères pour l’instant')}
-              text={t('vide.immo.texte', 'Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget.')}
+              text={filters.q ? t('vide.recherche.texte', 'Aucune annonce ne correspond à « {q} » avec ces critères. Vérifiez l’orthographe, essayez un mot plus général ou retirez un filtre.', { q: filters.q }) : t('vide.immo.texte', 'Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget.')}
               action={<CreateAlertButton rubric="immo" filters={filters} name={t('immo.alerte', 'Locaux pour cabinet {lieu}', { lieu: where })} />}
-              links={broaden('/immo', filters, [{ href: '/transfer', label: t('vide.immo.lien', 'Voir les cabinets à reprendre') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
+              links={broaden('/immo', filters, [{ href: '/transfer', label: t('vide.immo.lien', 'Voir les cabinets à reprendre') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres'), withoutQuery: t('vide.recherche.sans_texte', 'Rechercher sans « {q} »', { q: filters.q ?? '' }) })}
             />
             </div>
           ) : (

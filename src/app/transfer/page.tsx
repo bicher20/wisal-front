@@ -5,6 +5,7 @@ import { CreateAlertButton } from '@/components/alerts/create-alert-button';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { broaden, EmptyState } from '@/components/empty-state';
 import { Pagination } from '@/components/pagination';
+import { SearchBox } from '@/components/search/search-box';
 import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { TransferCard } from '@/components/transfer/transfer-card';
@@ -80,15 +81,16 @@ async function Results({ searchParams }: Props) {
         </div>
         <TransferSort />
       </div>
+      <SearchBox rubric="transfer" placeholder={t('recherche.transfer.exemple', 'Ville, activité, mot-clé…')} />
       <TransferFilters meta={meta} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section aria-label={tf('site.cession.resultats', 'Résultats')} className="flex flex-col gap-3">
           {result.items.length === 0 ? (
             <EmptyState
               title={t('vide.transfer.titre', 'Aucun cabinet à reprendre ne correspond à ces critères pour l’instant')}
-              text={t('vide.transfer.texte', 'Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication.')}
+              text={filters.q ? t('vide.recherche.texte', 'Aucune annonce ne correspond à « {q} » avec ces critères. Vérifiez l’orthographe, essayez un mot plus général ou retirez un filtre.', { q: filters.q }) : t('vide.transfer.texte', 'Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication.')}
               action={<CreateAlertButton rubric="transfer" filters={filters} name={t('transfer.alerte', 'Cabinets à reprendre {lieu}', { lieu: where })} />}
-              links={broaden('/transfer', filters, [{ href: '/immo', label: t('vide.transfer.lien', 'Voir les locaux pour cabinet') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres') })}
+              links={broaden('/transfer', filters, [{ href: '/immo', label: t('vide.transfer.lien', 'Voir les locaux pour cabinet') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres'), withoutQuery: t('vide.recherche.sans_texte', 'Rechercher sans « {q} »', { q: filters.q ?? '' }) })}
             />
           ) : (
             result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={i < 2} />)
