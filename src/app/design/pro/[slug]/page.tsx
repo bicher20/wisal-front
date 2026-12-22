@@ -5,6 +5,7 @@ import { ProProfile } from '@/components/designbuild/pro-profile';
 import { getPro } from '@/lib/designbuild/data';
 import { breadcrumbLd, JsonLd, proCanonical, professionalServiceLd } from '@/lib/seo/jsonld';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -38,6 +39,7 @@ async function Slug({ params }: Props) {
   return (
     <>
       {p && <JsonLd data={[professionalServiceLd(p, proCanonical(p), 'Conception de cabinet dentaire'), breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Aménagement', path: '/design' }, { name: p.name, path: proCanonical(p) }])]} />}
+      {p && <StatsFiche rubrique="design" ville={p.cities[0]} exemple={p.isExample} />}
       <ProProfile rubric="design" slug={slug} />
     </>
   );

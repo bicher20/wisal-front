@@ -16,6 +16,7 @@ import type { Rubric } from '@/lib/designbuild/types';
 import { ProCard } from './pro-card';
 import { ProFilters } from './pro-filters';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 type SP = Promise<Record<string, string | string[] | undefined>>;
 const KEYS = ['city', 'service', 'verified', 'page'] as const;
@@ -167,6 +168,7 @@ async function Directory({ rubric, searchParams }: { rubric: Rubric; searchParam
   return (
     <>
       <ProFilters services={services} serviceLabel={rubric === 'design' ? tf('site.projets.prestation', 'Prestation') : tf('site.projets.corps_de_metier', 'Corps de métier')} />
+      <StatsSearch rubrique={rubric} filtres={filters} resultats={n} />
       <p className="text-sm text-subtle" aria-live="polite">{n ? (n > 1 ? t('designbuild.total_n', '{n} professionnels', { n }) : t('designbuild.total_1', '{n} professionnel', { n })) : ''}</p>
       {result.items.length ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

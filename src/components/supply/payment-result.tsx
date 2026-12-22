@@ -1,5 +1,6 @@
 'use client';
 
+import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { CheckCircle, Clock, XCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -114,6 +115,8 @@ export function PaymentResult() {
       <Link href={next.href} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
         {p.status === 'failed' && (p.payableType === 'supply_order' || p.payableType === 'academy_registration') ? (p.payableType === 'supply_order' ? tf('site.fournitures.reessayer_depuis_la_commande', 'Réessayer depuis la commande') : tf('site.fournitures.reessayer_depuis_mes_formations', 'Réessayer depuis mes formations')) : next.label}
       </Link>
+      {/* Paiement non abouti : virement sur demande ou aide par WhatsApp, référence citée (21/12/2026) */}
+      <PaymentHelp reference={p.reference} className="w-full" />
     </Box>
   );
 }

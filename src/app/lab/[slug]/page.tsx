@@ -14,6 +14,7 @@ import { ExampleBadge } from '@/components/ui/example-badge';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -74,6 +75,7 @@ async function Profile({ params }: Props) {
             {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.labo.accepte_les_empreintes_numeriques_stl', 'Accepte les empreintes numériques (STL, PLY)')}</span>}
           </div>
           <ExampleBadge show={lab.isExample} className="self-start" />
+          <StatsFiche rubrique="lab" ville={lab.city} exemple={lab.isExample} />
           <h1 className="mt-2 text-2xl font-bold text-brand-ink sm:text-3xl">{lab.name}</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-subtle">
             {lab.city && (
