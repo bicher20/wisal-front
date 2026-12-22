@@ -1,9 +1,10 @@
 import { dict } from '@/lib/content/dictionary';
-import { CalendarBlank, Clock, MapPin, SealCheck, Video } from '@phosphor-icons/react/dist/ssr';
+import { CalendarBlank, Clock, MapPin, Video } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { FORMAT_SHORT, formatDay, formatPriceMad } from '@/lib/academy/format';
 import type { CourseCard as Card } from '@/lib/academy/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 
 /** Carte formation : thème, format, prochaine session, prix « à partir de ». */
 export async function CourseCard({ course, themes }: { course: Card; themes: Record<string, string> }) {
@@ -24,7 +25,7 @@ export async function CourseCard({ course, themes }: { course: Card; themes: Rec
       </h3>
       <p className="line-clamp-2 text-sm text-subtle">{c.summary}</p>
       <p className="flex items-center gap-1 text-sm text-subtle">
-        {c.organizationVerified && <SealCheck size={16} weight="fill" className="text-ok" aria-label={tf('site.formation.organisme_verifie', 'Organisme vérifié')} />}
+        <StatutConfiance statut={c.organizationVerified && 'organisme'} affichage="icone" />
         {c.organizationName}
       </p>
       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
