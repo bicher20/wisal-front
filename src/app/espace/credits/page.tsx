@@ -1,4 +1,5 @@
 'use client';
+import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
@@ -92,6 +93,8 @@ export default function CreditsPage() {
           <Button isPending={request.isPending} onPress={() => request.mutate()} variant={anyForSale ? 'outline' : 'primary'} className={`mt-4 font-semibold ${anyForSale ? '' : 'bg-brand text-white'}`}>
             {anyForSale ? tf('espace.credits.demander_a_l_equipe_virement', 'Demander à l’équipe (virement)') : tf('espace.credits.envoyer_la_demande', 'Envoyer la demande')}
           </Button>
+          {/* Virement : coordonnées bancaires sur demande ; paiement ou question via WhatsApp (21/12/2026) */}
+          <PaymentHelp className="mt-4" subject={selected ? tf('espace.credits.objet_paiement', 'le pack {label} ({credits} crédits{prix})', { label: selected.label, credits: selected.credits, prix: selected.priceMad ? ` · ${mad(selected.priceMad)}` : '' }) : tf('espace.credits.objet_paiement_general', 'un pack de crédits')} />
         </section>
         <aside className="rounded-[var(--radius)] shadow-card bg-card p-5 lg:self-start">
           <p className="text-sm text-subtle">{tf('espace.credits.solde_actuel', 'Solde actuel')}</p>

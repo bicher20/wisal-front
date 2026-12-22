@@ -15,6 +15,7 @@ import { formatMad } from '@/lib/supply/format';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { withExampleRobots } from '@/lib/seo/example';
+import { StatsFiche } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -90,6 +91,7 @@ async function ProductView({ params }: Props) {
         <ProductGallery photos={p.images} name={p.name} />
         <section aria-label={tf('site.fournitures.commander', 'Commander')} className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           <ExampleBadge show={p.isExample} className="self-start" />
+          <StatsFiche rubrique="supply" categorie={p.category?.slug} exemple={p.isExample} />
           {p.brand && <p className="text-sm font-semibold uppercase tracking-wide text-subtle-2">{p.brand}</p>}
           {p.rating && (
             <a href="#avis" className="flex items-center gap-1 text-sm text-subtle hover:text-ink">

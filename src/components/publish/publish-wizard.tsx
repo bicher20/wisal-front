@@ -517,7 +517,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
         {key === 'recap' && listing && <Recap draft={draft} listing={listing} meta={meta.data} onEdit={goTo} />}
 
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
+        <div data-bottom-bar="small" className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-card/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur sm:static sm:mt-8 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none">
           <div className="mx-auto flex max-w-[960px] items-center justify-between gap-3">
             {step > 0 ? (
               <Button variant="secondary" onPress={back} className="h-12">
