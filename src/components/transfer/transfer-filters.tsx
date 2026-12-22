@@ -8,8 +8,13 @@ import { FilterSelect } from '@/components/ui/filter-select';
 import type { TransferMeta } from '@/lib/transfer/types';
 import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
+import { formatNumber } from '@/lib/format';
+import { ActiveFilters, type ActiveFilter } from '@/components/search/active-filters';
 
-const parsers = { city: parseAsString, transaction: parseAsString, category: parseAsString, revenueRange: parseAsString, minChairs: parseAsString, maxPrice: parseAsString, sort: parseAsString, page: parseAsString };
+const parsers = { city: parseAsString, transaction: parseAsString, category: parseAsString, revenueRange: parseAsString, minChairs: parseAsString, maxPrice: parseAsString, q: parseAsString, sort: parseAsString, page: parseAsString };
+
+/** Filtres retirables un à un (pastilles « filtres actifs ») ; le tri n'en fait pas partie. */
+const FILTER_KEYS = ['q', 'city', 'transaction', 'category', 'revenueRange', 'minChairs', 'maxPrice'] as const;
 
 /** Valeurs par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
 // @dictionnaire option.fauteuils
@@ -32,6 +37,17 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
   const active = [q.city, q.transaction, q.category, q.revenueRange, q.minChairs, q.maxPrice].filter(Boolean).length;
   const txOptions = Object.entries(meta.transactions).filter(([k]) => k !== 'wanted');
+  // Pastilles des filtres actifs (recherche libre comprise), libellés lisibles
+  const chipLabel: Record<(typeof FILTER_KEYS)[number], (v: string) => string> = {
+    q: (v) => tf('filtres_actifs.recherche', '« {q} »', { q: v }),
+    city: (v) => v,
+    transaction: (v) => meta.transactions[v] ?? v,
+    category: (v) => meta.practiceTypes[v] ?? v,
+    revenueRange: (v) => meta.revenueRanges[v] ?? v,
+    minChairs: (v) => CHAIRS.find(([k]) => k === v)?.[1] ?? v,
+    maxPrice: (v) => MAX_PRICES.find(([k]) => k === v)?.[1] ?? tf('filtres_actifs.budget_max', 'Jusqu’à {montant} MAD', { montant: formatNumber(Number(v)) }),
+  };
+  const chips: ActiveFilter[] = FILTER_KEYS.flatMap((k) => (q[k] ? [{ key: k, label: chipLabel[k](q[k]) }] : []));
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-3">
@@ -73,6 +89,9 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
           </Drawer.Backdrop>
         </Drawer>
       </div>
+      <div className="mt-3 empty:hidden">
+        <ActiveFilters filters={chips} onRemove={(k) => set({ [k]: null })} onReset={() => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))} />
+      </div>
     </div>
   );
 }
@@ -80,14 +99,17 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
 export function TransferSort() {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  // Avec une recherche libre, l'API trie par pertinence par défaut : « Plus récentes » devient un choix explicite
+  const recent = tf('filtre.cession.plus_recentes', 'Plus récentes');
   return (
     <FilterSelect
       label={tf('filtre.cession.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel={tf('filtre.cession.plus_recentes', 'Plus récentes')}
+      allLabel={q.q ? tf('filtre.cession.pertinence', 'Pertinence') : recent}
       options={[
+        ...(q.q ? [['recent', recent] as [string, string]] : []),
         ['price_asc', tf('filtre.cession.prix_croissant', 'Prix croissant')],
         ['price_desc', tf('filtre.cession.prix_decroissant', 'Prix décroissant')],
       ]}

@@ -37,10 +37,15 @@ export function broaden(
   filters: Record<string, string | undefined>,
   related: EmptyLink[] = [],
   /** Libellés du dictionnaire (Libellés et listes > Pages de recherche / États vides) */
-  labels: { allCities: string; clear: string } = { allCities: ct('commun.toutes_villes', 'Toutes les villes'), clear: ct('commun.effacer_filtres', 'Effacer les filtres') },
+  labels: { allCities: string; clear: string; withoutQuery?: string } = { allCities: ct('commun.toutes_villes', 'Toutes les villes'), clear: ct('commun.effacer_filtres', 'Effacer les filtres') },
 ): EmptyLink[] {
   const active = Object.entries(filters).filter(([k, v]) => v && !['page', 'sort'].includes(k));
   const out: EmptyLink[] = [];
+  // Recherche libre avec d'autres filtres : relancer sans le texte (les filtres sont gardés)
+  if (filters.q && labels.withoutQuery && active.length > 1) {
+    const rest = new URLSearchParams(active.filter(([k]) => k !== 'q') as [string, string][]);
+    out.push({ href: `${base}?${rest.toString()}`, label: labels.withoutQuery });
+  }
   if (filters.city && active.length > 1) {
     const rest = new URLSearchParams(active.filter(([k]) => k !== 'city') as [string, string][]);
     out.push({ href: `${base}?${rest.toString()}`, label: labels.allCities });

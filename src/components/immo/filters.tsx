@@ -8,6 +8,8 @@ import { FilterSelect } from '@/components/ui/filter-select';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
+import { formatNumber } from '@/lib/format';
+import { ActiveFilters, type ActiveFilter } from '@/components/search/active-filters';
 
 const parsers = {
   city: parseAsString,
@@ -17,9 +19,13 @@ const parsers = {
   minSurface: parseAsString,
   elevator: parseAsString,
   parking: parseAsString,
+  q: parseAsString,
   sort: parseAsString,
   page: parseAsString,
 };
+
+/** Filtres retirables un à un (pastilles « filtres actifs ») ; le tri n'en fait pas partie. */
+const FILTER_KEYS = ['q', 'city', 'transaction', 'category', 'maxPrice', 'minSurface', 'elevator', 'parking'] as const;
 
 /** Libellés courts (boutons) ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 // @dictionnaire option.transaction_courte
@@ -45,6 +51,18 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
   const [pending, startTransition] = useTransition();
   const set = (patch: Partial<Record<keyof typeof parsers, string | null>>) => startTransition(() => void setQ({ ...patch, page: null }));
   const active = [q.city, q.transaction, q.category, q.maxPrice, q.minSurface, q.elevator, q.parking].filter(Boolean).length;
+  // Pastilles des filtres actifs (recherche libre comprise), libellés lisibles
+  const chipLabel: Record<(typeof FILTER_KEYS)[number], (v: string) => string> = {
+    q: (v) => tf('filtres_actifs.recherche', '« {q} »', { q: v }),
+    city: (v) => v,
+    transaction: (v) => SHORT_TX[v] ?? meta.transactions[v] ?? v,
+    category: (v) => meta.categories[v] ?? v,
+    maxPrice: (v) => BUDGETS.find(([k]) => k === v)?.[1] ?? tf('filtres_actifs.budget_max', 'Jusqu’à {montant} MAD', { montant: formatNumber(Number(v)) }),
+    minSurface: (v) => tf('filtres_actifs.surface_min', '{surface} m² et plus', { surface: v }),
+    elevator: () => tf('filtre.immo.ascenseur', 'Ascenseur'),
+    parking: () => tf('filtre.immo.parking', 'Parking'),
+  };
+  const chips: ActiveFilter[] = FILTER_KEYS.flatMap((k) => (q[k] ? [{ key: k, label: chipLabel[k](q[k]) }] : []));
 
   const select = (label: string, key: keyof typeof parsers, options: [string, string][], placeholder: string) => (
     <FilterSelect label={label} value={q[key]} onChange={(v) => set({ [key]: v })} options={options} allLabel={placeholder} />
@@ -108,6 +126,9 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
           </Drawer.Backdrop>
         </Drawer>
       </div>
+      <div className="mt-3 empty:hidden">
+        <ActiveFilters filters={chips} onRemove={(k) => set({ [k]: null })} onReset={() => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))} />
+      </div>
     </div>
   );
 }
@@ -115,14 +136,17 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
 export function SortSelect() {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
+  // Avec une recherche libre, l'API trie par pertinence par défaut : « Plus récentes » devient un choix explicite
+  const recent = tf('filtre.immo.plus_recentes', 'Plus récentes');
   return (
     <FilterSelect
       label={tf('filtre.immo.trier_par', 'Trier par')}
       className="sm:w-56"
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
-      allLabel={tf('filtre.immo.plus_recentes', 'Plus récentes')}
+      allLabel={q.q ? tf('filtre.immo.pertinence', 'Pertinence') : recent}
       options={[
+        ...(q.q ? [['recent', recent] as [string, string]] : []),
         ['price_asc', tf('filtre.immo.prix_croissant', 'Prix croissant')],
         ['price_desc', tf('filtre.immo.prix_decroissant', 'Prix décroissant')],
         ['surface_desc', tf('filtre.immo.plus_grandes_surfaces', 'Plus grandes surfaces')],
