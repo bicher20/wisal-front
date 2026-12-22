@@ -1,6 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
-import { CheckCircle, Clock, Globe, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
+import { Clock, Globe, MapPin, Phone } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +11,7 @@ import { formatPhone } from '@/lib/format';
 import { getLab, getLabMeta } from '@/lib/lab/data';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 import { withExampleRobots } from '@/lib/seo/example';
@@ -66,8 +67,7 @@ async function Profile({ params }: Props) {
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             {lab.verified ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.labo.laboratoire_verifie_par_wisal', 'Laboratoire vérifié par Wisal')}</span>
+              <StatutConfiance statut="professionnel" />
             ) : (
               <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
             )}

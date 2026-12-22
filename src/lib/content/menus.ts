@@ -27,6 +27,7 @@ export const DEFAULT_MENUS: Record<MenuKey, MenuLinkRaw[]> = {
         { label: 'Actualités Wisal', href: '/media' },
         { label: 'Annonces par ville', href: '/villes' },
         { label: 'Emploi et stages', href: '/candidats' },
+        { label: 'Nos badges', href: '/badges-de-confiance' },
       ],
     },
     {

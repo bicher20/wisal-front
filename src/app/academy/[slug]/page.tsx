@@ -1,6 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
-import { CheckCircle, Clock, GraduationCap, SealCheck, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
+import { CheckCircle, Clock, GraduationCap, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -15,6 +15,7 @@ import type { CourseDetail } from '@/lib/academy/types';
 import { env } from '@/lib/env';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
 import { paragraphs } from '@/lib/academy/text';
@@ -115,10 +116,10 @@ async function CourseView({ params }: Props) {
           <ExampleBadge show={c.isExample} className="self-start" />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{c.title}</h1>
           <p className="mt-3 text-lg text-subtle">{c.summary}</p>
-          <p className="mt-4 flex items-center gap-1.5 text-sm text-ink">
-            {c.organization.verified && <SealCheck size={18} weight="fill" className="text-ok" aria-label={tf('site.formation.organisme_verifie', 'Organisme vérifié')} />}
-            {tf('site.formation.proposee_par', 'Proposée par') + ' '}<strong>{c.organization.name}</strong>
+          <p className="mt-4 flex flex-wrap items-center gap-1.5 text-sm text-ink">
+            <span>{tf('site.formation.proposee_par', 'Proposée par') + ' '}<strong>{c.organization.name}</strong></span>
             {c.organization.city ? <span className="text-subtle"> · {c.organization.city}</span> : null}
+            <StatutConfiance statut={c.organization.verified && 'organisme'} />
           </p>
           <ul className="mt-5 flex flex-wrap gap-2">
             {facts.map(([icon, label], i) => (

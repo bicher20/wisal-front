@@ -1,11 +1,11 @@
 import { dict } from '@/lib/content/dictionary';
-import { SealCheck } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { CONDITION_LABEL } from '@/lib/equip/labels';
 import type { ProductCard as Card } from '@/lib/equip/types';
 import { CompareButton } from './compare-button';
 import { PriceTag } from './price-tag';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { CardImage } from '@/components/ui/card-image';
 
 /** Carte produit en grille (catalogue, occasion, produits similaires). */
@@ -22,10 +22,7 @@ export async function ProductCard({ product, priority = false }: { product: Card
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{p.conditionLabel ?? CONDITION_LABEL[p.condition]}</span>}
-          {p.verifiedByWisal && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-              <SealCheck size={14} weight="fill" aria-hidden />{' ' + tf('site.equipement.verifie_par_wisal', 'Vérifié par Wisal')}</span>
-          )}
+          <StatutConfiance statut={p.verifiedByWisal && 'occasion'} />
         </div>
       </div>
       <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">

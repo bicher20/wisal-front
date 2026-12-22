@@ -1,11 +1,12 @@
 import { dict } from '@/lib/content/dictionary';
-import { ArrowSquareOut, CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { ArrowSquareOut, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getDesignBuildMeta, getPro } from '@/lib/designbuild/data';
 import { priceRange, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 
@@ -26,10 +27,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             <div className="flex flex-wrap items-center gap-2">
               <ExampleBadge show={pro.isExample} className="self-start" />
               <h1 className="text-3xl font-bold text-brand-ink">{pro.name}</h1>
-              {pro.verified && (
-                <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                  <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.projets.verifie_par_wisal', 'Vérifié par Wisal')}</span>
-              )}
+              <StatutConfiance statut={pro.verified && 'professionnel'} />
             </div>
             <p className="text-lg text-subtle">{pro.headline}</p>
             <p className="flex items-center gap-1 text-sm text-subtle"><MapPin size={16} aria-hidden /> {pro.cities.join(', ')}</p>
