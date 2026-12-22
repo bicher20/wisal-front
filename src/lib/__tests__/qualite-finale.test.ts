@@ -12,10 +12,10 @@ describe('QUALITE-FINALE (site)', () => {
     const cards = ['components/immo/listing-card.tsx', 'components/transfer/transfer-card.tsx', 'components/equip/product-card.tsx', 'components/supply/product-card.tsx', 'components/lab/lab-card.tsx', 'components/designbuild/pro-card.tsx'];
     for (const f of cards) {
       const src = read(f);
-      const safe = src.includes('<CardImage') || /<Image[^>]*onError=/.test(src);
+      const safe = src.includes('<CardImage') || /<(Variant)?Image[^>]*onError=/.test(src);
       expect(safe, f).toBe(true);
-      // toute balise <Image> restante doit gérer l'erreur
-      for (const m of src.matchAll(/<Image\b[^>]*>/g)) expect(m[0], f).toContain('onError');
+      // toute balise <Image> ou <VariantImage> (variantes de largeur, 22/12/2026) restante doit gérer l'erreur
+      for (const m of src.matchAll(/<(Variant)?Image\b[^>]*>/g)) expect(m[0], f).toContain('onError');
     }
     expect(read('components/ui/card-image.tsx')).toContain('onError={() => setBroken(true)}');
   });

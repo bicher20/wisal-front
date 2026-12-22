@@ -18,7 +18,7 @@ export async function Gallery({ photos, title }: { photos: ListingDetail['photos
     <MediaGallery
       layout="mosaic"
       label={tf('site.immo.photos_length', 'Photos ({length})', { length: photos.length })}
-      photos={photos.map((p, i) => ({ key: p.id, large: p.large, small: p.small, width: p.width, height: p.height, alt: tf('site.immo.title_photo_v', '{title} — photo {numero}', { title, numero: i + 1 }) }))}
+      photos={photos.map((p, i) => ({ key: p.id, large: p.large, small: p.small, width: p.width, height: p.height, variants: p.variants, alt: tf('site.immo.title_photo_v', '{title} — photo {numero}', { title, numero: i + 1 }) }))}
     />
   );
 }

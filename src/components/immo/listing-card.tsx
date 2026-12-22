@@ -3,7 +3,7 @@ import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { CheckCircle, MapPin } from '@phosphor-icons/react/dist/ssr';
-import Image from 'next/image';
+import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { formatPrice } from '@/lib/format';
@@ -13,6 +13,9 @@ import { FavoriteButton } from './contact-panel';
 
 // @dictionnaire option.transaction_courte
 const TX: Record<string, string> = dictRecord('option.transaction_courte', { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' });
+
+/** Largeur affichée de la photo d'une carte : vignette de 112 px sur mobile (carte en ligne), grande photo au-delà. */
+const CARD_SIZES = '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 112px';
 
 /** Emplacement de photo neutre (photo absente ou supprimée) : illustration du site, pas une image cassée. */
 function NoPhoto({ label }: { label: string }) {
@@ -36,7 +39,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
   const kind = [TX[listing.transaction] ?? listing.transaction, listing.surfaceM2 ? `${listing.surfaceM2} m²` : null].filter(Boolean).join(' · ');
   const place = `${listing.district ? `${listing.district}, ` : ''}${listing.city}`;
   const photo = listing.photo && !broken ? (
-    <Image src={listing.photo} alt="" fill sizes={sizes ?? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'} className="object-cover transition-transform duration-300 group-hover:scale-[1.02]" priority={priority} onError={() => setBroken(true)} />
+    <VariantImage src={listing.photo} variants={listing.photoVariants} alt="" fill sizes={sizes ?? (variant === 'spotlight' ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' : CARD_SIZES)} className="object-cover transition-transform duration-300 group-hover:scale-[1.02]" priority={priority} onError={() => setBroken(true)} />
   ) : (
     <NoPhoto label={tf('site.immo.photo_a_venir', 'Photo à venir')} />
   );

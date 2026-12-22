@@ -1,3 +1,4 @@
+import type { ImageVariant } from '@/lib/media/variants';
 import type { ListingCard } from '../immo/types';
 
 /** Fiche de cession : mêmes champs publics qu'une annonce, toujours anonyme (pas de structure, pas de position). */
@@ -28,7 +29,8 @@ export type TransferDetails = {
 export type TransferDetail = TransferCard & {
   description: string;
   details: TransferDetails;
-  photos: { id: string; large: string; small: string; width: number; height: number }[];
+  /** `variants` : champ additif du 22/12/2026 (vide ou absent pour une photo antérieure). */
+  photos: { id: string; large: string; small: string; width: number; height: number; variants?: ImageVariant[] }[];
 };
 
 export type TransferSearch = { items: TransferCard[]; total: number; page: number; perPage: number; pages: number };

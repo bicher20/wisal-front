@@ -3,6 +3,8 @@
  * masquées derrière la pastille « +N photos », diapositives de la lightbox. Aucune dépendance React : testée seule.
  */
 
+import { largestVariant, type ImageVariant } from './variants';
+
 /** Photo prête à afficher : URL grande et petite, texte alternatif déjà traduit. */
 export type GalleryPhoto = {
   /** Clé stable (identifiant de la photo, ou son URL à défaut). */
@@ -12,6 +14,8 @@ export type GalleryPhoto = {
   alt: string;
   width?: number | undefined;
   height?: number | undefined;
+  /** Variantes de largeur de l'API (22/12/2026) : srcset des vignettes, plus grande variante en plein écran. */
+  variants?: readonly ImageVariant[] | undefined;
 };
 
 /** Nombre de photos visibles dans la mosaïque ordinateur (une grande + deux petites). */
@@ -60,12 +64,20 @@ export function stepIndex(index: number, step: number, total: number): number {
 /** Diapositive de la lightbox (format attendu par yet-another-react-lightbox). */
 export type GallerySlide = { src: string; alt: string; thumbnail: string; width?: number; height?: number };
 
-/** Photos → diapositives de la lightbox (grande image, vignette, texte alternatif, dimensions si connues). */
+/**
+ * Photos → diapositives de la lightbox (grande image, vignette, texte alternatif, dimensions si connues).
+ * Avec variantes : la plus grande variante WebP (plein écran et zoom), sa largeur et la hauteur proportionnelle.
+ */
 export function toSlides(photos: readonly GalleryPhoto[]): GallerySlide[] {
-  return photos.map((p) => ({
-    src: p.large,
-    alt: p.alt,
-    thumbnail: p.small,
-    ...(p.width && p.height ? { width: p.width, height: p.height } : {}),
-  }));
+  return photos.map((p) => {
+    const big = largestVariant(p.variants);
+    const width = big?.w ?? p.width;
+    const height = big && p.width && p.height ? Math.round((big.w * p.height) / p.width) : p.height;
+    return {
+      src: big?.url ?? p.large,
+      alt: p.alt,
+      thumbnail: p.small,
+      ...(width && height ? { width, height } : {}),
+    };
+  });
 }
