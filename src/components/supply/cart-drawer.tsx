@@ -30,17 +30,14 @@ export function CartButton() {
   const { cart, setOpen } = useCart();
   const n = cart?.count ?? 0;
   return (
-    <Button
-      variant="outline"
-      onPress={() => setOpen(true)}
-      className="h-11 bg-card font-semibold"
-      aria-label={n ? (n > 1 ? tf('site.fournitures.panier_articles_n', 'Panier, {n} articles', { n: n }) : tf('site.fournitures.panier_articles_1', 'Panier, {n} article', { n: n })) : tf('site.fournitures.panier_vide', 'Panier vide')}
-    >
+    <Button variant="outline" onPress={() => setOpen(true)} className="h-11 bg-card font-semibold">
+      {/* Nom accessible = texte visible + nombre d'articles (axe : label-content-name-mismatch) */}
       <ShoppingCart size={20} aria-hidden />{' ' + tf('site.fournitures.panier', 'Panier')}{n > 0 && (
-        <span className="rounded-full bg-brand px-1.5 text-xs font-bold text-white">
+        <span aria-hidden className="rounded-full bg-brand px-1.5 text-xs font-bold text-white">
           {n}
         </span>
       )}
+      <span className="sr-only">{' ' + (n ? (n > 1 ? tf('site.fournitures.panier_lecteur_n', '({n} articles)', { n: n }) : tf('site.fournitures.panier_lecteur_1', '({n} article)', { n: n })) : tf('site.fournitures.panier_lecteur_vide', '(vide)'))}</span>
     </Button>
   );
 }

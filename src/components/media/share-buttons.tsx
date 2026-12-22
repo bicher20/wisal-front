@@ -20,6 +20,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       <button
         type="button"
         className={btn}
+        data-stats="partage:copie"
         aria-label={tf('site.actualites.copier_le_lien', 'Copier le lien')}
         onClick={async () => {
           try {
@@ -35,6 +36,7 @@ export function ShareButtons({ url, title }: { url: string; title: string }) {
       <button
         type="button"
         className={`${btn} sm:hidden`}
+        data-stats="partage:natif"
         aria-label={tf('site.actualites.plus_d_options_de_partage', 'Plus d’options de partage')}
         onClick={() => {
           if (navigator.share) void navigator.share({ title, url }).catch(() => undefined);

@@ -9,6 +9,7 @@ import { SUPPLY_DEFAULT_HEADING } from '@/lib/seo/supply';
 import { SupplyFilters, SupplySort } from './catalog-filters';
 import { SupplyProductCard } from './product-card';
 import { SupplyToolbar } from './toolbar';
+import { StatsSearch } from '@/components/stats/stats-page';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -92,6 +93,7 @@ async function CatalogResults({ searchParams }: { searchParams: SearchParams }) 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {/* La catégorie est dans le h1 et le fil d'Ariane de l'en-tête (src/app/supply/page.tsx) */}
+          <StatsSearch rubrique="supply" filtres={filters} resultats={result.total} />
           <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.fournitures.produit_pluriel', 'produits') : tf('site.fournitures.produit', 'produit')}</p>
         </div>
         <SupplySort />
