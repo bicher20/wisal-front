@@ -12,9 +12,11 @@ import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { defaultPublishAs, IN_MY_NAME, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { NotCleared } from './not-cleared';
+import { PublishAs } from './publish-as';
 import { PhotoManager } from './photo-manager';
 import { LocationPicker } from '@/components/geo/location-picker';
 import type { ConfirmedLocation } from '@/lib/geo/types';
@@ -86,7 +88,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
   // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
-  const trusted = !!me?.organizations?.some((o) => o.verificationStatus === 'approved');
+  // (seulement si l'annonce est au nom d'une structure vérifiée : une fois créée, l'annonce le dit elle-même)
+  const trusted = !!listing?.verified;
+  // Au nom de qui publier : question posée à la création seulement ; une structure quittée depuis n'est plus proposée
+  const orgs = editSlug || listing ? [] : publishingOrgs(me);
+  const known = draft.publishAs === IN_MY_NAME || orgs.some((o) => o.id === draft.publishAs);
+  const publishAs = known ? draft.publishAs! : defaultPublishAs(orgs);
 
   // Garde : connexion obligatoire
   useEffect(() => {
@@ -218,6 +225,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     const e = validateStep(key, draft, listing?.photos.length ?? 0);
     // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
     if (key === 'localisation' && pinPending) e.lat = tf('form.immo.confirmez_la_position', 'Confirmez la position sur la carte, ou retirez le repère.');
+    if (orgs.length && !publishAs && (key === 'bien' || key === 'details')) {
+      // Brouillon repris plus loin sans avoir répondu : retour à la question avant de créer l'annonce
+      setStep(0);
+      flagErrors({ ...e, publishAs: tf('form.publication.choisissez_au_nom_de_qui', 'Choisissez au nom de qui publier.') });
+      return;
+    }
     if (Object.keys(e).length) {
       flagErrors(e);
       return;
@@ -227,7 +240,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       // Création du brouillon côté Wisal : nécessaire pour envoyer les photos
       setSaving(true);
       try {
-        const r = await clientFetch<{ id: string; slug: string; status: string }>('/api/immo/my-listings', { body: toPayload(draft, { includeCoords: true }) });
+        const r = await clientFetch<{ id: string; slug: string; status: string }>('/api/immo/my-listings', { body: { ...toPayload(draft, { includeCoords: true }), ...publishAsBody(orgs, publishAs) } });
         await refresh(r.slug);
         lastSaved.current = JSON.stringify(toPayload(draft, { includeCoords: coordsDirty }));
         savedDraft.current = draft;
@@ -428,6 +441,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
         {key === 'bien' && (
           <div className="flex flex-col gap-6">
+            <PublishAs orgs={orgs} value={publishAs} onChange={(v) => set('publishAs', v)} error={errors.publishAs} />
             <Segmented label={tf('form.immo.type_de_transaction', 'Type de transaction')} value={draft.transaction} onChange={(v) => { set('transaction', v); if (!draft.priceUnit || v === 'sale' || v === 'lease_transfer') set('priceUnit', defaultPriceUnit(v)); }} options={txOptions} error={errors.transaction} />
             <Choice label={tf('form.immo.type_de_bien', 'Type de bien')} value={draft.category} onChange={(v) => set('category', v)} options={catOptions} error={errors.category} required placeholder={tf('form.immo.choisir_le_type_de_bien', 'Choisir le type de bien')} />
           </div>

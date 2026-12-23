@@ -2,6 +2,8 @@ import { ApiError } from '../api';
 import type { Errors } from './form';
 
 export type OwnListing = {
+  /** Annonce au nom d'une structure vérifiée par l'équipe : publiée sans attendre. */
+  verified?: boolean;
   id: string;
   slug: string;
   status: string;
