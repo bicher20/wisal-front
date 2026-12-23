@@ -8,10 +8,12 @@ import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ApiError, clientFetch } from '@/lib/api';
+import { Unavailable } from '@/components/unavailable';
+import { ApiError, clientFetch, isApiUnavailable } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
-import { isRoomSuspended, type DataRoom, type Nda } from '@/lib/transfer/types';
+import { ACCESS_STATUS_DEFAULT } from '@/lib/transfer/access-status';
+import { isRoomSuspended, type DataRoom, type MyAccessRequest, type Nda } from '@/lib/transfer/types';
 
 type Props = { listingId: string; slug: string; wanted: boolean; nda: Nda | null };
 
@@ -38,6 +40,9 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
       }
     },
   });
+
+  // Demande déjà faite sur cette annonce : son état remplace le formulaire (l'API refuserait un second envoi)
+  const requests = useQuery({ queryKey: ['my-transfer-requests'], enabled: !!me && !wanted, retry: false, queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
@@ -85,7 +90,29 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
       </div>
     );
 
+  if (room.isPending || requests.isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
+  const request = requests.data?.items.find((r) => r.listingId === listingId);
+  if (request) return <RequestStatus request={request} />;
+  if (requests.isError && isApiUnavailable(requests.error)) return <Unavailable onRetry={() => void requests.refetch()} />;
+
   return <RequestForm listingId={listingId} nda={nda} />;
+}
+
+/** Demande déjà envoyée, refusée ou accès fermé : l'état réel, et le suivi dans l'espace du repreneur. */
+function RequestStatus({ request: r }: { request: MyAccessRequest }) {
+  const { t: tf, labels } = useDictionary();
+  const closed = r.status === 'declined';
+  const st = labels('statut.acces_dossier', ACCESS_STATUS_DEFAULT)[r.status];
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <h2 className="text-lg font-bold text-brand-ink">{closed ? tf('site.cession.acces_ferme', 'Accès au dossier fermé') : tf('site.cession.demande_deja_envoyee', 'Demande déjà envoyée')}</h2>
+      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+      {closed && <p className="text-sm text-subtle">{tf('site.cession.acces_ferme_texte', 'Votre demande n’a pas été retenue, ou votre accès a été fermé. Écrivez à l’équipe Wisal pour toute question.')}</p>}
+      {(r.status === 'requested' || r.status === 'prequalified') && <p className="text-sm text-subtle">{tf('site.cession.votre_demande_est_en_cours_d_etude_vous', 'Votre demande est en cours d’étude : vous serez prévenu dès que le cédant ouvre son dossier.')}</p>}
+      <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
+      {!closed && <FinanceLink listingId={r.listingId} />}
+    </div>
+  );
 }
 
 function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null }) {
@@ -100,6 +127,8 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
     onSuccess: () => {
       setStep('sent');
       void qc.invalidateQueries({ queryKey: ['my-requests'] });
+      // Relue à la prochaine ouverture seulement : la confirmation reste affichée ici
+      void qc.invalidateQueries({ queryKey: ['my-transfer-requests'], refetchType: 'none' });
     },
     onError: (e) => {
       if (e instanceof ApiError && e.code === 'ALREADY_REQUESTED') return setStep('already');

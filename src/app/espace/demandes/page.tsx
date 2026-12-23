@@ -7,16 +7,9 @@ import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { ACCESS_STATUS_DEFAULT } from '@/lib/transfer/access-status';
 import type { MyAccessRequest } from '@/lib/transfer/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
-
-// @dictionnaire statut.acces_dossier
-const ACCESS_STATUS_DEFAULT: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
-  requested: { label: 'En cours d’étude', tone: 'bg-page text-subtle' },
-  prequalified: { label: 'Transmise au cédant', tone: 'bg-brand-soft text-brand-ink' },
-  approved: { label: 'Dossier ouvert', tone: 'bg-ok-soft text-ok' },
-  declined: { label: 'Non retenue', tone: 'bg-page text-subtle-2' },
-};
 
 export default function Requests() {
   const { t: tf } = useDictionary();
