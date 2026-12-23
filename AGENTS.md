@@ -18,7 +18,7 @@ Langue : **français uniquement** (décision du 17/12/2026 : pas d'arabe ni de d
 La plateforme sera lancée publiquement avec toutes les rubriques ; le développement suit cet ordre, chaque phase terminée et testée avant la suivante.
 
 ## Stack
-Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, **HeroUI v3** (piste B retenue le 17/12/2026, restylé aux couleurs Wisal), Phosphor Icons, TanStack Query, nuqs (filtres dans l'URL), Leaflet pour les cartes. Liste complète : `wisal-backend/docs/08-ui-ux-bibliotheques.md`. Rendu serveur pour toutes les pages publiques. Images via `next/image` uniquement.
+Next.js 16 (App Router), React 19, TypeScript strict, Tailwind CSS 4, **HeroUI v3** (piste B retenue le 17/12/2026, restylé aux couleurs Wisal), Phosphor Icons, TanStack Query, nuqs (filtres dans l'URL), cartes en Google Maps quand l'API fournit une clé, sinon MapLibre et PMTiles hébergés par Wisal (`src/lib/maps`). Liste complète : `wisal-backend/docs/08-ui-ux-bibliotheques.md`. Rendu serveur pour toutes les pages publiques. Images via `next/image` uniquement.
 
 ## Design — règles obligatoires
 Refonte visuelle du 20/12/2026 (piste A « Chaleureux et humain » validée par Marouane, avec trois emprunts à la piste B : bande de chiffres clés, compteurs par rubrique, cartes « À la une » en photo pleine). Maquettes : `wisal-design/project/` (Main, Premium, Composants). Détails et justifications : `docs/decisions-front.md`.

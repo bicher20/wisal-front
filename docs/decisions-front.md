@@ -25,7 +25,7 @@ Chaque choix visible par l'utilisateur est validé avec Marouane ou tranché par
 ## Technique
 - Next 16 (Cache Components) : pages publiques pré-rendues et mises en cache (`'use cache'`), validation de navigation instantanée activée sur les pages publiques (`export const instant = true`) ; l'espace connecté est rendu dans le navigateur.
 - Le site se construit sans API joignable (CI) : réponses vides mises en cache quelques secondes seulement.
-- Carte : tuiles OpenStreetMap provisoires. **À décider avant la mise en ligne** : fournisseur de tuiles de production (OSM interdit l'usage intensif) — à valider avec Marouane.
+- Carte : Google Maps quand l'API fournit une clé (tant que le quota gratuit le permet), sinon MapLibre et une archive PMTiles servie par Wisal (`tiles.<domaine>`, données OpenStreetMap et Protomaps). Aucun appel aux serveurs de tuiles d'OpenStreetMap. Adresse acceptée : le dossier ou l'archive `…/current.pmtiles`. Référence : `wisal-backend/docs/10-cartes.md`.
 - Connexion Google : identifiant client public dans `NEXT_PUBLIC_GOOGLE_CLIENT_ID` ; origines autorisées à ajouter par Marouane dans la console Google.
 
 ## SEO des listes filtrables — 18/12/2026 (canonical, noindex, pagination)
@@ -120,3 +120,15 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Commande (A02-6)** : le bouton d'annulation suit `canCancel` renvoyé par l'API, sans règle propre au site.
 - **Tests d'écran (A14-6)** : fichiers `*.test.tsx`, première ligne `// @vitest-environment jsdom`, outils communs dans `src/lib/__tests__/ecran.tsx` ; seul le réseau est remplacé, et les corps envoyés sont comparés champ par champ aux schémas stricts de l'API.
 - **Jeton expiré sur une route ouverte à tous (E2)** : l'API répondra 401 `TOKEN_EXPIRED`. Session renouvelée : la requête est rejouée en client. Renouvellement refusé : l'API efface les cookies, la requête est rejouée une seule fois en visiteur.
+
+## Carte, référencement, accessibilité et suites des autres lots — 23/12/2026 (lot F2)
+- **Carte hébergée (A05-2)** : l'adresse reçue peut être celle de l'archive (`…/current.pmtiles`, forme documentée) ou celle du dossier ; le site en déduit `style.json`. Google Maps reste choisi par l'API.
+- **Filtre invalide (A05-6)** : une réponse 400 de l'API à une recherche donne une liste vide, ni panne ni page d'erreur.
+- **SEO des listes (A05-7)** : `/equip`, `/equip/occasion` et `/academy` suivent la règle commune (`listSearchMetadata`).
+- **Page déplacée** : un 404 `PAGE_MOVED` donne une 301, faite par `src/proxy.ts`. `details.redirectTo` est un identifiant seul : tout autre contenu est refusé, la redirection reste dans la même rubrique du site.
+- **Badge des offres d'emploi (A05-10)** : « Annonceur vérifié » de `StatutConfiance` (même champ `verified` que les annonces Immo) ; plus de badge propre à Emploi.
+- **Vidéos (A05-11)** : la vidéo du bandeau a un bouton pause ; après « Lire », le focus passe au lecteur ; un fichier illisible affiche un message.
+- **Clavier (A05-12)** : filtres et réglages immédiats en boutons à bascule (`aria-pressed`) ; vrais choix de formulaire en `radiogroup`, avec flèches et un seul arrêt de tabulation (`src/lib/radio-keys.ts`).
+- **Dossier de cession** : « Rouvrir l'accès » seulement si l'API renvoie `reopenable` ; côté repreneur, « Dossier suspendu » (`ROOM_SUSPENDED`, `suspended`) et « Accès au dossier fermé » remplacent « en cours d'étude ».
+- **Coordonnées des inscrits (A03-4)** : avant de valider, la personne lit que ses coordonnées vont à l'organisme nommé ; côté organisateur, elles n'apparaissent qu'après confirmation.
+- **Version de l'image (A12-10)** : `/app/VERSION` contient le commit construit (`scripts/version-image.mjs`), ou « inconnu ».
