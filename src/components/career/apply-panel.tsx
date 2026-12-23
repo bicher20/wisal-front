@@ -29,7 +29,8 @@ function useTexts() {
     PRIVACY_TEXT: tf('form.candidature.confidentialite', 'Vos coordonnées (email, téléphone) et votre CV ne sont transmis qu’au recruteur de cette offre.'),
   };
 }
-const ACCEPT = '.pdf,.doc,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+/** Formats acceptés par l'API : l'ancien Word (.doc) est refusé à la réception (A03-18). */
+const ACCEPT = '.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
 /**
  * Candidature en un écran (benchmark Indeed / Welcome to the Jungle) : lettre facultative, CV du profil ou fichier joint.
@@ -180,7 +181,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
               <UploadSimple size={20} className="shrink-0 text-brand" aria-hidden />
               <span className="min-w-0">
                 <span className="block truncate font-semibold text-ink">{file ? file.name : tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
-                <span className="text-xs text-subtle">{tf('form.candidature.pdf_ou_word_max_mo', 'PDF ou Word, {max} Mo maximum', { max: limits.cvMb })}</span>
+                <span className="text-xs text-subtle">{tf('form.candidature.pdf_ou_word_docx_max_mo', 'PDF ou Word (.docx), {max} Mo maximum', { max: limits.cvMb })}</span>
               </span>
             </label>
             {tooBig && <p role="alert" className="mt-1 text-sm text-danger">{tf('form.candidature.fichier_trop_lourd_max_mo', 'Fichier trop lourd ({max} Mo maximum).', { max: limits.cvMb })}</p>}
@@ -232,7 +233,7 @@ function FormSizer({ pulse = false }: { pulse?: boolean }) {
         <span className="size-5 shrink-0" />
         <span className={`min-w-0 ${inv ?? ''}`}>
           <span className="block truncate font-semibold">{tf('form.candidature.choisir_mon_cv', 'Choisir mon CV')}</span>
-          <span className="text-xs">{tf('form.candidature.pdf_ou_word_max_mo', 'PDF ou Word, {max} Mo maximum', { max: limits.cvMb })}</span>
+          <span className="text-xs">{tf('form.candidature.pdf_ou_word_docx_max_mo', 'PDF ou Word (.docx), {max} Mo maximum', { max: limits.cvMb })}</span>
         </span>
       </div>
       <TextField isReadOnly className={`w-full ${pulse ? 'animate-pulse [&_*]:!border-transparent [&_*]:!bg-page [&_*]:!text-transparent [&_label]:invisible' : ''}`}>
