@@ -110,3 +110,12 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - Option du bloc « lecture automatique muette » : boucle muette seulement quand la vidéo est au moins à moitié visible (IntersectionObserver) et sans `prefers-reduced-motion: reduce` (suivi en direct) ; sinon l'affiche reste fixe. Bouton « Mettre la vidéo en pause » (WCAG 2.2.2) ; « Lire avec le son » reprend au début.
 - Sous-titres WebVTT de la médiathèque en `<track kind="subtitles" srclang="fr" default>` ; lecteur alors en `crossorigin="anonymous"` (CORS des `.mp4`/`.vtt` ouvert aux origines Wisal sur media.<domaine>).
 - Cadre au ratio de la vidéo (largeur/hauteur de la médiathèque, 16:9 par défaut), portrait limité à `max-w-sm` : aucun décalage de mise en page.
+
+## Session, cession, panier et états d'indisponibilité — 23/12/2026 (lot F1)
+- **Session (A05-1)** : un seul renouvellement partagé entre requêtes, clients (`api.ts`, `supply/client.ts`, envois de fichiers) et onglets, dans `src/lib/session-refresh.ts` (`navigator.locks`, bail `localStorage` en repli, délais maximaux). Refus de l'API : l'écran repasse en visiteur. Panne : erreur affichée, session gardée. Le module ne dépend que de `env` : il se recopie dans l'admin.
+- **Dossier de cession (A01-2)** : le cédant dépose (un fichier par requête, limite réglée dans l'admin) et supprime ses pièces sur `/transfer/dossier/:id`, ouvert aussi depuis « Mes cessions ». Le repreneur consulte seulement.
+- **Champ vidé (A01-16)** : dans une modification, `null` veut dire « efface cette valeur » ; un champ absent reste inchangé. Tant que l'API refuse `null`, le reste est enregistré et l'écran nomme les champs restés publiés (`src/lib/publish/clear.ts`).
+- **API injoignable (A05-3)** : une liste de repli porte `unavailable: true` ; la page affiche « momentanément indisponible » et « Réessayer » (`src/components/unavailable.tsx`), jamais « aucune annonce » ni un compteur à 0. Cette réponse n'est gardée en cache que quelques secondes.
+- **Panier (A05-4)** : le panier du visiteur n'est oublié qu'après fusion ou refus définitif (400, 404, 410) ; sinon il est gardé et la fusion réessayée toutes les 30 secondes.
+- **Commande (A02-6)** : le bouton d'annulation suit `canCancel` renvoyé par l'API, sans règle propre au site.
+- **Tests d'écran (A14-6)** : fichiers `*.test.tsx`, première ligne `// @vitest-environment jsdom`, outils communs dans `src/lib/__tests__/ecran.tsx` ; seul le réseau est remplacé, et les corps envoyés sont comparés champ par champ aux schémas stricts de l'API.
