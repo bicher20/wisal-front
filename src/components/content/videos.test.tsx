@@ -8,12 +8,13 @@ import { VideoFacade } from './video-facade';
 
 const SRC = 'http://media.test/media/v.mp4';
 const labels = { play: 'Lire', playWithSound: 'Lire avec le son', pause: 'Mettre la vidéo en pause', resume: 'Reprendre la vidéo', subtitles: 'Français', error: 'Cette vidéo ne peut pas être lue pour le moment.' };
+let paused = false;
 const video = () => document.querySelector('video')!;
 
 beforeEach(() => {
   setupScreen();
   // jsdom ne lit pas de vidéo : état de lecture simulé, avec les événements du navigateur
-  let paused = false;
+  paused = false;
   Object.defineProperty(HTMLMediaElement.prototype, 'paused', { configurable: true, get: () => paused });
   HTMLMediaElement.prototype.play = vi.fn(async function (this: HTMLMediaElement) {
     paused = false;
@@ -30,6 +31,14 @@ describe('Vidéos : pause, focus et échec (A05-11)', () => {
     render(<HeroVideo src={SRC} poster="/p.webp" position="50% 50%" labels={labels} />);
     fireEvent.click(screen.getByRole('button', { name: labels.pause }));
     expect(video().paused).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: labels.resume }));
+    expect(video().paused).toBe(false);
+    expect(screen.getByRole('button', { name: labels.pause })).toBeTruthy();
+  });
+
+  it('bandeau, lecture automatique refusée (économie d’énergie) : le bouton propose de lire', () => {
+    paused = true;
+    render(<HeroVideo src={SRC} poster="/p.webp" position="50% 50%" labels={labels} />);
     fireEvent.click(screen.getByRole('button', { name: labels.resume }));
     expect(video().paused).toBe(false);
     expect(screen.getByRole('button', { name: labels.pause })).toBeTruthy();

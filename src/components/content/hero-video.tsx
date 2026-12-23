@@ -1,7 +1,7 @@
 'use client';
 
 import { Pause, Play } from '@phosphor-icons/react/dist/ssr';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /**
  * Vidéo décorative du bandeau : muette, en boucle, avec un bouton pause (WCAG 2.2.2, A05-11). L'affiche est rendue dessous
@@ -11,6 +11,10 @@ export function HeroVideo({ src, poster, position, labels }: { src: string; post
   const ref = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(true);
   const [failed, setFailed] = useState(false);
+  // Lecture automatique refusée (économie d'énergie) ou pas encore partie : le bouton dit ce qui se passe vraiment
+  useEffect(() => {
+    if (ref.current) setPlaying(!ref.current.paused);
+  }, []);
   if (failed) return null;
   const toggle = () => {
     const v = ref.current;
