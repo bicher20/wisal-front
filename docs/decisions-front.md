@@ -125,10 +125,11 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Carte hébergée (A05-2)** : l'adresse reçue peut être celle de l'archive (`…/current.pmtiles`, forme documentée) ou celle du dossier ; le site en déduit `style.json`. Google Maps reste choisi par l'API.
 - **Filtre invalide (A05-6)** : une réponse 400 de l'API à une recherche donne une liste vide, ni panne ni page d'erreur.
 - **SEO des listes (A05-7)** : `/equip`, `/equip/occasion` et `/academy` suivent la règle commune (`listSearchMetadata`).
-- **Page déplacée** : un 404 `PAGE_MOVED` donne une 301, faite par `src/proxy.ts`. `details.redirectTo` est un identifiant seul : tout autre contenu est refusé, la redirection reste dans la même rubrique du site.
+- **Page déplacée** : un 404 `PAGE_MOVED` donne une 301, faite par `src/proxy.ts`. `details.redirectTo` est un identifiant seul : tout autre contenu est refusé, la redirection reste dans la même rubrique du site. Elle porte `Cache-Control: no-store` : une adresse peut redevenir la bonne (A → B → A), et un navigateur qui aurait gardé l'ancienne redirection tournerait en rond.
 - **Badge des offres d'emploi (A05-10)** : « Annonceur vérifié » de `StatutConfiance` (même champ `verified` que les annonces Immo) ; plus de badge propre à Emploi.
 - **Vidéos (A05-11)** : la vidéo du bandeau a un bouton pause ; après « Lire », le focus passe au lecteur ; un fichier illisible affiche un message.
 - **Clavier (A05-12)** : filtres et réglages immédiats en boutons à bascule (`aria-pressed`) ; vrais choix de formulaire en `radiogroup`, avec flèches et un seul arrêt de tabulation (`src/lib/radio-keys.ts`).
-- **Dossier de cession** : « Rouvrir l'accès » seulement si l'API renvoie `reopenable` ; côté repreneur, « Dossier suspendu » (`ROOM_SUSPENDED`, `suspended`) et « Accès au dossier fermé » remplacent « en cours d'étude ».
+- **Dossier de cession** : « Rouvrir l'accès » seulement si l'API renvoie `reopenable` ; côté repreneur, « Dossier suspendu » (`ROOM_SUSPENDED`, `suspended`) et « Accès au dossier fermé » remplacent « en cours d'étude ». Sur l'annonce, une demande déjà faite affiche son état et le lien vers « Mes demandes » à la place du formulaire.
+- **Commande annulée après paiement (A02-6)** : « Remboursement en cours » tant que l'API garde `paymentState: paid`, puis « Remboursée » (`refunded`). Aucun délai affiché : l'API n'en donne pas.
 - **Coordonnées des inscrits (A03-4)** : avant de valider, la personne lit que ses coordonnées vont à l'organisme nommé ; côté organisateur, elles n'apparaissent qu'après confirmation.
 - **Version de l'image (A12-10)** : `/app/VERSION` contient le commit construit (`scripts/version-image.mjs`), ou « inconnu ».
