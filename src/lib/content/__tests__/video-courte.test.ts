@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { VideoCourte, type VideoCourteProps } from '@/components/content/video-courte';
 import { REDUCED_MOTION, startMutedLoop, videoFrame, type LoopEnv } from '../video-courte';
 
-const labels = { play: 'Lire la vidéo : Wisal', playWithSound: 'Lire avec le son : Wisal', pause: 'Mettre la vidéo en pause', resume: 'Reprendre la vidéo', subtitles: 'Français' };
+const labels = { play: 'Lire la vidéo : Wisal', playWithSound: 'Lire avec le son : Wisal', pause: 'Mettre la vidéo en pause', resume: 'Reprendre la vidéo', subtitles: 'Français', error: 'Vidéo illisible' };
 const base: VideoCourteProps = { src: 'https://media.test/cms/a.mp4?v=1', poster: 'https://media.test/cms/a-poster.webp?v=1', title: 'Wisal en 17 secondes', width: 1280, height: 720, labels };
 const html = (p: Partial<VideoCourteProps> = {}) => renderToStaticMarkup(createElement(VideoCourte, { ...base, ...p }));
 

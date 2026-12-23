@@ -45,3 +45,11 @@ describe('Listes d’annonces de l’accueil pendant une panne (suite A05-3)', (
     expect(page).not.toContain('momentanément indisponibles');
   });
 });
+
+describe('Bandeau avec vidéo (A05-11)', () => {
+  it('la vidéo en boucle a un bouton pause', async () => {
+    api(503, {});
+    const media: MediaMap = { v: { key: 'v', kind: 'video', alt: 'Cabinet', focalX: 50, focalY: 50, width: 1280, height: 720, video: 'http://media.test/media/v.mp4', poster: 'http://media.test/media/v.webp' } };
+    expect(await home([{ type: 'hero', title: 'Wisal', video: 'v' }], media)).toContain('aria-label="Mettre la vidéo en pause"');
+  });
+});
