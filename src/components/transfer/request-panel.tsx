@@ -170,9 +170,10 @@ function FinanceLink({ listingId }: { listingId: string }) {
   const { t: tf } = useDictionary();
   const [open, setOpen] = useState(false);
   const [contribution, setContribution] = useState('');
+  const [consent, setConsent] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const send = useMutation({
-    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined } }),
+    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, partnerConsent: consent } }),
     onSuccess: (r) => setDone(r.reference),
     onError: (e) => toast.danger(errorMessage(e)),
   });
@@ -188,6 +189,14 @@ function FinanceLink({ listingId }: { listingId: string }) {
         <Label>{tf('site.cession.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
         <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
+      {/* Facultatif et jamais coché d'avance : sans lui, l'équipe ne peut pas transmettre la demande à une banque (A01-13) */}
+      <Checkbox isSelected={consent} onChange={setConsent}>
+        <Checkbox.Content className="items-start text-sm text-subtle">
+          <Checkbox.Control className="mt-0.5">
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}</Checkbox.Content>
+      </Checkbox>
       <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>
   );
