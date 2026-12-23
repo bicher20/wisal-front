@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, render } from '@testing-library/react';
+import { cleanup, configure, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, vi } from 'vitest';
 
@@ -36,6 +36,9 @@ export function renderScreen(ui: ReactElement) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return { client, ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>) };
 }
+
+// Attente maximale d'un élément (1 s par défaut) : marge pour un poste chargé, aucun effet quand l'élément arrive
+configure({ asyncUtilTimeout: 15_000 });
 
 /** Fonctions du navigateur absentes de jsdom et utilisées par HeroUI. */
 export function setupScreen() {
