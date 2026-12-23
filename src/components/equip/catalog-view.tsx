@@ -9,7 +9,8 @@ import { ProductCard } from './product-card';
 import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
-const KEYS = ['q', 'category', 'brand', 'condition', 'maxPrice', 'sort', 'page'] as const;
+/** Paramètres lus par le catalogue ; servent aussi à la règle d'indexation des pages (listSearchMetadata). */
+export const KEYS = ['q', 'category', 'brand', 'condition', 'maxPrice', 'sort', 'page'] as const;
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
 export function pickFilters(sp: Record<string, string | string[] | undefined>): EquipFilters {

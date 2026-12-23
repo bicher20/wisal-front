@@ -10,6 +10,7 @@ import { dict } from '@/lib/content/dictionary';
 import { getAcademyMeta, searchCourses, type AcademyFilters as Filters } from '@/lib/academy/data';
 import { formatNumber } from '@/lib/format';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { listSearchMetadata } from '@/lib/seo/search-metadata';
 import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
@@ -26,8 +27,13 @@ const BASE_METADATA: Metadata = {
   alternates: { canonical: '/academy' },
 };
 
-export function generateMetadata() {
-  return rubricMetadata('academy', BASE_METADATA);
+/** Paramètres lus dans l'adresse ; `mois` et `prix` sont traduits en filtres de l'API par toFilters. */
+const DIRECT_KEYS = ['q', 'theme', 'tag', 'format', 'audience', 'city', 'sort', 'page'] as const;
+const KEYS = [...DIRECT_KEYS, 'mois', 'prix'] as const;
+
+/** Même règle que les autres listes : pagination seule en canonical propre, tri et recherche en noindex (A05-7). */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return listSearchMetadata('/academy', await searchParams, KEYS, await rubricMetadata('academy', BASE_METADATA));
 }
 
 const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? v.slice(0, 100) : undefined);
@@ -35,7 +41,7 @@ const one = (v: string | string[] | undefined) => (typeof v === 'string' && v ? 
 /** Paramètres d'URL lisibles (mois, prix) → filtres de l'API. */
 function toFilters(sp: Record<string, string | string[] | undefined>): Filters {
   const f: Filters = {};
-  for (const k of ['q', 'theme', 'tag', 'format', 'audience', 'city', 'sort', 'page'] as const) {
+  for (const k of DIRECT_KEYS) {
     const v = one(sp[k]);
     if (v) f[k] = v;
   }
