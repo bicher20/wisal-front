@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Conversation, Message } from '@/lib/account';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 
@@ -40,7 +41,7 @@ export function Thread() {
   }, [count, qc]);
 
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.messages.conversation_introuvable', 'Conversation introuvable.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.messages.conversation_introuvable', 'Conversation introuvable.')}</LoadFailure>;
   const closed = q.data.conversation.status === 'closed';
   return (
     <div className="flex flex-col rounded-[var(--radius)] shadow-card bg-card">

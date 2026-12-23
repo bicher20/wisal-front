@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -75,7 +76,7 @@ export function ProRequestView() {
     void qc.invalidateQueries({ queryKey: ['pro-requests'] });
   };
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.demande_introuvable', 'Demande introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.demande_introuvable', 'Demande introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</LoadFailure>;
   const r = q.data;
   const st = FORWARD_STATUS[r.status]!;
   const closed = r.projectStatus === 'cancelled' || r.projectStatus === 'completed';

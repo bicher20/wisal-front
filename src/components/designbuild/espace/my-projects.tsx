@@ -8,6 +8,7 @@ import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
+import { LoadFailure } from '@/components/load-failure';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -106,7 +107,7 @@ export function MyProjectDetail() {
   });
 
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.projet_introuvable', 'Projet introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.projet_introuvable', 'Projet introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</LoadFailure>;
   const p = q.data;
   const st = PROJECT_STATUS[p.status];
   const open = p.status !== 'cancelled' && p.status !== 'completed';

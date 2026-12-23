@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/field-label';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -49,7 +50,7 @@ export default function CreditsPage() {
     onError: (e) => toast.danger(errorMessage(e)),
   });
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.credits.impossible_de_charger_vos_credits', 'Impossible de charger vos crédits.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.credits.impossible_de_charger_vos_credits', 'Impossible de charger vos crédits.')}</LoadFailure>;
   const d = q.data;
   const selected = d.packs.find((p) => p.key === pack);
   const canBuy = !!d.cardPayment && !!selected && selected.priceMad > 0;

@@ -134,3 +134,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Coordonnées des inscrits (A03-4)** : avant de valider, la personne lit que ses coordonnées vont à l'organisme nommé ; côté organisateur, elles n'apparaissent qu'après confirmation.
 - **Version de l'image (A12-10)** : `/app/VERSION` contient le commit construit (`scripts/version-image.mjs`), ou « inconnu ».
 - **Donnée refusée à la relecture** : sur 401, 403 ou 404, `createQueryClient` (`src/lib/query-client.ts`) efface la donnée de la mémoire, pour tous les écrans ; une panne ensuite ne la réaffiche pas. Une simple panne garde la donnée déjà lue.
+- **Panne pendant la saisie** : un écran de l'espace teste `!q.data` et affiche `LoadFailure` (`src/components/load-failure.tsx`), jamais `q.isError`. Une panne à la relecture garde l'écran, la donnée lue et la saisie ; « introuvable » ne vient que d'un refus de l'API.

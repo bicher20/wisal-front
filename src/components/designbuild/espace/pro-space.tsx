@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { DesignBuildMeta, MyProfile, Rubric } from '@/lib/designbuild/types';
@@ -24,8 +25,9 @@ export function ProSpace() {
   const meta = useDesignBuildMeta();
   const q = useQuery({ queryKey: ['my-pro-profiles'], queryFn: () => clientFetch<{ items: MyProfile[] }>('/api/pros/me/profiles') });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['my-pro-profiles'] });
-  if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>;
+  if (q.isPending || meta.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
+  if (!meta.data) return <LoadFailure error={meta.error} onRetry={() => void meta.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
   const profile = q.data.items[0];
   return (
     <div className="flex flex-col gap-6">

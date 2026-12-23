@@ -10,6 +10,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
@@ -95,7 +96,7 @@ export function OrderDetailView() {
   };
 
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.labo.bon_de_travail_introuvable', 'Bon de travail introuvable.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.labo.bon_de_travail_introuvable', 'Bon de travail introuvable.')}</LoadFailure>;
   const { order: o, role, lab, dentist, events, allowedTransitions, canCancel, files } = q.data;
   const closed = o.status === 'cancelled' || o.status === 'delivered';
   const reached = new Set(events.map((e) => e.status));
