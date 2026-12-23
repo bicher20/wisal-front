@@ -65,6 +65,14 @@ export function rememberOrderEmail(key: string, email: string) {
     /* ignoré */
   }
 }
+/** Fin de session ou changement de compte : le suivant ne doit pas rouvrir les commandes du précédent. */
+export function forgetOrderEmails() {
+  try {
+    for (const key of Object.keys(sessionStorage)) if (key.startsWith('wisal-supply:')) sessionStorage.removeItem(key);
+  } catch {
+    /* ignoré */
+  }
+}
 export function recallOrderEmail(key: string): string | null {
   try {
     return sessionStorage.getItem(`wisal-supply:${key}`);

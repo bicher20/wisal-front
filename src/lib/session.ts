@@ -2,6 +2,7 @@
 
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
+import { clearAllAccountData } from './account-data';
 import { ApiError, clientFetch } from './api';
 import { SESSION_HINT_KEY } from './session-hint';
 
@@ -63,7 +64,7 @@ export function useMe() {
   return q;
 }
 
-/** Session refusée par l'API : l'écran repasse en visiteur ; l'espace renvoie alors vers la connexion, avec retour ici. */
+/** Session finie : l'écran repasse en visiteur, les données du compte sont effacées (watchAccount) ; l'espace renvoie alors vers la connexion, avec retour ici. */
 export function forgetSession(client: QueryClient) {
   if (!client.getQueryData(['me'])) return;
   rememberSession(false);
@@ -98,5 +99,10 @@ export function loginHrefFrom(pathname: string | null | undefined) {
 export async function logout(all = false) {
   await clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }).catch(() => undefined);
   rememberSession(false);
+  // Avant de quitter la page : rien ne doit rester si le rechargement échoue, ni si « Retour » la ressort de la mémoire
+  clearAllAccountData();
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) window.location.reload();
+  });
   window.location.assign('/');
 }

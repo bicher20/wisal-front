@@ -1,4 +1,5 @@
 import { QueryCache, QueryClient, type QueryClientConfig } from '@tanstack/react-query';
+import { watchAccount } from './account-data';
 import { ApiError } from './api';
 
 /** L'API a répondu non (session finie, accès fermé, contenu retiré), par opposition à une panne. */
@@ -13,9 +14,10 @@ export const pollUnlessRefused = (ms: number) => (query: { state: { error: unkno
 /**
  * Client de requêtes du site. Une donnée refusée à la relecture est effacée de la mémoire dès le premier refus : une panne
  * à la relecture suivante ne peut donc pas la réafficher, sur aucun écran (contrôle F2, E1). Une simple panne garde la donnée.
+ * Les données d'un compte sont effacées dès qu'il change (watchAccount).
  */
 export function createQueryClient(defaultOptions: QueryClientConfig['defaultOptions'] = {}) {
-  return new QueryClient({
+  const client = new QueryClient({
     queryCache: new QueryCache({
       onError: (error, query) => {
         if (isRefusal(error)) query.setState({ data: undefined, dataUpdatedAt: 0 });
@@ -23,4 +25,6 @@ export function createQueryClient(defaultOptions: QueryClientConfig['defaultOpti
     }),
     defaultOptions,
   });
+  watchAccount(client);
+  return client;
 }
