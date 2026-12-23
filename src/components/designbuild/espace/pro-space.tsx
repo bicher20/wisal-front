@@ -103,7 +103,8 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
     mutationFn: (files: File[]) => {
       const form = new FormData();
       for (const f of files) form.append('photos', f);
-      return clientFetch(`/api/pros/me/profiles/${p.id}/photos`, { form });
+      // `status` : absent des versions précédentes de l'API (liste des photos seule)
+      return clientFetch<{ status?: string }>(`/api/pros/me/profiles/${p.id}/photos`, { form });
     },
     onSuccess: onChange,
     onError: (e) => toast.danger(errorMessage(e)),
@@ -134,6 +135,7 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
           <ImageSquare size={18} aria-hidden />{' ' + tf('espace.projets.ajouter_des_photos', 'Ajouter des photos')}</Button>
       </div>
       <p className="text-xs text-subtle-2">{tf('espace.projets.uniquement_vos_propres_realisations_de', 'Uniquement vos propres réalisations de cabinets, sans patient ni donnée personnelle visible.')}</p>
+      {add.data?.status === 'pending' && <p role="status" className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('espace.projets.photo_fiche_en_verification', 'Photos ajoutées : votre fiche repart en vérification. Elle revient en ligne après le contrôle de l’équipe Wisal.')}</p>}
       {p.photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {p.photos.map((ph) => (

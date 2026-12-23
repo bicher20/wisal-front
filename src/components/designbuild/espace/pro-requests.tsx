@@ -11,6 +11,7 @@ import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
+import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -128,6 +129,7 @@ export function ProRequestView() {
               {r.quote.documentId && (
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} />
+                  {!closed && <RemovePiece path={`/api/pros/me/requests/${r.forwardId}/documents/${r.quote.documentId}`} name={tf('espace.projets.devis_pdf', 'Devis PDF')} onChange={refresh} />}
                 </div>
               )}
             </section>

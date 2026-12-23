@@ -10,6 +10,7 @@ import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { LoadFailure } from '@/components/load-failure';
+import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -166,6 +167,7 @@ export function MyProjectDetail() {
                 {p.documents.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
                     <DocButton id={d.id} label={d.filename} open={openDoc} />
+                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onChange={refresh} />}
                   </li>
                 ))}
               </ul>

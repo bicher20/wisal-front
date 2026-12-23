@@ -10,7 +10,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
-import { clientFetch } from '@/lib/api';
+import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useLabMeta } from '@/lib/lab/hooks';
 import { formatBytes } from '@/lib/lab/teeth';
@@ -139,6 +139,11 @@ export function OrderForm() {
           const fe = fieldErrors(err);
           setErrors(fe);
           setError(errorMessage(err));
+          // Laboratoire sans compte actif : il ne pourra pas recevoir ce bon, un autre est à choisir ; le reste est gardé
+          if (err instanceof ApiError && err.code === 'LAB_UNAVAILABLE') {
+            setLabId(null);
+            void qc.invalidateQueries({ queryKey: ['lab-picker'] });
+          }
           setPending(false);
         }
       }}
