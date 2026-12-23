@@ -21,3 +21,32 @@ describe('Fermer l’accès d’un repreneur (lot B1)', () => {
     await waitFor(() => expect(api.of('POST', PATH).map((c) => c.body)).toEqual([{ decision: 'revoke' }]));
   });
 });
+
+describe('Rouvrir l’accès d’un repreneur (lot B1, reopenable)', () => {
+  const list = (over: object) => ({ body: { items: [{ ...request, status: 'declined', ...over }] } });
+  const open = (over: object, reply: { status?: number; body?: unknown } = {}) => {
+    const api = fakeApi({ 'GET /api/auth/me': { body: ME }, 'GET /api/transfer/my-access-requests': list(over), [`POST ${PATH}`]: reply });
+    renderScreen(<SellerAccessRequests />);
+    return api;
+  };
+
+  it('accès fermé par le cédant : bouton, puis envoi de « reopen »', async () => {
+    const api = open({ reopenable: true }, { body: { id: 'r1', status: 'approved' } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Rouvrir l’accès' }));
+    await waitFor(() => expect(api.of('POST', PATH).map((c) => c.body)).toEqual([{ decision: 'reopen' }]));
+  });
+
+  it.each([{ reopenable: false }, {}])('refus, fermeture par l’équipe ou API précédente (%j) : pas de bouton', async (over) => {
+    open(over);
+    await screen.findByText('A B');
+    expect(screen.queryByRole('button', { name: 'Rouvrir l’accès' })).toBeNull();
+  });
+
+  it('CLOSED_BY_TEAM entre-temps : la raison reste à l’écran et la liste est relue', async () => {
+    const message = 'Cet accès a été fermé par l’équipe Wisal : contactez-nous pour le rouvrir.';
+    const api = open({ reopenable: true }, { status: 403, body: { code: 'CLOSED_BY_TEAM', message } });
+    fireEvent.click(await screen.findByRole('button', { name: 'Rouvrir l’accès' }));
+    expect((await screen.findByRole('alert')).textContent).toContain(message);
+    await waitFor(() => expect(api.of('GET', '/api/transfer/my-access-requests')).toHaveLength(2));
+  });
+});

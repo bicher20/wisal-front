@@ -13,7 +13,7 @@ import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { loginHref, useMe } from '@/lib/session';
-import type { DataRoom } from '@/lib/transfer/types';
+import { isRoomSuspended, type DataRoom, type MyAccessRequest } from '@/lib/transfer/types';
 import { DeleteDocument, DocumentUpload } from './data-room-editor';
 
 const size = (b: number) => (b >= 1_048_576 ? `${(b / 1_048_576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
@@ -51,18 +51,30 @@ export function DataRoomView() {
     },
   });
 
+  // Refus : la demande dit si elle est encore à l'étude, ou refusée (accès fermé par le cédant ou par l'équipe)
+  const refused = !!me && (q.data === null || (q.error instanceof ApiError && q.error.status === 403 && !isRoomSuspended(q.error)));
+  const requests = useQuery({ queryKey: ['my-transfer-requests'], enabled: refused, retry: false, queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
+
   // Accès refusé : plus aucun nom de document à l'écran, même déjà lu
   const d = isRefusal(q.error) ? null : q.data;
   // Donnée déjà lue : une relecture en panne ne fait pas disparaître le dossier. null : refus gardé en cache par la fiche.
-  if (isPending || !me || q.isPending || (!d && q.isFetching && !isRefusal(q.error))) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  if (isPending || !me || q.isPending || (!d && q.isFetching && !isRefusal(q.error)) || (refused && requests.isPending)) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!d) {
     if (q.isError && isApiUnavailable(q.error)) return <Unavailable onRetry={() => void q.refetch()} />;
     const forbidden = !q.isError || (q.error instanceof ApiError && q.error.status === 403);
+    const closed = forbidden && requests.data?.items.some((r) => r.listingId === id && r.status === 'declined');
+    const [title, text] = isRoomSuspended(q.error)
+      ? [tf('site.cession.dossier_suspendu', 'Dossier suspendu'), tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')]
+      : closed
+        ? [tf('site.cession.acces_ferme', 'Accès au dossier fermé'), tf('site.cession.acces_ferme_texte', 'Votre demande n’a pas été retenue, ou votre accès a été fermé. Écrivez à l’équipe Wisal pour toute question.')]
+        : forbidden
+          ? [tf('site.cession.dossier_reserve_aux_repreneurs_approuves', 'Dossier réservé aux repreneurs approuvés'), tf('site.cession.votre_demande_est_en_cours_d_etude_vous', 'Votre demande est en cours d’étude : vous serez prévenu dès que le cédant ouvre son dossier.')]
+          : [tf('site.cession.dossier_introuvable', 'Dossier introuvable'), tf('site.cession.cette_annonce_n_existe_plus_ou_a_ete', 'Cette annonce n’existe plus ou a été retirée.')];
     return (
       <div className="rounded-[var(--radius)] shadow-card bg-card p-8 text-center">
         <LockKey size={32} className="mx-auto text-subtle" aria-hidden />
-        <p className="mt-3 font-semibold text-ink">{forbidden ? tf('site.cession.dossier_reserve_aux_repreneurs_approuves', 'Dossier réservé aux repreneurs approuvés') : tf('site.cession.dossier_introuvable', 'Dossier introuvable')}</p>
-        <p className="mt-1 text-sm text-subtle">{forbidden ? tf('site.cession.votre_demande_est_en_cours_d_etude_vous', 'Votre demande est en cours d’étude : vous serez prévenu dès que le cédant ouvre son dossier.') : tf('site.cession.cette_annonce_n_existe_plus_ou_a_ete', 'Cette annonce n’existe plus ou a été retirée.')}</p>
+        <p className="mt-3 font-semibold text-ink">{title}</p>
+        <p className="mt-1 text-sm text-subtle">{text}</p>
         <Link href="/transfer" className="mt-5 inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-page">{tf('site.cession.voir_les_cabinets_a_reprendre', 'Voir les cabinets à reprendre')}</Link>
       </div>
     );

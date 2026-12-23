@@ -8,7 +8,7 @@ export type TransferCard = ListingCard & {
 };
 
 /** Demande d'accès au dossier du repreneur connecté (espace personnel). */
-export type MyAccessRequest = { id: string; listingId: string; listingSlug: string; listingTitle: string; status: 'requested' | 'prequalified' | 'approved' | 'declined'; ndaVersion: string; createdAt: string };
+export type MyAccessRequest = { id: string; listingId: string; listingSlug: string; listingTitle: string; status: 'requested' | 'prequalified' | 'approved' | 'declined'; ndaVersion: string; createdAt: string; /** Accès accordé, dossier fermé tant que la cession n'est pas en ligne. Absent : API précédente. */ suspended?: boolean };
 
 export type TransferDetails = {
   revenueRange?: string;
@@ -56,3 +56,6 @@ export type DataRoom = {
   items: { id: string; filename: string; sizeBytes: number; mime: string; createdAt: string }[];
   accessLog?: unknown[];
 };
+
+/** Repreneur accepté, mais dossier fermé tant que la cession n'est pas de nouveau en ligne (403 `ROOM_SUSPENDED`). */
+export const isRoomSuspended = (e: unknown) => (e as { code?: string } | null)?.code === 'ROOM_SUSPENDED';

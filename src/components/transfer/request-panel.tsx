@@ -11,7 +11,7 @@ import { useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
-import type { DataRoom, Nda } from '@/lib/transfer/types';
+import { isRoomSuspended, type DataRoom, type Nda } from '@/lib/transfer/types';
 
 type Props = { listingId: string; slug: string; wanted: boolean; nda: Nda | null };
 
@@ -33,7 +33,7 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
       try {
         return await clientFetch<DataRoom>(`/api/transfer/listings/${listingId}/documents`);
       } catch (e) {
-        if (e instanceof ApiError && (e.status === 403 || e.status === 404)) return null;
+        if (e instanceof ApiError && (e.status === 403 || e.status === 404) && !isRoomSuspended(e)) return null;
         throw e;
       }
     },
@@ -71,6 +71,17 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
         <p className="text-sm text-subtle">{room.data.items.length}{' '}{room.data.items.length > 1 ? tf('site.cession.document_pluriel', 'documents') : tf('site.cession.document', 'document')}{' ' + tf('site.cession.dans_le_dossier', 'dans le dossier.')}</p>
         <Link href={`/transfer/dossier/${listingId}`} className="flex h-12 w-full items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
           {tf('site.cession.ouvrir_le_dossier', 'Ouvrir le dossier')}</Link>
+      </div>
+    );
+
+  // Accès déjà accordé, cession hors ligne : pas de nouvelle demande à faire
+  if (isRoomSuspended(room.error))
+    return (
+      <div className="flex flex-col items-start gap-3">
+        <LockKey size={34} className="text-subtle" aria-hidden />
+        <h2 className="text-lg font-bold text-brand-ink">{tf('site.cession.dossier_suspendu', 'Dossier suspendu')}</h2>
+        <p className="text-sm text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>
+        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
       </div>
     );
 
