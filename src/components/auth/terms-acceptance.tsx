@@ -8,7 +8,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { loginHref, useMe } from '@/lib/session';
+import { loginHref, requestLogout, useMe } from '@/lib/session';
 
 /** Adresse de l'écran d'acceptation, avec retour vers la page demandée. */
 export function termsHref(next: string) {
@@ -57,11 +57,6 @@ export function TermsAcceptance() {
       setPending(false);
     }
   };
-  const logout = async () => {
-    await clientFetch('/api/auth/logout', { method: 'POST' }).catch(() => undefined);
-    qc.setQueryData(['me'], null);
-    router.replace('/');
-  };
 
   return (
     <div className="grid gap-5" data-testid="terms-acceptance">
@@ -76,7 +71,7 @@ export function TermsAcceptance() {
       <Button className="h-12 w-full bg-brand font-semibold text-white" isPending={pending} onPress={accept}>
         {t('cgu.bouton', 'Accepter et continuer')}
       </Button>
-      <button type="button" onClick={logout} className="justify-self-center text-sm font-semibold text-subtle hover:text-ink hover:underline">
+      <button type="button" onClick={() => requestLogout()} className="justify-self-center text-sm font-semibold text-subtle hover:text-ink hover:underline">
         {t('cgu.deconnexion', 'Se déconnecter')}
       </button>
     </div>

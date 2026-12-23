@@ -2,8 +2,9 @@
 
 import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
-import { clearAllAccountData } from './account-data';
+import { clearAllAccountData, currentAccount } from './account-data';
 import { ApiError, clientFetch } from './api';
+import { hasLocalDraft, writeLocal } from './publish/local-draft';
 import { SESSION_HINT_KEY } from './session-hint';
 
 export type Me = {
@@ -95,14 +96,33 @@ export function loginHrefFrom(pathname: string | null | undefined) {
 /**
  * Déconnexion depuis n'importe quel écran (menu du compte, menu mobile, espace) : l'API efface les cookies, puis
  * rechargement complet vers l'accueil, qui vide les caches en mémoire et évite la redirection de garde vers la connexion.
+ * Le brouillon d'annonce du compte est effacé. Un bouton passe par requestLogout, qui prévient d'abord.
  */
 export async function logout(all = false) {
+  const account = currentAccount();
   await clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }).catch(() => undefined);
   rememberSession(false);
   // Avant de quitter la page : rien ne doit rester si le rechargement échoue, ni si « Retour » la ressort de la mémoire
   clearAllAccountData();
+  if (account) writeLocal(account, null);
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) window.location.reload();
   });
   window.location.assign('/');
+}
+
+/** Question posée avant d'effacer un brouillon (LogoutQuestion, dans Providers). */
+let question: ((all: boolean) => void) | null = null;
+export function onLogoutQuestion(ask: (all: boolean) => void): () => void {
+  question = ask;
+  return () => {
+    if (question === ask) question = null;
+  };
+}
+
+/** « Se déconnecter » : confirmation si un brouillon d'annonce commencé, pas encore enregistré chez Wisal, serait effacé. */
+export function requestLogout(all = false) {
+  const account = currentAccount();
+  if (question && account && hasLocalDraft(account)) question(all);
+  else void logout(all);
 }

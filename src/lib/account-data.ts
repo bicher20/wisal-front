@@ -37,5 +37,8 @@ export function registerClient(client: QueryClient): () => void {
   clients.add(client);
   return () => void clients.delete(client);
 }
+/** Compte ouvert dans cet onglet (null : visiteur ou pas encore lu). */
+export const currentAccount = (): string | null => [...clients].map((c) => c.getQueryData<{ id: string } | null>(['me'])?.id).find(Boolean) ?? null;
+
 /** Déconnexion : tout effacer sans rien relire ni toucher à `['me']`, la page est rechargée aussitôt. */
 export const clearAllAccountData = () => clients.forEach((c) => clearAccountData(c, { refetch: false }));

@@ -5,7 +5,7 @@ import { Bell, CaretDown, ChatCircleText, Gauge, SignOut, UserCircle } from '@ph
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { usePopover } from '@/components/ui/use-popover';
-import { loginHrefFrom, logout, useMe } from '@/lib/session';
+import { loginHrefFrom, requestLogout, useMe } from '@/lib/session';
 
 /**
  * « Se connecter » pour un visiteur ; une fois connecté, menu du compte (prénom ▾) : Mon espace, Messages,
@@ -37,7 +37,7 @@ export function AccountButton({ className = '' }: { className?: string }) {
           <Link href="/espace/notifications" onClick={() => pop.close()} className={item}><Bell size={20} aria-hidden />{tf('site.commun.notifications', 'Notifications')}</Link>
           <Link href="/espace/profil" onClick={() => pop.close()} className={item}><UserCircle size={20} aria-hidden />{tf('site.commun.profil_et_securite', 'Profil et sécurité')}</Link>
           <hr className="my-1 border-line" />
-          <button type="button" onClick={() => void logout()} className={`${item} w-full text-left`}><SignOut size={20} aria-hidden />{tf('site.commun.se_deconnecter', 'Se déconnecter')}</button>
+          <button type="button" onClick={() => { pop.close(); requestLogout(); }} className={`${item} w-full text-left`}><SignOut size={20} aria-hidden />{tf('site.commun.se_deconnecter', 'Se déconnecter')}</button>
         </div>
       )}
     </div>

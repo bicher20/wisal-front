@@ -4,6 +4,7 @@ import { Toast } from '@heroui/react';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import { LogoutQuestion } from '@/components/account/logout-question';
 import { registerClient } from '@/lib/account-data';
 import { ApiError } from '@/lib/api';
 import { createQueryClient } from '@/lib/query-client';
@@ -44,6 +45,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <QueryClientProvider client={client}>
       <NuqsAdapter>
         <ByAccount>{children}</ByAccount>
+        <LogoutQuestion />
       </NuqsAdapter>
       <Toast.Provider placement="bottom" />
     </QueryClientProvider>

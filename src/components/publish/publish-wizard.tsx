@@ -12,6 +12,7 @@ import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { readLocal, writeLocal } from '@/lib/publish/local-draft';
 import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
@@ -24,34 +25,10 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { useCities } from '@/lib/content/use-dictionary';
 
 
-/** Brouillon gardé sur l'appareil, propre à chaque compte : il contient l'adresse privée du bien. */
-const LOCAL_KEY = 'wisal:publier:brouillon';
-const localKey = (account: string) => `${LOCAL_KEY}:${account}`;
 /** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 // @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
-
-function readLocal(account: string): { draft: Draft; step: number } | null {
-  try {
-    // Ancien brouillon commun à tous les comptes : propriétaire inconnu, effacé sans être lu
-    window.localStorage.removeItem(LOCAL_KEY);
-    const raw = window.localStorage.getItem(localKey(account));
-    if (!raw) return null;
-    const v = JSON.parse(raw) as { draft: Draft; step: number };
-    return { draft: { ...EMPTY_DRAFT, ...v.draft }, step: Math.min(Math.max(0, v.step | 0), 2) };
-  } catch {
-    return null;
-  }
-}
-function writeLocal(account: string, v: { draft: Draft; step: number } | null) {
-  try {
-    if (v) window.localStorage.setItem(localKey(account), JSON.stringify(v));
-    else window.localStorage.removeItem(localKey(account));
-  } catch {
-    /* stockage indisponible (navigation privée) : le brouillon reste en mémoire */
-  }
-}
 
 const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
 
@@ -136,9 +113,10 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       } else {
         const local = readLocal(me.id);
         if (local) {
-          setDraft(local.draft);
+          const saved: Draft = { ...EMPTY_DRAFT, ...local.draft };
+          setDraft(saved);
           setStep(local.step);
-          setCityOther(!!local.draft.city && !PUBLISH_CITIES.includes(local.draft.city));
+          setCityOther(!!saved.city && !PUBLISH_CITIES.includes(saved.city));
         }
       }
       if (!cancel) setLoaded(true);
@@ -414,7 +392,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <h1 className="mt-1 text-2xl font-bold text-brand-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
-          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_sur_cet_appareil', 'Brouillon gardé sur cet appareil')}
+          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_jusqu_a_deconnexion', 'Brouillon gardé sur cet appareil jusqu’à votre déconnexion')}
         </p>
       </div>
 
