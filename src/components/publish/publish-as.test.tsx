@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { JobForm } from '@/components/career/espace/job-form';
 import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
@@ -30,13 +30,14 @@ describe('Emploi : au nom de qui publier', () => {
     return call.of('POST', '/api/career/my-jobs')[0]!.body as { organizationId?: string | null };
   };
 
-  it.each([['sans structure', undefined], ['simple membre (l’API refuserait)', [org(A, 'Cabinet A', 'member')]]])('%s : rien de plus à l’écran, champ absent', async (_cas, orgs) => {
+  it.each([['sans structure', undefined], ['simple membre (l’API refuserait)', [org(A, 'Cabinet A', 'member')]]])('%s : rien de plus à l’écran, publié en son nom', async (_cas, orgs) => {
     const call = api(orgs);
     renderScreen(<JobForm meta={meta} />);
     await waitFor(() => expect(call.of('GET', '/api/auth/me')).toHaveLength(1));
+    await act(() => new Promise((r) => setTimeout(r, 50)));
     const body = await send(call);
     expect(screen.queryByRole('radiogroup', GROUP)).toBeNull();
-    expect(body).not.toHaveProperty('organizationId');
+    expect(body).toMatchObject({ organizationId: null });
   });
 
   it('une structure : choisie d’avance comme le fait l’API, conséquence expliquée, choix envoyé', async () => {
@@ -58,14 +59,52 @@ describe('Emploi : au nom de qui publier', () => {
     fireEvent.submit(document.querySelector('form')!);
     expect(await screen.findByText('Choisissez au nom de qui publier.')).toBeTruthy();
     expect(call.of('POST', '/api/career/my-jobs')).toHaveLength(0);
+    // La question est amenée à l'écran et annoncée, même si l'envoi part du bas du formulaire (S3), à chaque essai
+    expect(screen.getByRole('alert').textContent).toBe('Choisissez au nom de qui publier.');
+    for (let i = 0; i < 2; i++) {
+      await waitFor(() => expect(screen.getByRole('radiogroup', GROUP).contains(document.activeElement)).toBe(true));
+      (document.activeElement as HTMLElement).blur();
+      fireEvent.submit(document.querySelector('form')!);
+    }
     fireEvent.click(screen.getByRole('radio', { name: 'Cabinet B' }));
     expect(await send(call)).toMatchObject({ organizationId: B });
   });
 });
 
+describe('Emploi : compte pas encore lu, structure quittée (S4, S5)', () => {
+  const L = { x: 'X' };
+  const meta = { contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: L, specialties: L, languages: L, benefits: L, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } as CareerMeta;
+  const submit = async () => {
+    fireEvent.submit(document.querySelector('form')!);
+    await act(() => new Promise((r) => setTimeout(r, 80)));
+  };
+
+  it('compte illisible : rien n’est créé, le compte est relu', async () => {
+    const call = fakeApi({ 'GET /api/auth/me': { status: 503 }, [JOBS]: { status: 201, body: { id: 'j' } } });
+    renderScreen(<JobForm meta={meta} />);
+    await act(() => new Promise((r) => setTimeout(r, 50)));
+    await submit();
+    expect(call.of('POST', '/api/career/my-jobs')).toHaveLength(0);
+    expect(call.of('GET', '/api/auth/me').length).toBeGreaterThan(1);
+  });
+
+  it('structure refusée (403) : compte relu, question reposée sans choix fait à sa place', async () => {
+    let organizations = [org(A, 'Cabinet A', 'owner'), org(B, 'Cabinet B', 'admin')];
+    const call = fakeApi({ 'GET /api/auth/me': () => ({ body: { ...ME, organizations } }), [JOBS]: () => ((organizations = [org(B, 'Cabinet B', 'admin')]), { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }) });
+    renderScreen(<JobForm meta={meta} />);
+    await screen.findByRole('radiogroup', GROUP);
+    expect(checked()).toContain('Cabinet A');
+    await submit();
+    await waitFor(() => expect(screen.queryByRole('radio', { name: 'Cabinet A' })).toBeNull());
+    expect(checked()).toEqual([]);
+    await submit();
+    expect(call.of('POST', '/api/career/my-jobs')).toHaveLength(1);
+  });
+});
+
 describe('Immobilier : au nom de qui publier', () => {
   const start = async (orgs: object[] | undefined, over = {}, step = 0) => {
-    localStorage.setItem('wisal:publier:brouillon', JSON.stringify({ draft: { ...draft, ...over }, step }));
+    localStorage.setItem(`wisal:publier:brouillon:${ME.id}`, JSON.stringify({ draft: { ...draft, ...over }, step }));
     const call = api(orgs);
     renderScreen(<PublishWizard editSlug={null} />);
     await screen.findByRole('button', { name: /continuer/i });
@@ -92,11 +131,46 @@ describe('Immobilier : au nom de qui publier', () => {
     expect(call.of('POST', '/api/immo/my-listings')).toHaveLength(0);
   });
 
-  it('sans structure : aucune question, champ absent', async () => {
+  it('sans structure : aucune question, publié en son nom', async () => {
     const call = await start(undefined, {}, 2);
     next();
     await waitFor(() => expect(call.of('POST', '/api/immo/my-listings')).toHaveLength(1));
-    expect(call.of('POST', '/api/immo/my-listings')[0]!.body).not.toHaveProperty('organizationId');
+    expect(call.of('POST', '/api/immo/my-listings')[0]!.body).toMatchObject({ organizationId: null });
     expect(screen.queryByRole('radiogroup', GROUP)).toBeNull();
+  });
+
+  it.each([['structure quittée', { publishAs: A }, []], ['question jamais vue (ancien brouillon)', {}, ['Cabinet B']]])('brouillon repris, %s : la question est reposée, rien n’est créé (S2)', async (_cas, over, proposed) => {
+    const call = await start([org(B, 'Cabinet B', 'owner')], over, 2);
+    next();
+    expect(await screen.findByRole('radiogroup', GROUP)).toBeTruthy();
+    expect(checked().filter((x) => x?.startsWith('Cabinet'))).toEqual(proposed);
+    expect(call.of('POST', '/api/immo/my-listings')).toHaveLength(0);
+  });
+
+  it('structure refusée (403) : compte relu, structure quittée plus proposée (S4)', async () => {
+    let organizations = [org(A, 'Cabinet A', 'owner'), org(B, 'Cabinet B', 'admin')];
+    localStorage.setItem(`wisal:publier:brouillon:${ME.id}`, JSON.stringify({ draft: { ...draft, publishAs: A }, step: 2 }));
+    const call = fakeApi({ 'GET /api/auth/me': () => ({ body: { ...ME, organizations } }), 'GET /api/immo/meta': { body: { transactions: {}, categories: {}, priceUnits: {} } }, [IMMO]: () => ((organizations = [org(B, 'Cabinet B', 'admin')]), { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }) });
+    renderScreen(<PublishWizard editSlug={null} />);
+    await screen.findByRole('button', { name: /continuer/i });
+    next();
+    await waitFor(() => expect(call.of('GET', '/api/auth/me').length).toBeGreaterThan(1));
+    await act(() => new Promise((r) => setTimeout(r, 80)));
+    next();
+    await screen.findByRole('radiogroup', GROUP);
+    expect(screen.queryByRole('radio', { name: 'Cabinet A' })).toBeNull();
+    expect(checked().filter((x) => x?.startsWith('Cabinet'))).toEqual([]);
+    expect(call.of('POST', '/api/immo/my-listings')).toHaveLength(1);
+  });
+
+  it('brouillon d’un autre compte, ou sans propriétaire connu : jamais repris (S1)', async () => {
+    localStorage.setItem('wisal:publier:brouillon:autre-compte', JSON.stringify({ draft: { ...draft, city: 'Ville de A' }, step: 2 }));
+    localStorage.setItem('wisal:publier:brouillon', JSON.stringify({ draft: { ...draft, addressPrivate: 'Adresse de A' }, step: 2 }));
+    api();
+    renderScreen(<PublishWizard editSlug={null} />);
+    expect(await screen.findByRole('button', { name: 'Continuer' })).toBeTruthy();
+    expect(document.getElementById('etape')?.textContent).toBe('Bien');
+    expect(localStorage.getItem('wisal:publier:brouillon')).toBeNull();
+    expect(localStorage.getItem(`wisal:publier:brouillon:${ME.id}`)).not.toContain('de A');
   });
 });

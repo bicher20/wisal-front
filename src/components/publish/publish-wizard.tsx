@@ -12,7 +12,7 @@ import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
-import { defaultPublishAs, IN_MY_NAME, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
+import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { NotCleared } from './not-cleared';
@@ -24,15 +24,19 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { useCities } from '@/lib/content/use-dictionary';
 
 
+/** Brouillon gardé sur l'appareil, propre à chaque compte : il contient l'adresse privée du bien. */
 const LOCAL_KEY = 'wisal:publier:brouillon';
+const localKey = (account: string) => `${LOCAL_KEY}:${account}`;
 /** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 // @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
 
-function readLocal(): { draft: Draft; step: number } | null {
+function readLocal(account: string): { draft: Draft; step: number } | null {
   try {
-    const raw = window.localStorage.getItem(LOCAL_KEY);
+    // Ancien brouillon commun à tous les comptes : propriétaire inconnu, effacé sans être lu
+    window.localStorage.removeItem(LOCAL_KEY);
+    const raw = window.localStorage.getItem(localKey(account));
     if (!raw) return null;
     const v = JSON.parse(raw) as { draft: Draft; step: number };
     return { draft: { ...EMPTY_DRAFT, ...v.draft }, step: Math.min(Math.max(0, v.step | 0), 2) };
@@ -40,10 +44,10 @@ function readLocal(): { draft: Draft; step: number } | null {
     return null;
   }
 }
-function writeLocal(v: { draft: Draft; step: number } | null) {
+function writeLocal(account: string, v: { draft: Draft; step: number } | null) {
   try {
-    if (v) window.localStorage.setItem(LOCAL_KEY, JSON.stringify(v));
-    else window.localStorage.removeItem(LOCAL_KEY);
+    if (v) window.localStorage.setItem(localKey(account), JSON.stringify(v));
+    else window.localStorage.removeItem(localKey(account));
   } catch {
     /* stockage indisponible (navigation privée) : le brouillon reste en mémoire */
   }
@@ -92,8 +96,10 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const trusted = !!listing?.verified;
   // Au nom de qui publier : question posée à la création seulement ; une structure quittée depuis n'est plus proposée
   const orgs = editSlug || listing ? [] : publishingOrgs(me);
-  const known = draft.publishAs === IN_MY_NAME || orgs.some((o) => o.id === draft.publishAs);
-  const publishAs = known ? draft.publishAs! : defaultPublishAs(orgs);
+  // Réponse donnée et encore valable. Sinon la question est (re)posée : proposition par défaut si elle n'a jamais été vue,
+  // aucun choix d'avance si la structure choisie a été quittée.
+  const answered = isValidChoice(orgs, draft.publishAs);
+  const publishAs = answered ? draft.publishAs! : draft.publishAs ? '' : defaultPublishAs(orgs);
 
   // Garde : connexion obligatoire
   useEffect(() => {
@@ -128,7 +134,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           return;
         }
       } else {
-        const local = readLocal();
+        const local = readLocal(me.id);
         if (local) {
           setDraft(local.draft);
           setStep(local.step);
@@ -169,10 +175,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     }, 60);
   }, [setErrors]);
 
+  const account = me?.id;
   // Brouillon local tant que l'annonce n'existe pas côté Wisal
   useEffect(() => {
-    if (loaded && !listing && !editSlug) writeLocal({ draft, step: Math.min(step, 2) });
-  }, [draft, step, loaded, listing, editSlug]);
+    if (account && loaded && !listing && !editSlug) writeLocal(account, { draft, step: Math.min(step, 2) });
+  }, [draft, step, loaded, listing, editSlug, account]);
 
   const status = listing?.status ?? 'draft';
   // Une annonce en ligne modifiée repasse en vérification : pas d'enregistrement automatique dans ce cas
@@ -225,8 +232,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     const e = validateStep(key, draft, listing?.photos.length ?? 0);
     // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
     if (key === 'localisation' && pinPending) e.lat = tf('form.immo.confirmez_la_position', 'Confirmez la position sur la carte, ou retirez le repère.');
-    if (orgs.length && !publishAs && (key === 'bien' || key === 'details')) {
-      // Brouillon repris plus loin sans avoir répondu : retour à la question avant de créer l'annonce
+    if (orgs.length && (key === 'bien' ? !publishAs : key === 'details' && !answered)) {
+      // Brouillon repris plus loin sans réponse valable : retour à la question avant de créer l'annonce
       setStep(0);
       flagErrors({ ...e, publishAs: tf('form.publication.choisissez_au_nom_de_qui', 'Choisissez au nom de qui publier.') });
       return;
@@ -236,6 +243,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       return;
     }
     setShowAlert(false);
+    // Étape validée : la proposition affichée devient la réponse de la personne
+    if (key === 'bien' && orgs.length) setDraft((d) => ({ ...d, publishAs }));
     if (key === 'details' && !listing) {
       // Création du brouillon côté Wisal : nécessaire pour envoyer les photos
       setSaving(true);
@@ -246,9 +255,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         savedDraft.current = draft;
         setCoordsDirty(false);
         setSavedAt(new Date());
-        writeLocal(null);
+        if (account) writeLocal(account, null);
         void qc.invalidateQueries({ queryKey: ['my-listings'] });
       } catch (err) {
+        // Structure refusée (quittée entre-temps) : le compte est relu, la question sera reposée
+        if (err instanceof ApiError && err.status === 403) void qc.invalidateQueries({ queryKey: ['me'] });
         const fe = apiFieldErrors(err);
         const first = Object.keys(fe)[0];
         if (first) {
@@ -301,7 +312,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         const l = await refresh(listing.slug);
         finalStatus = l.status;
       }
-      writeLocal(null);
+      if (account) writeLocal(account, null);
       void qc.invalidateQueries({ queryKey: ['my-listings'] });
       setSubmitted(finalStatus);
       scrollTop();
@@ -381,7 +392,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               setCoordsDirty(false);
               setPickerKey((k) => k + 1);
               lastSaved.current = '';
-              writeLocal(null);
+              if (account) writeLocal(account, null);
               router.replace('/immo/publier');
             }}
             className="rounded-xl px-4 py-2.5 font-semibold text-brand-ink hover:underline"

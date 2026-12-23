@@ -7,13 +7,13 @@ import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { clientFetch } from '@/lib/api';
+import { ApiError, clientFetch } from '@/lib/api';
 import { TagPicker } from '@/components/tags/tag-picker';
 import type { TagChip } from '@/lib/tags/types';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
 import { PublishAs } from '@/components/publish/publish-as';
-import { defaultPublishAs, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
+import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { useMe } from '@/lib/session';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
 import { useCities } from '@/lib/content/use-dictionary';
@@ -76,13 +76,20 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
   const [d, setD] = useState<Draft>(() => (job ? fromJob(job) : { ...fromJob(), city: villeConnue(prefill?.ville, CITIES) ?? '' }));
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Au nom de qui publier : à la création seulement
-  const { data: me } = useMe();
+  const { data: me, refetch: rereadMe } = useMe();
   const orgs = job ? [] : publishingOrgs(me);
   const [chosen, setChosen] = useState('');
-  const publishAs = chosen || defaultPublishAs(orgs);
-  const [asError, setAsError] = useState(false);
+  // Structure refusée par l'API : plus aucun choix fait d'avance, la personne répond de nouveau
+  const [askAgain, setAskAgain] = useState(false);
+  const publishAs = isValidChoice(orgs, chosen) ? chosen : chosen || askAgain ? '' : defaultPublishAs(orgs);
+  const [asError, setAsError] = useState(0);
   const send = (submit: boolean) => {
-    if (orgs.length && !publishAs) return setAsError(true);
+    if (!job && !me) {
+      // Compte pas encore lu : on ne sait pas au nom de qui publier, rien n'est créé
+      toast.danger(tf('site.commun.erreur_generique', 'Une erreur est survenue. Réessayez.'));
+      return void rereadMe();
+    }
+    if (orgs.length && !publishAs) return setAsError((n) => n + 1);
     save.mutate(submit);
   };
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
@@ -133,6 +140,11 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
       router.push(`/espace/career/offres/${r.id}`);
     },
     onError: (e) => {
+      if (!job && e instanceof ApiError && e.status === 403) {
+        setChosen('');
+        setAskAgain(true);
+        void rereadMe();
+      }
       // Erreur sur un champ précis de « details » (salaryMax…) : sous ce champ ; « details » seul : sous le niveau d'expérience
       const fe = fieldErrors(e);
       const precise = Object.keys(fe).some((k) => k.startsWith('details.'));
@@ -155,7 +167,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
         <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.le_poste', 'Le poste')}</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="empty:hidden sm:col-span-2">
-            <PublishAs orgs={orgs} value={publishAs} onChange={(v) => { setChosen(v); setAsError(false); }} error={asError ? tf('form.publication.choisissez_au_nom_de_qui', 'Choisissez au nom de qui publier.') : undefined} />
+            <PublishAs orgs={orgs} value={publishAs} attempt={asError} onChange={(v) => { setChosen(v); setAsError(0); }} error={asError ? tf('form.publication.choisissez_au_nom_de_qui', 'Choisissez au nom de qui publier.') : undefined} />
           </div>
           <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
             <Label>{tf('espace.emploi.intitule', 'Intitulé')}</Label>
