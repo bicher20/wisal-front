@@ -39,14 +39,27 @@ describe.skipIf(!bash)('Contrôle de l’image construite (A12-10)', () => {
 describe('Job « image » de la CI', () => {
   const ci = readFileSync(path.join(ROOT, '.github/workflows/ci.yml'), 'utf8').replace(/\r/g, '');
   const job = ci.slice(ci.indexOf('\n  image:'));
-  it('le commit est passé à la construction, puis relu dans l’image', () => {
-    expect(job).toMatch(/build-args: \|\n\s+WISAL_COMMIT=\$\{\{ github\.sha \}\}/);
-    expect(job).toMatch(/load: \$\{\{ github\.ref != 'refs\/heads\/main' \}\}/);
-    expect(job).toMatch(/run: bash scripts\/verifier-image\.sh "\$IMAGE" "\$GITHUB_SHA"/);
-    expect(job.indexOf('verifier-image.sh')).toBeGreaterThan(job.indexOf('docker/build-push-action'));
+  const steps = job.split(/\n      - /).slice(1);
+  const builds = steps.filter((x) => x.includes('docker/build-push-action@'));
+  const check = steps.findIndex((x) => x.includes('scripts/verifier-image.sh'));
+
+  it('image construite et chargée, contrôlée, puis seulement publiée (S7)', () => {
+    expect(builds).toHaveLength(2);
+    const [load, push] = builds as [string, string];
+    expect(load).toContain('load: true');
+    expect(load).not.toContain('push:');
+    expect(push).toContain('push: true');
+    expect(push).toMatch(/^if: github\.ref == 'refs\/heads\/main'/);
+    expect(steps.indexOf(load)).toBeLessThan(check);
+    expect(check).toBeLessThan(steps.indexOf(push));
+    // Mêmes entrées : la publication reprend les couches déjà contrôlées
+    for (const b of builds) expect(b).toMatch(/build-args: \|\n\s+WISAL_COMMIT=\$\{\{ github\.sha \}\}/);
+    expect(steps[check]).toContain('run: bash scripts/verifier-image.sh "$IMAGE" "$GITHUB_SHA"');
+    expect(load).toContain(/IMAGE: (\S+)/.exec(steps[check]!)![1]!);
   });
   it('droits et étiquettes publiées inchangés', () => {
     expect(job).toMatch(/permissions:\n\s+contents: read\n\s+packages: write\n\s+steps:/);
-    expect(job).toContain("ghcr.io/bicher20/wisal-front:${{ github.sha }}\n            ${{ steps.main.outputs.dernier == 'oui' && 'ghcr.io/bicher20/wisal-front:latest' || '' }}");
+    expect(builds.at(-1)).toContain("ghcr.io/bicher20/wisal-front:${{ github.sha }}\n            ${{ steps.main.outputs.dernier == 'oui' && 'ghcr.io/bicher20/wisal-front:latest' || '' }}");
+    expect(job.match(/ghcr\.io\/bicher20\/wisal-front:latest/g)).toHaveLength(1);
   });
 });
