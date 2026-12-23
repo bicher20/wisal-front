@@ -13,7 +13,7 @@ import { DeleteControl, type Blocker } from '@/components/account/my-ads';
 import { useAcademyMeta } from '@/lib/academy/client';
 import { COURSE_STATUS as COURSE_STATUS_DEFAULT, formatPriceMad, formatSessionDates, fromLocalInput, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { CourseWithSessions, ManagedSession, Registrant } from '@/lib/academy/types';
-import { clientFetch } from '@/lib/api';
+import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { useNow } from '@/lib/academy/use-now';
@@ -51,8 +51,13 @@ export default function ManageCourse() {
       toast.success(r.status === 'published' ? tf('espace.formation.formation_publiee', 'Formation publiée.') : r.status === 'pending_review' ? tf('espace.formation.envoyee_a_l_equipe_wisal_pour', 'Envoyée à l’équipe Wisal pour vérification.') : tf('espace.formation.formation_archivee', 'Formation archivée.'));
       refresh();
     },
-    onError: (e) => toast.danger(errorMessage(e)),
+    onError: (e) => {
+      if (!(e instanceof ApiError && e.code === 'COURSE_HAS_ATTENDEES')) toast.danger(errorMessage(e));
+    },
   });
+
+  // Archivage refusé : des inscrits à une session à venir. Consigne à suivre, donc gardée à l'écran (pas un toast)
+  const attendees = action.error instanceof ApiError && action.error.code === 'COURSE_HAS_ATTENDEES' ? action.error.message : null;
 
   if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.formation.formation_introuvable', 'Formation introuvable.')}</p>;
@@ -100,6 +105,12 @@ export default function ManageCourse() {
             )}
           </div>
         </div>
+        {attendees && (
+          <div role="alert" className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-ink">
+            <p>{attendees}</p>
+            <a href="#sessions" className="mt-1 inline-block font-semibold text-brand-ink hover:underline">{tf('espace.formation.voir_les_sessions_a_annuler', 'Voir les sessions à annuler')}</a>
+          </div>
+        )}
         {c.status === 'rejected' && c.rejectionReason && (
           <p className="rounded-xl border border-danger/30 bg-danger/5 p-3 text-sm text-ink">
             <strong>{tf('espace.formation.a_corriger', 'À corriger :')}</strong> {c.rejectionReason}
@@ -116,7 +127,14 @@ export default function ManageCourse() {
           </p>
         </section>
       ) : (
-        <Sessions course={c} onChange={refresh} />
+        <Sessions
+          course={c}
+          onChange={() => {
+            // Session annulée : l'avertissement d'archivage n'a plus lieu d'être
+            if (attendees) action.reset();
+            refresh();
+          }}
+        />
       )}
 
       <Disclosure>
@@ -143,7 +161,7 @@ function Sessions({ course, onChange }: { course: CourseWithSessions; onChange: 
   const upcoming = course.sessions.filter((s) => new Date(s.endsAt).getTime() > now);
   const past = course.sessions.filter((s) => !upcoming.includes(s));
   return (
-    <section className="flex flex-col gap-3">
+    <section id="sessions" className="flex scroll-mt-24 flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-lg font-bold text-brand-ink">{tf('espace.formation.sessions', 'Sessions')}</h2>
         {!adding && (
