@@ -7,6 +7,7 @@ import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { Unavailable } from '@/components/unavailable';
 import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { termsHref } from '@/components/auth/terms-acceptance';
@@ -49,7 +50,7 @@ const NAV: NavEntry[] = [
 /** Espace personnel : menu latéral sur ordinateur, onglets défilants sur mobile. Réservé aux comptes connectés. */
 export function AccountShell({ children }: { children: React.ReactNode }) {
   const { t: tf } = useDictionary();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, isError, refetch } = useMe();
   const pathname = usePathname();
   const router = useRouter();
   const dictionary = useDictionary();
@@ -62,10 +63,11 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const search = useSearchParams().toString();
   useEffect(() => {
     const here = pathWithSearch(pathname, search);
-    if (!isPending && !me) router.replace(loginHref(here));
+    // Panne pendant la lecture de la session : elle est peut-être bonne, on ne renvoie pas vers la connexion
+    if (!isPending && !me && !isError) router.replace(loginHref(here));
     // #59 : conditions à accepter (compte créé par l'équipe, nouvelle version) avant d'utiliser l'espace
     else if (me?.termsRequired) router.replace(termsHref(here));
-  }, [isPending, me, pathname, search, router]);
+  }, [isPending, isError, me, pathname, search, router]);
 
   // parcours-12 : sur mobile (onglets défilants), l'onglet de la page affichée est ramené au centre
   useEffect(() => {
@@ -75,6 +77,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     nav.scrollLeft = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
   }, [pathname, me, showMore]);
 
+  if (isError && !me) return <div className="mx-auto max-w-[1200px] px-4 py-8"><Unavailable onRetry={() => void refetch()} /></div>;
   if (isPending || !me || me.termsRequired) return <div className="mx-auto h-[60vh] max-w-[1200px] animate-pulse px-4 py-8" aria-busy />;
 
   const isActive = (href: string, exact?: boolean) => (exact ? pathname === href : pathname === href || pathname.startsWith(href + '/'));
