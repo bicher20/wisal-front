@@ -1,5 +1,6 @@
 import { ArrowRight, Plus, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
+import { Unavailable } from '@/components/unavailable';
 import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
@@ -564,7 +565,8 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
 async function LatestListings({ rubric, city, limit, emptyText, featured, head }: { rubric: 'immo' | 'transfer'; city?: string | undefined; limit: number; emptyText?: string | undefined; featured: boolean; head: ReactNode }) {
   const filters = city ? { city } : {};
   if (rubric === 'transfer') {
-    const [{ items }, meta] = await Promise.all([searchTransfer(filters), getTransferMeta()]);
+    const [{ items, unavailable }, meta] = await Promise.all([searchTransfer(filters), getTransferMeta()]);
+    if (unavailable) return <>{head}<Unavailable /></>;
     if (!items.length) return emptyText ? <>{head}<p className="text-subtle">{emptyText}</p></> : null;
     return (
       <>
@@ -577,7 +579,7 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
       </>
     );
   }
-  const { items, featured: spotlight = [] } = await searchImmo(filters);
+  const { items, featured: spotlight = [], unavailable } = await searchImmo(filters);
   // « À la une » (emprunt piste B) : annonces mises en avant seulement ; aucune → bloc masqué (pas de doublon des dernières)
   if (featured) {
     if (!spotlight.length) return null;
@@ -592,6 +594,7 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
       </>
     );
   }
+  if (unavailable) return <>{head}<Unavailable /></>;
   if (!items.length) return emptyText ? <>{head}<p className="text-subtle">{emptyText}</p></> : null;
   return (
     <>
