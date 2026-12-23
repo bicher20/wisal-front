@@ -10,6 +10,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import type { Conversation } from '@/lib/account';
+import { Unavailable } from '@/components/unavailable';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -28,7 +29,9 @@ export default function Messages() {
       {composing && <NewConversation onCancel={() => setComposing(false)} />}
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.data?.items.length ? (
+      ) : !q.data ? (
+        <Unavailable onRetry={() => void q.refetch()} />
+      ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
           {q.data.items.map((c) => (
             <li key={c.id}>

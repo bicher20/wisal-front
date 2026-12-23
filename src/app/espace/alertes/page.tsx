@@ -4,6 +4,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { Unavailable } from '@/components/unavailable';
 import { clientFetch } from '@/lib/api';
 import { rubricLabel } from '@/lib/rubrics';
 
@@ -33,7 +34,9 @@ export default function Alerts() {
       <PageTitle title={tf('espace.alertes.alertes', 'Alertes')} subtitle={tf('espace.alertes.un_email_vous_previent_des_nouvelles', 'Un email vous prévient des nouvelles annonces qui correspondent à vos recherches.')} />
       {q.isPending ? (
         <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.data?.items.length ? (
+      ) : !q.data ? (
+        <Unavailable onRetry={() => void q.refetch()} />
+      ) : q.data.items.length ? (
         <ul className="grid gap-3">
           {q.data.items.map((a) => (
             <li key={a.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 ${a.active ? '' : 'opacity-70'}`}>
