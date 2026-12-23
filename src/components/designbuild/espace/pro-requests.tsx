@@ -129,7 +129,7 @@ export function ProRequestView() {
               {r.quote.documentId && (
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                   <DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} />
-                  {!closed && <RemovePiece path={`/api/pros/me/requests/${r.forwardId}/documents/${r.quote.documentId}`} name={tf('espace.projets.devis_pdf', 'Devis PDF')} onChange={refresh} />}
+                  {!closed && <RemovePiece key={r.quote.documentId} path={`/api/pros/me/requests/${r.forwardId}/documents/${r.quote.documentId}`} name={tf('espace.projets.devis_pdf', 'Devis PDF')} onRemoved={() => qc.setQueryData<ProRequestDetail>(key, (x) => x && { ...x, quote: x.quote && { ...x.quote, documentId: null } })} onChange={refresh} />}
                 </div>
               )}
             </section>

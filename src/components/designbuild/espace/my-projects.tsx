@@ -167,7 +167,7 @@ export function MyProjectDetail() {
                 {p.documents.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
                     <DocButton id={d.id} label={d.filename} open={openDoc} />
-                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onChange={refresh} />}
+                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onRemoved={() => qc.setQueryData<MyProject>(key, (x) => x && { ...x, documents: x.documents.filter((y) => y.id !== d.id) })} onChange={refresh} />}
                   </li>
                 ))}
               </ul>

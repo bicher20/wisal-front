@@ -46,6 +46,15 @@ describe('Retrait d’une pièce déposée (lot B5)', () => {
     expect(api.of('DELETE', route)).toHaveLength(1);
   });
 
+  it.each(CASES)('%s : retrait fait, relecture en panne, la pièce ne reste pas listée (S6)', async (_nom, Screen, path, route, view, _closed, name) => {
+    let down = false;
+    fakeApi({ ...OTHERS, [`GET ${path}`]: () => (down ? { status: 503 } : { body: view(true) }), [`DELETE ${route}`]: () => ((down = true), { status: 204 }) });
+    renderScreen(<Screen />);
+    await confirm(name);
+    await waitFor(() => expect(screen.queryAllByText(new RegExp(name))).toHaveLength(0));
+    expect(screen.queryByTestId('unavailable')).toBeNull();
+  });
+
   it.each(CASES)('%s : API sans cette route, le bouton laisse place à une explication', async (_nom, Screen, path, _route, view, _closed, name) => {
     fakeApi({ ...OTHERS, [`GET ${path}`]: { body: view(true) } });
     renderScreen(<Screen />);

@@ -13,14 +13,15 @@ const isFinal = (e: unknown): e is ApiError => e instanceof ApiError && [400, 40
 /**
  * Retrait d'une pièce déposée (projet, PDF du devis, bon de laboratoire), avec confirmation. Un refus de l'API (pièce de
  * l'autre côté, dossier clôturé) ou une API qui ne connaît pas encore la route : l'explication remplace le bouton.
- * `onChange` relit le dossier : une pièce déjà retirée ailleurs (404 aussi) disparaît alors avec sa ligne.
+ * `onRemoved` retire la pièce de l'écran sans attendre la relecture, qui peut échouer. `onChange` relit le dossier : une pièce déjà retirée ailleurs (404 aussi) disparaît alors avec sa ligne.
  */
-export function RemovePiece({ path, name, onChange }: { path: string; name: string; onChange: () => void }) {
+export function RemovePiece({ path, name, onRemoved, onChange }: { path: string; name: string; onRemoved: () => void; onChange: () => void }) {
   const { t: tf } = useDictionary();
   const remove = useMutation({
     mutationFn: () => clientFetch(path, { method: 'DELETE' }),
     onSuccess: () => {
       toast.success(tf('espace.pieces.retiree', 'Pièce retirée.'));
+      onRemoved();
       onChange();
     },
     onError: (e) => {
