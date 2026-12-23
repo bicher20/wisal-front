@@ -224,7 +224,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
         {o.canCancel &&
           (confirmCancel ? (
             <div className="rounded-xl bg-page p-3 text-sm">
-              <p className="text-ink">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande') + ' '}{o.code}{' ' + tf('site.fournitures.les_articles_seront_remis_en_stock', '? Les articles seront remis en stock.')}</p>
+              <p className="text-ink">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande') + ' '}{o.code}{' ' + tf('site.fournitures.les_articles_seront_remis_en_stock', '? Les articles seront remis en stock.')}{o.paymentState === 'paid' && ` ${tf('site.fournitures.annulation_remboursement', 'Votre paiement vous sera remboursé : l’équipe Wisal s’en occupe.')}`}</p>
               <div className="mt-2 flex gap-2">
                 <Button size="sm" isPending={cancel.isPending} onPress={() => cancel.mutate()} className="bg-danger font-semibold text-white">{tf('site.fournitures.oui_annuler', 'Oui, annuler')}</Button>
                 <Button size="sm" variant="ghost" onPress={() => setConfirmCancel(false)}>{tf('site.fournitures.non', 'Non')}</Button>
