@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { startMutedLoop, videoFrame, type MutedLoop } from '@/lib/content/video-courte';
 
 /** Libellés du lecteur, lus dans le dictionnaire par le rendu serveur des blocs (modifiables dans l'admin). */
-export type VideoCourteLabels = { play: string; playWithSound: string; pause: string; resume: string; subtitles: string };
+export type VideoCourteLabels = { play: string; playWithSound: string; pause: string; resume: string; subtitles: string; error: string };
 
 export type VideoCourteProps = {
   src: string;
@@ -27,6 +27,7 @@ export type VideoCourteProps = {
  * - Jamais de son sans clic : la vidéo est muette tant que le visiteur n'a pas appuyé sur « Lire ».
  * - Option « lecture auto muette » : boucle muette seulement quand la vidéo est visible et sans « réduire les
  *   animations » (voir `startMutedLoop`), avec un bouton de pause ; « Lire avec le son » reprend au début.
+ * - Fichier illisible : message à la place de la vidéo.
  * - Cadre au ratio de la vidéo, réservé dès le rendu serveur : aucun décalage de mise en page.
  */
 export function VideoCourte({ src, poster, captions, title, width, height, autoplayMuted = false, labels }: VideoCourteProps) {
@@ -35,7 +36,13 @@ export function VideoCourte({ src, poster, captions, title, width, height, autop
   const [sound, setSound] = useState(false);
   const [looping, setLooping] = useState(false);
   const [held, setHeld] = useState(false);
+  const [failed, setFailed] = useState(false);
   const frame = videoFrame(width, height);
+
+  // Le bouton « Lire » disparaît au clic : le focus passe au lecteur, sinon le clavier repartirait du haut de la page
+  useEffect(() => {
+    if (sound) ref.current?.focus();
+  }, [sound]);
 
   useEffect(() => {
     const v = ref.current;
@@ -81,15 +88,22 @@ export function VideoCourte({ src, poster, captions, title, width, height, autop
           playsInline
           muted={!sound}
           controls={sound}
+          tabIndex={sound ? 0 : undefined}
+          onError={() => setFailed(true)}
           width={width ?? undefined}
           height={height ?? undefined}
           aria-label={title}
           crossOrigin={captions ? 'anonymous' : undefined}
         >
-          <source src={src} type="video/mp4" />
+          <source src={src} type="video/mp4" onError={() => setFailed(true)} />
           {captions && <track kind="subtitles" src={captions} srcLang="fr" label={labels.subtitles} default />}
         </video>
-        {!sound && (
+        {failed && (
+          <p role="alert" className="absolute inset-0 z-10 flex items-center justify-center bg-ink p-6 text-center font-semibold text-white">
+            {labels.error}
+          </p>
+        )}
+        {!sound && !failed && (
           <button
             type="button"
             onClick={playWithSound}
@@ -101,7 +115,7 @@ export function VideoCourte({ src, poster, captions, title, width, height, autop
             </span>
           </button>
         )}
-        {!sound && autoplayMuted && (looping || held) && (
+        {!sound && !failed && autoplayMuted && (looping || held) && (
           <button
             type="button"
             onClick={togglePause}

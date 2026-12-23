@@ -48,3 +48,27 @@ describe('Archiver une formation (lot B2 : COURSE_HAS_ATTENDEES)', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 });
+
+describe('Coordonnées des inscrits (lot B2 : nulles avant la confirmation)', () => {
+  it('jamais de lien « mailto:null » : dit quand les coordonnées seront visibles', async () => {
+    const person = { message: null, createdAt: '2026-07-01T10:00:00.000Z', promotedAt: null, lastName: 'Fictif' };
+    fakeApi({
+      'GET /api/auth/me': { body: ME },
+      'GET /api/academy/meta': { body: {} },
+      'GET /api/academy/manage/courses': { body: { items: [] } },
+      'GET /api/academy/manage/courses/c1': { body: COURSE },
+      'GET /api/academy/manage/sessions/s1/registrations': {
+        body: { items: [
+          { ...person, id: 'r1', firstName: 'Confirmé', status: 'confirmed', email: 'confirme@exemple.test', phone: '+212600000001' },
+          { ...person, id: 'r2', firstName: 'Attente', status: 'waitlisted', email: null, phone: null },
+          { ...person, id: 'r3', firstName: 'Paiement', status: 'pending_payment', email: null, phone: null },
+        ] },
+      },
+    });
+    renderScreen(<ManageCourse />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Voir les inscrits' }));
+    await screen.findByText('Attente Fictif');
+    expect([...document.querySelectorAll('a[href^="mailto:"]')].map((a) => a.getAttribute('href'))).toEqual(['mailto:confirme@exemple.test']);
+    expect(screen.getAllByText('Coordonnées visibles une fois l’inscription confirmée.')).toHaveLength(2);
+  });
+});

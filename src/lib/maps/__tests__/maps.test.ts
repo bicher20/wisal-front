@@ -40,6 +40,21 @@ describe('choix de la carte (décidé par l’API)', () => {
     expect(tilesBase(cfg({ selfhosted: { tilesUrl: null, attribution: '' } }))).toBeNull();
   });
 
+  it.each([
+    ['https://tiles.wisal.test/current.pmtiles', 'https://tiles.wisal.test/style.json'],
+    ['https://tiles.wisal.test/', 'https://tiles.wisal.test/style.json'],
+    ['https://tiles.wisal.test', 'https://tiles.wisal.test/style.json'],
+    ['https://cdn.test/cartes/morocco-20261201.pmtiles', 'https://cdn.test/cartes/style.json'],
+    ['https://cdn.test/cartes', 'https://cdn.test/cartes/style.json'],
+    ['https://tiles.wisal.test/current.pmtiles/', 'https://tiles.wisal.test/style.json'],
+    ['https://tiles.wisal.test//current.pmtiles', 'https://tiles.wisal.test/style.json'],
+    ['pmtiles://https://tiles.wisal.test/current.pmtiles', 'https://tiles.wisal.test/style.json'],
+    ['https://tiles.wisal.test/style.json', 'https://tiles.wisal.test/style.json'],
+  ])('adresse de l’archive (documentée) ou dossier : %s → %s (A05-2)', async (tilesUrl, style) => {
+    const { tilesBase } = await import('../provider');
+    expect(styleUrl(tilesBase(cfg({ selfhosted: { tilesUrl, attribution: '' } }))!)).toBe(style);
+  });
+
   it('un chargement de carte Google est signalé au compteur de quota', async () => {
     const { reportGoogleMapLoad } = await import('../provider');
     reportGoogleMapLoad();

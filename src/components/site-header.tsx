@@ -1,5 +1,4 @@
 import { dict } from '@/lib/content/dictionary';
-import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { RubricIcon } from './ui/rubric-icon';
 import { dictTools } from '@/lib/content/shared';
@@ -7,6 +6,7 @@ import { getMenus } from '@/lib/content/menus';
 import { AccountButton } from './account-button';
 import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
+import { MoreMenu } from './more-menu';
 import { NotificationBell } from './notification-bell';
 
 /** En-tête : menus modifiables dans l'admin (Contenus > Menus : rubriques principales, « Plus », boutons). */
@@ -28,8 +28,7 @@ export async function SiteHeader() {
             </Link>
           ))}
           {more.length > 0 && (
-            <details className="group relative">
-              <summary className="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-1 py-2.5 text-[0.8125rem] font-medium text-brand-ink hover:bg-page hover:text-brand xl:px-1.5 xl:text-sm 2xl:px-3 2xl:text-[0.9375rem]">{t('menu.more', 'Plus')}<CaretDown size={14} weight="bold" aria-hidden className="transition-transform group-open:rotate-180" /></summary>
+            <MoreMenu summary={t('menu.more', 'Plus')} summaryClassName="flex cursor-pointer list-none items-center gap-1.5 rounded-full px-1 py-2.5 text-[0.8125rem] font-medium text-brand-ink hover:bg-page hover:text-brand xl:px-1.5 xl:text-sm 2xl:px-3 2xl:text-[0.9375rem]">
               <ul className="absolute left-0 top-12 z-40 grid w-72 gap-0.5 rounded-[1.25rem] border border-line bg-card p-2 shadow-float">
                 {more.map((r) => (
                   <li key={r.key}>
@@ -42,7 +41,7 @@ export async function SiteHeader() {
                   </li>
                 ))}
               </ul>
-            </details>
+            </MoreMenu>
           )}
         </nav>
         <div className="ml-auto hidden items-center gap-1 lg:flex xl:gap-2">

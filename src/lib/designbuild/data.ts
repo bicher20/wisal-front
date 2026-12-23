@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
+import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { DesignBuildMeta, Inspiration, ProDetail, ProSearch, Rubric } from './types';
 
 /*
@@ -19,6 +19,10 @@ export async function searchPros(rubric: Rubric, filters: ProFilters): Promise<P
     cacheLife('minutes');
     return r;
   } catch (err) {
+    if (isInvalidQuery(err)) {
+      cacheLife('minutes');
+      return EMPTY;
+    }
     if (!isApiUnavailable(err)) throw err;
     cacheLife(OUTAGE_LIFE);
     return { ...EMPTY, unavailable: true };

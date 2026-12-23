@@ -1,7 +1,8 @@
 import { dict } from '@/lib/content/dictionary';
 import type { Metadata } from 'next';
-import { CatalogSuspense, EquipHeader, type SearchParams } from '@/components/equip/catalog-view';
+import { CatalogSuspense, EquipHeader, KEYS, type SearchParams } from '@/components/equip/catalog-view';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { listSearchMetadata } from '@/lib/seo/search-metadata';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
@@ -14,8 +15,9 @@ const BASE_METADATA: Metadata = {
   alternates: { canonical: '/equip' },
 };
 
-export function generateMetadata() {
-  return rubricMetadata('equip', BASE_METADATA);
+/** Même règle que les autres listes : pagination seule en canonical propre, tri et recherche en noindex (A05-7). */
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+  return listSearchMetadata('/equip', await searchParams, KEYS, await rubricMetadata('equip', BASE_METADATA));
 }
 
 export default async function EquipPage({ searchParams }: { searchParams: SearchParams }) {

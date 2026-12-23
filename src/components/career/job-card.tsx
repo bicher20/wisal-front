@@ -1,11 +1,12 @@
 import { ct } from '@/lib/content/current';
-import { Briefcase, CheckCircle, Clock, MapPin, Lightning } from '@phosphor-icons/react/dist/ssr';
+import { Briefcase, Clock, MapPin, Lightning } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { TagChips } from '@/components/tags/tag-chips';
 import { formatDate } from '@/lib/format';
 import { formatSalary, label } from '@/lib/career/format';
 import type { CareerMeta, JobCard as Card } from '@/lib/career/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 
 /** Carte d'offre : métier, contrat, ville, salaire si affiché, structure (vérifiée ou non). Lien sur toute la carte. */
 /** Synchrone (affichée aussi par des composants du navigateur : « Offres pour vous ») : dictionnaire courant. */
@@ -50,7 +51,7 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
           {job.publisher && (
             <span className="inline-flex items-center gap-1 font-medium text-subtle">
               {job.publisher}
-              {job.verified && <CheckCircle size={14} weight="fill" className="text-ok" aria-label={tf('site.emploi.structure_verifiee', 'Structure vérifiée')} />}
+              <StatutConfiance statut={job.verified && 'annonceur'} affichage="icone" className="relative z-10" />
             </span>
           )}
           {job.publishedAt && (

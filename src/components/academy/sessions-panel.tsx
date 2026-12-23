@@ -9,6 +9,7 @@ import { formatPriceMad, formatSessionDates, REG_STATUS as REG_STATUS_DEFAULT } 
 import type { CourseDetail, PublicSession } from '@/lib/academy/types';
 import { ApiError, clientFetch } from '@/lib/api';
 import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
+import { SITE } from '@/lib/seo/site';
 import { useMe } from '@/lib/session';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
@@ -75,6 +76,15 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
 
   const paidOnline = (price: number | null | undefined) => !!course.cardPayment && !!price && price > 0;
   const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? tf('site.formation.note_paiement_carte', 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.') : tf('site.formation.note_paiement_organisateur', 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.'));
+  /** Avant de valider (A03-4) : à qui vont les coordonnées, et quand. Affiché une fois, s'il reste une inscription possible. */
+  const organisme = course.organization.name ?? SITE.name;
+  const canRegister = !!me && !course.canManage && (course.format === 'elearning' ? !course.myRegistration : course.sessions.some((s) => s.registrationOpen && !s.myRegistration));
+  const sharing = canRegister && (
+    <div className="flex flex-col gap-1 text-sm text-subtle">
+      <p>{tf('site.formation.partage_coordonnees', 'En vous inscrivant, vos nom, e-mail et téléphone sont transmis à {organisme}, pour gérer votre participation à cette formation. {organisme} voit seulement votre nom tant que votre inscription n’est pas confirmée.', { organisme })}</p>
+      <p>{tf('site.formation.partage_coordonnees_publicite', '{organisme} ne peut pas s’en servir pour de la publicité sans votre accord séparé.', { organisme })}</p>
+    </div>
+  );
   const action = (s: PublicSession | null) => {
     const reg = s ? s.myRegistration : course.myRegistration;
     if (course.canManage) return <p className="text-sm text-subtle">{tf('site.formation.vous_gerez_cette_formation', 'Vous gérez cette formation.')}</p>;
@@ -112,6 +122,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
       <div className="flex flex-col gap-4">
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.formation.e_learning_a_votre_rythme', 'E-learning, à votre rythme')}</h2>
         <p className="font-display text-3xl font-bold text-ink">{formatPriceMad(course.elearningPrice)}</p>
+        {sharing}
         {action(null)}
         {course.elearningUrl && (
           <a href={course.elearningUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-ink hover:underline">
@@ -126,6 +137,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   return (
     <div className="flex flex-col gap-4">
       <h2 className="text-lg font-bold text-brand-ink">{upcoming.length > 1 ? tf('site.formation.length_sessions_a_venir', '{length} sessions à venir', { length: upcoming.length }) : tf('site.formation.prochaine_session', 'Prochaine session')}</h2>
+      {sharing}
       {upcoming.length === 0 ? (
         <p className="text-sm text-subtle">{tf('site.formation.aucune_session_programmee_pour_le_moment', 'Aucune session programmée pour le moment.')}</p>
       ) : (

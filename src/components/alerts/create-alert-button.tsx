@@ -40,6 +40,11 @@ export function CreateAlertButton({ rubric, filters, name, className }: Props) {
   useEffect(() => {
     if (auto.current || sp.get('alerte') !== '1' || !me.data) return;
     auto.current = true;
+    // `alerte` quitte l'adresse avant l'envoi : recharger la page ou y revenir ne recrée pas l'alerte (A05-5).
+    // API History du navigateur, suivie par Next : l'adresse change sans relire la page, le message reste affiché.
+    const rest = new URLSearchParams(sp.toString());
+    rest.delete('alerte');
+    window.history.replaceState(null, '', rest.size ? `${pathname}?${rest.toString()}` : pathname);
     void create();
     // Création unique au retour de la connexion
     // eslint-disable-next-line react-hooks/exhaustive-deps

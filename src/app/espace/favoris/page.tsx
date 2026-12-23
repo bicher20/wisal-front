@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { ListingCard } from '@/components/immo/listing-card';
+import { Unavailable } from '@/components/unavailable';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import type { ListingCard as Card } from '@/lib/immo/types';
@@ -47,7 +48,9 @@ export default function Favorites() {
       <PageTitle title={tf('espace.favoris.favoris', 'Favoris')} subtitle={tf('espace.favoris.les_annonces_que_vous_avez_sauvegardees', 'Les annonces que vous avez sauvegardées.')} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.data?.items.length ? (
+      ) : !q.data ? (
+        <Unavailable onRetry={() => void q.refetch()} />
+      ) : q.data.items.length ? (
         <ul className="grid gap-x-5 gap-y-8 sm:grid-cols-2" data-testid="favoris">
           {q.data.items.map((l) =>
             l.available ? (

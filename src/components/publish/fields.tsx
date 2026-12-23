@@ -4,6 +4,7 @@ import { ct } from '@/lib/content/current';
 import { Description, Input, ListBox, Select, TextArea, TextField } from '@heroui/react';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
+import { onRadioKeys, radioTab } from '@/lib/radio-keys';
 
 /** Champs du formulaire de publication : HeroUI + message d'erreur affiché sous le champ. */
 
@@ -105,8 +106,8 @@ export function Segmented({ label, value, onChange, options, error }: { label: s
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className="mb-2 text-[0.9375rem] font-semibold text-brand-ink">{label}</legend>
-      <div role="radiogroup" aria-label={label} aria-required aria-invalid={!!error} className="flex flex-wrap gap-2">
-        {options.map(([v, l]) => {
+      <div role="radiogroup" onKeyDown={onRadioKeys} aria-label={label} aria-required aria-invalid={!!error} className="flex flex-wrap gap-2">
+        {options.map(([v, l], i) => {
           const on = value === v;
           return (
             <button
@@ -114,6 +115,7 @@ export function Segmented({ label, value, onChange, options, error }: { label: s
               type="button"
               role="radio"
               aria-checked={on}
+              tabIndex={radioTab(on, i, options.some(([x]) => x === value))}
               onClick={() => onChange(v)}
               className={`min-h-11 rounded-full border-[1.5px] px-[1.125rem] py-2 text-[0.9375rem] transition-colors ${on ? 'border-navy bg-navy font-semibold text-white' : 'border-line-strong bg-card font-medium text-ink hover:border-brand'}`}
             >

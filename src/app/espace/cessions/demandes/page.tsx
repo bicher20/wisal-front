@@ -17,6 +17,8 @@ export type SellerAccessRequest = {
   listingTitle: string;
   listingSlug: string;
   status: 'prequalified' | 'approved' | 'declined';
+  /** Accès fermé par le cédant, qu'il peut rouvrir. Absent : API précédente. */
+  reopenable?: boolean;
   message: string;
   ndaVersion: string;
   ndaAcceptedAt: string;
@@ -26,6 +28,10 @@ export type SellerAccessRequest = {
 
 const ACCESS_KEY = ['my-access-requests'] as const;
 const TONE: Record<string, string> = { prequalified: 'bg-brand-soft text-brand-ink', approved: 'bg-ok-soft text-ok', declined: 'bg-page text-subtle-2' };
+
+const DONE = { approve: 'espace.demandes.accepter_ok', decline: 'espace.demandes.refuser_ok', revoke: 'espace.demandes.fermer_ok', reopen: 'espace.demandes.rouvrir_ok' } as const;
+/** Refus dont la raison doit rester à l'écran : fermé par l'équipe, ou annonce retirée (à remettre en ligne d'abord). */
+const isLasting = (e: unknown): e is ApiError => e instanceof ApiError && ['CLOSED_BY_TEAM', 'LISTING_ARCHIVED'].includes(e.code);
 
 /**
  * Demandes d'accès au dossier reçues par le cédant (toutes ses cessions, ou une seule avec ?annonce=<id>) :
@@ -40,13 +46,17 @@ export default function SellerAccessRequests() {
   const only = params.get('annonce');
   const q = useQuery({ queryKey: ACCESS_KEY, queryFn: () => clientFetch<{ items: SellerAccessRequest[] }>('/api/transfer/my-access-requests') });
   const decide = useMutation({
-    mutationFn: (v: { r: SellerAccessRequest; decision: 'approve' | 'decline' | 'revoke' }) =>
+    mutationFn: (v: { r: SellerAccessRequest; decision: 'approve' | 'decline' | 'revoke' | 'reopen' }) =>
       clientFetch(`/api/transfer/my-listings/${v.r.listingId}/access-requests/${v.r.id}`, { body: { decision: v.decision } }),
     onSuccess: (_r, v) => {
-      toast.success(tx(v.decision === 'approve' ? 'espace.demandes.accepter_ok' : v.decision === 'revoke' ? 'espace.demandes.fermer_ok' : 'espace.demandes.refuser_ok'));
+      toast.success(tx(DONE[v.decision]));
       void qc.invalidateQueries({ queryKey: ACCESS_KEY });
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tx('espace.annonces.erreur_action')),
+    onError: (e) => {
+      if (!isLasting(e)) toast.danger(e instanceof ApiError ? e.message : tx('espace.annonces.erreur_action'));
+      // Demande changée ailleurs : la liste affichée n'est plus à jour
+      if (e instanceof ApiError && [403, 409].includes(e.status)) void qc.invalidateQueries({ queryKey: ACCESS_KEY });
+    },
   });
   const statusLabel = (s: string) => dict.label('espace.demandes.statuts', s, ADS_LISTS['espace.demandes.statuts']!.find((i) => i.value === s)?.label ?? s);
 
@@ -91,7 +101,7 @@ export default function SellerAccessRequests() {
             return (
               <li key={r.id} data-request={r.id} data-status={r.status} className="flex min-w-0 flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-3 sm:p-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE[r.status] ?? ''}`}>{statusLabel(r.status)}</span>
+                  <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${TONE[r.status] ?? ''}`}>{r.reopenable ? tx('espace.demandes.acces_ferme') : statusLabel(r.status)}</span>
                   <span className="text-xs text-subtle">{tx('espace.demandes.recue', { date: formatDate(r.createdAt) })}</span>
                 </div>
                 <p className="font-semibold text-ink">
@@ -102,7 +112,13 @@ export default function SellerAccessRequests() {
                 <p className="inline-flex items-center gap-1 text-xs text-subtle">
                   <ShieldCheck size={14} className="text-ok" aria-hidden /> {tx('espace.demandes.nda', { date: formatDate(r.ndaAcceptedAt) })}
                 </p>
-                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2">
+                {isLasting(decide.error) && decide.variables?.r.id === r.id && <p role="alert" className="text-sm text-danger">{decide.error.message}</p>}
+                <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2 empty:hidden">
+                  {r.reopenable && (
+                    <Button size="sm" variant="outline" isPending={busy} onPress={() => decide.mutate({ r, decision: 'reopen' })}>
+                      {tx('espace.demandes.rouvrir')}
+                    </Button>
+                  )}
                   {r.status === 'prequalified' && (
                     <>
                       <Button size="sm" isPending={busy && decide.variables?.decision === 'approve'} isDisabled={busy} onPress={() => decide.mutate({ r, decision: 'approve' })} className="flex-1 sm:flex-none">

@@ -1,5 +1,12 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { checkFor, resourceExists } from '@/lib/seo/not-found-proxy';
+import { checkFor, probeResource } from '@/lib/seo/not-found-proxy';
+
+/**
+ * Redirection permanente (301 pour les moteurs), mais `no-store` : l'ancienne adresse peut redevenir la bonne (A → B → A,
+ * fusion de catégories inversée). Un navigateur qui aurait gardé A → B tournerait en rond avec B → A ; une 308 se garde
+ * aussi longtemps qu'une 301.
+ */
+const moved = (to: string, req: NextRequest) => NextResponse.redirect(new URL(to, req.url), { status: 301, headers: { 'Cache-Control': 'no-store' } });
 
 /**
  * Proxy Next 16 (ex-middleware) : vrai statut 404 pour les adresses inconnues des routes dynamiques publiques (#42),
@@ -16,14 +23,16 @@ export async function proxy(req: NextRequest) {
   const merged = /^\/media\/categorie\/([a-z0-9-]+)\/?$/.exec(req.nextUrl.pathname);
   if (merged) {
     const to = await mergedCategory(base, merged[1]!);
-    if (to) return NextResponse.redirect(new URL(`/media/categorie/${to}`, req.url), 301);
+    if (to) return moved(`/media/categorie/${to}`, req);
   }
   // Catégorie fusionnée dans une autre (Immobilier, Emploi, Équipement, Formation : tech-05) : redirection permanente
   if (check.kind === 'category') {
     const to = await mergedTaxonomyCategory(base, check.rubric, check.slug);
-    if (to) return NextResponse.redirect(new URL(to, req.url), 301);
+    if (to) return moved(to, req);
   }
-  const exists = await resourceExists(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
+  const { exists, movedTo } = await probeResource(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
+  // Article ou guide dont l'équipe a changé l'adresse (404 PAGE_MOVED) : redirection permanente dans la même rubrique.
+  if (movedTo) return moved(req.nextUrl.pathname.replace(/[^/]+\/?$/, movedTo) + req.nextUrl.search, req);
   if (exists) return NextResponse.next();
   // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
   return NextResponse.rewrite(new URL('/__introuvable', req.url));

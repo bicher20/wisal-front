@@ -1,19 +1,20 @@
 import { dict } from '@/lib/content/dictionary';
 import { SealCheck } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
-import { CatalogSuspense, EquipHeader, type SearchParams } from '@/components/equip/catalog-view';
+import { CatalogSuspense, EquipHeader, KEYS, type SearchParams } from '@/components/equip/catalog-view';
+import { listSearchMetadata } from '@/lib/seo/search-metadata';
 import { STATUTS_CONFIANCE } from '@/components/ui/statut-confiance';
 
 /** Navigation instantanée vérifiée par Next en développement. */
 export const instant = true;
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
   const { t } = await dict();
-  return {
+  return listSearchMetadata('/equip/occasion', await searchParams, KEYS, {
   title: t('site.equipement.materiel_dentaire_d_occasion_verifie', 'Matériel dentaire d’occasion vérifié'),
   description: t('site.equipement.materiel_dentaire_d_occasion_et', 'Matériel dentaire d’occasion et reconditionné vendu par des praticiens, contrôlé par l’équipe Wisal avant publication.'),
   alternates: { canonical: '/equip/occasion' },
-};
+});
 }
 
 export default async function OccasionPage({ searchParams }: { searchParams: SearchParams }) {

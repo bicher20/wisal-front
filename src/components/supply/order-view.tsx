@@ -15,7 +15,7 @@ import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
 import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
-import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
+import { formatMad, isRefundDue, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { OrderStatus, PaymentForm, SupplyOrder } from '@/lib/supply/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { fetchWithSession } from '@/lib/session-refresh';
@@ -199,8 +199,9 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
       </div>
       <aside className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  sm:p-5 lg:sticky lg:top-24">
         <p className="text-sm text-subtle">
-          {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? tf('site.fournitures.paiement_a_la_livraison', 'Paiement à la livraison') : tf('site.fournitures.carte_bancaire', 'Carte bancaire')} · <strong className="text-ink">{PAYMENT_STATE_LABEL[o.paymentState]}</strong>
+          {ORDER_STATUS_LABEL[o.status]} · {o.paymentMethod === 'cod' ? tf('site.fournitures.paiement_a_la_livraison', 'Paiement à la livraison') : tf('site.fournitures.carte_bancaire', 'Carte bancaire')} · <strong className="text-ink">{isRefundDue(o) ? tf('site.fournitures.remboursement_en_cours', 'Remboursement en cours') : PAYMENT_STATE_LABEL[o.paymentState]}</strong>
         </p>
+        {isRefundDue(o) && <p className="text-sm text-subtle">{tf('site.fournitures.annulation_remboursement', 'Votre paiement vous sera remboursé : l’équipe Wisal s’en occupe.')}</p>}
         <div className="flex flex-col gap-1.5 border-t border-line pt-3 text-sm">
           <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.sous_total', 'Sous-total')}</span><span className="tabular-nums">{formatMad(o.subtotalCents)}</span></div>
           {o.discountCents > 0 && <div className="flex justify-between text-subtle"><span>{tf('site.fournitures.remise', 'Remise') + ' '}{o.promoCode}</span><span className="tabular-nums">− {formatMad(o.discountCents)}</span></div>}

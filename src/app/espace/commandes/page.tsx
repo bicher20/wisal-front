@@ -10,7 +10,7 @@ import { downloadQuote } from '@/components/supply/quote';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { supplyFetch } from '@/lib/supply/client';
-import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
+import { formatMad, isRefundDue, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { MyOrder, SupplyCard } from '@/lib/supply/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
@@ -57,6 +57,7 @@ export default function MyOrdersPage() {
                   <div className="flex items-center gap-3">
                     <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
                     {o.paymentMethod === 'cmi' && o.status !== 'cancelled' && o.paymentState !== 'paid' && <span className="text-xs font-semibold text-danger">{PAYMENT_STATE_LABEL[o.paymentState]}</span>}
+                    {o.status === 'cancelled' && (isRefundDue(o) || o.paymentState === 'refunded') && <span className="text-xs font-semibold text-subtle">{isRefundDue(o) ? tf('site.fournitures.remboursement_en_cours', 'Remboursement en cours') : PAYMENT_STATE_LABEL.refunded}</span>}
                     <span className="font-semibold tabular-nums text-ink">{formatMad(o.totalCents)}</span>
                   </div>
                 </Link>

@@ -18,6 +18,7 @@ import { formatSalary, label } from '@/lib/career/format';
 import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { withExampleRobots } from '@/lib/seo/example';
 import { StatsFiche } from '@/components/stats/stats-page';
@@ -105,10 +106,7 @@ async function Job({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">{label(meta.contractTypes, j.transaction)}</span>
             {d.urgent && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">{tf('site.emploi.urgent', 'Urgent')}</span>}
-            {j.verified && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-soft px-2 py-0.5 text-xs font-semibold text-ok">
-                <CheckCircle size={14} weight="bold" aria-hidden />{' ' + tf('site.emploi.structure_verifiee', 'Structure vérifiée')}</span>
-            )}
+            <StatutConfiance statut={j.verified && 'annonceur'} />
           </div>
           <ExampleBadge show={j.isExample} className="self-start" />
           <StatsFiche rubrique="career" categorie={j.category} ville={j.city} type={j.transaction} aLaUne={j.featured} exemple={j.isExample} />

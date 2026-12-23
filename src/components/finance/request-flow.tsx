@@ -173,9 +173,9 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
       </div>
       <fieldset className="sm:col-span-2">
         <legend className="mb-2 text-sm font-medium text-ink">{tf('site.financement.type_de_financement', 'Type de financement')}</legend>
-        <div role="radiogroup" aria-label={tf('site.financement.type_de_financement', 'Type de financement')} className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {([['credit', tf('site.financement.type_credit', 'Crédit bancaire')], ['leasing', tf('site.financement.type_leasing', 'Leasing')], ['unknown', tf('site.financement.type_inconnu', 'Je ne sais pas encore')]] as const).map(([v, l]) => (
-            <button key={v} type="button" role="radio" aria-checked={type === v} onClick={() => setType(v)} className={`h-12 rounded-xl border px-3 text-sm font-medium transition-colors ${type === v ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line text-subtle hover:border-line-strong'}`}>
+            <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)} className={`h-12 rounded-xl border px-3 text-sm font-medium transition-colors ${type === v ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line text-subtle hover:border-line-strong'}`}>
               {l}
             </button>
           ))}

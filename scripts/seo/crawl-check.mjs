@@ -92,6 +92,14 @@ const RULES = [
   ['/career?sort=recent', 'noindex'],
   ['/supply?marque=x', '/supply'],
   ['/supply?tri=prix_asc', 'noindex'],
+  ['/equip?category=x', '/equip'],
+  ['/equip?page=2', '/equip?page=2'],
+  ['/equip?q=fauteuil', 'noindex'],
+  ['/equip/occasion?page=2', '/equip/occasion?page=2'],
+  ['/equip/occasion?sort=recent', 'noindex'],
+  ['/academy?theme=x', '/academy'],
+  ['/academy?page=2', '/academy?page=2'],
+  ['/academy?sort=recent', 'noindex'],
 ];
 // Page catégorie Supply du plan du site : canonical vers elle-même, et la catégorie + un filtre y renvoie
 const supplyCat = sitemapPaths.find((p) => p.startsWith('/supply?categorie='));

@@ -7,16 +7,9 @@ import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import { ACCESS_STATUS_DEFAULT } from '@/lib/transfer/access-status';
 import type { MyAccessRequest } from '@/lib/transfer/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
-
-// @dictionnaire statut.acces_dossier
-const ACCESS_STATUS_DEFAULT: Record<MyAccessRequest['status'], { label: string; tone: string }> = {
-  requested: { label: 'En cours d’étude', tone: 'bg-page text-subtle' },
-  prequalified: { label: 'Transmise au cédant', tone: 'bg-brand-soft text-brand-ink' },
-  approved: { label: 'Dossier ouvert', tone: 'bg-ok-soft text-ok' },
-  declined: { label: 'Non retenue', tone: 'bg-page text-subtle-2' },
-};
 
 export default function Requests() {
   const { t: tf } = useDictionary();
@@ -48,7 +41,7 @@ export default function Requests() {
           <p className="mb-3 text-sm text-subtle">{tf('espace.demandes.acces_aux_dossiers_confidentiels_apres', 'Accès aux dossiers confidentiels, après engagement de confidentialité.')}</p>
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             {access.data.items.map((r) => {
-              const st = ACCESS_STATUS[r.status];
+              const st = r.suspended ? { label: tf('site.cession.dossier_suspendu', 'Dossier suspendu'), tone: 'bg-page text-subtle' } : ACCESS_STATUS[r.status];
               return (
                 <li key={r.id} className="relative flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">
                   <div className="min-w-0">
@@ -60,6 +53,7 @@ export default function Requests() {
                     <p className="text-xs text-subtle">
                       {tf('espace.demandes.demandee_le', 'Demandée le') + ' '}{formatDate(r.createdAt)}{' ' + tf('espace.demandes.confidentialite_v', '· Confidentialité v')}{r.ndaVersion}
                     </p>
+                    {r.suspended && <p className="mt-1 text-xs text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>}
                   </div>
                   <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
                 </li>

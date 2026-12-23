@@ -45,6 +45,14 @@ export function isApiUnavailable(err: unknown): boolean {
 }
 
 /**
+ * Vrai si l'API refuse les filtres de l'adresse (/immo?page=abc, lien tronqué) : la liste est rendue vide, comme pour une
+ * recherche sans résultat, et non comme une panne ni une page d'erreur (A05-6).
+ */
+export function isInvalidQuery(err: unknown): boolean {
+  return err instanceof ApiError && err.status === 400;
+}
+
+/**
  * Durée de cache d'une liste rendue pendant une panne (`unavailable: true`) : quelques secondes, exclue du pré-rendu,
  * et jamais resservie au-delà, pour que « Réessayer » relise vraiment l'API.
  */

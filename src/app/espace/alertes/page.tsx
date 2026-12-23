@@ -4,6 +4,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { Unavailable } from '@/components/unavailable';
 import { clientFetch } from '@/lib/api';
 import { rubricLabel } from '@/lib/rubrics';
 
@@ -33,7 +34,9 @@ export default function Alerts() {
       <PageTitle title={tf('espace.alertes.alertes', 'Alertes')} subtitle={tf('espace.alertes.un_email_vous_previent_des_nouvelles', 'Un email vous prévient des nouvelles annonces qui correspondent à vos recherches.')} />
       {q.isPending ? (
         <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.data?.items.length ? (
+      ) : !q.data ? (
+        <Unavailable onRetry={() => void q.refetch()} />
+      ) : q.data.items.length ? (
         <ul className="grid gap-3">
           {q.data.items.map((a) => (
             <li key={a.id} className={`flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 ${a.active ? '' : 'opacity-70'}`}>
@@ -45,14 +48,14 @@ export default function Alerts() {
               </div>
               <div className="flex flex-wrap gap-2 text-sm">
                 {/* Deux choix courts et exclusifs : pastilles (refonte du 20/12/2026) plutôt qu'une liste déroulante */}
-                <div role="radiogroup" aria-label={tf('espace.alertes.frequence_de_l_alerte_name', 'Fréquence de l’alerte {name}', { name: a.name })} className="inline-flex rounded-full bg-page p-1">
+                <div role="group" aria-label={tf('espace.alertes.frequence_de_l_alerte_name', 'Fréquence de l’alerte {name}', { name: a.name })} className="inline-flex rounded-full bg-page p-1">
                   {(
                     [
                       ['daily', tf('espace.alertes.chaque_jour_2', 'Chaque jour')],
                       ['weekly', tf('espace.alertes.chaque_semaine_2', 'Chaque semaine')],
                     ] as const
                   ).map(([v, l]) => (
-                    <button key={v} type="button" role="radio" aria-checked={a.frequency === v} onClick={() => a.frequency !== v && patch.mutate({ id: a.id, frequency: v })} className={`min-h-10 rounded-full px-4 font-semibold transition-colors ${a.frequency === v ? 'bg-navy text-white' : 'text-brand-ink hover:bg-card'}`}>
+                    <button key={v} type="button" aria-pressed={a.frequency === v} onClick={() => a.frequency !== v && patch.mutate({ id: a.id, frequency: v })} className={`min-h-10 rounded-full px-4 font-semibold transition-colors ${a.frequency === v ? 'bg-navy text-white' : 'text-brand-ink hover:bg-card'}`}>
                       {l}
                     </button>
                   ))}

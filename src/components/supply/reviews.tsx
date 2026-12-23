@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { errorMessage } from '@/lib/auth';
 import { supplyFetch } from '@/lib/supply/client';
 import { useViewerProduct } from './buy-box';
+import { onRadioKeys, radioTab } from '@/lib/radio-keys';
 
 /** Formulaire d'avis : affiché seulement aux acheteurs dont la commande a été livrée (règle vérifiée par l'API). */
 export function ReviewForm({ slug }: { slug: string }) {
@@ -39,9 +40,9 @@ export function ReviewForm({ slug }: { slug: string }) {
       }}
     >
       <p className="font-semibold text-ink">{tf('site.fournitures.vous_avez_recu_ce_produit_donnez_votre', 'Vous avez reçu ce produit : donnez votre avis')}</p>
-      <div role="radiogroup" aria-label={tf('site.fournitures.note_sur_5', 'Note sur 5')} className="mt-2 flex gap-1">
+      <div role="radiogroup" onKeyDown={onRadioKeys} aria-label={tf('site.fournitures.note_sur_5', 'Note sur 5')} className="mt-2 flex gap-1">
         {[1, 2, 3, 4, 5].map((n) => (
-          <button key={n} type="button" role="radio" aria-checked={rating === n} aria-label={tf('site.fournitures.n_sur_5', '{n} sur 5', { n })} onClick={() => setRating(n)} className="flex size-11 items-center justify-center rounded-lg text-navy hover:bg-page">
+          <button key={n} type="button" role="radio" aria-checked={rating === n} tabIndex={radioTab(rating === n, n - 1, rating > 0)} aria-label={tf('site.fournitures.n_sur_5', '{n} sur 5', { n })} onClick={() => setRating(n)} className="flex size-11 items-center justify-center rounded-lg text-navy hover:bg-page">
             <Star size={24} weight={n <= rating ? 'fill' : 'regular'} aria-hidden />
           </button>
         ))}

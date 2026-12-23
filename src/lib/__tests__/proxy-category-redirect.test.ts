@@ -22,10 +22,21 @@ describe('proxy : catégories fusionnées', () => {
     const moved = await proxy(new NextRequest('http://site.test/equip/categorie/ancienne-categorie'));
     expect(moved.status).toBe(301);
     expect(moved.headers.get('location')).toBe('http://site.test/equip/categorie/mobilier');
+    // Fusion annulée ou inversée plus tard : le navigateur ne doit pas garder l'ancienne redirection
+    expect(moved.headers.get('cache-control')).toBe('no-store');
     const normal = await proxy(new NextRequest('http://site.test/equip/categorie/mobilier'));
     expect(normal.status).toBe(200);
     expect(normal.headers.get('location')).toBeNull();
     const unknown = await proxy(new NextRequest('http://site.test/equip/categorie/licornes'));
     expect(unknown.headers.get('x-middleware-rewrite')).toContain('/__introuvable');
+  });
+
+  it('rubrique d’Actualités fusionnée → 301, jamais gardée par le navigateur', async () => {
+    process.env.API_INTERNAL_URL = 'http://api.test';
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ redirectTo: 'gestion' }), { status: 200 })));
+    const res = await proxy(new NextRequest('http://site.test/media/categorie/ancienne'));
+    expect(res.status).toBe(301);
+    expect(res.headers.get('location')).toBe('http://site.test/media/categorie/gestion');
+    expect(res.headers.get('cache-control')).toBe('no-store');
   });
 });

@@ -1,5 +1,6 @@
 import { ArrowRight, Plus, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
+import { Unavailable } from '@/components/unavailable';
 import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
@@ -7,6 +8,7 @@ import type { FAQPage, WithContext } from 'schema-dts';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
+import { HeroVideo } from './hero-video';
 import { VideoCourte } from './video-courte';
 import { VideoFacade } from './video-facade';
 import { HeroSearch } from './hero-search';
@@ -304,6 +306,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
                   pause: ctx.t('site.commun.video_mettre_en_pause', 'Mettre la vidéo en pause'),
                   resume: ctx.t('site.commun.video_reprendre', 'Reprendre la vidéo'),
                   subtitles: ctx.t('site.commun.video_sous_titres', 'Français'),
+                  error: ctx.t('site.commun.video_illisible', 'Cette vidéo ne peut pas être lue pour le moment.'),
                 }}
               />
             )}
@@ -443,7 +446,7 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
 const CITY_SEARCH = new Set(['immo', 'transfer', 'career', 'academy', 'lab']);
 
 /**
- * Visuel du bandeau : vidéo courte hébergée (muette, en boucle, sans contrôle ; affiche à la place si le visiteur
+ * Visuel du bandeau : vidéo courte hébergée (muette, en boucle, bouton pause ; affiche à la place si le visiteur
  * a demandé de réduire les animations), image de la médiathèque avec point focal, ou illustration par défaut.
  * L'affiche / l'image est prioritaire (LCP).
  */
@@ -454,9 +457,12 @@ function HeroMedia({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
     return (
       <div className={frame}>
         <Image src={v.poster} alt={v.alt} fill priority sizes="(min-width: 1024px) 540px, 100vw" style={{ objectPosition: `${v.focalX}% ${v.focalY}%` }} className="object-cover" />
-        <video autoPlay muted loop playsInline preload="metadata" poster={v.poster} aria-hidden className="absolute inset-0 size-full object-cover motion-reduce:hidden" style={{ objectPosition: `${v.focalX}% ${v.focalY}%` }}>
-          <source src={v.video} type="video/mp4" />
-        </video>
+        <HeroVideo
+          src={v.video}
+          poster={v.poster}
+          position={`${v.focalX}% ${v.focalY}%`}
+          labels={{ pause: ctx.t('site.commun.video_mettre_en_pause', 'Mettre la vidéo en pause'), resume: ctx.t('site.commun.video_reprendre', 'Reprendre la vidéo') }}
+        />
       </div>
     );
   if (b.image) {
@@ -564,7 +570,8 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
 async function LatestListings({ rubric, city, limit, emptyText, featured, head }: { rubric: 'immo' | 'transfer'; city?: string | undefined; limit: number; emptyText?: string | undefined; featured: boolean; head: ReactNode }) {
   const filters = city ? { city } : {};
   if (rubric === 'transfer') {
-    const [{ items }, meta] = await Promise.all([searchTransfer(filters), getTransferMeta()]);
+    const [{ items, unavailable }, meta] = await Promise.all([searchTransfer(filters), getTransferMeta()]);
+    if (unavailable) return <>{head}<Unavailable /></>;
     if (!items.length) return emptyText ? <>{head}<p className="text-subtle">{emptyText}</p></> : null;
     return (
       <>
@@ -577,7 +584,7 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
       </>
     );
   }
-  const { items, featured: spotlight = [] } = await searchImmo(filters);
+  const { items, featured: spotlight = [], unavailable } = await searchImmo(filters);
   // « À la une » (emprunt piste B) : annonces mises en avant seulement ; aucune → bloc masqué (pas de doublon des dernières)
   if (featured) {
     if (!spotlight.length) return null;
@@ -592,6 +599,7 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
       </>
     );
   }
+  if (unavailable) return <>{head}<Unavailable /></>;
   if (!items.length) return emptyText ? <>{head}<p className="text-subtle">{emptyText}</p></> : null;
   return (
     <>

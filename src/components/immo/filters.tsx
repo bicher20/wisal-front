@@ -70,11 +70,11 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
 
   const body = (
     <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-      <div role="radiogroup" aria-label={tf('filtre.immo.type_de_transaction', 'Type de transaction')} className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1 sm:col-span-2 lg:col-span-1 lg:flex lg:flex-wrap lg:rounded-full">
+      <div role="group" aria-label={tf('filtre.immo.type_de_transaction', 'Type de transaction')} className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1 sm:col-span-2 lg:col-span-1 lg:flex lg:flex-wrap lg:rounded-full">
         {[['', tf('filtre.immo.tout', 'Tout')], ...Object.entries(meta.transactions)].map(([v, l]) => {
           const on = (q.transaction ?? '') === v;
           return (
-            <button key={v} type="button" role="radio" aria-checked={on} onClick={() => set({ transaction: v || null })} className={`h-10 rounded-xl px-3 text-sm font-medium transition-colors lg:h-9 lg:rounded-full ${on ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
+            <button key={v} type="button" aria-pressed={on} onClick={() => set({ transaction: v || null })} className={`h-10 rounded-xl px-3 text-sm font-medium transition-colors lg:h-9 lg:rounded-full ${on ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
               {SHORT_TX[v] ?? l}
             </button>
           );
