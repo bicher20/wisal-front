@@ -16,7 +16,8 @@ export const STATUTS_CONFIANCE: Record<StatutConfianceType, Definition> = {
   /**
    * Source : `organizations.verification_status = 'approved'` de la structure qui publie l'annonce (champ `verified` de
    * `publicCard`, src/modules/listings/listings.service.ts), décidé par l'équipe Wisal dans l'admin
-   * (src/modules/organizations/organizations.service.ts, `decide`). Affiché sur les annonces Immo.
+   * (src/modules/organizations/organizations.service.ts, `decide`). Affiché sur les annonces Immo et les offres
+   * d'emploi (même `publicCard`).
    */
   annonceur: {
     libelle: () => ct('site.confiance.annonceur_verifie', 'Annonceur vérifié'),
