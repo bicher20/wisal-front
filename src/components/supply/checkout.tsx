@@ -8,7 +8,7 @@ import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useMe } from '@/lib/session';
 import { rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
@@ -74,6 +74,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   const totals = city.length >= 2 && !totalsQ.isError ? (totalsQ.data ?? null) : null;
   const totalsError = totalsQ.isError ? errorMessage(totalsQ.error) : null;
 
+  const placing = useRef(false);
   const place = useMutation({
     mutationFn: (body: Record<string, unknown>) => supplyFetch<PlacedOrder>('/api/supply/checkout', { body }),
     onSuccess: (r, body) => {
@@ -89,6 +90,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       router.push(`/supply/commande/${r.order.code}?confirmee=1`);
     },
     onError: (e) => {
+      placing.current = false;
       setErrors(fieldErrors(e));
       toast.danger(errorMessage(e));
       void qc.invalidateQueries({ queryKey: CART_KEY });
@@ -113,9 +115,12 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0 lg:items-start"
       onSubmit={(e) => {
         e.preventDefault();
+        // Double clic, ou Entrée pendant l'envoi : une seule commande
+        if (placing.current) return;
         if (!city) return setErrors({ city: tf('site.fournitures.choisissez_ville_livraison', 'Choisissez votre ville de livraison.') });
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         setErrors({});
+        placing.current = true;
         place.mutate({
           firstName: f.firstName,
           lastName: f.lastName,

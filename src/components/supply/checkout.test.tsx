@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
+import type { SupplyMeta } from '@/lib/supply/types';
+import { CartProvider } from './cart-context';
+import { Checkout } from './checkout';
+
+const push = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/supply/panier', useSearchParams: () => new URLSearchParams() }));
+const META = { categories: [], brands: [], seller: { name: 'Wisal', legalMentions: '' }, shipping: { freeThresholdCents: 0, defaultFeeCents: null, cities: [{ city: 'Rabat', feeCents: 0 }] }, paymentMethods: { cod: true, cmi: false }, quoteValidityDays: 30 } as SupplyMeta;
+const item = { variantId: 'v1', productId: 'p1', productSlug: 'gants', slug: 'gants', productName: 'Gants', name: 'Gants', variantLabel: 'M', sku: 'G-M', image: null, qty: 1, unitPriceCents: 1000, lineTotalCents: 1000, stock: 9, available: 9, problem: null };
+const totals = { subtotalCents: 1000, discountCents: 0, shippingCents: 0, totalCents: 1000, promoCode: null, blockingItems: [] };
+const PLACE = '/api/supply/checkout';
+
+function open(reply: Parameters<typeof fakeApi>[0][string]) {
+  const api = fakeApi({
+    'GET /api/auth/me': { body: ME },
+    'GET /api/supply/cart': { body: { items: [item], count: 1, subtotalCents: 1000, freeShippingThresholdCents: 0, remainingForFreeShippingCents: 0 } },
+    'POST /api/supply/checkout/totals': { body: totals },
+    [`POST ${PLACE}`]: reply,
+  });
+  renderScreen(<CartProvider><Checkout meta={META} /></CartProvider>);
+  return api;
+}
+async function fill() {
+  fireEvent.change(await screen.findByLabelText(/^Adresse/), { target: { value: '1 rue des Orangers' } });
+  fireEvent.click(screen.getByRole('button', { name: /Ville/ }));
+  fireEvent.click(await screen.findByRole('option', { name: /Rabat/ }));
+  fireEvent.click(screen.getByRole('checkbox', { name: /conditions générales de vente/ }));
+  return screen.getByRole('button', { name: 'Valider la commande' }).closest('form')!;
+}
+
+beforeEach(() => {
+  setupScreen();
+  push.mockClear();
+});
+
+describe('Commander (double clic)', () => {
+  it('deux envois du formulaire coup sur coup : une seule commande', async () => {
+    const api = open({ status: 201, body: { order: { code: 'S-ABCDEFGHJK' }, payment: null } });
+    const form = await fill();
+    // Les deux événements dans le même instant, avant que React n'affiche le bouton occupé
+    const submit = () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    submit();
+    submit();
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+    expect(api.of('POST', PLACE)).toHaveLength(1);
+  });
+
+  it('commande refusée : un nouvel essai reste possible', async () => {
+    let first = true;
+    const api = open(() => {
+      const failed = first;
+      first = false;
+      return failed ? { status: 503, body: { code: 'ERROR', message: 'Panne' } } : { status: 201, body: { order: { code: 'S-ABCDEFGHJK' }, payment: null } };
+    });
+    const form = await fill();
+    fireEvent.submit(form);
+    await waitFor(() => expect(api.of('POST', PLACE)).toHaveLength(1));
+    await waitFor(() => {
+      fireEvent.submit(form);
+      expect(api.of('POST', PLACE)).toHaveLength(2);
+    });
+    await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+  });
+});
