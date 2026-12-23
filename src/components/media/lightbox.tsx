@@ -21,6 +21,8 @@ export type GalleryLightboxProps = {
 };
 
 const NOTHING = () => null;
+/** Photo absente du stockage : même illustration neutre que dans la galerie (A05-9), diapositive et miniature. */
+const missing = () => <span aria-hidden data-photo-absente="" className="block aspect-[4/3] w-[min(80vw,40rem)] rounded-[var(--radius)] bg-[url('/illustrations/local.svg')] bg-cover bg-center" />;
 
 /**
  * Plein écran (yet-another-react-lightbox, MIT) : flèches, Échap, balayage, zoom, compteur et miniatures.
@@ -38,7 +40,7 @@ export default function GalleryLightbox({ open, index, slides, labels, onClose, 
       carousel={{ finite: !many }}
       controller={{ closeOnBackdropClick: true }}
       // Une seule photo : ni flèches ni miniatures
-      render={many ? {} : { buttonPrev: NOTHING, buttonNext: NOTHING }}
+      render={{ iconError: missing, ...(many ? {} : { buttonPrev: NOTHING, buttonNext: NOTHING }) }}
       thumbnails={{ width: 96, height: 72, border: 0, borderRadius: 12, gap: 8, padding: 0, vignette: false, imageFit: 'cover', showToggle: false }}
       counter={{ container: { style: { top: 0, bottom: 'unset' } } }}
       zoom={{ scrollToZoom: false }}
