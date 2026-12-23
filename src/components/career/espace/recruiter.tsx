@@ -305,6 +305,7 @@ export function ReceivedApplicationView() {
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {/* Candidature retirée : l'API ne donne plus les coordonnées */}
+              {a.status === 'withdrawn' && !a.candidate.email && <p className="w-full text-sm text-subtle">{tf('espace.emploi.coordonnees_retirees', 'Coordonnées retirées : elles ne sont plus visibles après le retrait d’une candidature.')}</p>}
               {a.candidate.email && <a href={`mailto:${a.candidate.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><EnvelopeSimple size={18} aria-hidden /> {a.candidate.email}</a>}
               {a.candidate.phone && <a href={`tel:${a.candidate.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><Phone size={18} aria-hidden /> {a.candidate.phone}</a>}
               {a.cv && (

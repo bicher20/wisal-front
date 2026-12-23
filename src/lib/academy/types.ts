@@ -124,7 +124,7 @@ export type ManagedCourse = {
 export type MyCourse = ManagedCourse & { organizationName: string; upcomingSessions: number; registrations: number; waitlisted: number };
 export type CourseWithSessions = ManagedCourse & { sessions: ManagedSession[]; elearningEnrolled: number };
 
-export type Registrant = { id: string; status: RegistrationStatus; message: string | null; createdAt: string; promotedAt: string | null; paidOnline?: boolean; paymentDueAt?: string | null; firstName: string; lastName: string; email: string; phone: string | null };
+export type Registrant = { id: string; status: RegistrationStatus; message: string | null; createdAt: string; promotedAt: string | null; paidOnline?: boolean; paymentDueAt?: string | null; firstName: string; lastName: string; /** Nul tant que l'inscription n'est pas confirmée. */ email: string | null; phone: string | null };
 
 export type MyRegistration = {
   id: string;

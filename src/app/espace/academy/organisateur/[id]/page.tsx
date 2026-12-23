@@ -369,7 +369,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
                         {r.firstName} {r.lastName}
                       </p>
                       <p className="text-subtle">
-                        <a href={`mailto:${r.email}`} className="hover:underline">{r.email}</a>
+                        {r.email ? <a href={`mailto:${r.email}`} className="hover:underline">{r.email}</a> : tf('espace.formation.coordonnees_apres_confirmation', 'Coordonnées visibles une fois l’inscription confirmée.')}
                         {r.phone ? (
                           <>
                             {' · '}
