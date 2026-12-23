@@ -50,3 +50,13 @@ describe('Rouvrir l’accès d’un repreneur (lot B1, reopenable)', () => {
     await waitFor(() => expect(api.of('GET', '/api/transfer/my-access-requests')).toHaveLength(2));
   });
 });
+
+describe('« Rouvrir l’accès » sur une cession archivée (contrôle F2, E7)', () => {
+  it('LISTING_ARCHIVED : la raison donnée par l’API reste affichée sur la demande', async () => {
+    const message = 'Cette annonce est retirée : remettez-la en ligne avant d’ouvrir l’accès au dossier.';
+    fakeApi({ 'GET /api/auth/me': { body: ME }, 'GET /api/transfer/my-access-requests': { body: { items: [{ ...request, status: 'declined', reopenable: true }] } }, [`POST ${PATH}`]: { status: 409, body: { code: 'LISTING_ARCHIVED', message } } });
+    renderScreen(<SellerAccessRequests />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Rouvrir l’accès' }));
+    expect((await screen.findByRole('alert')).textContent).toBe(message);
+  });
+});

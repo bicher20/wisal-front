@@ -30,7 +30,8 @@ const ACCESS_KEY = ['my-access-requests'] as const;
 const TONE: Record<string, string> = { prequalified: 'bg-brand-soft text-brand-ink', approved: 'bg-ok-soft text-ok', declined: 'bg-page text-subtle-2' };
 
 const DONE = { approve: 'espace.demandes.accepter_ok', decline: 'espace.demandes.refuser_ok', revoke: 'espace.demandes.fermer_ok', reopen: 'espace.demandes.rouvrir_ok' } as const;
-const isClosedByTeam = (e: unknown): e is ApiError => e instanceof ApiError && e.code === 'CLOSED_BY_TEAM';
+/** Refus dont la raison doit rester à l'écran : fermé par l'équipe, ou annonce retirée (à remettre en ligne d'abord). */
+const isLasting = (e: unknown): e is ApiError => e instanceof ApiError && ['CLOSED_BY_TEAM', 'LISTING_ARCHIVED'].includes(e.code);
 
 /**
  * Demandes d'accès au dossier reçues par le cédant (toutes ses cessions, ou une seule avec ?annonce=<id>) :
@@ -52,8 +53,7 @@ export default function SellerAccessRequests() {
       void qc.invalidateQueries({ queryKey: ACCESS_KEY });
     },
     onError: (e) => {
-      // Fermé par l'équipe entre-temps : la raison reste affichée sur la demande (closedByTeam)
-      if (!isClosedByTeam(e)) toast.danger(e instanceof ApiError ? e.message : tx('espace.annonces.erreur_action'));
+      if (!isLasting(e)) toast.danger(e instanceof ApiError ? e.message : tx('espace.annonces.erreur_action'));
       // Demande changée ailleurs : la liste affichée n'est plus à jour
       if (e instanceof ApiError && [403, 409].includes(e.status)) void qc.invalidateQueries({ queryKey: ACCESS_KEY });
     },
@@ -112,7 +112,7 @@ export default function SellerAccessRequests() {
                 <p className="inline-flex items-center gap-1 text-xs text-subtle">
                   <ShieldCheck size={14} className="text-ok" aria-hidden /> {tx('espace.demandes.nda', { date: formatDate(r.ndaAcceptedAt) })}
                 </p>
-                {isClosedByTeam(decide.error) && decide.variables?.r.id === r.id && <p role="alert" className="text-sm text-danger">{decide.error.message}</p>}
+                {isLasting(decide.error) && decide.variables?.r.id === r.id && <p role="alert" className="text-sm text-danger">{decide.error.message}</p>}
                 <div className="flex flex-wrap items-center gap-2 border-t border-line pt-2 empty:hidden">
                   {r.reopenable && (
                     <Button size="sm" variant="outline" isPending={busy} onPress={() => decide.mutate({ r, decision: 'reopen' })}>
