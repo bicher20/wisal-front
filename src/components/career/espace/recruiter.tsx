@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { StaleNotice } from '@/components/stale-notice';
 import { Label } from '@/components/ui/field-label';
 import { ArrowLeft, DownloadSimple, EnvelopeSimple, Eye, Phone, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -64,9 +65,10 @@ export function MyJobs() {
             <Plus size={16} aria-hidden />{' ' + tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>
         }
       />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">

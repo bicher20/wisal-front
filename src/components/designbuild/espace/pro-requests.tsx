@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { StaleNotice } from '@/components/stale-notice';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, Envelope, Phone } from '@phosphor-icons/react/dist/ssr';
@@ -31,9 +32,10 @@ export function ProRequests() {
       <Link href="/espace/pro" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.espace_professionnel', 'Espace professionnel')}</Link>
       <PageTitle title={tf('espace.projets.demandes_recues', 'Demandes reçues')} subtitle={tf('espace.projets.projets_que_l_equipe_wisal_vous_a', 'Projets que l’équipe Wisal vous a transmis. Répondez par un devis PDF ou déclinez.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
@@ -123,7 +125,11 @@ export function ProRequestView() {
               <p className="mt-2 font-display text-xl font-bold text-ink">{r.quote.amountMad !== null ? mad(r.quote.amountMad) : tf('espace.projets.montant_dans_le_pdf', 'Montant dans le PDF')}</p>
               {r.quote.delayWeeks && <p className="text-sm text-subtle">{tf('espace.projets.delai', 'Délai :') + ' '}{r.quote.delayWeeks}{' ' + tf('espace.projets.semaines', 'semaines')}</p>}
               <p className="mt-2 whitespace-pre-line text-sm text-ink">{r.quote.message}</p>
-              {r.quote.documentId && <div className="mt-2"><DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} /></div>}
+              {r.quote.documentId && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} />
+                </div>
+              )}
             </section>
           ) : r.status === 'declined' ? (
             <p className="rounded-xl bg-card p-4 text-sm text-subtle">{tf('espace.projets.vous_avez_decline_cette_demande', 'Vous avez décliné cette demande.')}</p>

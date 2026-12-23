@@ -17,7 +17,7 @@ import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
-import { isRefusal } from '@/lib/query-client';
+import { isRefusal, pollUnlessRefused } from '@/lib/query-client';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
@@ -37,7 +37,7 @@ export function OrderDetailView() {
   const { t: tf } = useDictionary();
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['lab-order', id], refetchInterval: 30_000, queryFn: () => clientFetch<OrderDetail>(`/api/lab/orders/${id}`) });
+  const q = useQuery({ queryKey: ['lab-order', id], refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<OrderDetail>(`/api/lab/orders/${id}`) });
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['lab-order', id] });
     void qc.invalidateQueries({ queryKey: ['lab-orders'] });
@@ -279,7 +279,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
   const qc = useQueryClient();
   const [body, setBody] = useState('');
   const end = useRef<HTMLDivElement>(null);
-  const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: 15_000, queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
+  const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: pollUnlessRefused(15_000), queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
   const send = useMutation({
     mutationFn: () => clientFetch(`/api/lab/orders/${orderId}/messages`, { body: { body } }),
     onSuccess: () => {

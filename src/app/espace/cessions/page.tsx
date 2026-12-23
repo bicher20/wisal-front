@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { ChatCircleText, Eye, FolderOpen, Plus, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
@@ -48,7 +49,7 @@ export default function MyTransferListings() {
       <Plus size={18} aria-hidden /> {tx('espace.cessions.bouton')}
     </Link>
   );
-  const empty = !q.isPending && !q.isError && q.data.items.length === 0;
+  const empty = q.data?.items.length === 0;
   return (
     <>
       <PageTitle title={tx('espace.cessions.titre')} subtitle={tx('espace.cessions.sous_titre')} action={empty ? undefined : cta} />
@@ -59,9 +60,10 @@ export default function MyTransferListings() {
           {todo() > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{tx('espace.demandes.a_traiter', { n: todo() })}</span>}
         </Link>
       )}
+      <StaleNotice query={q} />
       {q.isPending ? (
         <MyAdsSkeleton />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tx('espace.annonces.erreur_chargement')}</p>
       ) : q.data.items.length === 0 ? (
         <EmptyState title={tx('espace.cessions.vide_titre')} text={buyer ? tx('espace.cessions.vide_texte_repreneur') : tx('espace.cessions.vide_texte')} action={cta} />

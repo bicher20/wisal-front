@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Label } from '@/components/ui/field-label';
@@ -11,6 +12,7 @@ import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import type { Conversation } from '@/lib/account';
 import { Unavailable } from '@/components/unavailable';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
@@ -18,7 +20,7 @@ import { formatDate } from '@/lib/format';
 export default function Messages() {
   const { t: tf } = useDictionary();
   const [composing, setComposing] = useState(false);
-  const q = useQuery({ queryKey: ['conversations'], refetchInterval: 30_000, queryFn: () => clientFetch<{ items: Conversation[] }>('/api/chat') });
+  const q = useQuery({ queryKey: ['conversations'], refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<{ items: Conversation[] }>('/api/chat') });
   return (
     <>
       <PageTitle
@@ -27,6 +29,7 @@ export default function Messages() {
         action={!composing && <Button onPress={() => setComposing(true)} className="bg-brand font-semibold text-white">{tf('espace.messages.nouveau_message', 'Nouveau message')}</Button>}
       />
       {composing && <NewConversation onCancel={() => setComposing(false)} />}
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : !q.data ? (

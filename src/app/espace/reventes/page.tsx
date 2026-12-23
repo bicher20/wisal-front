@@ -3,6 +3,7 @@
 import { Images, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { MyAdCard, MyAdsSkeleton, useAdActions, useAdsTexts, useFocusParams, type MyAd } from '@/components/account/my-ads';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
@@ -34,13 +35,14 @@ export default function MyResales() {
       <Plus size={18} aria-hidden /> {tx('espace.reventes.bouton')}
     </Link>
   );
-  const empty = !q.isPending && !q.isError && q.data.items.length === 0;
+  const empty = q.data?.items.length === 0;
   return (
     <>
       <PageTitle title={tx('espace.reventes.titre')} subtitle={tx('espace.reventes.sous_titre')} action={empty ? undefined : cta} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <MyAdsSkeleton />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tx('espace.annonces.erreur_chargement')}</p>
       ) : empty ? (
         <EmptyState title={tx('espace.reventes.vide_titre')} text={tx('espace.reventes.vide_texte')} action={cta} />

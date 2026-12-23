@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Unavailable } from '@/components/unavailable';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { termsHref } from '@/components/auth/terms-acceptance';
@@ -56,7 +57,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const dictionary = useDictionary();
   const [showMore, setShowMore] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: 30_000, queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
+  const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const notifications = useNotifications(!!me);
 
   // Adresse complète (chemin + paramètres) : un lien prérempli (ex. ?ville= du bloc « Étapes suivantes ») survit à la connexion

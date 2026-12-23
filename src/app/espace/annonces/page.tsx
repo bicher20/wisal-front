@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { ChatCircleText, Eye, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
@@ -29,9 +30,10 @@ export default function MyListings() {
     <>
       <PageTitle title={tf('espace.annonces.mes_annonces', 'Mes annonces')} subtitle={tf('espace.annonces.brouillons_annonces_en_verification_en', 'Brouillons, annonces en vérification, en ligne ou expirées.')} action={action} />
       <RenewBanner />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <MyAdsSkeleton />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tx('espace.annonces.erreur_chargement')}</p>
       ) : q.data.items.length === 0 ? (
         <EmptyState title={tf('espace.annonces.aucune_annonce', 'Aucune annonce')} text={tf('espace.annonces.publiez_gratuitement_votre_local_plateau', 'Publiez gratuitement votre local, plateau médical ou cabinet : l’équipe Wisal le vérifie puis le met en ligne pour 60 jours.')} action={action} />

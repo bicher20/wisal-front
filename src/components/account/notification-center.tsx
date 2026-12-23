@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@heroui/react';
+import { StaleNotice } from '@/components/stale-notice';
 import { NotificationItems } from '@/components/account/notification-list';
 import { PageTitle } from '@/components/account/account-shell';
 import { useDictionary } from '@/lib/content/use-dictionary';
@@ -31,9 +32,10 @@ export function NotificationCenter() {
         }
       />
       <section aria-label={tf('espace.notifications.liste', 'Dernières notifications')} className="mb-10 rounded-[var(--radius)] shadow-card bg-card p-2">
+        <StaleNotice query={q} />
         {q.isPending ? (
           <div className="h-40 animate-pulse rounded-xl bg-page" aria-busy />
-        ) : q.isError ? (
+        ) : !q.data ? (
           <p role="alert" className="p-4 text-sm text-danger">{tf('espace.notifications.impossible_de_charger', 'Impossible de charger vos notifications. Réessayez dans un instant.')}</p>
         ) : (
           <NotificationItems items={q.data.items} />

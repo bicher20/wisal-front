@@ -2,6 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
@@ -21,9 +22,10 @@ export default function Requests() {
   return (
     <>
       <PageTitle title={tf('espace.demandes.mes_demandes', 'Mes demandes')} subtitle={tf('espace.demandes.chaque_demande_est_suivie_par_un', 'Chaque demande est suivie par un conseiller Wisal. Vous êtes rappelé sous 2 heures ouvrées.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.demandes.impossible_de_charger_vos_demandes', 'Impossible de charger vos demandes. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">

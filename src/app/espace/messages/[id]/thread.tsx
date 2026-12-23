@@ -9,6 +9,7 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import type { Conversation, Message } from '@/lib/account';
 import { LoadFailure } from '@/components/load-failure';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 
@@ -22,7 +23,7 @@ export function Thread() {
   const end = useRef<HTMLDivElement>(null);
   const q = useQuery({
     queryKey: ['conversation', id],
-    refetchInterval: 10_000,
+    refetchInterval: pollUnlessRefused(10_000),
     queryFn: () => clientFetch<{ conversation: Conversation; messages: Message[] }>(`/api/chat/${id}`),
   });
   const send = useMutation({

@@ -4,6 +4,7 @@ import { Button, toast } from '@heroui/react';
 import { CalendarBlank, LinkSimple, MapPin, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { formatPriceMad, formatSessionDates, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { MyRegistration } from '@/lib/academy/types';
@@ -48,9 +49,10 @@ export default function MyTrainings() {
           ) : undefined
         }
       />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.formation.impossible_de_charger_vos_formations', 'Impossible de charger vos formations. Réessayez dans un instant.')}</p>
       ) : items.length === 0 ? (
         <EmptyState title={tf('espace.formation.aucune_inscription', 'Aucune inscription')} text={tf('espace.formation.parcourez_le_catalogue_implantologie', 'Parcourez le catalogue : implantologie, endodontie, hygiène, gestion du cabinet…')} action={<Link href="/academy" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.formation.voir_les_formations', 'Voir les formations')}</Link>} />
