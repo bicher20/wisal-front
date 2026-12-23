@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { SupplyCatalog, SupplyMeta, SupplyProduct } from './types';
 
 export type SupplyFilters = { q?: string; categorie?: string; marque?: string; prixMax?: string; enStock?: string; promo?: string; tag?: string; tri?: string; page?: string };
@@ -40,8 +40,8 @@ export async function searchSupply(filters: SupplyFilters): Promise<SupplyCatalo
       cacheLife('minutes');
       return EMPTY;
     }
-    cacheLife('seconds');
-    return EMPTY;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY, unavailable: true };
   }
 }
 

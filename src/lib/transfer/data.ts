@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { Nda, TransferDetail, TransferMeta, TransferSearch } from './types';
 
 export type TransferFilters = { city?: string; transaction?: string; category?: string; revenueRange?: string; minChairs?: string; maxPrice?: string; q?: string; sort?: string; page?: string };
@@ -17,8 +17,8 @@ export async function searchTransfer(filters: TransferFilters): Promise<Transfer
     return r;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return EMPTY;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY, unavailable: true };
   }
 }
 

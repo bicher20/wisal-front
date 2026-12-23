@@ -44,6 +44,12 @@ export function isApiUnavailable(err: unknown): boolean {
   return !(err instanceof ApiError) || err.status >= 500 || err.status === 429 || err.status === 408;
 }
 
+/**
+ * Durée de cache d'une liste rendue pendant une panne (`unavailable: true`) : quelques secondes, exclue du pré-rendu,
+ * et jamais resservie au-delà, pour que « Réessayer » relise vraiment l'API.
+ */
+export const OUTAGE_LIFE = { stale: 30, revalidate: 1, expire: 5 };
+
 // ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
 
 /** Étapes de connexion et d'inscription : un 401 y dit « mauvais mot de passe » ou « code expiré », pas « session à renouveler ». */

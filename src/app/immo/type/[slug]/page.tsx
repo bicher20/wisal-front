@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   if (!category) notFound();
   const result = await searchImmo({ category: category.code });
   return (
-    <CategoryPage category={category} all={all} total={result.total} items={result.items.map((l) => ({ name: l.title, path: `/immo/annonce/${l.slug}` }))}>
+    <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((l) => ({ name: l.title, path: `/immo/annonce/${l.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.immo.annonces', 'Annonces')} className="grid gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
           {result.items.map((l, i) => <ListingCard key={l.id} listing={l} priority={i < 2} headingLevel={2} />)}

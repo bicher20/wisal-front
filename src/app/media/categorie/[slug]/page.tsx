@@ -6,6 +6,7 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { Suspense } from 'react';
 import { ArticleGrid } from '@/components/media/article-grid';
 import { CategoryNav } from '@/components/media/category-nav';
+import { Unavailable } from '@/components/unavailable';
 import { getCategories, getCategory, listArticles } from '@/lib/media/data';
 import { Breadcrumb } from '@/components/breadcrumb';
 
@@ -55,7 +56,9 @@ async function Content({ params, searchParams }: Props) {
         <CategoryNav categories={categories} current={category.slug} />
       </div>
       <section aria-label={tf('site.actualites.articles', 'Articles')} className="mt-8">
-        {list.items.length ? (
+        {list.unavailable ? (
+          <Unavailable />
+        ) : list.items.length ? (
           <ArticleGrid list={list} basePath={`/media/categorie/${category.slug}`} filters={{ page }} />
         ) : (
           <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center text-subtle">{tf('site.actualites.aucun_article_dans_cette_rubrique_pour_l', 'Aucun article dans cette rubrique pour l’instant.')}</p>

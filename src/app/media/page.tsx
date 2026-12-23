@@ -11,6 +11,7 @@ import { NewsletterBox } from '@/components/media/newsletter-box';
 import { getCategories, listArticles } from '@/lib/media/data';
 import type { ListFilters } from '@/lib/media/types';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -69,8 +70,8 @@ async function Content({ searchParams }: Props) {
       <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold text-brand-ink sm:text-4xl">{heading}</h1>
-          <StatsSearch rubrique="media" filtres={filters} resultats={n} />
-          <p className="mt-1 text-subtle">{filtered ? (n > 1 ? t('media.total_n', '{n} contenus', { n }) : t('media.total_1', '{n} contenu', { n })) : t('media.texte', 'Actualités, guides et conseils pour les dentistes au Maroc.')}</p>
+          {!list.unavailable && <StatsSearch rubrique="media" filtres={filters} resultats={n} />}
+          <p className="mt-1 text-subtle">{filtered ? (list.unavailable ? null : n > 1 ? t('media.total_n', '{n} contenus', { n }) : t('media.total_1', '{n} contenu', { n })) : t('media.texte', 'Actualités, guides et conseils pour les dentistes au Maroc.')}</p>
         </div>
         <MediaSearch defaultValue={filters.q} />
       </div>
@@ -85,7 +86,9 @@ async function Content({ searchParams }: Props) {
       )}
 
       <section aria-label={tf('site.actualites.articles', 'Articles')} className="mt-8">
-        {items.length === 0 && !hero ? (
+        {list.unavailable ? (
+          <Unavailable />
+        ) : items.length === 0 && !hero ? (
           <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
             <p className="font-semibold text-ink">{filtered ? t('vide.media.recherche', 'Aucun contenu ne correspond à votre recherche.') : t('vide.media.titre', 'Les premiers articles arrivent bientôt.')}</p>
             {filtered && <Link href="/media" className="mt-3 inline-block text-sm font-semibold text-brand-ink hover:underline">{t('vide.media.lien', 'Voir tous les articles')}</Link>}

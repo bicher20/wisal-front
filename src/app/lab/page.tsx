@@ -11,6 +11,7 @@ import { formatNumber } from '@/lib/format';
 import { getLabMeta, searchLabs, type DirectoryFilters as Filters } from '@/lib/lab/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { listSearchMetadata } from '@/lib/seo/search-metadata';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -101,11 +102,13 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
       {meta && <DirectoryFilters meta={meta} />}
-      <StatsSearch rubrique="lab" filtres={filters} resultats={result.total} />
+      {!result.unavailable && <StatsSearch rubrique="lab" filtres={filters} resultats={result.total} />}
       <p className="text-sm text-subtle" aria-live="polite">
-        {result.total > 1 ? t('lab.total_n', '{n} laboratoires', { n }) : t('lab.total_1', '{n} laboratoire', { n })}
+        {result.unavailable ? null : result.total > 1 ? t('lab.total_n', '{n} laboratoires', { n }) : t('lab.total_1', '{n} laboratoire', { n })}
       </p>
-      {result.items.length === 0 ? (
+      {result.unavailable ? (
+        <Unavailable />
+      ) : result.items.length === 0 ? (
         <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
           <p className="font-semibold text-ink">{t('vide.lab.titre', 'Aucun laboratoire ne correspond à ces critères.')}</p>
           <p className="mt-1 text-sm text-subtle">{t('vide.lab.texte', 'Élargissez la ville ou le type de travail.')}</p>

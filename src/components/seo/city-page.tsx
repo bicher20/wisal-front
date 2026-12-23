@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Breadcrumb } from '@/components/breadcrumb';
+import { Unavailable } from '@/components/unavailable';
 import { breadcrumbLd, itemListLd, JsonLd } from '@/lib/seo/jsonld';
 import type { CityIntro, CityRubric, CityStat } from '@/lib/seo/cities';
 import { dict } from '@/lib/content/dictionary';
@@ -61,6 +62,8 @@ type Props = {
   intro: CityIntro | null;
   stats: CityStat[];
   children: ReactNode;
+  /** API injoignable : le nombre d'annonces est inconnu, la phrase « aucune annonce » serait fausse (A05-3). */
+  unavailable?: boolean | undefined;
 };
 
 /**
@@ -73,7 +76,7 @@ function withCity(template: string, city: string) {
   return rest.length ? <>{before}{city}{rest.join(city)}</> : template;
 }
 
-export async function CityPage({ rubric, city, slug, total, items, intro, stats, children }: Props) {
+export async function CityPage({ rubric, city, slug, total, items, intro, stats, children, unavailable }: Props) {
   const { t } = await dict();
   const labels = cityLabels(t);
   const l = labels[rubric];
@@ -89,11 +92,11 @@ export async function CityPage({ rubric, city, slug, total, items, intro, stats,
       <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{h1}</h1>
         <p className="max-w-3xl text-subtle">
-          {l.intro(city, total)}
+          {unavailable ? null : l.intro(city, total)}
           {intro?.excerpt ? ` ${intro.excerpt}` : ''}
         </p>
       </header>
-      {children}
+      {unavailable ? <Unavailable /> : children}
       {intro?.html.map((html, i) => (
         <section key={i} className={PROSE} dangerouslySetInnerHTML={{ __html: html }} />
       ))}

@@ -16,6 +16,7 @@ import { formatNumber } from '@/lib/format';
 import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { citySearchMetadata } from '@/lib/seo/search-metadata';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -77,8 +78,8 @@ async function Results({ searchParams }: Props) {
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('immo.recherche.titre', 'Locaux pour cabinet dentaire {lieu}', { lieu: where })}</h1>
-          <StatsSearch rubrique="immo" filtres={filters} resultats={result.total} />
-          <p className="mt-1 text-sm text-subtle">{result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
+          {!result.unavailable && <StatsSearch rubrique="immo" filtres={filters} resultats={result.total} />}
+          <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
         </div>
         <SortSelect />
       </div>
@@ -91,7 +92,9 @@ async function Results({ searchParams }: Props) {
           <div className="min-w-0 sm:col-span-2 empty:hidden">
             <FeaturedBlock items={featured} priorityFirst />
           </div>
-          {result.items.length === 0 ? (
+          {result.unavailable ? (
+            <div className="sm:col-span-2"><Unavailable /></div>
+          ) : result.items.length === 0 ? (
             <div className="sm:col-span-2">
             <EmptyState
               title={t('vide.immo.titre', 'Aucun local ne correspond à ces critères pour l’instant')}

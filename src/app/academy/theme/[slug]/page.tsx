@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   if (!category) notFound();
   const [result, meta] = await Promise.all([searchCourses({ theme: category.code }), getAcademyMeta()]);
   return (
-    <CategoryPage category={category} all={all} total={result.total} items={result.items.map((c) => ({ name: c.title, path: `/academy/${c.slug}` }))}>
+    <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((c) => ({ name: c.title, path: `/academy/${c.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.formation.formations', 'Formations')} className="grid gap-3 sm:grid-cols-2">
           {result.items.map((c) => <CourseCard key={c.id} course={c} themes={meta.themes} />)}

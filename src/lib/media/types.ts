@@ -20,7 +20,7 @@ export type ArticleCard = {
   publishedAt: string | null;
 };
 
-export type ArticleList = { items: ArticleCard[]; total: number; page: number; perPage: number; pages: number };
+export type ArticleList = { items: ArticleCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type Block =
   | { type: 'hero'; title: string; subtitle?: string; ctaLabel?: string; ctaHref?: string }

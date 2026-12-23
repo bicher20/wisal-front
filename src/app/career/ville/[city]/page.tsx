@@ -33,7 +33,7 @@ async function Content({ params }: Props) {
   if (!city) notFound();
   const [result, meta, intro] = await Promise.all([searchJobs({ city }), getCareerMeta(), cityIntro('career', slug)]);
   return (
-    <CityPage rubric="career" city={city} slug={slug} total={result.total} intro={intro} stats={stats} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
+    <CityPage rubric="career" city={city} slug={slug} total={result.total} unavailable={result.unavailable} intro={intro} stats={stats} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.emploi.offres_d_emploi', 'Offres d’emploi')} className="flex flex-col gap-3">
           {result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}

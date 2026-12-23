@@ -9,6 +9,7 @@ import { SUPPLY_DEFAULT_HEADING } from '@/lib/seo/supply';
 import { SupplyFilters, SupplySort } from './catalog-filters';
 import { SupplyProductCard } from './product-card';
 import { SupplyToolbar } from './toolbar';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 export type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -93,12 +94,18 @@ async function CatalogResults({ searchParams }: { searchParams: SearchParams }) 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           {/* La catégorie est dans le h1 et le fil d'Ariane de l'en-tête (src/app/supply/page.tsx) */}
-          <StatsSearch rubrique="supply" filtres={filters} resultats={result.total} />
-          <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.fournitures.produit_pluriel', 'produits') : tf('site.fournitures.produit', 'produit')}</p>
+          {!result.unavailable && (
+            <>
+              <StatsSearch rubrique="supply" filtres={filters} resultats={result.total} />
+              <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.fournitures.produit_pluriel', 'produits') : tf('site.fournitures.produit', 'produit')}</p>
+            </>
+          )}
         </div>
         <SupplySort />
       </div>
-      {result.items.length === 0 ? (
+      {result.unavailable ? (
+        <Unavailable />
+      ) : result.items.length === 0 ? (
         <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
           <p className="font-semibold text-ink">{tf('site.fournitures.aucun_produit_ne_correspond_a_ces', 'Aucun produit ne correspond à ces critères.')}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{tf('site.fournitures.retirez_un_filtre_ou_cherchez_par_marque', 'Retirez un filtre ou cherchez par marque ou par référence.')}</p>

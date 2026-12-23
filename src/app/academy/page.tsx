@@ -10,6 +10,7 @@ import { dict } from '@/lib/content/dictionary';
 import { getAcademyMeta, searchCourses, type AcademyFilters as Filters } from '@/lib/academy/data';
 import { formatNumber } from '@/lib/format';
 import { rubricMetadata } from '@/lib/seo/rubric';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 /** Navigation instantanée vérifiée par Next en développement. */
@@ -76,9 +77,9 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">
             {filters.city ? t('academy.recherche.titre_ville', 'Formations continues {lieu}', { lieu: t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) }) : t('academy.recherche.titre', 'Formations continues')}
           </h1>
-          <StatsSearch rubrique="academy" filtres={filters} resultats={result.total} />
+          {!result.unavailable && <StatsSearch rubrique="academy" filtres={filters} resultats={result.total} />}
           <p className="mt-1 text-sm text-subtle">
-            {result.total > 1
+            {result.unavailable ? null : result.total > 1
               ? t('academy.total_n', '{n} formations pour chirurgiens-dentistes, assistant(e)s et prothésistes. Inscription gratuite sur Wisal, règlement auprès de l’organisateur.', { n })
               : t('academy.total_1', '{n} formation pour chirurgiens-dentistes, assistant(e)s et prothésistes. Inscription gratuite sur Wisal, règlement auprès de l’organisateur.', { n })}
           </p>
@@ -86,7 +87,9 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
         <AcademySort />
       </div>
       <AcademyFilters meta={meta} />
-      {result.items.length === 0 ? (
+      {result.unavailable ? (
+        <Unavailable />
+      ) : result.items.length === 0 ? (
         <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
           <GraduationCap size={32} className="mx-auto text-subtle-2" aria-hidden />
           <p className="mt-2 font-semibold text-ink">{t('vide.academy.titre', 'Aucune formation ne correspond à ces critères.')}</p>

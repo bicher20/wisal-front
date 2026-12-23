@@ -31,7 +31,7 @@ export type LabCard = {
   photos: { large: string; small: string }[];
 };
 export type LabDetail = LabCard & { phone: string | null; website: string | null };
-export type Directory = { items: LabCard[]; total: number; page: number; pages: number };
+export type Directory = { items: LabCard[]; total: number; page: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type LabOrder = {
   id: string;

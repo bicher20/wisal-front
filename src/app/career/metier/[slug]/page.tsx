@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   if (!category) notFound();
   const [result, meta] = await Promise.all([searchJobs({ category: category.code }), getCareerMeta()]);
   return (
-    <CategoryPage category={category} all={all} total={result.total} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
+    <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.emploi.offres_d_emploi', 'Offres d’emploi')} className="flex flex-col gap-3">
           {result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}

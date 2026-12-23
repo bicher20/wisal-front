@@ -27,7 +27,7 @@ export type SupplyCard = {
   rating: { avg: number; count: number } | null;
 };
 
-export type SupplyCatalog = { items: SupplyCard[]; total: number; page: number; pages: number };
+export type SupplyCatalog = { items: SupplyCard[]; total: number; page: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type SupplyVariant = {
   id: string;
