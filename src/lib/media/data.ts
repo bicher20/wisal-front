@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
+import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { Article, ArticleList, ListFilters, MediaCategory, MediaType } from './types';
 
 /* Repli si l'API est injoignable (build en CI) : contenu vide mis en cache quelques secondes seulement. */
@@ -13,6 +13,10 @@ export async function listArticles(filters: ListFilters): Promise<ArticleList> {
     cacheLife('minutes');
     return r;
   } catch (err) {
+    if (isInvalidQuery(err)) {
+      cacheLife('minutes');
+      return EMPTY;
+    }
     if (!isApiUnavailable(err)) throw err;
     cacheLife(OUTAGE_LIFE);
     return { ...EMPTY, unavailable: true };

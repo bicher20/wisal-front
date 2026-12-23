@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
+import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import { FALLBACK_META } from './data-fallback';
 import type { AcademyMeta, CourseDetail, CourseSearch } from './types';
 
@@ -32,6 +32,10 @@ export async function searchCourses(filters: AcademyFilters): Promise<CourseSear
     cacheLife('minutes');
     return r;
   } catch (err) {
+    if (isInvalidQuery(err)) {
+      cacheLife('minutes');
+      return EMPTY;
+    }
     if (!isApiUnavailable(err)) throw err;
     cacheLife(OUTAGE_LIFE);
     return { ...EMPTY, unavailable: true };

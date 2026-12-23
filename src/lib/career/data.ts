@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
+import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { CampusEvent, CareerMeta, CmsCard, JobDetail, JobSearch } from './types';
 
 export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
@@ -31,6 +31,10 @@ export async function searchJobs(filters: JobFilters, perPage = 20): Promise<Job
     cacheLife('minutes');
     return r;
   } catch (err) {
+    if (isInvalidQuery(err)) {
+      cacheLife('minutes');
+      return EMPTY;
+    }
     if (!isApiUnavailable(err)) throw err;
     cacheLife(OUTAGE_LIFE);
     return { ...EMPTY, unavailable: true };
