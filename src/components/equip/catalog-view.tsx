@@ -6,6 +6,7 @@ import { formatNumber } from '@/lib/format';
 import { findCategory, getEquipMeta, searchEquip, type EquipFilters } from '@/lib/equip/data';
 import { CatalogFilters, CatalogSort } from './catalog-filters';
 import { ProductCard } from './product-card';
+import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
 
 const KEYS = ['q', 'category', 'brand', 'condition', 'maxPrice', 'sort', 'page'] as const;
@@ -74,12 +75,18 @@ export async function CatalogResults({ searchParams, seller, base }: { searchPar
               <strong className="text-ink">{cat.category.name}</strong>
             </p>
           )}
-          <StatsSearch rubrique="equip" filtres={filters} resultats={result.total} />
-          <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.equipement.produit_pluriel', 'produits') : tf('site.equipement.produit', 'produit')}</p>
+          {!result.unavailable && (
+            <>
+              <StatsSearch rubrique="equip" filtres={filters} resultats={result.total} />
+              <p className="text-sm text-subtle" aria-live="polite">{formatNumber(result.total)}{' '}{result.total > 1 ? tf('site.equipement.produit_pluriel', 'produits') : tf('site.equipement.produit', 'produit')}</p>
+            </>
+          )}
         </div>
         <CatalogSort />
       </div>
-      {result.items.length === 0 ? (
+      {result.unavailable ? (
+        <Unavailable />
+      ) : result.items.length === 0 ? (
         <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
           <p className="font-semibold text-ink">{tf('site.equipement.aucun_produit_ne_correspond_a_ces', 'Aucun produit ne correspond à ces critères.')}</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-subtle">{tf('site.equipement.elargissez_la_recherche_ou_ecrivez_nous', 'Élargissez la recherche, ou écrivez-nous : l’équipe Wisal trouve le matériel pour vous.')}</p>

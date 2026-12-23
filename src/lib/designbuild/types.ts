@@ -32,7 +32,7 @@ export type ProCard = {
 
 export type ProDetail = ProCard & { description: string; website: string | null; photos: ProPhoto[]; publishedAt: string | null };
 
-export type ProSearch = { items: ProCard[]; total: number; page: number; perPage: number; pages: number };
+export type ProSearch = { items: ProCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type Inspiration = {
   /** Donnée d'exemple (démo) : badge « Exemple ». */

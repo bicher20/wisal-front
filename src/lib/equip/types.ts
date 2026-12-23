@@ -41,6 +41,6 @@ export type EquipMeta = {
   categories: Category[];
 };
 
-export type CatalogResult = { items: ProductCard[]; total: number; page: number; perPage: number; pages: number; brands: string[] };
+export type CatalogResult = { items: ProductCard[]; total: number; page: number; perPage: number; pages: number; brands: string[]; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type CompareResult = { products: { id: string; slug: string; name: string }[]; rows: { key: string; label?: string; values: string[]; differs: boolean }[] };

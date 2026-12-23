@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { Directory, LabDetail, LabMeta } from './types';
 
 export type DirectoryFilters = { city?: string; workType?: string; material?: string; digital?: string; verified?: string; q?: string; page?: string };
@@ -16,8 +16,8 @@ export async function searchLabs(filters: DirectoryFilters): Promise<Directory> 
     return r;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return EMPTY;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY, unavailable: true };
   }
 }
 

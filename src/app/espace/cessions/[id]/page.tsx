@@ -11,10 +11,12 @@ import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { MyAdsSkeleton, useAdsTexts } from '@/components/account/my-ads';
 import { FormSelect, Toggle } from '@/components/career/espace/form-bits';
+import { NotCleared } from '@/components/publish/not-cleared';
 import { PhotoManager } from '@/components/publish/photo-manager';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useCities } from '@/lib/content/use-dictionary';
+import { patchClearing } from '@/lib/publish/clear';
 import type { TransferDetail, TransferMeta } from '@/lib/transfer/types';
 
 type Own = TransferDetail & { status: string; rejectionReason: string | null; ownerPrice?: number | null };
@@ -30,9 +32,11 @@ const toDraft = (l: Own): Draft => ({
   budgetMax: l.details.budgetMax ? String(l.details.budgetMax) : '',
   revenueRange: l.details.revenueRange ?? '',
   chairs: l.details.chairs ? String(l.details.chairs) : '',
-  yearsActive: l.details.yearsActive !== undefined ? String(l.details.yearsActive) : '',
+  yearsActive: l.details.yearsActive != null ? String(l.details.yearsActive) : '',
 });
 const int = (s: string) => (s.trim() === '' ? undefined : Number(s.replace(/\s/g, '')));
+/** Choix « non précisé » d'une liste (une liste ne peut pas porter une valeur vide). */
+const NONE = 'none';
 
 /** Modifier une annonce de cession depuis l'espace : champs essentiels, photos, renvoi en vérification. */
 export default function EditTransfer() {
@@ -72,34 +76,39 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
   const CITIES = useCities();
   const [errors, setErrors] = useState<Record<string, string>>({});
 
+  const [refused, setRefused] = useState<string[]>([]);
+
   const save = useMutation({
     mutationFn: async (submit: boolean) => {
       const wanted = l.transaction === 'wanted';
-      await clientFetch(`/api/transfer/my-listings/${id}`, {
-        method: 'PATCH',
-        body: {
-          title: d.title,
-          description: d.description,
-          city: d.city,
-          ...(d.district.trim() ? { district: d.district } : {}),
-          ...(!wanted && int(d.price) !== undefined ? { price: int(d.price) } : {}),
-          details: {
-            priceVisible: d.priceVisible,
-            ...(wanted && int(d.budgetMax) !== undefined ? { budgetMax: int(d.budgetMax) } : {}),
-            ...(d.revenueRange ? { revenueRange: d.revenueRange } : {}),
-            ...(int(d.chairs) !== undefined ? { chairs: int(d.chairs) } : {}),
-            ...(int(d.yearsActive) !== undefined ? { yearsActive: int(d.yearsActive) } : {}),
-          },
+      const saved = toDraft(l);
+      // Valeur saisie ; null si le champ vient d'être vidé, pour l'effacer vraiment ; rien s'il n'a jamais été rempli (A01-16)
+      const field = (key: string, k: keyof Draft, value: unknown) => (value !== undefined && value !== '' ? { [key]: value } : saved[k] ? { [key]: null } : {});
+      const r = await patchClearing<{ slug?: string }>(`/api/transfer/my-listings/${id}`, {
+        title: d.title,
+        description: d.description,
+        city: d.city,
+        ...field('district', 'district', d.district.trim()),
+        ...(wanted ? {} : field('price', 'price', int(d.price))),
+        details: {
+          priceVisible: d.priceVisible,
+          ...(wanted ? field('budgetMax', 'budgetMax', int(d.budgetMax)) : {}),
+          ...field('revenueRange', 'revenueRange', d.revenueRange),
+          ...field('chairs', 'chairs', int(d.chairs)),
+          ...field('yearsActive', 'yearsActive', int(d.yearsActive)),
         },
       });
+      setRefused(r.refused);
       if (submit) await clientFetch(`/api/transfer/my-listings/${id}/submit`, { method: 'POST' });
-      return submit;
+      return { submit, refused: r.refused, slug: r.result?.slug };
     },
-    onSuccess: (submit) => {
+    onSuccess: (r) => {
       setErrors({});
-      toast.success(submit ? tx('espace.form.envoyer_ok') : tx('espace.form.enregistrer_ok'));
+      if (r.submit) toast.success(tx('espace.form.envoyer_ok'));
+      else if (!r.refused.length) toast.success(tx('espace.form.enregistrer_ok'));
       void qc.invalidateQueries({ queryKey: ['my-transfer-listings'] });
-      void qc.invalidateQueries({ queryKey: ['transfer-own', slug] });
+      // L'adresse peut suivre le titre ou la ville : la liste relue donne la nouvelle, l'ancienne n'existe plus
+      if (!r.slug || r.slug === slug) void qc.invalidateQueries({ queryKey: ['transfer-own', slug] });
     },
     onError: (e) => {
       setErrors(fieldErrors(e));
@@ -162,8 +171,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
               <FormSelect
                 label={tx('espace.cessions.champ_ca')}
                 value={d.revenueRange || null}
-                onChange={(v) => set('revenueRange', v)}
-                options={Object.entries(meta.data?.revenueRanges ?? {})}
+                onChange={(v) => set('revenueRange', v === NONE ? '' : v)}
+                options={[[NONE, none], ...Object.entries(meta.data?.revenueRanges ?? {})]}
                 placeholder={none}
               />
               <TextField value={d.chairs} onChange={(v) => set('chairs', v)} name="chairs" inputMode="numeric">
@@ -184,12 +193,24 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
             <PhotoManager
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}
+              status={l.status}
               photos={l.photos}
               onChanged={() => qc.invalidateQueries({ queryKey: ['transfer-own', slug] })}
             />
           </section>
         )}
 
+        <NotCleared
+          refused={refused}
+          labels={{
+            district: tx('espace.cessions.champ_quartier'),
+            price: tx('espace.cessions.champ_prix'),
+            'details.budgetMax': tx('espace.cessions.champ_budget'),
+            'details.revenueRange': tx('espace.cessions.champ_ca'),
+            'details.chairs': tx('espace.cessions.champ_fauteuils'),
+            'details.yearsActive': tx('espace.cessions.champ_annees'),
+          }}
+        />
         {!archived && (
           <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
             <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">

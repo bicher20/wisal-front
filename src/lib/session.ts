@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { ApiError, clientFetch } from './api';
 import { SESSION_HINT_KEY } from './session-hint';
@@ -57,6 +57,13 @@ export function useMe() {
     },
   });
   return hydrated ? q : { ...q, data: undefined, isPending: true as const };
+}
+
+/** Session refusée par l'API : l'écran repasse en visiteur ; l'espace renvoie alors vers la connexion, avec retour ici. */
+export function forgetSession(client: QueryClient) {
+  if (!client.getQueryData(['me'])) return;
+  rememberSession(false);
+  client.setQueryData(['me'], null);
 }
 
 export function loginHref(next: string) {

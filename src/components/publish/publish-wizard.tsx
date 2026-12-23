@@ -10,9 +10,11 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
+import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
+import { NotCleared } from './not-cleared';
 import { PhotoManager } from './photo-manager';
 import { LocationPicker } from '@/components/geo/location-picker';
 import type { ConfirmedLocation } from '@/lib/geo/types';
@@ -78,6 +80,9 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const [pinPending, setPinPending] = useState(false);
   const top = useRef<HTMLDivElement>(null);
   const lastSaved = useRef<string>('');
+  /** Dernière version enregistrée côté Wisal : un champ qui y figure et qui est vidé doit être effacé, pas omis (A01-16). */
+  const savedDraft = useRef<Draft | null>(null);
+  const [refused, setRefused] = useState<string[]>([]);
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
   // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
@@ -108,6 +113,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           setDraft(d);
           setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
           lastSaved.current = JSON.stringify(toPayload(d, { includeCoords: false }));
+          savedDraft.current = d;
           setStep(l.photos.length ? 5 : 3);
         } catch (e) {
           toast.danger(e instanceof ApiError ? e.message : tf('form.immo.annonce_introuvable', 'Annonce introuvable.'));
@@ -168,13 +174,18 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const save = useCallback(
     async (d: Draft, opts: { silent?: boolean } = {}) => {
       if (!listing) return true;
-      const payload = toPayload(d, { includeCoords: coordsDirty });
-      const sig = JSON.stringify(payload);
-      if (sig === lastSaved.current) return true;
+      const sig = JSON.stringify(toPayload(d, { includeCoords: coordsDirty }));
+      const payload = toPayload(d, { includeCoords: coordsDirty, saved: savedDraft.current });
+      // Repère retiré : seul le corps comparé à la version enregistrée le montre
+      if (sig === lastSaved.current && !(payload.lat === null && !refused.includes('lat'))) return true;
       setSaving(true);
       try {
-        await clientFetch(`/api/immo/my-listings/${listing.id}`, { method: 'PATCH', body: payload });
+        const r = await patchClearing(`/api/immo/my-listings/${listing.id}`, payload);
         lastSaved.current = sig;
+        setRefused(r.refused);
+        // Un champ non effacé garde sa valeur enregistrée : elle sera de nouveau à effacer au prochain envoi
+        const kept = r.refused.map((x) => x.replace('details.', '')) as (keyof Draft)[];
+        savedDraft.current = { ...d, ...Object.fromEntries(kept.map((k) => [k, savedDraft.current?.[k]])) };
         setSavedAt(new Date());
         return true;
       } catch (e) {
@@ -191,7 +202,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         setSaving(false);
       }
     },
-    [listing, coordsDirty, flagErrors],
+    [listing, coordsDirty, flagErrors, refused],
   );
 
   // Enregistrement automatique (1,5 s après la dernière saisie), seulement si les étapes remplies sont valides
@@ -219,6 +230,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         const r = await clientFetch<{ id: string; slug: string; status: string }>('/api/immo/my-listings', { body: toPayload(draft, { includeCoords: true }) });
         await refresh(r.slug);
         lastSaved.current = JSON.stringify(toPayload(draft, { includeCoords: coordsDirty }));
+        savedDraft.current = draft;
         setCoordsDirty(false);
         setSavedAt(new Date());
         writeLocal(null);
@@ -311,6 +323,24 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       </div>
     );
 
+  const notCleared = (
+    <NotCleared
+      refused={refused}
+      labels={{
+        district: tf('form.immo.quartier', 'Quartier'),
+        addressPrivate: tf('form.immo.adresse_exacte_privee', 'Adresse exacte (privée)'),
+        lat: tf('form.immo.position_sur_la_carte', 'Position sur la carte'),
+        price: tf('form.immo.prix', 'Prix'),
+        'details.floor': tf('form.immo.etage', 'Étage'),
+        'details.roomsPossible': tf('form.immo.salles_possibles', 'Salles possibles'),
+        'details.electricalPowerKva': tf('form.immo.puissance_electrique', 'Puissance électrique'),
+        'details.monthlyCharges': tf('form.immo.charges_mensuelles', 'Charges mensuelles'),
+        'details.depositMonths': tf('form.immo.caution', 'Caution'),
+        'details.availableFrom': tf('form.immo.disponible_a_partir_du', 'Disponible à partir du'),
+      }}
+    />
+  );
+
   if (submitted && listing) {
     const st = STATUS[submitted] ?? STATUS.pending_review!;
     return (
@@ -318,6 +348,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         <CheckCircle size={48} weight="fill" className="text-ok" aria-hidden />
         <h1 className="mt-4 text-3xl font-bold text-brand-ink">{submitted === 'published' ? tf('form.immo.votre_annonce_est_en_ligne', 'Votre annonce est en ligne') : tf('form.immo.annonce_envoyee_en_verification', 'Annonce envoyée en vérification')}</h1>
         <p className="mt-3 text-subtle">{submitted === 'published' ? tf('form.immo.votre_structure_est_verifiee_l_annonce', 'Votre structure est vérifiée : l’annonce est publiée immédiatement pour 60 jours.') : tf('form.immo.envoyee_suite', '{statut} Vous recevez une notification dès qu’elle est en ligne.', { statut: st.hint })}</p>
+        <div className="mt-4 empty:hidden">{notCleared}</div>
         <div className="mt-8 flex flex-wrap gap-2">
           <Link href="/espace/annonces" className="rounded-full bg-brand px-4 py-2.5 font-semibold text-white">{tf('form.immo.voir_mes_annonces', 'Voir mes annonces')}</Link>
           <Link href={`/immo/annonce/${listing.slug}`} className="rounded-xl border border-line px-4 py-2.5 font-semibold text-ink">{tf('form.immo.apercu_de_l_annonce', 'Aperçu de l’annonce')}</Link>
@@ -326,6 +357,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
             onClick={() => {
               // parcours-16 : nouvelle annonce vierge (ni brouillon précédent, ni « Brouillon enregistré à … »)
               setListing(null);
+              savedDraft.current = null;
+              setRefused([]);
               setDraft(EMPTY_DRAFT);
               setStep(0);
               setSubmitted(null);
@@ -371,6 +404,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           </div>
         </div>
       )}
+
+      <div className="mb-6 empty:hidden">{notCleared}</div>
 
       <Stepper step={step} onGo={goTo} canReach={(i) => i < 3 || !!listing} />
 
@@ -477,6 +512,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <PhotoManager
             listingId={listing.id}
             photos={listing.photos}
+            status={listing.status}
             onChanged={async () => {
               await refresh(listing.slug);
               setErrors((e) => ({ ...e, photos: undefined }));

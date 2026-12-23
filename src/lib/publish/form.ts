@@ -139,8 +139,13 @@ export function canCreate(d: Draft): boolean {
   return (['bien', 'localisation', 'details'] as StepKey[]).every((s) => Object.keys(validateStep(s, d)).length === 0);
 }
 
-/** Corps envoyé à l'API (création complète ou modification). Champs vides omis. */
-export function toPayload(d: Draft, opts: { includeCoords: boolean }): Record<string, unknown> {
+/**
+ * Corps envoyé à l'API (création complète ou modification). Champs vides omis ; avec `saved` (dernière version enregistrée),
+ * un champ qui avait une valeur et qui vient d'être vidé part à null, sinon l'ancienne valeur resterait publiée (A01-16).
+ */
+export function toPayload(d: Draft, opts: { includeCoords: boolean; saved?: Draft | null | undefined }): Record<string, unknown> {
+  const saved = opts.saved;
+  const cleared = (k: keyof Draft) => !!saved && String(saved[k] ?? '').trim() !== '' && String(d[k] ?? '').trim() === '';
   const details: Record<string, unknown> = { dentalSuitable: true };
   for (const [k] of FLAGS) if (d.flags[k] !== undefined) details[k] = d.flags[k];
   const num = (v: string) => int(v);
@@ -153,8 +158,10 @@ export function toPayload(d: Draft, opts: { includeCoords: boolean }): Record<st
   ] as const) {
     const n = num(v);
     if (n !== undefined && !Number.isNaN(n)) details[k] = n;
+    else if (cleared(k)) details[k] = null;
   }
   if (d.availableFrom) details.availableFrom = d.availableFrom;
+  else if (cleared('availableFrom')) details.availableFrom = null;
   const out: Record<string, unknown> = {
     transaction: d.transaction,
     category: d.category,
@@ -165,11 +172,15 @@ export function toPayload(d: Draft, opts: { includeCoords: boolean }): Record<st
     details,
   };
   if (d.district.trim()) out.district = d.district.trim();
-  if (d.addressPrivate.trim()) out.addressPrivate = d.addressPrivate.trim();
+  else if (cleared('district')) out.district = null;
+  if (d.addressPrivate.trim() || cleared('addressPrivate')) out.addressPrivate = d.addressPrivate.trim();
   const price = num(d.price);
   if (price !== undefined) {
     out.price = price;
     out.priceUnit = d.priceUnit || defaultPriceUnit(d.transaction);
+  } else if (cleared('price')) {
+    out.price = null;
+    out.priceUnit = null;
   }
   // Coordonnées envoyées uniquement après « Confirmer la position » (l'API refuse sinon)
   if (opts.includeCoords && d.locationConfirmed && d.lat !== null && d.lng !== null) {
@@ -177,6 +188,10 @@ export function toPayload(d: Draft, opts: { includeCoords: boolean }): Record<st
     out.lng = Math.round(d.lng * 1e6) / 1e6;
     out.locationConfirmed = true;
     if (d.placeId) out.placeId = d.placeId;
+  } else if (cleared('lat')) {
+    // Repère retiré de la carte
+    out.lat = null;
+    out.lng = null;
   }
   return out;
 }

@@ -1,5 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { env } from './env';
+import { fetchWithSession } from './session-refresh';
 import { onApiSuccess } from './stats/auto';
 
 /** Erreur renvoyée par l'API Wisal : toujours { code, message, details? }, message en français. */
@@ -43,37 +44,35 @@ export function isApiUnavailable(err: unknown): boolean {
   return !(err instanceof ApiError) || err.status >= 500 || err.status === 429 || err.status === 408;
 }
 
+/**
+ * Durée de cache d'une liste rendue pendant une panne (`unavailable: true`) : quelques secondes, exclue du pré-rendu,
+ * et jamais resservie au-delà, pour que « Réessayer » relise vraiment l'API.
+ */
+export const OUTAGE_LIFE = { stale: 30, revalidate: 1, expire: 5 };
+
 // ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
 
-let csrfToken: string | undefined;
-
-async function csrf(): Promise<string> {
-  if (csrfToken) return csrfToken;
-  const res = await parse<{ csrfToken: string }>(await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' }));
-  csrfToken = res.csrfToken;
-  return csrfToken;
-}
+/** Étapes de connexion et d'inscription : un 401 y dit « mauvais mot de passe » ou « code expiré », pas « session à renouveler ». */
+const SIGN_IN = /^\/api\/auth\/(refresh|login|register|verify-email|resend-verification|google|forgot-password|reset-password)(\/|$)/;
 
 export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
   const method = init.method ?? (init.body || init.form ? 'POST' : 'GET');
   const headers: Record<string, string> = { Accept: 'application/json' };
-  if (method !== 'GET') headers['X-CSRF-Token'] = await csrf();
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
   // Mesure d'audience : page d'où part l'action (rattache la conversion comptée par l'API à cette page)
   if (method !== 'GET' && typeof location !== 'undefined') headers['X-Wisal-Page'] = `${location.pathname}${location.search}`.slice(0, 500);
-  const doFetch = () =>
-    fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
-      method,
-      credentials: 'include',
-      headers,
-      body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
-    });
-  let res = await doFetch();
-  // Jeton d'accès expiré (15 min) : renouvellement automatique puis nouvel essai
-  if (res.status === 401 && path !== '/api/auth/refresh') {
-    const refreshed = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': await csrf() } });
-    if (refreshed.ok) res = await doFetch();
-  }
+  // Jeton d'accès expiré (15 min) : renouvellement automatique, partagé entre requêtes et onglets, puis nouvel essai
+  const res = await fetchWithSession(
+    method,
+    (csrf) =>
+      fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
+        method,
+        credentials: 'include',
+        headers: csrf ? { ...headers, 'X-CSRF-Token': csrf } : headers,
+        body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
+      }),
+    { renew: !SIGN_IN.test(path) },
+  );
   try {
     const out = await parse<T>(res);
     // Mesure d'audience : gestes du site (favori, panier, connexion…) après une réponse réussie

@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   if (!category) notFound();
   const result = await searchEquip({ category: category.slug });
   return (
-    <CategoryPage category={category} all={all} total={result.total} items={result.items.map((p) => ({ name: p.name, path: `/equip/${p.slug}` }))}>
+    <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((p) => ({ name: p.name, path: `/equip/${p.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.equipement.produits_2', 'Produits')} className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {result.items.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} />)}

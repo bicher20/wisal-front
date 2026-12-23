@@ -11,11 +11,13 @@ import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { useAdsTexts } from '@/components/account/my-ads';
 import { FormSelect } from '@/components/career/espace/form-bits';
+import { NotCleared } from '@/components/publish/not-cleared';
 import { PhotoManager, type ServerPhoto } from '@/components/publish/photo-manager';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { ADS_LISTS } from '@/lib/espace/my-ads-texts';
 import type { Category } from '@/lib/equip/types';
+import { patchClearing } from '@/lib/publish/clear';
 
 export type Resale = {
   id: string;
@@ -65,20 +67,23 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
   const payload = () => ({
     categoryId: d.categoryId,
     name: d.name,
-    ...(d.brand.trim() ? { brand: d.brand } : {}),
-    ...(d.model.trim() ? { model: d.model } : {}),
+    // Champ vidé : texte vide accepté par l'API, null pour l'année ; l'omettre garderait l'ancienne valeur (A01-16)
+    ...(d.brand.trim() || resale?.brand ? { brand: d.brand.trim() } : {}),
+    ...(d.model.trim() || resale?.model ? { model: d.model.trim() } : {}),
     description: d.description,
     condition: d.condition,
     ...(int(d.basePrice) !== undefined ? { basePrice: int(d.basePrice) } : {}),
-    ...(int(d.yearOfPurchase) !== undefined ? { yearOfPurchase: int(d.yearOfPurchase) } : {}),
+    ...(int(d.yearOfPurchase) !== undefined ? { yearOfPurchase: int(d.yearOfPurchase) } : resale?.yearOfPurchase ? { yearOfPurchase: null } : {}),
   });
 
+  const [refused, setRefused] = useState<string[]>([]);
   const save = useMutation({
     mutationFn: async (submit: boolean) => {
-      if (!resale) return { created: (await clientFetch<{ id: string }>('/api/equip/my-resales', { body: payload() })).id, submit };
-      await clientFetch(`/api/equip/my-resales/${resale.id}`, { method: 'PATCH', body: payload() });
+      if (!resale) return { created: (await clientFetch<{ id: string }>('/api/equip/my-resales', { body: payload() })).id, submit, refused: [] };
+      const { refused } = await patchClearing(`/api/equip/my-resales/${resale.id}`, payload());
+      setRefused(refused);
       if (submit) await clientFetch(`/api/equip/my-resales/${resale.id}/submit`, { method: 'POST' });
-      return { created: null, submit };
+      return { created: null, submit, refused };
     },
     onSuccess: (r) => {
       setErrors({});
@@ -88,7 +93,8 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
         return;
       }
       void qc.invalidateQueries({ queryKey: ['my-resale', resale?.id] });
-      toast.success(r.submit ? tx('espace.form.envoyer_ok') : tx('espace.form.enregistrer_ok'));
+      if (r.submit) toast.success(tx('espace.form.envoyer_ok'));
+      else if (!r.refused.length) toast.success(tx('espace.form.enregistrer_ok'));
     },
     onError: (e) => {
       setErrors(fieldErrors(e));
@@ -154,6 +160,7 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
           </section>
         )}
 
+        <NotCleared refused={refused} labels={{ yearOfPurchase: tx('espace.reventes.champ_annee') }} />
         {!archived && (
           <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
             <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">

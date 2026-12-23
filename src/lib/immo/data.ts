@@ -1,6 +1,6 @@
 import { dictRecord } from '@/lib/content/current';
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { ImmoMeta, ListingDetail, SearchResult } from './types';
 
 export type ImmoFilters = {
@@ -35,8 +35,8 @@ export async function searchImmo(filters: ImmoFilters): Promise<SearchResult> {
     return r;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return EMPTY_SEARCH;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY_SEARCH, unavailable: true };
   }
 }
 

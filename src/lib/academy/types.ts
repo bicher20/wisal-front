@@ -26,7 +26,7 @@ export type CourseCard = {
   upcomingSessions: number;
 };
 
-export type CourseSearch = { items: CourseCard[]; total: number; page: number; perPage: number; pages: number };
+export type CourseSearch = { items: CourseCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type MyRegistrationRef = { id: string; status: RegistrationStatus } | null;
 export type RegistrationStatus = 'confirmed' | 'waitlisted' | 'cancelled' | 'attended' | 'no_show' | 'pending_payment';

@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { CatalogResult, EquipMeta, ProductDetail } from './types';
 
 export type EquipFilters = {
@@ -27,8 +27,8 @@ export async function searchEquip(filters: EquipFilters): Promise<CatalogResult>
     return r;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return EMPTY;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY, unavailable: true };
   }
 }
 

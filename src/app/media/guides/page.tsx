@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { Suspense } from 'react';
 import { ArticleGrid } from '@/components/media/article-grid';
 import { CategoryNav } from '@/components/media/category-nav';
+import { Unavailable } from '@/components/unavailable';
 import { getCategories, listArticles } from '@/lib/media/data';
 import { Breadcrumb } from '@/components/breadcrumb';
 
@@ -45,7 +46,9 @@ async function Content({ searchParams }: Props) {
         <CategoryNav categories={categories} current="guides" />
       </div>
       <section aria-label={tf('site.actualites.guides', 'Guides')} className="mt-8">
-        {list.items.length ? (
+        {list.unavailable ? (
+          <Unavailable />
+        ) : list.items.length ? (
           <ArticleGrid list={list} basePath="/media/guides" filters={{ page }} />
         ) : (
           <p className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center text-subtle">{tf('site.actualites.les_premiers_guides_arrivent_bientot', 'Les premiers guides arrivent bientôt.')}</p>

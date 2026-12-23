@@ -6,6 +6,7 @@ import { EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { EventCard } from '@/components/campus/event-card';
 import { JobCard } from '@/components/career/job-card';
+import { Unavailable } from '@/components/unavailable';
 import { getCampusEvents, getCampusGuides, getCareerMeta, searchJobs } from '@/lib/career/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { dict } from '@/lib/content/dictionary';
@@ -111,7 +112,9 @@ async function Jobs() {
     <>
       <section aria-labelledby="stages">
         <SectionHead id="stages" title={t('campus.stages_titre', 'Stages')} href={stagesCta ? '/career?transaction=internship' : undefined} cta={stagesCta} />
-        {internships.items.length ? (
+        {internships.unavailable ? (
+          <Unavailable />
+        ) : internships.items.length ? (
           <div className="grid gap-3 md:grid-cols-2">{internships.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}</div>
         ) : (
           <EmptyState
@@ -125,7 +128,9 @@ async function Jobs() {
       </section>
       <section aria-labelledby="premiers">
         <SectionHead id="premiers" title={t('campus.premiers_titre', 'Premiers emplois')} href={juniorCta ? '/career?experienceLevel=junior' : undefined} cta={juniorCta} />
-        {junior.items.length ? (
+        {junior.unavailable ? (
+          <Unavailable />
+        ) : junior.items.length ? (
           <div className="grid gap-3 md:grid-cols-2">{junior.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)}</div>
         ) : (
           <EmptyState
@@ -146,7 +151,9 @@ async function Agenda() {
   return (
     <section aria-labelledby="agenda">
       <SectionHead id="agenda" title={t('campus.agenda_titre', 'Agenda')} />
-      {events.length ? (
+      {!events ? (
+        <Unavailable />
+      ) : events.length ? (
         <div className="grid gap-3 md:grid-cols-2">{events.slice(0, 6).map((e) => <EventCard key={e.id} event={e} kinds={meta.campusEventKinds} />)}</div>
       ) : (
         <p className="flex items-center gap-2 rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-6 text-sm text-subtle">

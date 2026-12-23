@@ -28,7 +28,7 @@ export type ListingCard = {
 /** Annonce de l'encart « À la une » (page 1 seulement, hors tri et hors total). */
 export type FeaturedListingCard = ListingCard & { featuredKind: 'sponsored' | 'editorial'; promotionId: string };
 
-export type SearchResult = { items: ListingCard[]; featured?: FeaturedListingCard[]; total: number; page: number; perPage: number; pages: number };
+export type SearchResult = { items: ListingCard[]; featured?: FeaturedListingCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type ListingDetail = ListingCard & {
   description: string;

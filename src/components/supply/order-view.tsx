@@ -18,6 +18,7 @@ import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } 
 import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { OrderStatus, PaymentForm, SupplyOrder } from '@/lib/supply/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { fetchWithSession } from '@/lib/session-refresh';
 
 const STEPS: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'delivered'];
 
@@ -68,7 +69,7 @@ export function OrderLookup({ initialCode = '', onFound }: { initialCode?: strin
 async function downloadReceipt(code: string, email?: string) {
   const url = new URL(`${env.NEXT_PUBLIC_API_URL}/api/supply/orders/${code}/recu.pdf`);
   if (email) url.searchParams.set('email', email);
-  const res = await fetch(url, { credentials: 'include' });
+  const res = await fetchWithSession('GET', () => fetch(url, { credentials: 'include' }));
   if (!res.ok) throw new ApiError(res.status, 'PDF', ct('site.fournitures.telechargement_impossible', 'Téléchargement impossible. Réessayez.'));
   const blob = await res.blob();
   const a = document.createElement('a');
@@ -224,7 +225,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
         {o.canCancel &&
           (confirmCancel ? (
             <div className="rounded-xl bg-page p-3 text-sm">
-              <p className="text-ink">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande') + ' '}{o.code}{' ' + tf('site.fournitures.les_articles_seront_remis_en_stock', '? Les articles seront remis en stock.')}</p>
+              <p className="text-ink">{tf('site.fournitures.annuler_la_commande', 'Annuler la commande') + ' '}{o.code}{' ' + tf('site.fournitures.les_articles_seront_remis_en_stock', '? Les articles seront remis en stock.')}{o.paymentState === 'paid' && ` ${tf('site.fournitures.annulation_remboursement', 'Votre paiement vous sera remboursé : l’équipe Wisal s’en occupe.')}`}</p>
               <div className="mt-2 flex gap-2">
                 <Button size="sm" isPending={cancel.isPending} onPress={() => cancel.mutate()} className="bg-danger font-semibold text-white">{tf('site.fournitures.oui_annuler', 'Oui, annuler')}</Button>
                 <Button size="sm" variant="ghost" onPress={() => setConfirmCancel(false)}>{tf('site.fournitures.non', 'Non')}</Button>

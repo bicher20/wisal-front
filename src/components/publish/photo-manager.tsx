@@ -21,6 +21,7 @@ export function PhotoManager({
   onChanged,
   error,
   endpoint,
+  status,
 }: {
   listingId: string;
   photos: ServerPhoto[];
@@ -28,6 +29,8 @@ export function PhotoManager({
   error?: string | undefined;
   /** Adresse de l'objet côté API (défaut : annonce Immo) ; mêmes routes photos, photos/order et photos/:id. */
   endpoint?: string;
+  /** Statut actuel de l'annonce : une photo ajoutée à une annonce en ligne peut la renvoyer en vérification. */
+  status?: string;
 }) {
   const { t: tf } = useDictionary();
   const base = endpoint ?? `/api/immo/my-listings/${listingId}`;
@@ -74,13 +77,15 @@ export function PhotoManager({
     items.forEach((it) => previews.current.add(it.preview));
     setPending((p) => [...p, ...items]);
     setBusy(true);
+    let toReview = false;
     for (const [i, f] of accepted.entries()) {
       const key = items[i]!.key;
       setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'uploading' } : x)));
       try {
         const form = new FormData();
         form.append('photos', f);
-        await clientFetch(`${base}/photos`, { form });
+        const r = await clientFetch<{ status?: string } | null>(`${base}/photos`, { form });
+        if (status === 'published' && r?.status === 'pending_review') toReview = true;
         await onChanged();
         drop(key);
       } catch (e) {
@@ -88,6 +93,7 @@ export function PhotoManager({
       }
     }
     setBusy(false);
+    if (toReview) toast.warning(tf('site.commun.photo_annonce_en_verification', 'Photo ajoutée : l’équipe Wisal vérifie l’annonce avant de la remettre en ligne.'));
   }
 
   async function saveOrder(next: ServerPhoto[]) {

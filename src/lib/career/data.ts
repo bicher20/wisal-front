@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { isApiUnavailable, serverGet } from '../api';
+import { isApiUnavailable, OUTAGE_LIFE, serverGet } from '../api';
 import type { CampusEvent, CareerMeta, CmsCard, JobDetail, JobSearch } from './types';
 
 export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
@@ -32,8 +32,8 @@ export async function searchJobs(filters: JobFilters, perPage = 20): Promise<Job
     return r;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return EMPTY;
+    cacheLife(OUTAGE_LIFE);
+    return { ...EMPTY, unavailable: true };
   }
 }
 
@@ -66,7 +66,8 @@ export async function getCareerMeta(): Promise<CareerMeta> {
   }
 }
 
-export async function getCampusEvents(): Promise<CampusEvent[]> {
+/** null : API injoignable (la page l'annonce, au lieu d'un agenda vide). */
+export async function getCampusEvents(): Promise<CampusEvent[] | null> {
   'use cache';
   cacheTag('campus-events');
   try {
@@ -75,8 +76,8 @@ export async function getCampusEvents(): Promise<CampusEvent[]> {
     return r.items;
   } catch (err) {
     if (!isApiUnavailable(err)) throw err;
-    cacheLife('seconds');
-    return [];
+    cacheLife(OUTAGE_LIFE);
+    return null;
   }
 }
 

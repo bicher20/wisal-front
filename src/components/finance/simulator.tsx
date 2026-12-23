@@ -13,6 +13,8 @@ import { lirePrefillFinance, MONTANT_SIMULATEUR } from '@/lib/projet/prefill';
 import { RangeField } from './range-field';
 
 type Kind = 'credit' | 'leasing';
+/** Durées maximales proposées (mois). */
+const MAX_MONTHS: Record<Kind, number> = { credit: 180, leasing: 84 };
 const pct = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 2 });
 
 /**
@@ -63,7 +65,11 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
         {prefill.montant !== undefined && (
           <p className="mt-1 text-sm text-subtle" data-testid="montant-repris">{tf('site.financement.montant_repris_de_l_annonce', 'Montant repris de l’annonce : vous pouvez le modifier.')}</p>
         )}
-        <Tabs selectedKey={kind} onSelectionChange={(k) => setKind(k as Kind)} className="mt-4">
+        <Tabs selectedKey={kind} onSelectionChange={(k) => {
+            const next = k as Kind;
+            setKind(next);
+            setMonths((m) => Math.min(m, MAX_MONTHS[next]));
+          }} className="mt-4">
           <Tabs.ListContainer>
             <Tabs.List aria-label={tf('site.financement.type_de_financement', 'Type de financement')} className="w-full">
               <Tabs.Tab id="credit" className="flex-1">
@@ -85,7 +91,7 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
         <div className="mt-6 grid gap-6">
           <RangeField label={tf('site.financement.montant_du_projet_mad', 'Montant du projet (MAD)')} value={amount} onChange={setAmount} min={MONTANT_SIMULATEUR.min} max={MONTANT_SIMULATEUR.max} step={10_000} format={formatMad} />
           <RangeField label={tf('site.financement.apport_personnel_mad', 'Apport personnel (MAD)')} value={Math.max(0, safeDown)} onChange={setDown} min={0} max={Math.max(0, amount - 10_000)} step={5_000} format={formatMad} />
-          <RangeField label={tf('site.financement.duree_mois', 'Durée (mois)')} value={months} onChange={setMonths} min={12} max={kind === 'leasing' ? 84 : 180} step={6} format={formatDuration} hint={formatDuration(months)} />
+          <RangeField label={tf('site.financement.duree_mois', 'Durée (mois)')} value={months} onChange={setMonths} min={12} max={MAX_MONTHS[kind]} step={6} format={formatDuration} hint={formatDuration(months)} />
           <RangeField
             label={tf('site.financement.taux_annuel', 'Taux annuel (%)')}
             value={rate}

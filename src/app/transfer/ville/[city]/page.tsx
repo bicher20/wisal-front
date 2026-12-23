@@ -33,7 +33,7 @@ async function Content({ params }: Props) {
   if (!city) notFound();
   const [result, meta, intro] = await Promise.all([searchTransfer({ city }), getTransferMeta(), cityIntro('transfer', slug)]);
   return (
-    <CityPage rubric="transfer" city={city} slug={slug} total={result.total} intro={intro} stats={stats} items={result.items.map((l) => ({ name: l.title, path: `/transfer/annonce/${l.slug}` }))}>
+    <CityPage rubric="transfer" city={city} slug={slug} total={result.total} unavailable={result.unavailable} intro={intro} stats={stats} items={result.items.map((l) => ({ name: l.title, path: `/transfer/annonce/${l.slug}` }))}>
       {result.items.length > 0 && (
         <section aria-label={tf('site.cession.cabinets_a_ceder', 'Cabinets à céder')} className="flex flex-col gap-3">
           {result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} priority={i < 2} />)}
