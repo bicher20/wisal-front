@@ -1,9 +1,12 @@
+import type { Ref } from 'react';
 import Image, { getImageProps, type ImageProps } from 'next/image';
 import { hasVariants, largestVariant, srcSetOf, type ImageVariant } from '@/lib/media/variants';
 
 export type VariantImageProps = ImageProps & {
   /** Variantes de largeur de l'API (champ `variants`) ; absentes ou vides : next/image habituel, inchangé. */
   variants?: readonly ImageVariant[] | null | undefined;
+  /** Balise des variantes seulement (next/image a son propre suivi des images en échec). */
+  ref?: Ref<HTMLImageElement> | undefined;
 };
 
 /**
@@ -14,7 +17,7 @@ export type VariantImageProps = ImageProps & {
  * ni cache disque de l'optimiseur Next pour ces images.
  * Sans variantes (photo antérieure, autres rubriques) : `<Image>` de next/image, exactement comme avant.
  */
-export function VariantImage({ variants, ...props }: VariantImageProps) {
+export function VariantImage({ variants, ref, ...props }: VariantImageProps) {
   const largest = largestVariant(variants);
   // eslint-disable-next-line jsx-a11y/alt-text -- alt transmis par l'appelant
   if (!hasVariants(variants) || !largest) return <Image {...props} />;
@@ -25,7 +28,7 @@ export function VariantImage({ variants, ...props }: VariantImageProps) {
     <picture>
       {avif && <source type="image/avif" srcSet={avif} sizes={sizes} />}
       {/* eslint-disable-next-line jsx-a11y/alt-text -- attributs produits par getImageProps (next/image), alt inclus */}
-      <img {...img} srcSet={srcSetOf(variants, 'image/webp')} sizes={sizes} />
+      <img ref={ref} {...img} srcSet={srcSetOf(variants, 'image/webp')} sizes={sizes} />
     </picture>
   );
 }
