@@ -24,8 +24,10 @@ export async function proxy(req: NextRequest) {
     if (to) return NextResponse.redirect(new URL(to, req.url), 301);
   }
   const { exists, movedTo } = await probeResource(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
-  // Article ou guide dont l'équipe a changé l'adresse (404 PAGE_MOVED) : redirection permanente dans la même rubrique
-  if (movedTo) return NextResponse.redirect(new URL(req.nextUrl.pathname.replace(/[^/]+\/?$/, movedTo) + req.nextUrl.search, req.url), 301);
+  // Article ou guide dont l'équipe a changé l'adresse (404 PAGE_MOVED) : redirection permanente dans la même rubrique.
+  // 301 pour les moteurs, mais `no-store` : l'ancienne adresse peut redevenir la bonne (A → B → A). Un navigateur qui aurait
+  // gardé A → B tournerait en rond avec B → A ; une 308 se garde aussi longtemps qu'une 301.
+  if (movedTo) return NextResponse.redirect(new URL(req.nextUrl.pathname.replace(/[^/]+\/?$/, movedTo) + req.nextUrl.search, req.url), { status: 301, headers: { 'Cache-Control': 'no-store' } });
   if (exists) return NextResponse.next();
   // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
   return NextResponse.rewrite(new URL('/__introuvable', req.url));

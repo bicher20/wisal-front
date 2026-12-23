@@ -39,3 +39,29 @@ describe('Article ou guide dont l’adresse a changé (404 PAGE_MOVED)', () => {
     expect((await visit('/media/ancien')).headers.get('x-middleware-rewrite')).toContain('/__introuvable');
   });
 });
+
+// Contrat : nouvelleAdresse lit l'adresse actuelle de la page. Après A → B → A, l'API sert A (200) et renvoie B vers A.
+describe('Aller-retour d’adresse (A → B → A)', () => {
+  const api = (current: string) =>
+    vi.stubGlobal('fetch', vi.fn(async (url: URL | string) => {
+      const slug = String(url).split('/').pop();
+      return slug === current ? new Response('{}', { status: 200 }) : new Response(JSON.stringify({ code: 'PAGE_MOVED', message: 'x', details: { redirectTo: current } }), { status: 404 });
+    }));
+
+  it('aucune boucle côté site : A s’affiche, B y renvoie', async () => {
+    api('b');
+    expect((await visit('/media/a')).headers.get('location')).toBe('http://site.test/media/b');
+    expect((await visit('/media/b')).headers.get('location')).toBeNull();
+    clearNotFoundCache(); // publication : l'API appelle /api/revalidate
+    api('a');
+    expect((await visit('/media/a')).headers.get('location')).toBeNull();
+    expect((await visit('/media/b')).headers.get('location')).toBe('http://site.test/media/a');
+  });
+
+  it('redirection jamais réutilisée sans être revérifiée : un navigateur qui a vu A → B ne tourne pas en rond', async () => {
+    api('b');
+    const res = await visit('/media/a');
+    expect(res.status).toBe(301);
+    expect(res.headers.get('cache-control')).toBe('no-store');
+  });
+});
