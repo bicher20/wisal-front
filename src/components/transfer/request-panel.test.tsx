@@ -119,3 +119,31 @@ describe('Annonce de cession : suites d’événements (contrôle F2, E2 à E4)'
     expect(await screen.findByText('Dossier suspendu')).toBeTruthy();
   });
 });
+
+describe('Dossier refusé, demande encore « accordée » en mémoire (contrôle F2, N2)', () => {
+  it('pas de lien « Ouvrir le dossier » ; la demande est relue et donne l’état réel', async () => {
+    let status = 'approved';
+    const api = fakeApi({
+      'GET /api/auth/me': { body: ME },
+      [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } },
+      'GET /api/transfer/my-requests': () => {
+        const now = status;
+        status = 'declined';
+        return { body: { items: [{ id: 'r1', listingId: ID, status: now }] } };
+      },
+    });
+    renderScreen(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={null} />);
+    expect(await screen.findByText('Non retenue')).toBeTruthy();
+    expect(screen.getByText('Accès au dossier fermé')).toBeTruthy();
+    expect(screen.queryByRole('link', { name: 'Ouvrir le dossier' })).toBeNull();
+    expect(api.of('GET', '/api/transfer/my-requests')).toHaveLength(2);
+  });
+
+  it('toujours « accordée » après relecture : ni lien ni « Dossier ouvert »', async () => {
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }, 'GET /api/transfer/my-requests': { body: { items: [{ id: 'r1', listingId: ID, status: 'approved' }] } } });
+    renderScreen(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={null} />);
+    expect(await screen.findByText('Accès au dossier fermé')).toBeTruthy();
+    expect(screen.queryByText('Dossier ouvert')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ouvrir le dossier' })).toBeNull();
+  });
+});
