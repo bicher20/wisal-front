@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { ApiError, clientFetch } from '@/lib/api';
 import { loginHref, useMe } from '@/lib/session';
+import { onRadioKeys } from '@/lib/radio-keys';
 
 type Action = 'quote' | 'demo' | 'callback';
 // @dictionnaire option.actions_devis_equipement
@@ -74,9 +75,9 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
       }}
     >
       <h2 className="text-lg font-bold text-brand-ink">{tf('site.equipement.demander_a_wisal', 'Demander à Wisal')}</h2>
-      <div role="radiogroup" aria-required aria-label={tf('site.equipement.type_de_demande', 'Type de demande')} className="grid grid-cols-3 gap-1 rounded-2xl bg-page p-1">
+      <div role="radiogroup" onKeyDown={onRadioKeys} aria-required aria-label={tf('site.equipement.type_de_demande', 'Type de demande')} className="grid grid-cols-3 gap-1 rounded-2xl bg-page p-1">
         {ACTIONS.map(([v, l]) => (
-          <button key={v} type="button" role="radio" aria-checked={action === v} onClick={() => setAction(v)} className={`h-10 rounded-xl px-2 text-sm font-medium transition-colors ${action === v ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
+          <button key={v} type="button" role="radio" aria-checked={action === v} tabIndex={action === v ? 0 : -1} onClick={() => setAction(v)} className={`h-10 rounded-xl px-2 text-sm font-medium transition-colors ${action === v ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
             {l}
           </button>
         ))}

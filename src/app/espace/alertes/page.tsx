@@ -48,14 +48,14 @@ export default function Alerts() {
               </div>
               <div className="flex flex-wrap gap-2 text-sm">
                 {/* Deux choix courts et exclusifs : pastilles (refonte du 20/12/2026) plutôt qu'une liste déroulante */}
-                <div role="radiogroup" aria-label={tf('espace.alertes.frequence_de_l_alerte_name', 'Fréquence de l’alerte {name}', { name: a.name })} className="inline-flex rounded-full bg-page p-1">
+                <div role="group" aria-label={tf('espace.alertes.frequence_de_l_alerte_name', 'Fréquence de l’alerte {name}', { name: a.name })} className="inline-flex rounded-full bg-page p-1">
                   {(
                     [
                       ['daily', tf('espace.alertes.chaque_jour_2', 'Chaque jour')],
                       ['weekly', tf('espace.alertes.chaque_semaine_2', 'Chaque semaine')],
                     ] as const
                   ).map(([v, l]) => (
-                    <button key={v} type="button" role="radio" aria-checked={a.frequency === v} onClick={() => a.frequency !== v && patch.mutate({ id: a.id, frequency: v })} className={`min-h-10 rounded-full px-4 font-semibold transition-colors ${a.frequency === v ? 'bg-navy text-white' : 'text-brand-ink hover:bg-card'}`}>
+                    <button key={v} type="button" aria-pressed={a.frequency === v} onClick={() => a.frequency !== v && patch.mutate({ id: a.id, frequency: v })} className={`min-h-10 rounded-full px-4 font-semibold transition-colors ${a.frequency === v ? 'bg-navy text-white' : 'text-brand-ink hover:bg-card'}`}>
                       {l}
                     </button>
                   ))}

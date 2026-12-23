@@ -13,6 +13,7 @@ import { formatMad, unitFor } from '@/lib/supply/format';
 import type { SupplyProduct } from '@/lib/supply/types';
 import { useCart } from './cart-context';
 import { QtyStepper } from './cart-drawer';
+import { onRadioKeys } from '@/lib/radio-keys';
 
 /** Informations propres au visiteur connecté (liste d'envies, droit de laisser un avis), jamais mises en cache côté serveur. */
 export function useViewerProduct(slug: string) {
@@ -51,7 +52,7 @@ export function BuyBox({ product }: { product: SupplyProduct }) {
       {product.variants.length > 1 && (
         <fieldset>
           <legend className="mb-2 text-sm font-semibold text-ink">{tf('site.fournitures.declinaison', 'Déclinaison')}</legend>
-          <div role="radiogroup" aria-label={tf('site.fournitures.declinaison', 'Déclinaison')} className="flex flex-wrap gap-2">
+          <div role="radiogroup" onKeyDown={onRadioKeys} aria-label={tf('site.fournitures.declinaison', 'Déclinaison')} className="flex flex-wrap gap-2">
             {product.variants.map((x) => {
               const on = x.id === variantId;
               return (
@@ -60,6 +61,7 @@ export function BuyBox({ product }: { product: SupplyProduct }) {
                   type="button"
                   role="radio"
                   aria-checked={on}
+                  tabIndex={on ? 0 : -1}
                   onClick={() => {
                     setVariantId(x.id);
                     setQty(1);

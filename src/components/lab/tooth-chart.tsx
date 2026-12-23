@@ -3,6 +3,7 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useId, useRef, useState } from 'react';
 import { formatTeeth, LOWER_DECIDUOUS, LOWER_PERMANENT, toothLabel, UPPER_DECIDUOUS, UPPER_PERMANENT } from '@/lib/lab/teeth';
+import { onRadioKeys } from '@/lib/radio-keys';
 
 type Props = {
   value: number[];
@@ -74,7 +75,7 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
           {label}
         </span>
         {!readOnly && (
-          <div role="radiogroup" aria-required aria-label={tf('site.labo.dentition', 'Dentition')} className="flex rounded-full bg-page p-1 text-xs">
+          <div role="radiogroup" onKeyDown={onRadioKeys} aria-required aria-label={tf('site.labo.dentition', 'Dentition')} className="flex rounded-full bg-page p-1 text-xs">
             {[
               [false, tf('site.labo.dentition_permanente', 'Permanente')],
               [true, tf('site.labo.dentition_temporaire', 'Temporaire')],
@@ -84,6 +85,7 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
                 type="button"
                 role="radio"
                 aria-checked={deciduous === v}
+                tabIndex={deciduous === v ? 0 : -1}
                 onClick={() => {
                   setDeciduous(v as boolean);
                   setFocus(0);

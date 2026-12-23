@@ -66,11 +66,11 @@ export default function CreditsPage() {
               ? tf('espace.credits.choisissez_un_pack_et_payez_par_carte', 'Choisissez un pack et payez par carte bancaire sur la page sécurisée du CMI : les crédits sont ajoutés dès l’accord de la banque. Vous préférez le virement ? Envoyez une demande à l’équipe.')
               : tf('espace.credits.choisissez_un_pack_un_conseiller_vous', 'Choisissez un pack : un conseiller vous contacte pour le règlement et crédite votre compte.')}
           </p>
-          <div role="radiogroup" aria-label={tf('espace.credits.pack_de_credits', 'Pack de crédits')} className="mt-4 grid gap-2 sm:grid-cols-3">
+          <div role="group" aria-label={tf('espace.credits.pack_de_credits', 'Pack de crédits')} className="mt-4 grid gap-2 sm:grid-cols-3">
             {d.packs.map((p) => {
               const on = pack === p.key;
               return (
-                <button key={p.key} type="button" role="radio" aria-checked={on} onClick={() => setPack(on ? null : p.key)} className={`rounded-xl border p-4 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line hover:border-line-strong'}`}>
+                <button key={p.key} type="button" aria-pressed={on} onClick={() => setPack(on ? null : p.key)} className={`rounded-xl border p-4 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line hover:border-line-strong'}`}>
                   <span className="block font-semibold text-ink">{p.label}</span>
                   <span className="block font-display text-2xl font-bold text-ink">{p.credits}</span>
                   <span className="text-xs text-subtle">{tf('espace.credits.credits_2', 'crédits')}{p.priceMad ? ` · ${mad(p.priceMad)}` : ''}</span>

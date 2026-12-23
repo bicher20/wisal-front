@@ -9,6 +9,7 @@ import { useNow } from '@/lib/academy/use-now';
 import { ApiError, clientFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
+import { onRadioKeys, radioTab } from '@/lib/radio-keys';
 
 type Offer = { key: string; label: string; days: number; priceMad: number };
 type Offers = { cardPayment: boolean; offers: Offer[] };
@@ -73,11 +74,11 @@ export function FeatureListing({
       {open && (
         <div className="rounded-xl border border-line bg-page p-3">
           <p className="text-sm text-subtle">{tf('espace.mise_en_avant.votre_annonce_apparait_dans_l_encart_a', 'Votre annonce apparaît dans l’encart « À la une » au-dessus des résultats correspondants, avec la mention « Sponsorisée ». Le classement des résultats ne change pas.')}</p>
-          <div role="radiogroup" aria-label={tf('espace.mise_en_avant.duree_de_la_mise_a_la_une', 'Durée de la mise à la une')} className="mt-3 grid gap-2 sm:grid-cols-2">
-            {offers.offers.map((o) => {
+          <div role="radiogroup" onKeyDown={onRadioKeys} aria-label={tf('espace.mise_en_avant.duree_de_la_mise_a_la_une', 'Durée de la mise à la une')} className="mt-3 grid gap-2 sm:grid-cols-2">
+            {offers.offers.map((o, i) => {
               const on = choice === o.key;
               return (
-                <button key={o.key} type="button" role="radio" aria-checked={on} onClick={() => setChoice(o.key)} className={`rounded-xl border p-3 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line bg-card hover:border-line-strong'}`}>
+                <button key={o.key} type="button" role="radio" aria-checked={on} tabIndex={radioTab(on, i, offers.offers.some((x) => x.key === choice))} onClick={() => setChoice(o.key)} className={`rounded-xl border p-3 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line bg-card hover:border-line-strong'}`}>
                   <span className="block font-semibold text-ink">{o.label}</span>
                   <span className="text-sm text-subtle">{mad(o.priceMad)}{' ' + tf('espace.mise_en_avant.ttc', 'TTC')}</span>
                 </button>
