@@ -37,6 +37,12 @@ describe('Commit inscrit dans l’image (/app/VERSION, A12-10)', () => {
     expect(version('main')).toBe('inconnu');
   });
 
+  it('argument en majuscules accepté ; abrégé : références Git', () => {
+    put('.git/HEAD', `${SHA}\n`);
+    expect(version('B'.repeat(40))).toBe('b'.repeat(40));
+    expect(version('abc1234')).toBe(SHA);
+  });
+
   it('Dockerfile : fichier créé puis copié dans l’image finale ; le contexte ne laisse passer que les références Git', () => {
     const docker = readFileSync(path.join(ROOT, 'Dockerfile'), 'utf8');
     expect(docker).toMatch(/RUN node scripts\/version-image\.mjs > VERSION/);

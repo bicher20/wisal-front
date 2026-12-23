@@ -38,11 +38,11 @@ export function resolveMapKind(c: ProviderConfig): 'google' | 'selfhosted' {
 /**
  * Dossier du serveur de tuiles (il contient style.json) : variable du site d'abord, sinon adresse annoncée par l'API.
  * L'exploitation documente l'adresse de l'archive (TILES_PUBLIC_URL=https://tiles.<domaine>/current.pmtiles) : le nom du
- * fichier est retiré ; l'adresse du dossier seul convient aussi (A05-2).
+ * fichier est retiré ; l'adresse du dossier seul convient aussi (A05-2). Tolérés : préfixe pmtiles://, barre en trop, style.json.
  */
 export function tilesBase(c: ProviderConfig): string | null {
   const url = env.NEXT_PUBLIC_TILES_URL ?? c.selfhosted.tilesUrl;
-  return url ? url.replace(/([^/])\/[^/?#]+\.pmtiles(?:[?#].*)?$/i, '$1') : null;
+  return url ? url.replace(/^pmtiles:\/\//i, '').replace(/([^/:])\/+[^/?#]+\.(?:pmtiles|json)\/*(?:[?#].*)?$/i, '$1') : null;
 }
 
 /** Signale un chargement de carte Google (compteur du quota gratuit « Dynamic Maps »). Sans effet sur l'affichage. */

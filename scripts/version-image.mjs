@@ -20,5 +20,5 @@ function depuisGit() {
   return lire(`.git/${ref}`) || groupee?.split(' ')[0] || '';
 }
 
-const commit = process.env.WISAL_COMMIT || depuisGit();
-console.log(SHA.test(commit) ? commit : 'inconnu');
+const candidats = [(process.env.WISAL_COMMIT ?? '').trim().toLowerCase(), depuisGit()];
+console.log(candidats.find((c) => SHA.test(c)) ?? 'inconnu');
