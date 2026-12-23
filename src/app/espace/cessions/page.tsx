@@ -1,7 +1,7 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { ChatCircleText, Eye, Plus, UsersThree } from '@phosphor-icons/react/dist/ssr';
+import { ChatCircleText, Eye, FolderOpen, Plus, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
@@ -90,6 +90,11 @@ export default function MyTransferListings() {
                 return until ? tf('espace.annonces.retrait_a_la_une', 'Elle est « À la une » jusqu’au {date} : une fois retirée, elle n’apparaîtra plus à la une.', { date: formatDate(until) }) : null;
               })()}
             >
+              {l.transaction !== 'wanted' && (
+                <Link href={`/transfer/dossier/${l.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+                  <FolderOpen size={16} aria-hidden /> {tx('espace.demandes.dossier')}
+                </Link>
+              )}
               {todo(l.id) > 0 && (
                 <Link href={`/espace/cessions/demandes?annonce=${l.id}`} className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
                   <UsersThree size={16} aria-hidden /> {tx('espace.demandes.a_traiter', { n: todo(l.id) })}
