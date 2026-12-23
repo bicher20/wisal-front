@@ -67,12 +67,23 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
       # Image générique : les URL publiques du domaine final se passent en --build-arg au déploiement
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
+      - id: construction
+        uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
           push: ${{ github.ref == 'refs/heads/main' }}
+          # Hors main, l'image n'est pas publiée : elle est chargée sur la machine pour être contrôlée quand même
+          load: ${{ github.ref != 'refs/heads/main' }}
+          build-args: |
+            WISAL_COMMIT=${{ github.sha }}
           tags: |
             ghcr.io/bicher20/wisal-front:${{ github.sha }}
             ${{ steps.main.outputs.dernier == 'oui' && 'ghcr.io/bicher20/wisal-front:latest' || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Même étape pour le site, l'admin et l'API (scripts/verifier-image.sh recopié tel quel).
+      # main : l'image publiée est relue par son empreinte ; ailleurs, l'image chargée ci-dessus.
+      - name: Version inscrite dans l'image, aucun reste de Git
+        env:
+          IMAGE: ${{ github.ref == 'refs/heads/main' && format('ghcr.io/{0}@{1}', github.repository, steps.construction.outputs.digest) || format('ghcr.io/{0}:{1}', github.repository, github.sha) }}
+        run: bash scripts/verifier-image.sh "$IMAGE" "$GITHUB_SHA"
