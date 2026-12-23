@@ -114,6 +114,23 @@ describe('Dossier de cession (A01-2)', () => {
     expect(screen.getByText('bail.pdf')).toBeTruthy();
   });
 
+  it.each([[401, 'UNAUTHENTICATED'], [403, 'FORBIDDEN'], [403, 'ROOM_SUSPENDED'], [404, 'NOT_FOUND']])('refus %i %s, puis panne : aucun nom de document ne revient (contrôle F2, E1)', async (refusal, code) => {
+    let status = 200;
+    fakeApi({
+      'GET /api/auth/me': { body: ME },
+      [`GET /api/transfer/listings/${ID}/documents`]: () => (status === 200 ? { body: { role: 'viewer', items: [doc('d1', 'bilan-secret.pdf')] } } : { status, body: { code: status === 503 ? 'UNAVAILABLE' : code, message: 'x' } }),
+    });
+    const { client } = renderScreen(<DataRoomView />);
+    await screen.findByText('bilan-secret.pdf');
+    status = refusal;
+    await client.refetchQueries({ queryKey: ['transfer-room', ID] });
+    await waitFor(() => expect(screen.queryByText('bilan-secret.pdf')).toBeNull());
+    status = 503;
+    await client.refetchQueries({ queryKey: ['transfer-room', ID] });
+    expect(await screen.findByTestId('unavailable')).toBeTruthy();
+    expect(screen.queryByText('bilan-secret.pdf')).toBeNull();
+  });
+
   it('repreneur : consulte seulement, aucun dépôt ni suppression', async () => {
     room('viewer');
     renderScreen(<DataRoomView />);

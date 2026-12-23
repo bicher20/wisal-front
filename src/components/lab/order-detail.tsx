@@ -4,6 +4,7 @@ import { dictRecord } from '@/lib/content/current';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, TextArea, TextField, toast } from '@heroui/react';
 import { Label } from '@/components/ui/field-label';
+import { Unavailable } from '@/components/unavailable';
 import { ArrowLeft, Check, DownloadSimple, FilePdf, FileArrowUp, PaperPlaneRight } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -15,6 +16,7 @@ import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
+import { isRefusal } from '@/lib/query-client';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
@@ -248,7 +250,7 @@ export function OrderDetailView() {
             </section>
           )}
         </div>
-        <Messages orderId={o.id} canWrite={role.isDentist || role.isLab} closed={o.status === 'cancelled'} otherName={role.isLab ? (dentist?.name ?? tf('espace.labo.le_praticien', 'Le praticien')) : (lab?.name ?? tf('espace.labo.le_laboratoire', 'Le laboratoire'))} />
+        <LabMessages orderId={o.id} canWrite={role.isDentist || role.isLab} closed={o.status === 'cancelled'} otherName={role.isLab ? (dentist?.name ?? tf('espace.labo.le_praticien', 'Le praticien')) : (lab?.name ?? tf('espace.labo.le_laboratoire', 'Le laboratoire'))} />
       </div>
       <p className="text-xs text-subtle-2">{tf('espace.labo.le_reglement_des_travaux_se_fait', 'Le règlement des travaux se fait directement entre le cabinet et le laboratoire, hors de Wisal.')}</p>
     </div>
@@ -271,7 +273,7 @@ function Item({ k, v }: { k: string; v: string }) {
   );
 }
 
-function Messages({ orderId, canWrite, closed, otherName }: { orderId: string; canWrite: boolean; closed: boolean; otherName: string }) {
+export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId: string; canWrite: boolean; closed: boolean; otherName: string }) {
   const { t: tf } = useDictionary();
   const qc = useQueryClient();
   const [body, setBody] = useState('');
@@ -297,10 +299,12 @@ function Messages({ orderId, canWrite, closed, otherName }: { orderId: string; c
       <div className="flex max-h-[50dvh] min-h-48 flex-col gap-3 overflow-y-auto p-4" aria-live="polite">
         {q.isPending ? (
           <div className="h-24 animate-pulse rounded-xl bg-page" />
+        ) : !q.data ? (
+          isRefusal(q.error) ? <p role="alert" className="text-sm text-danger">{tf('espace.labo.bon_de_travail_introuvable', 'Bon de travail introuvable.')}</p> : <Unavailable onRetry={() => void q.refetch()} />
         ) : n === 0 ? (
           <p className="text-sm text-subtle">{tf('espace.labo.echangez_ici_avec', 'Échangez ici avec') + ' '}{otherName}{' ' + tf('espace.labo.au_sujet_de_ce_bon_uniquement', 'au sujet de ce bon uniquement.')}</p>
         ) : (
-          q.data!.items.map((m) => (
+          q.data.items.map((m) => (
             <div key={m.id} className={`max-w-[88%] rounded-full px-4 py-2.5 text-sm ${m.mine ? 'self-end bg-brand text-white' : 'self-start bg-page text-ink'}`}>
               <p className="mb-0.5 text-[11px] font-semibold opacity-75">
                 {m.mine ? tf('espace.labo.vous', 'Vous') : m.fromLab ? tf('espace.labo.laboratoire', 'Laboratoire') : tf('espace.labo.praticien', 'Praticien')} · {time(m.createdAt)}

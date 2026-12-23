@@ -133,3 +133,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Commande annulée après paiement (A02-6)** : « Remboursement en cours » tant que l'API garde `paymentState: paid`, puis « Remboursée » (`refunded`). Aucun délai affiché : l'API n'en donne pas.
 - **Coordonnées des inscrits (A03-4)** : avant de valider, la personne lit que ses coordonnées vont à l'organisme nommé ; côté organisateur, elles n'apparaissent qu'après confirmation.
 - **Version de l'image (A12-10)** : `/app/VERSION` contient le commit construit (`scripts/version-image.mjs`), ou « inconnu ».
+- **Donnée refusée à la relecture** : sur 401, 403 ou 404, `createQueryClient` (`src/lib/query-client.ts`) efface la donnée de la mémoire, pour tous les écrans ; une panne ensuite ne la réaffiche pas. Une simple panne garde la donnée déjà lue.

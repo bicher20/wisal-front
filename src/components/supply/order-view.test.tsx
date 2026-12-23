@@ -56,3 +56,16 @@ describe('Commande payée puis annulée : remboursement (A02-6)', () => {
     expect(screen.queryByText(/rembours/i)).toBeNull();
   });
 });
+
+describe('Accès retiré pendant la consultation (contrôle F2, E1)', () => {
+  it('commande refusée à la relecture : nom et adresse disparaissent', async () => {
+    let refused = false;
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/supply/orders/${CODE}`]: () => (refused ? { status: 404, body: { code: 'NOT_FOUND', message: 'Commande introuvable.' } } : { body: order(false) }) });
+    const { client } = renderScreen(<OrderView code={CODE} />);
+    await screen.findByText(/1 rue X/);
+    refused = true;
+    await client.refetchQueries({ queryKey: ['supply-order'] });
+    expect(await screen.findByText('Commande introuvable.')).toBeTruthy();
+    expect(screen.queryByText(/1 rue X/)).toBeNull();
+  });
+});

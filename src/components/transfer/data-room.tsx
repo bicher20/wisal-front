@@ -12,14 +12,12 @@ import { ApiError, clientFetch, isApiUnavailable } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
+import { isRefusal } from '@/lib/query-client';
 import { loginHref, useMe } from '@/lib/session';
 import { isRoomSuspended, type DataRoom, type MyAccessRequest } from '@/lib/transfer/types';
 import { DeleteDocument, DocumentUpload } from './data-room-editor';
 
 const size = (b: number) => (b >= 1_048_576 ? `${(b / 1_048_576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
-
-/** L'API a répondu non (accès fermé, session finie, annonce retirée), par opposition à une panne. */
-const isRefusal = (e: unknown) => e instanceof ApiError && [401, 403, 404].includes(e.status);
 
 /** Dossier de cession (data room) : visible du cédant et des repreneurs approuvés ; chaque ouverture est tracée. */
 export function DataRoomView() {
@@ -55,7 +53,7 @@ export function DataRoomView() {
   const refused = !!me && (q.data === null || (q.error instanceof ApiError && q.error.status === 403 && !isRoomSuspended(q.error)));
   const requests = useQuery({ queryKey: ['my-transfer-requests'], enabled: refused, retry: false, queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
 
-  // Accès refusé : plus aucun nom de document à l'écran, même déjà lu
+  // Accès refusé : plus aucun nom de document à l'écran, même déjà lu (effacé aussi de la mémoire : createQueryClient)
   const d = isRefusal(q.error) ? null : q.data;
   // Donnée déjà lue : une relecture en panne ne fait pas disparaître le dossier. null : refus gardé en cache par la fiche.
   if (isPending || !me || q.isPending || (!d && q.isFetching && !isRefusal(q.error)) || (refused && requests.isPending)) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;

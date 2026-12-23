@@ -1,7 +1,8 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, configure, render } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { afterEach, vi } from 'vitest';
+import { createQueryClient } from '../query-client';
 
 /**
  * Outils communs des tests d'écran (*.test.tsx, navigateur simulé) : l'écran réel, un vrai client d'API, et seulement le
@@ -33,7 +34,7 @@ export function fakeApi(routes: Record<string, Route>) {
 export const ME = { id: '11111111-1111-4111-8111-111111111111', email: 'dentiste@exemple.test', firstName: 'Test', lastName: 'Wisal', phone: '+212600000000', kind: 'client', accountType: 'practitioner', mfaEnabled: false };
 
 export function renderScreen(ui: ReactElement) {
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const client = createQueryClient({ queries: { retry: false } });
   return { client, ...render(<QueryClientProvider client={client}>{ui}</QueryClientProvider>) };
 }
 
