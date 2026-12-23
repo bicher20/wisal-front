@@ -119,3 +119,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Panier (A05-4)** : le panier du visiteur n'est oublié qu'après fusion ou refus définitif (400, 404, 410) ; sinon il est gardé et la fusion réessayée toutes les 30 secondes.
 - **Commande (A02-6)** : le bouton d'annulation suit `canCancel` renvoyé par l'API, sans règle propre au site.
 - **Tests d'écran (A14-6)** : fichiers `*.test.tsx`, première ligne `// @vitest-environment jsdom`, outils communs dans `src/lib/__tests__/ecran.tsx` ; seul le réseau est remplacé, et les corps envoyés sont comparés champ par champ aux schémas stricts de l'API.
+- **Jeton expiré sur une route ouverte à tous (E2)** : l'API répondra 401 `TOKEN_EXPIRED`. Session renouvelée : la requête est rejouée en client. Renouvellement refusé : l'API efface les cookies, la requête est rejouée une seule fois en visiteur.

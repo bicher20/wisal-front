@@ -82,7 +82,7 @@ function write(key: string, value: string | null): boolean {
   }
 }
 
-/** Repli sans navigator.locks (anciens navigateurs) : bail « identifiant|fin » dans localStorage, relu avant usage. */
+/** Repli sans navigator.locks (page non sécurisée : développement en http hors localhost) : bail « identifiant|fin » dans localStorage, relu avant usage. */
 async function withLease<T>(run: () => Promise<T>): Promise<T> {
   const id = Math.random().toString(36).slice(2);
   const giveUp = Date.now() + LOCK_TIMEOUT;
@@ -153,6 +153,9 @@ export function renewSession(since: number): Promise<Renewal> {
 /**
  * Envoi d'une requête à l'API : jeton CSRF pour une écriture, renouvellement de la session sur 401 puis nouvel essai.
  * Renouvellement impossible faute de réponse : erreur réseau, jamais une fausse déconnexion.
+ * Session vraiment finie : l'API a effacé les cookies en refusant le renouvellement ; un jeton expiré avait bien été
+ * présenté (`TOKEN_EXPIRED`), la requête est donc renvoyée une fois sans lui. Une route ouverte à tous répond alors au
+ * visiteur (panier, contact, fiche) ; une route réservée répond de nouveau 401.
  */
 export async function fetchWithSession(method: string, run: (csrf?: string) => Promise<Response>, opts: { renew?: boolean } = {}): Promise<Response> {
   let sentAt = 0;
@@ -165,5 +168,7 @@ export async function fetchWithSession(method: string, run: (csrf?: string) => P
   if (res.status !== 401 || opts.renew === false) return res;
   const renewal = await renewSession(sentAt);
   if (renewal === 'unavailable') throw new Error('SESSION_RENEWAL_UNAVAILABLE');
-  return renewal === 'ok' ? send() : res;
+  if (renewal === 'ok') return send();
+  const body = (await res.clone().json().catch(() => null)) as { code?: string } | null;
+  return body?.code === 'TOKEN_EXPIRED' ? send() : res;
 }

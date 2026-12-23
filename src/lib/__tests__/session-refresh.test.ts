@@ -8,8 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 type Refresh = 'normal' | 'refused' | 'down' | 'hang';
 
 function createServer() {
+  /** API à venir (E2) : sur une route ouverte à tous, jeton expiré → 401 TOKEN_EXPIRED, aucun jeton → visiteur. */
+  const open = (access: string) => (access === 'expired' ? json(401, { code: 'TOKEN_EXPIRED', message: 'Session expirée.' }) : json(200, { as: access === 'valid' ? 'client' : 'visiteur' }));
   const jar = { access: 'expired', refresh: 'r1', csrf: '' };
-  const server = { jar, refreshes: 0, reuse: false, mode: 'normal' as Refresh, calls: [] as string[] };
+  const server = { jar, refreshes: 0, reuse: false, clearsCookies: true, mode: 'normal' as Refresh, calls: [] as string[] };
   const used = new Set<string>();
   let n = 1;
   const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -32,7 +34,7 @@ function createServer() {
       if (server.mode === 'down') return json(503, { code: 'ERROR', message: 'Panne' });
       if (server.mode === 'refused' || used.has(sent.refresh) || server.reuse) {
         if (used.has(sent.refresh)) server.reuse = true;
-        jar.access = jar.refresh = '';
+        if (server.clearsCookies) jar.access = jar.refresh = '';
         return json(401, { code: 'UNAUTHORIZED', message: 'Session expirée. Reconnectez-vous.' });
       }
       used.add(sent.refresh);
@@ -41,6 +43,7 @@ function createServer() {
       jar.access = 'valid';
       return json(200, { ok: true });
     }
+    if (path.startsWith('/api/ouverte')) return open(sent.access);
     if (sent.access !== 'valid' || server.reuse) return json(401, { code: 'TOKEN_EXPIRED', message: 'Session expirée.' });
     return json(200, { path });
   };
@@ -174,9 +177,57 @@ describe('renouvellement de session (A05-1)', () => {
     await expect(a.clientFetch('/api/x', { body: {} })).resolves.toEqual({ path: '/api/x' });
   });
 
+  it('verrou gardé trop longtemps par un autre onglet : attente bornée, aucun renouvellement ni déconnexion', async () => {
+    // Attente du verrou raccourcie (30 s → 40 ms) ; le verrou respecte le signal d'abandon, comme dans un navigateur
+    const timeout = AbortSignal.timeout.bind(AbortSignal);
+    vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => timeout(ms === 30_000 ? 40 : ms));
+    const request = (_name: string, opts: { signal: AbortSignal }) => new Promise((_, reject) => opts.signal.addEventListener('abort', () => reject(opts.signal.reason)));
+    vi.stubGlobal('navigator', { locks: { request } });
+    const tab = await openTab();
+    const end = vi.fn();
+    tab.onSessionEnded(end);
+    await expect(tab.clientFetch('/api/messages')).rejects.toThrow('SESSION_RENEWAL_UNAVAILABLE');
+    expect(s.refreshes).toBe(0);
+    expect(end).not.toHaveBeenCalled();
+    // Verrou rendu : la session est toujours bonne
+    vi.stubGlobal('navigator', { locks: fakeLocks() });
+    await expect(tab.clientFetch('/api/messages')).resolves.toBeTruthy();
+  });
+
   it('mauvais mot de passe : aucun renouvellement tenté', async () => {
     const tab = await openTab();
     await expect(tab.clientFetch('/api/auth/login', { body: {} })).rejects.toMatchObject({ status: 401 });
     expect(s.refreshes).toBe(0);
+  });
+});
+
+describe('jeton expiré sur une route ouverte à tous (E2)', () => {
+  it.each(['lecture', 'écriture'])('client connecté : session renouvelée puis requête rejouée en client (%s)', async (kind) => {
+    const tab = await openTab();
+    const init = kind === 'écriture' ? { body: { qty: 1 } } : {};
+    expect(await Promise.all([tab.supplyFetch('/api/ouverte/panier', init), tab.clientFetch('/api/ouverte/contact', init)])).toEqual([{ as: 'client' }, { as: 'client' }]);
+    expect(s.refreshes).toBe(1);
+  });
+
+  it.each(['lecture', 'écriture'])('session vraiment finie : cookies effacés par l’API, la requête aboutit en visiteur (%s)', async (kind) => {
+    s.mode = 'refused';
+    const tab = await openTab();
+    const end = vi.fn();
+    tab.onSessionEnded(end);
+    const init = kind === 'écriture' ? { body: { qty: 1 } } : {};
+    expect(await tab.supplyFetch('/api/ouverte/panier', init)).toEqual({ as: 'visiteur' });
+    expect(end).toHaveBeenCalledTimes(1);
+    // Ensuite, visiteur ordinaire : plus aucun renouvellement
+    expect(await tab.clientFetch('/api/ouverte/contact', init)).toEqual({ as: 'visiteur' });
+    expect(s.refreshes).toBe(1);
+  });
+
+  it('API qui n’effacerait pas les cookies : une erreur, jamais de boucle', async () => {
+    s.mode = 'refused';
+    s.clearsCookies = false;
+    const tab = await openTab();
+    await expect(tab.clientFetch('/api/ouverte/panier')).rejects.toMatchObject({ status: 401 });
+    expect(s.refreshes).toBe(1);
+    expect(s.calls.filter((c) => c === 'GET /api/ouverte/panier')).toHaveLength(2);
   });
 });

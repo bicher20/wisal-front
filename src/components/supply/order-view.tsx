@@ -18,6 +18,7 @@ import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } 
 import { formatMad, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
 import type { OrderStatus, PaymentForm, SupplyOrder } from '@/lib/supply/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { fetchWithSession } from '@/lib/session-refresh';
 
 const STEPS: OrderStatus[] = ['pending', 'confirmed', 'shipped', 'delivered'];
 
@@ -68,7 +69,7 @@ export function OrderLookup({ initialCode = '', onFound }: { initialCode?: strin
 async function downloadReceipt(code: string, email?: string) {
   const url = new URL(`${env.NEXT_PUBLIC_API_URL}/api/supply/orders/${code}/recu.pdf`);
   if (email) url.searchParams.set('email', email);
-  const res = await fetch(url, { credentials: 'include' });
+  const res = await fetchWithSession('GET', () => fetch(url, { credentials: 'include' }));
   if (!res.ok) throw new ApiError(res.status, 'PDF', ct('site.fournitures.telechargement_impossible', 'Téléchargement impossible. Réessayez.'));
   const blob = await res.blob();
   const a = document.createElement('a');
