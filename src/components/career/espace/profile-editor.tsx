@@ -44,7 +44,7 @@ const EMPTY: Draft = {
 };
 
 const VISIBILITY: { value: Draft['visibility']; title: Msg; text: Msg }[] = [
-  { value: 'applications_only', title: msg('espace.emploi.candidatures_seulement_recommande', 'Candidatures seulement (recommandé)'), text: msg('espace.emploi.seuls_les_recruteurs_a_qui_vous_postulez', 'Seuls les recruteurs à qui vous postulez voient votre profil et votre CV.') },
+  { value: 'applications_only', title: msg('espace.emploi.candidatures_seulement_recommande', 'Candidatures seulement (recommandé)'), text: msg('espace.emploi.seuls_les_recruteurs_a_qui_vous_postulez', 'Seuls les recruteurs à qui vous postulez, ou qui ont déjà débloqué votre profil, voient votre profil et votre CV.') },
   { value: 'searchable', title: msg('espace.emploi.visible_dans_la_cvtheque', 'Visible dans la CVthèque'), text: msg('espace.emploi.les_recruteurs_peuvent_trouver_votre', 'Les recruteurs peuvent trouver votre profil anonyme (sans nom ni coordonnées) et vous contacter après l’avoir débloqué. Vous voyez qui l’a débloqué.') },
   { value: 'hidden', title: msg('espace.emploi.masque', 'Masqué'), text: msg('espace.emploi.votre_profil_n_est_visible_par_personne', 'Votre profil n’est visible par personne. Vos candidatures déjà envoyées restent chez les recruteurs.') },
 ];

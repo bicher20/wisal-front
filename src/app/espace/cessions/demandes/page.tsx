@@ -1,6 +1,6 @@
 'use client';
 
-import { Button, toast } from '@heroui/react';
+import { Button, Modal, toast } from '@heroui/react';
 import { ArrowLeft, FolderOpen, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -40,10 +40,10 @@ export default function SellerAccessRequests() {
   const only = params.get('annonce');
   const q = useQuery({ queryKey: ACCESS_KEY, queryFn: () => clientFetch<{ items: SellerAccessRequest[] }>('/api/transfer/my-access-requests') });
   const decide = useMutation({
-    mutationFn: (v: { r: SellerAccessRequest; decision: 'approve' | 'decline' }) =>
+    mutationFn: (v: { r: SellerAccessRequest; decision: 'approve' | 'decline' | 'revoke' }) =>
       clientFetch(`/api/transfer/my-listings/${v.r.listingId}/access-requests/${v.r.id}`, { body: { decision: v.decision } }),
     onSuccess: (_r, v) => {
-      toast.success(v.decision === 'approve' ? tx('espace.demandes.accepter_ok') : tx('espace.demandes.refuser_ok'));
+      toast.success(tx(v.decision === 'approve' ? 'espace.demandes.accepter_ok' : v.decision === 'revoke' ? 'espace.demandes.fermer_ok' : 'espace.demandes.refuser_ok'));
       void qc.invalidateQueries({ queryKey: ACCESS_KEY });
     },
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : tx('espace.annonces.erreur_action')),
@@ -114,9 +114,34 @@ export default function SellerAccessRequests() {
                     </>
                   )}
                   {r.status === 'approved' && (
+                    <>
                     <Link href={`/transfer/dossier/${r.listingId}`} className="inline-flex h-9 items-center gap-1 rounded-lg px-3 text-sm font-semibold text-brand-ink hover:bg-page">
                       <FolderOpen size={16} aria-hidden /> {tx('espace.demandes.dossier')}
                     </Link>
+                    <Modal>
+                      <Button size="sm" variant="ghost" className="text-danger">{tx('espace.demandes.fermer')}</Button>
+                      <Modal.Backdrop>
+                        <Modal.Container>
+                          <Modal.Dialog className="sm:max-w-[440px]">
+                            {({ close }) => (
+                              <>
+                                <Modal.Header>
+                                  <Modal.Heading>{tx('espace.demandes.fermer_question')}</Modal.Heading>
+                                </Modal.Header>
+                                <Modal.Body>
+                                  <p className="text-sm text-subtle">{tx('espace.demandes.fermer_texte', { nom: `${r.buyer.firstName} ${r.buyer.lastName}` })}</p>
+                                </Modal.Body>
+                                <Modal.Footer>
+                                  <Button variant="secondary" slot="close">{tx('espace.annonces.annuler')}</Button>
+                                  <Button isPending={busy} onPress={() => decide.mutate({ r, decision: 'revoke' }, { onSuccess: close })} className="bg-danger text-white">{tx('espace.demandes.fermer')}</Button>
+                                </Modal.Footer>
+                              </>
+                            )}
+                          </Modal.Dialog>
+                        </Modal.Container>
+                      </Modal.Backdrop>
+                    </Modal>
+                    </>
                   )}
                 </div>
               </li>

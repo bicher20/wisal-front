@@ -193,6 +193,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
             <PhotoManager
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}
+              status={l.status}
               photos={l.photos}
               onChanged={() => qc.invalidateQueries({ queryKey: ['transfer-own', slug] })}
             />

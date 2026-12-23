@@ -512,6 +512,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <PhotoManager
             listingId={listing.id}
             photos={listing.photos}
+            status={listing.status}
             onChanged={async () => {
               await refresh(listing.slug);
               setErrors((e) => ({ ...e, photos: undefined }));

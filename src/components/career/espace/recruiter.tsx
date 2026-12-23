@@ -258,7 +258,7 @@ type AppDetail = {
   coverLetter: string | null;
   recruiterNote: string | null;
   job: { id: string; title: string; slug: string };
-  candidate: { id: string; firstName: string; lastName: string; email: string; phone: string };
+  candidate: { id: string; firstName: string; lastName: string; email: string | null; phone: string | null };
   profile: FullCandidate | null;
   cv: CvMeta;
   timeline: { toStatus: string; createdAt: string }[];
@@ -304,7 +304,8 @@ export function ReceivedApplicationView() {
               <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
-              <a href={`mailto:${a.candidate.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><EnvelopeSimple size={18} aria-hidden /> {a.candidate.email}</a>
+              {/* Candidature retirée : l'API ne donne plus les coordonnées */}
+              {a.candidate.email && <a href={`mailto:${a.candidate.email}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><EnvelopeSimple size={18} aria-hidden /> {a.candidate.email}</a>}
               {a.candidate.phone && <a href={`tel:${a.candidate.phone}`} className="inline-flex h-10 items-center gap-2 rounded-xl border border-line px-3 text-sm font-semibold text-ink hover:bg-page"><Phone size={18} aria-hidden /> {a.candidate.phone}</a>}
               {a.cv && (
                 <button type="button" onClick={() => void openSignedLink(`/api/career/received/${a.id}/cv-link`)} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-3 text-sm font-semibold text-white hover:bg-brand-hover">
