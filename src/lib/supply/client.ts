@@ -3,6 +3,7 @@
 import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
+import { fetchWithSession } from '../session-refresh';
 import { onApiSuccess } from '../stats/auto';
 
 /**
@@ -28,16 +29,6 @@ export function setCartToken(t: string | null) {
   }
 }
 
-let csrfToken: string | undefined;
-async function csrf(): Promise<string> {
-  if (csrfToken) return csrfToken;
-  const res = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.csrfToken) throw new ApiError(res.status, 'CSRF', ct('site.commun.connexion_serveur_impossible_court', 'Connexion au serveur impossible. Réessayez.'));
-  csrfToken = body.csrfToken as string;
-  return csrfToken;
-}
-
 async function parse<T>(res: Response): Promise<T> {
   const body = res.status === 204 ? null : await res.json().catch(() => null);
   if (!res.ok) throw new ApiError(res.status, body?.code ?? 'ERROR', body?.message ?? ct('site.commun.erreur_generique', 'Une erreur est survenue. Réessayez.'), body?.details);
@@ -48,28 +39,15 @@ export async function supplyFetch<T>(path: string, init: { method?: string; body
   const method = init.method ?? (init.body !== undefined ? 'POST' : 'GET');
   const url = new URL(`${env.NEXT_PUBLIC_API_URL}${path}`);
   for (const [k, v] of Object.entries(init.query ?? {})) if (v) url.searchParams.set(k, v);
-  const run = async () => {
+  const res = await fetchWithSession(method, (csrf) => {
     const headers: Record<string, string> = { Accept: 'application/json' };
     const token = getCartToken();
     if (token) headers['X-Cart-Token'] = token;
-    if (method !== 'GET') headers['X-CSRF-Token'] = await csrf();
+    if (csrf) headers['X-CSRF-Token'] = csrf;
     if (method !== 'GET' && typeof location !== 'undefined') headers['X-Wisal-Page'] = `${location.pathname}${location.search}`.slice(0, 500);
     if (init.body !== undefined) headers['Content-Type'] = 'application/json';
     return fetch(url, { method, credentials: 'include', headers, body: init.body !== undefined ? JSON.stringify(init.body) : undefined });
-  };
-  let res = await run();
-  if (res.status === 401) {
-    const refreshed = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/refresh`, { method: 'POST', credentials: 'include', headers: { 'X-CSRF-Token': await csrf() } });
-    if (refreshed.ok) res = await run();
-  }
-  if (res.status === 403) {
-    // Jeton CSRF périmé (nouvelle session) : un seul nouvel essai avec un jeton frais
-    const body = await res.clone().json().catch(() => null);
-    if (body?.code === 'CSRF_INVALID') {
-      csrfToken = undefined;
-      res = await run();
-    }
-  }
+  });
   const out = await parse<T>(res);
   onApiSuccess(method, path, init.body, out);
   return out;

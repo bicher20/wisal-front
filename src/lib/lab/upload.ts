@@ -3,14 +3,7 @@
 import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
-
-let token: string | undefined;
-async function csrfToken(): Promise<string> {
-  if (token) return token;
-  const r = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' });
-  token = ((await r.json()) as { csrfToken: string }).csrfToken;
-  return token;
-}
+import { csrf as csrfToken } from '../session-refresh';
 
 export const LAB_MAX_BYTES = 50 * 1024 * 1024;
 export const LAB_ACCEPT = '.stl,.ply,.pdf,.jpg,.jpeg,.png,.webp,model/stl,application/pdf,image/jpeg,image/png,image/webp';

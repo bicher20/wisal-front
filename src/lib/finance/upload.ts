@@ -3,14 +3,7 @@
 import { ct } from '@/lib/content/current';
 import { ApiError } from '../api';
 import { env } from '../env';
-
-let token: string | undefined;
-async function csrfToken(): Promise<string> {
-  if (token) return token;
-  const r = await fetch(`${env.NEXT_PUBLIC_API_URL}/api/auth/csrf`, { credentials: 'include' });
-  token = ((await r.json()) as { csrfToken: string }).csrfToken;
-  return token;
-}
+import { csrf as csrfToken } from '../session-refresh';
 
 /**
  * Envoi d'une pièce avec progression (XMLHttpRequest : fetch ne donne pas l'avancement de l'envoi).
