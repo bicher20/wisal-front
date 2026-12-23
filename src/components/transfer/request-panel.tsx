@@ -68,6 +68,9 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
       </div>
     );
 
+  // Avant room.data : un dossier lu puis suspendu n'est plus ouvert
+  if (isRoomSuspended(room.error)) return <RoomSuspended />;
+
   if (room.data)
     return (
       <div className="flex flex-col items-start gap-3">
@@ -79,36 +82,47 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
       </div>
     );
 
-  // Accès déjà accordé, cession hors ligne : pas de nouvelle demande à faire
-  if (isRoomSuspended(room.error))
-    return (
-      <div className="flex flex-col items-start gap-3">
-        <LockKey size={34} className="text-subtle" aria-hidden />
-        <h2 className="text-lg font-bold text-brand-ink">{tf('site.cession.dossier_suspendu', 'Dossier suspendu')}</h2>
-        <p className="text-sm text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>
-        <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
-      </div>
-    );
-
-  if (room.isPending || requests.isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
+  // isFetched pour le dossier : relu après une panne, il ne remplace pas le formulaire (la saisie serait perdue)
+  if (!room.isFetched || requests.isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
   const request = requests.data?.items.find((r) => r.listingId === listingId);
+  if (request?.status === 'approved' && request.suspended) return <RoomSuspended />;
   if (request) return <RequestStatus request={request} />;
-  if (requests.isError && isApiUnavailable(requests.error)) return <Unavailable onRetry={() => void requests.refetch()} />;
+  // Panne à la relecture : la liste déjà lue suffit, le formulaire et sa saisie restent
+  if (!requests.data && requests.isError && isApiUnavailable(requests.error)) return <Unavailable onRetry={() => void requests.refetch()} />;
 
   return <RequestForm listingId={listingId} nda={nda} />;
+}
+
+/** Accès déjà accordé, cession hors ligne : pas de nouvelle demande à faire. */
+function RoomSuspended() {
+  const { t: tf } = useDictionary();
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <LockKey size={34} className="text-subtle" aria-hidden />
+      <h2 className="text-lg font-bold text-brand-ink">{tf('site.cession.dossier_suspendu', 'Dossier suspendu')}</h2>
+      <p className="text-sm text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>
+      <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
+    </div>
+  );
 }
 
 /** Demande déjà envoyée, refusée ou accès fermé : l'état réel, et le suivi dans l'espace du repreneur. */
 function RequestStatus({ request: r }: { request: MyAccessRequest }) {
   const { t: tf, labels } = useDictionary();
   const closed = r.status === 'declined';
+  // Accordé, mais le dossier n'a pas pu être lu ici (panne) : on y mène quand même
+  const open = r.status === 'approved';
   const st = labels('statut.acces_dossier', ACCESS_STATUS_DEFAULT)[r.status];
   return (
     <div className="flex flex-col items-start gap-3">
-      <h2 className="text-lg font-bold text-brand-ink">{closed ? tf('site.cession.acces_ferme', 'Accès au dossier fermé') : tf('site.cession.demande_deja_envoyee', 'Demande déjà envoyée')}</h2>
+      <h2 className="text-lg font-bold text-brand-ink">{closed ? tf('site.cession.acces_ferme', 'Accès au dossier fermé') : open ? tf('site.cession.acces_au_dossier_accorde', 'Accès au dossier accordé') : tf('site.cession.demande_deja_envoyee', 'Demande déjà envoyée')}</h2>
       <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
       {closed && <p className="text-sm text-subtle">{tf('site.cession.acces_ferme_texte', 'Votre demande n’a pas été retenue, ou votre accès a été fermé. Écrivez à l’équipe Wisal pour toute question.')}</p>}
       {(r.status === 'requested' || r.status === 'prequalified') && <p className="text-sm text-subtle">{tf('site.cession.votre_demande_est_en_cours_d_etude_vous', 'Votre demande est en cours d’étude : vous serez prévenu dès que le cédant ouvre son dossier.')}</p>}
+      {open && (
+        <Link href={`/transfer/dossier/${r.listingId}`} className="flex h-12 w-full items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
+          {tf('site.cession.ouvrir_le_dossier', 'Ouvrir le dossier')}</Link>
+      )}
       <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
       {!closed && <FinanceLink listingId={r.listingId} />}
     </div>

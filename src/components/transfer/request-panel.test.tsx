@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
 import { RequestPanel } from './request-panel';
@@ -56,5 +56,66 @@ describe('Annonce de cession : demande déjà faite', () => {
     show({ status: 503, body: { code: 'UNAVAILABLE', message: 'x' } });
     expect(await screen.findByTestId('unavailable')).toBeTruthy();
     expect(screen.queryByText('Demander le dossier')).toBeNull();
+  });
+});
+
+describe('Annonce de cession : suites d’événements (contrôle F2, E2 à E4)', () => {
+  const ROOM = `GET /api/transfer/listings/${ID}/documents`;
+  const MINE = 'GET /api/transfer/my-requests';
+  const down = { status: 503, body: { code: 'UNAVAILABLE', message: 'x' } };
+  const refused = { status: 403, body: { code: 'FORBIDDEN', message: 'x' } };
+  const none = { body: { items: [] } };
+  const opened = { body: { role: 'viewer', items: [{ id: 'd1' }] } };
+  const approved = (over = {}) => ({ body: { items: [{ id: 'r1', listingId: ID, status: 'approved', ...over }] } });
+  // Vraie attente du réseau : l'écran a le temps de se redessiner pendant la relecture
+  const pause = () => new Promise((r) => setTimeout(r, 30));
+  /** Réponses modifiables en cours de test, puis relecture de tout. */
+  const show = (room: object, mine: object) => {
+    const now = { room, mine };
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [ROOM]: async () => (await pause(), now.room), [MINE]: async () => (await pause(), now.mine) });
+    const { client } = renderScreen(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={null} />);
+    return async (next: Partial<typeof now>) => {
+      Object.assign(now, next);
+      await client.refetchQueries({ queryKey: ['transfer-room'] });
+      await client.refetchQueries({ queryKey: ['my-transfer-requests'] });
+      // Laisse l'écran se redessiner avant de vérifier que rien n'a disparu
+      await act(() => new Promise((r) => setTimeout(r, 50)));
+    };
+  };
+  const typeProject = async () => fireEvent.change(await screen.findByLabelText(/^Votre projet/), { target: { value: 'Projet fictif de reprise à Rabat' } });
+  const typed = () => (screen.getByLabelText(/^Votre projet/) as HTMLTextAreaElement).value;
+
+  it('demandes illisibles à la relecture : le texte saisi reste', async () => {
+    const reread = show(refused, none);
+    await typeProject();
+    await reread({ mine: down });
+    expect(typed()).toBe('Projet fictif de reprise à Rabat');
+  });
+
+  it('dossier en panne, puis revenu : le texte saisi reste', async () => {
+    const reread = show(down, none);
+    await typeProject();
+    await reread({ room: refused });
+    expect(typed()).toBe('Projet fictif de reprise à Rabat');
+  });
+
+  it('dossier lu puis suspendu : « suspendu », plus « accordé » ni « Ouvrir le dossier »', async () => {
+    const reread = show(opened, approved());
+    await screen.findByText('Accès au dossier accordé');
+    await reread({ room: { status: 403, body: { code: 'ROOM_SUSPENDED', message: 'x' } } });
+    expect(await screen.findByText('Dossier suspendu')).toBeTruthy();
+    expect(screen.queryByText('Accès au dossier accordé')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ouvrir le dossier' })).toBeNull();
+  });
+
+  it('accès accordé, dossier en panne : lien vers le dossier, pas « Demande déjà envoyée »', async () => {
+    show(down, approved());
+    expect((await screen.findByRole('link', { name: 'Ouvrir le dossier' })).getAttribute('href')).toBe(`/transfer/dossier/${ID}`);
+    expect(screen.queryByText('Demande déjà envoyée')).toBeNull();
+  });
+
+  it('accès suspendu, dossier en panne : « suspendu »', async () => {
+    show(down, approved({ suspended: true }));
+    expect(await screen.findByText('Dossier suspendu')).toBeTruthy();
   });
 });
