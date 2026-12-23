@@ -135,3 +135,10 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Version de l'image (A12-10)** : `/app/VERSION` contient le commit construit (`scripts/version-image.mjs`), ou « inconnu ».
 - **Donnée refusée à la relecture** : sur 401, 403 ou 404, `createQueryClient` (`src/lib/query-client.ts`) efface la donnée de la mémoire, pour tous les écrans ; une panne ensuite ne la réaffiche pas. Une simple panne garde la donnée déjà lue.
 - **Panne pendant la saisie** : un écran de l'espace teste `!q.data` et affiche `LoadFailure` (`src/components/load-failure.tsx`), jamais `q.isError`. Une panne à la relecture garde l'écran, la donnée lue et la saisie ; « introuvable » ne vient que d'un refus de l'API.
+
+## Suites du site — 23/12/2026 (branche `correctif/site-suites`)
+- **Relectures** : la relecture automatique s'arrête après un refus (`pollUnlessRefused`). Une liste déjà lue reste affichée pendant une panne, avec un avertissement discret (`StaleNotice`).
+- **Au nom de qui publier** : à la création d'une annonce Immobilier ou d'une offre d'emploi, une personne qui possède ou administre une structure choisit « En mon nom » ou la structure. Proposé d'avance seulement quand il n'y a pas de doute, comme le ferait l'API ; sinon choix obligatoire. Une cession ne doit jamais rien proposer d'avance ; le site n'en crée pas lui-même (`/transfer/ceder` envoie une demande à l'équipe).
+- **Bouton « Publier l'annonce »** : affiché si l'annonce est au nom d'une structure vérifiée, et non plus si la personne appartient à une structure vérifiée.
+- **Retrait d'une pièce** (`RemovePiece`) : un refus définitif de l'API, ou une API sans la route, remplace le bouton par une explication.
+- **Image** : la CI passe le commit à la construction et relit `/app/VERSION` dans l'image (`scripts/verifier-image.sh`, à recopier tel quel dans l'admin et l'API).
