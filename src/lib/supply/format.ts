@@ -26,6 +26,12 @@ export const PAYMENT_STATE_LABEL: Record<PaymentState, string> = dictRecord('sta
   refunded: 'Remboursée',
 });
 
+/**
+ * Commande annulée après paiement, remboursement pas encore constaté : l'API laisse `paymentState` à `paid`, puis passe à
+ * `refunded` quand l'équipe enregistre le remboursement. Elle ne donne au client ni date prévue ni étape intermédiaire.
+ */
+export const isRefundDue = (o: { status: OrderStatus; paymentState: PaymentState }) => o.status === 'cancelled' && o.paymentState === 'paid';
+
 /** Prix unitaire applicable pour une quantité (paliers dégressifs). */
 export function unitFor(variant: { priceCents: number; tiers: { minQty: number; unitPriceCents: number }[] }, qty: number): number {
   let best = variant.priceCents;

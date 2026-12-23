@@ -30,3 +30,29 @@ describe('Annulation d’une commande payée (A02-6) : seule l’API décide', (
     expect(screen.queryByRole('button', { name: 'Annuler la commande' })).toBeNull();
   });
 });
+
+describe('Commande payée puis annulée : remboursement (A02-6)', () => {
+  const show = (over: object) => {
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/supply/orders/${CODE}`]: { body: { ...order(false), status: 'cancelled', ...over } } });
+    renderScreen(<OrderView code={CODE} />);
+  };
+
+  it('annulée et encore payée : « Remboursement en cours », plus « Payée »', async () => {
+    show({ paymentState: 'paid' });
+    expect(await screen.findByText('Remboursement en cours')).toBeTruthy();
+    expect(screen.getByText(/Votre paiement vous sera remboursé/)).toBeTruthy();
+    expect(screen.queryByText('Payée')).toBeNull();
+  });
+
+  it('remboursement constaté par l’API : « Remboursée »', async () => {
+    show({ paymentState: 'refunded' });
+    expect(await screen.findByText('Remboursée')).toBeTruthy();
+    expect(screen.queryByText(/en cours|sera remboursé/)).toBeNull();
+  });
+
+  it('annulée sans paiement : aucun remboursement annoncé', async () => {
+    show({ paymentState: 'failed' });
+    await screen.findByRole('button', { name: /Reçu PDF/ });
+    expect(screen.queryByText(/rembours/i)).toBeNull();
+  });
+});
