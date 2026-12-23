@@ -87,6 +87,33 @@ describe('Dossier de cession (A01-2)', () => {
     await waitFor(() => expect(screen.queryByText('bail.pdf')).toBeNull());
   });
 
+  it('accès fermé pendant la consultation : les noms des documents disparaissent, sans rechargement', async () => {
+    const api = fakeApi({
+      'GET /api/auth/me': { body: ME },
+      [`GET /api/transfer/listings/${ID}/documents`]: () => (closed ? { status: 403, body: { code: 'FORBIDDEN', message: 'Accès fermé.' } } : { body: { role: 'viewer', items: [doc('d1', 'bail.pdf')] } }),
+      'GET /api/transfer/documents/d1/link': () => ({ status: 403, body: { code: 'FORBIDDEN', message: 'Accès fermé.' } }),
+    });
+    let closed = false;
+    renderScreen(<DataRoomView />);
+    await screen.findByText('bail.pdf');
+    closed = true;
+    fireEvent.click(screen.getByRole('button', { name: 'Ouvrir' }));
+    expect(await screen.findByText('Dossier réservé aux repreneurs approuvés')).toBeTruthy();
+    expect(screen.queryByText('bail.pdf')).toBeNull();
+    expect(api.of('GET', `/api/transfer/listings/${ID}/documents`)).toHaveLength(2);
+  });
+
+  it('panne pendant la relecture : le dossier déjà lu reste affiché', async () => {
+    let down = false;
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/transfer/listings/${ID}/documents`]: () => (down ? { status: 503, body: { code: 'ERROR', message: 'Panne' } } : { body: { role: 'viewer', items: [doc('d1', 'bail.pdf')] } }) });
+    const { client } = renderScreen(<DataRoomView />);
+    await screen.findByText('bail.pdf');
+    down = true;
+    await client.invalidateQueries({ queryKey: ['transfer-room', ID] });
+    expect(client.getQueryState(['transfer-room', ID])?.status).toBe('error');
+    expect(screen.getByText('bail.pdf')).toBeTruthy();
+  });
+
   it('repreneur : consulte seulement, aucun dépôt ni suppression', async () => {
     room('viewer');
     renderScreen(<DataRoomView />);

@@ -18,6 +18,9 @@ import { DeleteDocument, DocumentUpload } from './data-room-editor';
 
 const size = (b: number) => (b >= 1_048_576 ? `${(b / 1_048_576).toFixed(1).replace('.', ',')} Mo` : `${Math.max(1, Math.round(b / 1024))} Ko`);
 
+/** L'API a répondu non (accès fermé, session finie, annonce retirée), par opposition à une panne. */
+const isRefusal = (e: unknown) => e instanceof ApiError && [401, 403, 404].includes(e.status);
+
 /** Dossier de cession (data room) : visible du cédant et des repreneurs approuvés ; chaque ouverture est tracée. */
 export function DataRoomView() {
   const { t: tf } = useDictionary();
@@ -33,17 +36,25 @@ export function DataRoomView() {
     queryKey: ['transfer-room', id],
     enabled: !!me,
     retry: false,
+    // Accès fermé par le cédant pendant la consultation : constaté en moins d'une minute, ou au retour sur l'onglet
+    refetchInterval: (query) => (query.state.data?.role === 'viewer' && !isRefusal(query.state.error) ? 60_000 : false),
+    refetchOnWindowFocus: 'always',
     queryFn: () => clientFetch<DataRoom | null>(`/api/transfer/listings/${id}/documents`),
   });
   const open = useMutation({
     mutationFn: (docId: string) => clientFetch<{ url: string; expiresAt: string }>(`/api/transfer/documents/${docId}/link`),
     onSuccess: (r) => window.open(`${env.NEXT_PUBLIC_API_URL}${r.url}`, '_blank', 'noopener'),
-    onError: (e) => toast.danger(errorMessage(e)),
+    onError: (e) => {
+      toast.danger(errorMessage(e));
+      // Accès fermé ou document supprimé entre-temps : la liste est relue tout de suite
+      if (isRefusal(e)) void q.refetch();
+    },
   });
 
-  const d = q.data;
-  // Donnée déjà lue : une relecture en échec ne fait pas disparaître le dossier. null : refus gardé en cache par la fiche.
-  if (isPending || !me || q.isPending || (!d && q.isFetching)) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  // Accès refusé : plus aucun nom de document à l'écran, même déjà lu
+  const d = isRefusal(q.error) ? null : q.data;
+  // Donnée déjà lue : une relecture en panne ne fait pas disparaître le dossier. null : refus gardé en cache par la fiche.
+  if (isPending || !me || q.isPending || (!d && q.isFetching && !isRefusal(q.error))) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!d) {
     if (q.isError && isApiUnavailable(q.error)) return <Unavailable onRetry={() => void q.refetch()} />;
     const forbidden = !q.isError || (q.error instanceof ApiError && q.error.status === 403);
