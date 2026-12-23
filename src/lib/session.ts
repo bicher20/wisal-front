@@ -56,7 +56,11 @@ export function useMe() {
       }
     },
   });
-  return hydrated ? q : { ...q, data: undefined, isPending: true as const };
+  if (!hydrated) return { ...q, data: undefined, isPending: true as const };
+  // Relue après une panne (retour du réseau) : toujours « en erreur », pas « en cours de lecture ». Sinon les formulaires
+  // ouverts sans compte seraient remplacés par un squelette, et la saisie perdue.
+  if (q.isPending && q.isFetched) return { ...q, isPending: false as const, isError: true as const };
+  return q;
 }
 
 /** Session refusée par l'API : l'écran repasse en visiteur ; l'espace renvoie alors vers la connexion, avec retour ici. */
