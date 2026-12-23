@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { checkFor, resourceExists } from '@/lib/seo/not-found-proxy';
+import { checkFor, probeResource } from '@/lib/seo/not-found-proxy';
 
 /**
  * Proxy Next 16 (ex-middleware) : vrai statut 404 pour les adresses inconnues des routes dynamiques publiques (#42),
@@ -23,7 +23,9 @@ export async function proxy(req: NextRequest) {
     const to = await mergedTaxonomyCategory(base, check.rubric, check.slug);
     if (to) return NextResponse.redirect(new URL(to, req.url), 301);
   }
-  const exists = await resourceExists(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
+  const { exists, movedTo } = await probeResource(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
+  // Article ou guide dont l'équipe a changé l'adresse (404 PAGE_MOVED) : redirection permanente dans la même rubrique
+  if (movedTo) return NextResponse.redirect(new URL(req.nextUrl.pathname.replace(/[^/]+\/?$/, movedTo) + req.nextUrl.search, req.url), 301);
   if (exists) return NextResponse.next();
   // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
   return NextResponse.rewrite(new URL('/__introuvable', req.url));

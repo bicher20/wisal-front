@@ -98,12 +98,22 @@ function remember(key: string, exists: boolean, now: number) {
   cache.set(key, { exists, until: now + TTL_FOUND });
 }
 
+/** `movedTo` : nouvel identifiant d'un article ou d'un guide dont l'adresse a changé (404 `PAGE_MOVED`). */
+type Probe = { exists: boolean; movedTo?: string };
+
 /** Réponse de l'API : true existe, false 404/400, null indéterminé (API indisponible : on laisse passer). */
-async function apiExists(base: string, path: string, fetcher: Fetcher, headers: Record<string, string>): Promise<boolean | null> {
+async function apiProbe(base: string, path: string, fetcher: Fetcher, headers: Record<string, string>): Promise<Probe | null> {
   try {
     const res = await fetcher(new URL(path, base).toString(), { headers: { Accept: 'application/json', 'X-Wisal-Probe': '1', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
-    if (res.ok) return true;
-    if (res.status === 404 || res.status === 400) return false;
+    if (res.ok) return { exists: true };
+    if (res.status === 404) {
+      const body = (await res.json().catch(() => null)) as { code?: string; details?: { redirectTo?: unknown } } | null;
+      const to = body?.code === 'PAGE_MOVED' ? body.details?.redirectTo : null;
+      // Identifiant seul, jamais un chemin ni une adresse : la redirection reste dans la même rubrique du site
+      if (typeof to === 'string' && SLUG.test(to) && !path.endsWith(`/${to}`)) return { exists: false, movedTo: to };
+      return { exists: false };
+    }
+    if (res.status === 400) return { exists: false };
     return null;
   } catch {
     return null;
@@ -111,17 +121,26 @@ async function apiExists(base: string, path: string, fetcher: Fetcher, headers: 
 }
 
 /** true : la ressource existe ou ne peut pas être vérifiée ; false : 404 certain. */
-export async function resourceExists(check: Check, opts: { base: string; fetcher?: Fetcher; internalToken?: string; now?: number }): Promise<boolean> {
-  if (check.kind === 'static') return check.ok;
+export async function resourceExists(check: Check, opts: ProbeOptions): Promise<boolean> {
+  return (await probeResource(check, opts)).exists;
+}
+
+type ProbeOptions = { base: string; fetcher?: Fetcher; internalToken?: string; now?: number };
+
+/** Comme resourceExists, avec la nouvelle adresse d'une page déplacée. */
+export async function probeResource(check: Check, opts: ProbeOptions): Promise<Probe> {
+  if (check.kind === 'static') return { exists: check.ok };
   const fetcher = opts.fetcher ?? fetch;
   const headers: Record<string, string> = opts.internalToken ? { 'X-Wisal-Internal': opts.internalToken } : {};
   const now = opts.now ?? Date.now();
   const key = check.kind === 'api' ? check.path : `${check.kind}:${check.rubric}:${check.slug}`;
   const hit = cache.get(key);
-  if (hit && hit.until > now) return hit.exists;
+  if (hit && hit.until > now) return { exists: hit.exists };
   let exists: boolean | null;
   if (check.kind === 'api') {
-    exists = await apiExists(opts.base, check.path, fetcher, headers);
+    const probe = await apiProbe(opts.base, check.path, fetcher, headers);
+    if (probe?.movedTo) return probe;
+    exists = probe?.exists ?? null;
   } else if (check.kind === 'category') {
     try {
       const res = await fetcher(new URL(`/api/seo/categories?rubric=${check.rubric}`, opts.base).toString(), { headers: { Accept: 'application/json', ...headers }, signal: AbortSignal.timeout(2500), cache: 'no-store' });
@@ -142,9 +161,9 @@ export async function resourceExists(check: Check, opts: { base: string; fetcher
       exists = null;
     }
   }
-  if (exists === null) return true;
+  if (exists === null) return { exists: true };
   remember(key, exists, now);
-  return exists;
+  return { exists };
 }
 
 /** Vide le cache d'existence : appelé à chaque revalidation demandée par l'API (contenu publié, retiré, supprimé). */
