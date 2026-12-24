@@ -215,7 +215,7 @@ export function OrderDetailView() {
                       <button type="button" onClick={() => void download(f.id)} aria-label={tf('espace.labo.telecharger_filename', 'Télécharger {filename}', { filename: f.filename })} className="flex size-9 items-center justify-center rounded-lg text-ink hover:bg-page">
                         <DownloadSimple size={18} />
                       </button>
-                      {(role.isDentist || role.isLab) && !closed && <RemovePiece path={`/api/lab/orders/${id}/files/${f.id}`} name={f.filename} onRemoved={() => qc.setQueryData<OrderDetail>(['lab-order', id], (x) => x && { ...x, files: x.files.filter((y) => y.id !== f.id) })} onChange={refresh} />}
+                      {(f.removable ?? ((role.isDentist || role.isLab) && !closed)) && <RemovePiece path={`/api/lab/orders/${id}/files/${f.id}`} name={f.filename} onRemoved={() => qc.setQueryData<OrderDetail>(['lab-order', id], (x) => x && { ...x, files: x.files.filter((y) => y.id !== f.id) })} onChange={refresh} />}
                     </span>
                   </li>
                 ))}
