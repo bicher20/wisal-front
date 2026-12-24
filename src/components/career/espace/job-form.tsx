@@ -157,6 +157,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
 
   return (
     <Form
+      saisie={`offre:${job?.id ?? 'nouvelle'}`}
       validationErrors={errors}
       className="grid gap-5"
       onSubmit={(e) => {

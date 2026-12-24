@@ -4,8 +4,9 @@ import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { accountOf, clearAllAccountData, currentAccount, eachClient } from './account-data';
 import { ApiError, clientFetch } from './api';
+import { forgetInput, keepInput } from './kept-input';
 import { hasLocalDraft, writeLocal } from './publish/local-draft';
-import { SESSION_ACCOUNT_KEY, SESSION_HINT_KEY } from './session-hint';
+import { SESSION_ACCOUNT_KEY, SESSION_HINT_KEY, SESSION_LEFT_KEY } from './session-hint';
 
 export type Me = {
   id: string;
@@ -36,6 +37,7 @@ function rememberSession(account: string | null) {
     if (account) {
       localStorage.setItem(SESSION_HINT_KEY, '1');
       localStorage.setItem(SESSION_ACCOUNT_KEY, account);
+      localStorage.removeItem(SESSION_LEFT_KEY);
     } else {
       localStorage.removeItem(SESSION_HINT_KEY);
       localStorage.removeItem(SESSION_ACCOUNT_KEY);
@@ -86,6 +88,10 @@ export function followOtherTabs(client: QueryClient): () => void {
     const closed = e.key === SESSION_HINT_KEY && e.newValue === null;
     const changed = e.key === SESSION_ACCOUNT_KEY && e.newValue !== null && e.newValue !== accountOf(client);
     if (!closed && !changed) return;
+    // Fermée d'elle-même : saisie gardée. Déconnexion voulue ou autre compte dans l'autre onglet : oubliée ici aussi
+    if (changed) forgetInput(e.newValue!);
+    else if (localStorage.getItem(SESSION_LEFT_KEY)) forgetInput();
+    else keepInput(accountOf(client));
     if (client.getQueryData(['me'])) client.setQueryData(['me'], null);
     void client.invalidateQueries({ queryKey: ['me'] });
   };
@@ -119,6 +125,12 @@ const LOGOUT_TIMEOUT = 15_000;
 
 /** Efface de cet appareil ce qui appartient au compte. */
 function erase(account: string | null) {
+  forgetInput();
+  try {
+    localStorage.setItem(SESSION_LEFT_KEY, '1');
+  } catch {
+    // stockage indisponible : les autres onglets garderaient au pire une saisie, dans leur seule mémoire
+  }
   rememberSession(null);
   // Avant de quitter la page : rien ne doit rester si le rechargement échoue, ni si « Retour » la ressort de la mémoire
   clearAllAccountData();

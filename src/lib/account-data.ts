@@ -1,4 +1,5 @@
 import type { Query, QueryClient } from '@tanstack/react-query';
+import { forgetInput } from './kept-input';
 import { forgetOrderEmails } from './supply/client';
 
 /** Lectures communes à tous (textes, listes de référence) : gardées quand le compte change. Toute autre est effacée. */
@@ -27,6 +28,7 @@ export function watchAccount(client: QueryClient) {
     const id = (e.query.state.data as { id?: string } | null | undefined)?.id ?? null;
     const previous = last;
     last = id;
+    if (id) forgetInput(id);
     if (previous && previous !== id) clearAccountData(client);
   });
 }

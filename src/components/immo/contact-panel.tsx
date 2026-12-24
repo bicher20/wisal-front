@@ -58,6 +58,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
 
   return (
     <Form
+      saisie={`contact:${listingId}`}
       validationErrors={errors}
       className="flex flex-col gap-4"
       onSubmit={(e) => {

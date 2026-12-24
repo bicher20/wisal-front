@@ -71,6 +71,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
     );
   return (
     <Form
+      saisie="ceder"
       validationErrors={errors}
       className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {

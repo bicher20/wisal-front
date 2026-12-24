@@ -5,8 +5,9 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { LogoutQuestion } from '@/components/account/logout-question';
-import { registerClient } from '@/lib/account-data';
+import { accountOf, registerClient } from '@/lib/account-data';
 import { ApiError } from '@/lib/api';
+import { keepInput } from '@/lib/kept-input';
 import { createQueryClient } from '@/lib/query-client';
 import { followOtherTabs, forgetSession, useMe } from '@/lib/session';
 import { onSessionEnded } from '@/lib/session-refresh';
@@ -28,7 +29,11 @@ function ByAccount({ children }: { children: ReactNode }) {
 
 export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(() => createQueryClient({ queries: { staleTime: 30_000, retry: noRetryOn4xx, refetchOnWindowFocus: false } }));
-  useEffect(() => onSessionEnded(() => forgetSession(client)), [client]);
+  useEffect(() => onSessionEnded(() => {
+    // Avant de vider l'écran : la même personne retrouvera sa saisie
+    keepInput(accountOf(client));
+    forgetSession(client);
+  }), [client]);
   useEffect(() => registerClient(client), [client]);
   useEffect(() => followOtherTabs(client), [client]);
   return (

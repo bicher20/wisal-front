@@ -116,6 +116,7 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
       <PageTitle title={resale ? tx('espace.reventes.modifier_titre') : tx('espace.reventes.nouvelle_titre')} subtitle={tx('espace.reventes.aide')} />
       {resale?.status === 'rejected' && resale.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: resale.rejectionReason })}</p>}
       <Form
+        saisie={`revente:${resale?.id ?? 'nouvelle'}`}
         validationErrors={errors}
         className="grid gap-5"
         onSubmit={(e) => {

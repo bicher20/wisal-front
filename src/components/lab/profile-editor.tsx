@@ -160,6 +160,7 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
         )}
       </div>
       <Form
+        saisie={`fiche-labo:${orgId}`}
         validationErrors={errors}
         className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {

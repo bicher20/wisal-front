@@ -73,6 +73,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
 
   return (
     <Form
+      saisie={`devis:${productIds.join()}`}
       validationErrors={errors}
       className="relative flex flex-col gap-4"
       onSubmit={(e) => {

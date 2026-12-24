@@ -179,6 +179,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
   ];
   return (
     <Form
+      saisie={`fiche-pro:${initial?.id ?? 'nouvelle'}`}
       validationErrors={errors}
       className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {

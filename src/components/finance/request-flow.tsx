@@ -148,6 +148,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
 
   return (
     <Form
+      saisie="financement"
       validationErrors={errors}
       className="grid gap-5 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2 sm:p-6"
       onSubmit={(e) => {

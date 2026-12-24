@@ -215,6 +215,7 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
   const txt = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : String(v).trim());
   return (
     <Form
+      saisie={`session:${course.id}`}
       validationErrors={errors}
       className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {

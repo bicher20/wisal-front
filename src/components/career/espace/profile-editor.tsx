@@ -190,6 +190,7 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
 
   return (
     <Form
+      saisie="profil-candidat"
       validationErrors={errors}
       className="grid gap-5"
       onSubmit={(e) => {

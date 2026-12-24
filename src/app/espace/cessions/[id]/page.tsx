@@ -134,6 +134,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
       <PageTitle title={tx('espace.cessions.modifier_titre')} subtitle={tx('espace.cessions.modifier_aide')} />
       {l.status === 'rejected' && l.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: l.rejectionReason })}</p>}
       <Form
+        saisie={`cession:${l.id}`}
         validationErrors={errors}
         className="grid gap-5"
         onSubmit={(e) => {

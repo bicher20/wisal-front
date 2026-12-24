@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/field-label';
 import { Unavailable } from '@/components/unavailable';
 import { ArrowLeft, Check, DownloadSimple, FilePdf, FileArrowUp, PaperPlaneRight } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Form } from '@/components/forms/form';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -319,8 +320,9 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
         <div ref={end} />
       </div>
       {canWrite && !closed && (
-        <form
-          className="flex items-end gap-2 border-t border-line p-3"
+        <Form
+          saisie={`message-labo:${orderId}`}
+          className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (body.trim()) send.mutate();
@@ -344,7 +346,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
           <Button type="submit" isIconOnly aria-label={tf('espace.labo.envoyer', 'Envoyer')} isPending={send.isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
             <PaperPlaneRight size={20} />
           </Button>
-        </form>
+        </Form>
       )}
     </section>
   );

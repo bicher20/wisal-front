@@ -74,6 +74,7 @@ function NewConversation({ onCancel }: { onCancel: () => void }) {
   const errors = useMemo(() => fieldErrors(create.error), [create.error]);
   return (
     <Form
+      saisie="nouveau-message"
       validationErrors={errors}
       className="mb-6 flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={(e) => {

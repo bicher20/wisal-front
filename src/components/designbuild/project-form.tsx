@@ -94,6 +94,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
 
   return (
     <Form
+      saisie={`projet:${rubric}`}
       validationErrors={errors}
       className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5  sm:p-6"
       onSubmit={(e) => {

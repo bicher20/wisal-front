@@ -73,6 +73,7 @@ export function CourseForm({
 
   return (
     <Form
+      saisie={`formation:${initial?.id ?? 'nouvelle'}`}
       validationErrors={errors}
       className="flex flex-col gap-5"
       onSubmit={(e) => {
