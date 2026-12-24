@@ -1,7 +1,7 @@
 'use client';
 
 import { msg, type Msg } from '@/lib/content/shared';
-import { Bell, BellRinging, Briefcase, Buildings, CaretDown, ChatCircleText, Coins, Compass, DotsThreeOutline, Gauge, GraduationCap, Handshake, Heart, Package, SignOut, Tooth, Tray, UserCircle, Wrench } from '@phosphor-icons/react/dist/ssr';
+import { Bell, BellRinging, Briefcase, Buildings, CaretDown, ChatCircleText, Coins, Compass, DotsThreeOutline, Gauge, GraduationCap, Handshake, Heart, Package, SignOut, Tooth, Tray, UserCircle, UsersThree, Wrench } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -45,6 +45,7 @@ const NAV: NavEntry[] = [
   { href: '/espace/alertes', label: msg('espace.menu.alertes', 'Alertes'), icon: BellRinging, primary: is('practitioner', 'owner', 'agency', 'buyer', 'candidate', 'student') },
   { href: '/espace/credits', label: msg('espace.menu.credits', 'Crédits'), icon: Coins, primary: or(is('practitioner', 'owner', 'agency', 'advertiser'), hasOrg('cabinet', 'agency', 'lab')) },
   { href: '/espace/notifications', label: msg('espace.menu.notifications', 'Notifications'), icon: Bell, badge: 'notif', primary: ALL },
+  { href: '/espace/equipe', label: msg('espace.menu.equipe', 'Équipe'), icon: UsersThree, primary: (me) => !!me.organizations?.length, only: true },
   { href: '/espace/profil', label: msg('espace.menu.profil_et_securite', 'Profil et sécurité'), icon: UserCircle, primary: ALL },
 ];
 

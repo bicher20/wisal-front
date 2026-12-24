@@ -4,6 +4,7 @@ import { useQuery, type QueryClient } from '@tanstack/react-query';
 import { useSyncExternalStore } from 'react';
 import { accountOf, clearAllAccountData, currentAccount, eachClient } from './account-data';
 import { ApiError, clientFetch } from './api';
+import { forgetInvitation } from './invitation';
 import { forgetInput, keepInput } from './kept-input';
 import { hasLocalDraft, writeLocal } from './publish/local-draft';
 import { SESSION_ACCOUNT_KEY, SESSION_HINT_KEY, SESSION_LEFT_KEY } from './session-hint';
@@ -126,6 +127,7 @@ const LOGOUT_TIMEOUT = 15_000;
 /** Efface de cet appareil ce qui appartient au compte. */
 function erase(account: string | null) {
   forgetInput();
+  forgetInvitation();
   try {
     localStorage.setItem(SESSION_LEFT_KEY, '1');
   } catch {
