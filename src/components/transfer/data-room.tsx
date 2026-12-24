@@ -14,6 +14,7 @@ import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
 import { isRefusal } from '@/lib/query-client';
 import { loginHref, useMe } from '@/lib/session';
+import { SALE_REASON } from '@/lib/transfer/labels';
 import { isRoomSuspended, type DataRoom, type MyAccessRequest } from '@/lib/transfer/types';
 import { DeleteDocument, DocumentUpload } from './data-room-editor';
 
@@ -86,6 +87,12 @@ export function DataRoomView() {
       <p className="mt-1 text-sm text-subtle">
         {editor ? tf('site.cession.vous_gerez_ce_dossier_les_ouvertures_de', 'Vous gérez ce dossier. Les ouvertures de documents sont enregistrées.') : tf('site.cession.informations_confidentielles_vous_etes', 'Informations confidentielles : vous êtes tenu par l’engagement de confidentialité accepté. Chaque ouverture est enregistrée.')}
       </p>
+      {d.saleReason && SALE_REASON[d.saleReason] && (
+        <dl className="mt-4 rounded-xl bg-card p-4 text-sm shadow-card">
+          <dt className="text-subtle">{tf('site.cession.fait_motif', 'Motif de la cession')}</dt>
+          <dd className="font-medium text-ink">{SALE_REASON[d.saleReason]}</dd>
+        </dl>
+      )}
       {editor && <DocumentUpload listingId={id} />}
       {d.items.length === 0 ? (
         <p className="mt-6 rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-8 text-center text-sm text-subtle">{editor ? tf('site.cession.aucun_document_cedant', 'Aucun document pour l’instant. Ajoutez par exemple vos bilans, votre bail et la liste du matériel.') : tf('site.cession.aucun_document_pour_l_instant_le_cedant', 'Aucun document pour l’instant. Le cédant ou l’équipe Wisal les ajoute au fil de l’étude.')}</p>

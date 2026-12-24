@@ -19,7 +19,6 @@ export type TransferDetails = {
   premises?: 'lease' | 'owned';
   activePatientsRange?: string;
   equipmentSummary?: string;
-  reason?: string;
   timeline?: string;
   accompanimentMonths?: number;
   priceVisible?: boolean;
@@ -55,6 +54,8 @@ export type DataRoom = {
   role: 'editor' | 'viewer';
   items: { id: string; filename: string; sizeBytes: number; mime: string; createdAt: string }[];
   accessLog?: unknown[];
+  /** Motif de la cession : montré ici seulement, jamais sur la fiche ni dans les listes (24/12/2026). */
+  saleReason?: string | null;
 };
 
 /** Repreneur accepté, mais dossier fermé tant que la cession n'est pas de nouveau en ligne (403 `ROOM_SUSPENDED`). */
