@@ -198,6 +198,27 @@ export function toPayload(d: Draft, opts: { includeCoords: boolean; saved?: Draf
   return out;
 }
 
+/** Champs que l'API contrôle ou enregistre ensemble : l'un ne part pas sans les autres. */
+const SENT_TOGETHER = [['transaction', 'price', 'priceUnit'], ['lat', 'lng', 'locationConfirmed', 'placeId']];
+
+/**
+ * Corps d'une modification réduit à ce qui diffère de la dernière version lue, caractéristique par caractéristique : ce que
+ * l'équipe corrige pendant que la page est ouverte n'est pas remis à son ancienne valeur (V2, V6).
+ */
+export function onlyChanged(body: Record<string, unknown>, before: Record<string, unknown>): Record<string, unknown> {
+  type Obj = Record<string, unknown>;
+  const differs = (a: Obj, b: Obj, k: string) => JSON.stringify(a[k]) !== JSON.stringify(b[k]);
+  const out: Obj = {};
+  for (const k of Object.keys(body)) {
+    if (k === 'details') {
+      const [now, was] = [body.details as Obj, (before.details ?? {}) as Obj];
+      const details = Object.fromEntries(Object.entries(now).filter(([d]) => differs(now, was, d)));
+      if (Object.keys(details).length) out.details = details;
+    } else if ((SENT_TOGETHER.find((g) => g.includes(k)) ?? [k]).some((x) => x in body && differs(body, before, x))) out[k] = body[k];
+  }
+  return out;
+}
+
 /** Brouillon depuis une annonce existante (GET /api/immo/listings/:slug en tant qu'annonceur). */
 export function fromListing(l: {
   transaction: string;

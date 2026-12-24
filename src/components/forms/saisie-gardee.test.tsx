@@ -458,3 +458,75 @@ describe('Suites du second contrôle A19 (L2, CVthèque) et annonce en ligne', (
     expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });
+
+describe('Contrôle de la PR #50 (V1 à V3)', () => {
+  const DESC = 'Description fictive assez longue pour passer le contrôle de cinquante caractères.';
+  const base = { id: 'l1', slug: 'local', transaction: 'rent', category: 'office', city: 'Rabat', district: null, addressPrivate: null, lat: null, lng: null, price: 5000, priceUnit: 'month', title: 'Local fictif au centre', description: DESC, surfaceM2: 80, photos: [{ id: 'p', small: '/p.jpg', large: '/p.jpg' }] };
+  const wizard = (status: string) => {
+    let server: object = { ...base, status, details: { parking: true } };
+    const page = show(<PublishWizard editSlug="local" />, { 'GET /api/immo/meta': { body: { transactions: { rent: 'Location' }, categories: { office: 'Local' }, priceUnits: {} } }, 'GET /api/immo/listings/local': () => ({ body: server }), 'PATCH /api/immo/my-listings/l1': { body: {} } });
+    const details = async () => { fireEvent.click(await screen.findByRole('button', { name: /Détails/ })); await screen.findByLabelText(/^Description/); };
+    const comeBack = async (change: object) => {
+      await expire();
+      page.leave();
+      server = { ...server, ...change };
+      await signIn(ME);
+      page.back();
+      await screen.findByText('Modifier l’annonce');
+      await details();
+    };
+    return { page, details, comeBack, patches: () => page.api.of('PATCH', '/api/immo/my-listings/l1').map((c) => c.body as Record<string, unknown>) };
+  };
+  const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+  it('annonce : une caractéristique retirée par l’équipe n’est pas remise avec celle de la personne (V2)', async () => {
+    const w = wizard('published');
+    await w.details();
+    fireEvent.click(screen.getByRole('button', { name: 'Climatisation' }));
+    await w.comeBack({ details: { parking: false } });
+    expect([pressed('Climatisation'), pressed('Parking')].map((x) => x === 'true')).toEqual([true, false]);
+  });
+
+  it('annonce refusée, titre changé des deux côtés : version enregistrée gardée, l’autre montrée, rien d’enregistré sans un geste (V3)', async () => {
+    const w = wizard('rejected');
+    await w.details();
+    type(/^Titre de l’annonce/, 'Titre de la personne ici');
+    await w.comeBack({ title: 'Titre corrigé par l’équipe' });
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre corrigé par l’équipe');
+    const mine = screen.getByText(/Titre de la personne ici/);
+    expect(mine).toBeTruthy();
+    const before = w.patches().length;
+    await wait(1800);
+    expect(w.patches()).toHaveLength(before);
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre ma version : Titre de l’annonce' }));
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre de la personne ici');
+    await wait(1800);
+    expect(w.patches().at(-1)).toMatchObject({ title: 'Titre de la personne ici' });
+  });
+
+  it('annonce refusée, saisie retrouvée sans conflit : enregistrée seulement après un geste (V3)', async () => {
+    const w = wizard('rejected');
+    await w.details();
+    type(/^Titre de l’annonce/, 'Titre de la personne ici');
+    await w.comeBack({});
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre de la personne ici');
+    const before = w.patches().length;
+    await wait(1800);
+    expect(w.patches()).toHaveLength(before);
+  });
+
+  it('fiche déjà enregistrée, même champ changé ailleurs : la version enregistrée reste, l’autre est proposée (V3)', async () => {
+    const resale = { id: 'r1', status: 'published', name: 'Fauteuil fictif', brand: null, model: null, description: 'Description fictive de plus de trente caractères.', condition: 'used', basePrice: 1000, yearOfPurchase: null, categoryId: 'c', photos: [] };
+    const page = show(<ResaleForm resale={resale as never} />, { 'GET /api/equip/meta': { body: { categories: [{ id: 'c', name: 'Fauteuils', children: [] }] } } });
+    const area = () => document.querySelector<HTMLTextAreaElement>('textarea[name="description"]')!;
+    fireEvent.change(area(), { target: { value: 'Texte de la personne, de plus de trente caractères.' } });
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back(<ResaleForm resale={{ ...resale, description: 'Texte corrigé par l’équipe, plus de trente caractères.' } as never} />);
+    await screen.findByText(/Texte de la personne/);
+    expect(area().value).toBe('Texte corrigé par l’équipe, plus de trente caractères.');
+    fireEvent.click(screen.getByRole('button', { name: /^Reprendre ma version/ }));
+    await waitFor(() => expect(area().value).toBe('Texte de la personne, de plus de trente caractères.'));
+  });
+});

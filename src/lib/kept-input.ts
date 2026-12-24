@@ -18,13 +18,14 @@ export type Saisie = { nom: string; pour: string | null };
 
 /** `files`, `consents` : la personne avait joint des fichiers, ou coché un accord. Dits, jamais remis. */
 type Left = { files: boolean; consents: boolean };
-type Kept = { key: string; value: string; label: string };
+/** `base` : valeur à l'ouverture, avant la saisie ; `null` : simple réponse, sans version enregistrée. */
+type Kept = { key: string; value: string; label: string; base: string | null; /** Valeur telle qu'on la lit à l'écran. */ shown: string | null };
 type Snapshot = Left & { fields: Kept[] };
 /** `missing` : champs qui n'ont pas pu être remis, par leur nom (vide : champ sans nom). `restored` : au moins un l'a été. */
-export type Restored = Left & { restored: boolean; missing: string[] };
+export type Restored = Left & { restored: boolean; missing: string[]; /** Changés aussi côté Wisal depuis : la version enregistrée est restée, la personne choisit (V3). */ conflicts: { key: string; label: string; mine: string | null }[] };
 
 type Field = { el: Element; label: string; /** Zone dont un geste change ce champ (liste et son bouton, groupe de choix). */ root: Element };
-type Tracked = { id: string; opened: Map<string, string>; touched: Map<string, { at: number; user: boolean }>; missing: Kept[]; writing: boolean; /** Accords déjà en vigueur à l'ouverture (profil déjà visible) : ils ne sont pas à redonner. */ given: Set<Element> };
+type Tracked = { id: string; opened: Map<string, string>; touched: Map<string, { at: number; user: boolean }>; missing: Kept[]; conflicts: Kept[]; writing: boolean; /** Accords déjà en vigueur à l'ouverture (profil déjà visible) : ils ne sont pas à redonner. */ given: Set<Element> };
 
 let account: string | null = null;
 const kept = new Map<string, Snapshot>();
@@ -89,6 +90,27 @@ const read = (el: Element): string => (isBox(el) ? String(el.checked) : isNative
 /** Valeur à l'ouverture ; un champ apparu depuis était vide. */
 const openedValue = (t: Tracked, key: string, el: Element) => t.opened.get(key) ?? (isNative(el) && !isBox(el) ? '' : 'false');
 const values = (form: HTMLFormElement) => new Map([...fieldsOf(form)].map(([key, f]) => [key, read(f.el)]));
+/** Liste dont les options ne sont pas encore chargées : sa valeur ne se lit pas. */
+const notLoaded = (el: Element) => el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value);
+/** Valeur de départ des champs apparus depuis l'ouverture, lue avant que quelqu'un n'y touche. */
+function noteOpened(t: Tracked, fields: Map<string, Field>, except?: EventTarget | null) {
+  for (const [key, { el }] of fields) if (!t.opened.has(key) && !t.touched.has(key) && el !== except && !notLoaded(el)) t.opened.set(key, read(el));
+}
+/** Version d'avant la saisie : pour un choix parmi plusieurs, la réponse qui était cochée dans le groupe. */
+function baseOf(t: Tracked, fields: Map<string, Field>, key: string): string | null {
+  const { el, root } = fields.get(key)!;
+  if (el.getAttribute('data-garde') === 'choix') return null;
+  if (!isRadio(el)) return openedValue(t, key, el);
+  return [...fields].find(([k, f]) => f.root === root && isRadio(f.el) && t.opened.get(k) === 'true')?.[0] ?? '';
+}
+/** Ce que la personne lit : le texte de l'option choisie, jamais son code. */
+function shownOf(el: Element, label: string): string | null {
+  if (el.hasAttribute('data-garde')) return null;
+  if (el instanceof HTMLSelectElement) return el.selectedOptions[0]?.textContent ?? '';
+  return isNative(el) && !isBox(el) ? el.value : label;
+}
+/** Question à laquelle répond un bouton d'un groupe de choix. */
+const questionOf = (f: Field) => (isRadio(f.el) && f.root.getAttribute('aria-label')) || f.label;
 
 const givenIn = (form: HTMLFormElement) => new Set<Element>([...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].filter((c) => c.checked));
 
@@ -118,13 +140,17 @@ export function inputId({ nom, pour }: Saisie): string {
 
 /** Suit un formulaire affiché, et ce que la personne y change. */
 export function trackInput(form: HTMLFormElement, id: string): () => void {
-  const t: Tracked = { id, opened: values(form), touched: new Map(), missing: [], writing: false, given: givenIn(form) };
+  const t: Tracked = { id, opened: new Map(), touched: new Map(), missing: [], conflicts: [], writing: false, given: givenIn(form) };
+  noteOpened(t, fieldsOf(form));
   open.set(form, t);
   const onGesture = (e: Event) => {
     if (t.writing || !(e.target instanceof Node)) return;
-    for (const [key, { el, root }] of fieldsOf(form)) if ((isText(el) ? e.type !== 'click' && e.type !== 'keydown' && el === e.target : root.contains(e.target))) t.touched.set(key, { at: Date.now(), user: true });
+    const fields = fieldsOf(form);
+    noteOpened(t, fields, e.type === 'input' || e.type === 'change' ? e.target : null);
+    if (e.type === 'focusin') return;
+    for (const [key, { el, root }] of fields) if ((isText(el) ? e.type !== 'click' && e.type !== 'keydown' && el === e.target : root.contains(e.target))) t.touched.set(key, { at: Date.now(), user: true });
   };
-  const types = ['input', 'change', 'click', 'keydown'];
+  const types = ['focusin', 'input', 'change', 'click', 'keydown'];
   for (const type of types) form.addEventListener(type, onGesture, true);
   return () => {
     for (const type of types) form.removeEventListener(type, onGesture, true);
@@ -139,18 +165,20 @@ export function settleInput(form: HTMLFormElement, sentAt: number) {
   for (const [key, { at }] of t.touched) if (at <= sentAt) t.touched.delete(key);
   for (const [key, value] of values(form)) if (!t.touched.has(key)) t.opened.set(key, value);
   t.missing = [];
+  t.conflicts = [];
   t.given = givenIn(form);
 }
 
 function snapshot(form: HTMLFormElement, t: Tracked): Snapshot {
   const fields: Kept[] = [];
-  for (const [key, { el, label }] of fieldsOf(form)) {
+  const all = fieldsOf(form);
+  for (const [key, { el, label }] of all) {
     const value = read(el);
     if (!t.touched.has(key) || value === openedValue(t, key, el) || (isRadio(el) && value !== 'true')) continue;
-    fields.push({ key, value, label });
+    fields.push({ key, value, label, base: baseOf(t, all, key), shown: shownOf(el, label) });
   }
   return {
-    fields: [...fields, ...t.missing.filter((m) => !fields.some((f) => f.key === m.key))],
+    fields: [...fields, ...[...t.missing, ...t.conflicts].filter((m) => !fields.some((f) => f.key === m.key))],
     files: [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].some((f) => !!f.files?.length),
     consents: [...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].some((c) => c.checked && !t.given.has(c)),
   };
@@ -188,6 +216,18 @@ export function keepInput(of: string | null) {
     const now = snapshot(form, t);
     if (now.fields.length || now.files || now.consents) kept.set(t.id, now);
   }
+}
+
+/** Champ changé des deux côtés : la personne reprend sa version, ou garde celle qui est enregistrée. */
+export function chooseVersion(form: HTMLFormElement, key: string, mine: boolean) {
+  const t = open.get(form);
+  const kept = t?.conflicts.find((f) => f.key === key);
+  if (!t || !kept) return;
+  t.conflicts = t.conflicts.filter((f) => f !== kept);
+  const field = mine ? fieldsOf(form).get(key) : undefined;
+  if (!field) return;
+  write(field.el, kept.value);
+  t.touched.set(key, { at: Date.now(), user: true });
 }
 
 /** Oublie toute saisie gardée ; avec `except`, seulement si elle n'est pas à ce compte. */
@@ -235,7 +275,12 @@ export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: 
     for (const { key, value } of todo) {
       const fields = fieldsOf(form);
       const field = fields.get(key);
-      if (!field || read(field.el) === value || changedByUser(t, fields, field, start)) continue;
+      if (!field || notLoaded(field.el)) continue;
+      noteOpened(t, fields);
+      if (read(field.el) === value || changedByUser(t, fields, field, start)) continue;
+      // Réponse refusée (structure quittée) : la question est posée une fois, sans insister pendant que la personne y répond
+      if (field.el.getAttribute('data-garde') === 'choix' && t.touched.has(key)) continue;
+      if (conflicting(saved.fields.find((f) => f.key === key)!, fields)) continue;
       t.writing = true;
       write(field.el, value);
       t.writing = false;
@@ -245,9 +290,23 @@ export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: 
     }
     await pause(30);
     const fields = fieldsOf(form);
-    return [...todo, ...placed].filter((f) => !inPlace(f, fields));
+    return [...todo, ...placed].filter((f) => !inPlace(f, fields) && !conflicting(f, fields));
   };
-  const report = () => tell({ files: saved.files, consents: saved.consents, restored: saved.fields.length > t.missing.length, missing: [...new Set(t.missing.map((m) => m.label))] });
+  /** Changé aussi côté Wisal depuis : jamais écrasé, la version de la personne lui est montrée (V3). */
+  const conflicting = (f: Kept, fields: Map<string, Field>) => {
+    if (t.conflicts.includes(f)) return true;
+    const field = fields.get(f.key);
+    if (!field || f.base === null || !t.opened.has(f.key)) return false;
+    const now = baseOf(t, fields, f.key);
+    if (now === f.base || now === (isRadio(field.el) ? f.key : f.value)) return false;
+    t.conflicts.push(f);
+    return true;
+  };
+  const conflicts = () => {
+    const fields = fieldsOf(form);
+    return t.conflicts.map((f) => ({ key: f.key, label: fields.has(f.key) ? questionOf(fields.get(f.key)!) : f.label, mine: f.shown }));
+  };
+  const report = () => tell({ files: saved.files, consents: saved.consents, conflicts: conflicts(), restored: saved.fields.length > t.missing.length + t.conflicts.length, missing: [...new Set(t.missing.map((m) => m.label))] });
 
   t.missing = saved.fields;
   for (let i = 0; i < 6 && t.missing.length; i++) {

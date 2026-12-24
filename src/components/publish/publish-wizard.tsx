@@ -13,8 +13,9 @@ import type { ImmoMeta } from '@/lib/immo/types';
 import { takeState, trackState } from '@/lib/kept-input';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
-import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, onlyChanged, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
 import { readLocal, writeLocal } from '@/lib/publish/local-draft';
+import { mergeDraft, type Conflict } from '@/lib/publish/merge-draft';
 import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
@@ -25,7 +26,7 @@ import { LocationPicker } from '@/components/geo/location-picker';
 import type { ConfirmedLocation } from '@/lib/geo/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useCities } from '@/lib/content/use-dictionary';
-
+import { ChoixVersions } from '@/components/forms/choix-versions';
 
 /** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 // @dictionnaire option.transaction_courte
@@ -73,6 +74,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const [refused, setRefused] = useState<string[]>([]);
   /** Modifications retrouvées après une session expirée, pas encore enregistrées. */
   const [restored, setRestored] = useState(false);
+  /** Brouillon tel que retrouvé : rien ne s'enregistre tout seul tant que la personne n'y a pas touché (V3). */
+  const [untouched, setUntouched] = useState<Draft | null>(null);
+  const [found, setFound] = useState<Conflict[]>([]);
+  // Champ réécrit depuis par la personne : elle a déjà choisi
+  const conflicts = found.filter((c) => (Object.keys(c.saved) as (keyof Draft)[]).every((k) => same(draft[k], c.saved[k])));
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
   // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
@@ -108,11 +114,13 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           if (!l.status) throw new ApiError(403, 'FORBIDDEN', tf('form.immo.vous_ne_pouvez_pas_modifier', 'Vous ne pouvez pas modifier cette annonce.'));
           const saved = fromListing(l);
           const back = takeState<{ base: Draft; draft: Draft; step: number }>(`annonce:${l.id}`, me.id);
-          // Seulement ce que la personne avait changé : le reste a pu être corrigé depuis
-          const d = back ? { ...saved, ...Object.fromEntries((Object.keys(back.draft) as (keyof Draft)[]).filter((k) => !same(back.draft[k], back.base[k])).map((k) => [k, back.draft[k]])) } : saved;
+          // Seulement ce que la personne avait changé : le reste a pu être corrigé depuis (V2, V3)
+          const { draft: d, conflicts: both } = back ? mergeDraft(back.base, back.draft, saved) : { draft: saved, conflicts: [] };
           setDraft(d);
           if (back) {
-            setRestored(true);
+            setRestored(!same(d, saved));
+            setUntouched(d);
+            setFound(both);
             setCoordsDirty(!same([d.lat, d.lng], [saved.lat, saved.lng]));
           }
           setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
@@ -176,8 +184,13 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   // Annonce déjà créée : une session expirée ne perd pas ce qui n'est pas encore enregistré (en ligne, rien ne part tout seul)
   useEffect(() => {
     if (!listing || !loaded || submitted) return;
-    return trackState(`annonce:${listing.id}`, () => (savedDraft.current && !same(draft, savedDraft.current) ? { base: savedDraft.current, draft, step } : null));
-  }, [listing, loaded, submitted, draft, step]);
+    return trackState(`annonce:${listing.id}`, () => {
+      const base = savedDraft.current;
+      if (!base || (!conflicts.length && same(draft, base))) return null;
+      // Choix pas encore fait : les deux versions sont gardées, il sera reposé
+      return { base: Object.assign({}, base, ...conflicts.map((c) => c.base)) as Draft, draft: Object.assign({}, draft, ...conflicts.map((c) => c.mine)) as Draft, step };
+    });
+  }, [listing, loaded, submitted, draft, step, conflicts]);
 
   const status = listing?.status ?? 'draft';
   // Une annonce en ligne modifiée repasse en vérification : pas d'enregistrement automatique dans ce cas
@@ -187,9 +200,11 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     async (d: Draft, opts: { silent?: boolean } = {}) => {
       if (!listing) return true;
       const sig = JSON.stringify(toPayload(d, { includeCoords: coordsDirty }));
-      const payload = toPayload(d, { includeCoords: coordsDirty, saved: savedDraft.current });
+      const whole = toPayload(d, { includeCoords: coordsDirty, saved: savedDraft.current });
+      const payload = savedDraft.current ? onlyChanged(whole, toPayload(savedDraft.current, { includeCoords: true })) : whole;
       // Repère retiré : seul le corps comparé à la version enregistrée le montre
       if (sig === lastSaved.current && !(payload.lat === null && !refused.includes('lat'))) return true;
+      if (!Object.keys(payload).length) return true;
       setSaving(true);
       try {
         const r = await patchClearing(`/api/immo/my-listings/${listing.id}`, payload);
@@ -219,11 +234,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   );
 
   // Enregistrement automatique (1,5 s après la dernière saisie), seulement si les étapes remplies sont valides
+  const waiting = conflicts.length > 0 || draft === untouched;
   useEffect(() => {
-    if (!autosave || !canCreate(draft) || Object.keys(validateStep('prix', draft)).length) return;
+    if (!autosave || waiting || !canCreate(draft) || Object.keys(validateStep('prix', draft)).length) return;
     const t = window.setTimeout(() => void save(draft, { silent: true }), 1500);
     return () => window.clearTimeout(t);
-  }, [draft, autosave, save]);
+  }, [draft, autosave, waiting, save]);
 
   const scrollTop = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -293,6 +309,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   async function submit() {
     if (!listing || sending) return;
+    // Deux versions d'un champ : la personne choisit avant d'envoyer
+    if (conflicts.length) return void document.getElementById('versions')?.focus();
     for (const s of STEPS.slice(0, 5)) {
       const e = validateStep(s.key, draft, listing.photos.length);
       if (Object.keys(e).length) {
@@ -365,6 +383,42 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     />
   );
 
+  const VERSION_LABELS: Partial<Record<Conflict['unit'], string>> = {
+    position: tf('form.immo.version_ville_position', 'Ville et position sur la carte'),
+    transaction: tf('form.immo.version_transaction_prix', 'Type de transaction et prix'),
+    category: tf('form.immo.type_de_bien', 'Type de bien'),
+    district: tf('form.immo.quartier', 'Quartier'),
+    addressPrivate: tf('form.immo.adresse_exacte_privee', 'Adresse exacte (privée)'),
+    title: tf('form.immo.titre_de_l_annonce', 'Titre de l’annonce'),
+    description: tf('form.immo.description', 'Description'),
+    surfaceM2: tf('form.immo.surface', 'Surface'),
+    floor: tf('form.immo.etage', 'Étage'),
+    roomsPossible: tf('form.immo.salles_possibles', 'Salles possibles'),
+    electricalPowerKva: tf('form.immo.puissance_electrique', 'Puissance électrique'),
+    monthlyCharges: tf('form.immo.charges_mensuelles', 'Charges mensuelles'),
+    depositMonths: tf('form.immo.caution', 'Caution'),
+    availableFrom: tf('form.immo.disponible_a_partir_du', 'Disponible à partir du'),
+  };
+  const versionLabel = (c: Conflict) => VERSION_LABELS[c.unit] ?? '';
+  const versionText = (d: Partial<Draft>) => {
+    const { city, lat, transaction, price, priceUnit, category } = d;
+    if (city !== undefined) return [city, lat !== null && tf('form.immo.version_repere', 'repère posé')].filter(Boolean).join(', ');
+    if (transaction !== undefined) return [SHORT_TX[transaction] ?? transaction, price && formatPrice(Number(price), priceUnit ?? null)].filter(Boolean).join(', ');
+    if (category !== undefined) return meta.data?.categories[category] ?? category;
+    return String(Object.values(d)[0] ?? '');
+  };
+  const choose = (unit: string, mine: boolean) => {
+    const c = conflicts.find((x) => x.unit === unit);
+    setFound((all) => all.filter((x) => x.unit !== unit));
+    setUntouched(null);
+    if (!c || !mine) return;
+    setDraft((d) => ({ ...d, ...c.mine }));
+    if (c.unit !== 'position') return;
+    setCityOther(!!c.mine.city && !PUBLISH_CITIES.includes(c.mine.city));
+    setCoordsDirty(c.mine.lat !== null);
+    setPickerKey((k) => k + 1);
+  };
+
   if (submitted && listing) {
     const st = STATUS[submitted] ?? STATUS.pending_review!;
     return (
@@ -382,6 +436,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               // parcours-16 : nouvelle annonce vierge (ni brouillon précédent, ni « Brouillon enregistré à … »)
               setListing(null);
               savedDraft.current = null;
+              setFound([]);
+              setUntouched(null);
               setRefused([]);
               setDraft(EMPTY_DRAFT);
               setStep(0);
@@ -430,6 +486,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       )}
 
       {restored && <p role="status" className="mb-6 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('site.commun.saisie_retrouvee', 'Votre session avait expiré : votre saisie est revenue. Vérifiez-la avant d’envoyer.')}</p>}
+      <div className="mb-6 empty:hidden"><ChoixVersions id="versions" items={conflicts.map((c) => ({ key: c.unit, label: versionLabel(c), mine: versionText(c.mine) }))} onChoose={choose} /></div>
       <div className="mb-6 empty:hidden">{notCleared}</div>
 
       <Stepper step={step} onGo={goTo} canReach={(i) => i < 3 || !!listing} />
