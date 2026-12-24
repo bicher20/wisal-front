@@ -124,7 +124,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             </li>
           )}
           <li className="shrink-0 lg:mt-3 lg:border-t lg:border-line lg:pt-3">
-            <button type="button" onClick={() => requestLogout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
+            <button type="button" onClick={() => void requestLogout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
               <SignOut size={20} aria-hidden />
               {tf('espace.menu.se_deconnecter', 'Se déconnecter')}
             </button>

@@ -3,29 +3,43 @@
 import { Button, Modal } from '@heroui/react';
 import { useEffect, useState } from 'react';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { logout, onLogoutQuestion } from '@/lib/session';
+import { logout, onLogoutIssue, type LogoutIssue } from '@/lib/session';
 
-/** Déconnexion alors qu'un brouillon d'annonce n'existe que sur cet appareil : il sera effacé, la personne confirme. */
+/**
+ * Déconnexion qui demande une réponse : un brouillon d'annonce n'existe que sur cet appareil et sera effacé, ou l'API n'a pas
+ * confirmé la déconnexion (rien n'est effacé, le compte peut être encore ouvert : la personne doit le savoir avant de partir).
+ */
 export function LogoutQuestion() {
   const { t: tf } = useDictionary();
-  const [asked, setAsked] = useState<{ all: boolean } | null>(null);
+  const [issue, setIssue] = useState<LogoutIssue | null>(null);
   const [leaving, setLeaving] = useState(false);
-  useEffect(() => onLogoutQuestion((all) => setAsked({ all })), []);
-  if (!asked) return null;
+  useEffect(() => onLogoutIssue(setIssue), []);
+  if (!issue) return null;
+  const failed = issue.reason === 'failed';
+  const confirm = async () => {
+    setLeaving(true);
+    const done = await logout(issue.all);
+    setLeaving(false);
+    setIssue(done ? null : { all: issue.all, reason: 'failed' });
+  };
   return (
     <Modal>
-      <Modal.Backdrop isOpen onOpenChange={(o) => !o && setAsked(null)}>
+      <Modal.Backdrop isOpen onOpenChange={(o) => !o && setIssue(null)}>
         <Modal.Container>
           <Modal.Dialog className="sm:max-w-[440px]">
             <Modal.Header>
-              <Modal.Heading>{tf('site.commun.deconnexion_brouillon_question', 'Se déconnecter et effacer votre brouillon ?')}</Modal.Heading>
+              <Modal.Heading>{failed ? tf('site.commun.deconnexion_echec_titre', 'La déconnexion n’a pas abouti') : tf('site.commun.deconnexion_brouillon_question', 'Se déconnecter et effacer votre brouillon ?')}</Modal.Heading>
             </Modal.Header>
             <Modal.Body>
-              <p className="text-sm text-subtle">{tf('site.commun.deconnexion_brouillon_texte', 'Votre brouillon d’annonce n’est pas enregistré chez Wisal : la déconnexion l’efface de cet appareil.')}</p>
+              <p role={failed ? 'alert' : undefined} className="text-sm text-subtle">
+                {failed
+                  ? tf('site.commun.deconnexion_echec_texte', 'Votre compte est peut-être encore ouvert sur cet appareil. Réessayez avant de le quitter.')
+                  : tf('site.commun.deconnexion_brouillon_texte', 'Votre brouillon d’annonce n’est pas enregistré chez Wisal : la déconnexion l’efface de cet appareil.')}
+              </p>
             </Modal.Body>
             <Modal.Footer>
-              <Button variant="secondary" onPress={() => setAsked(null)}>{tf('site.commun.rester_connecte', 'Rester connecté')}</Button>
-              <Button isPending={leaving} onPress={() => { setLeaving(true); void logout(asked.all); }} className="bg-danger text-white">{tf('site.commun.se_deconnecter', 'Se déconnecter')}</Button>
+              <Button variant="secondary" isDisabled={leaving} onPress={() => setIssue(null)}>{tf('site.commun.rester_connecte', 'Rester connecté')}</Button>
+              <Button isPending={leaving} onPress={() => void confirm()} className={`${failed ? 'bg-brand' : 'bg-danger'} text-white`}>{failed ? tf('site.commun.reessayer', 'Réessayer') : tf('site.commun.se_deconnecter', 'Se déconnecter')}</Button>
             </Modal.Footer>
           </Modal.Dialog>
         </Modal.Container>

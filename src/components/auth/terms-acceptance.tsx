@@ -71,7 +71,7 @@ export function TermsAcceptance() {
       <Button className="h-12 w-full bg-brand font-semibold text-white" isPending={pending} onPress={accept}>
         {t('cgu.bouton', 'Accepter et continuer')}
       </Button>
-      <button type="button" onClick={() => requestLogout()} className="justify-self-center text-sm font-semibold text-subtle hover:text-ink hover:underline">
+      <button type="button" onClick={() => void requestLogout()} className="justify-self-center text-sm font-semibold text-subtle hover:text-ink hover:underline">
         {t('cgu.deconnexion', 'Se déconnecter')}
       </button>
     </div>

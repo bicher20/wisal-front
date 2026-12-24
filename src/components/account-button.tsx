@@ -37,7 +37,7 @@ export function AccountButton({ className = '' }: { className?: string }) {
           <Link href="/espace/notifications" onClick={() => pop.close()} className={item}><Bell size={20} aria-hidden />{tf('site.commun.notifications', 'Notifications')}</Link>
           <Link href="/espace/profil" onClick={() => pop.close()} className={item}><UserCircle size={20} aria-hidden />{tf('site.commun.profil_et_securite', 'Profil et sécurité')}</Link>
           <hr className="my-1 border-line" />
-          <button type="button" onClick={() => { pop.close(); requestLogout(); }} className={`${item} w-full text-left`}><SignOut size={20} aria-hidden />{tf('site.commun.se_deconnecter', 'Se déconnecter')}</button>
+          <button type="button" onClick={() => { pop.close(); void requestLogout(); }} className={`${item} w-full text-left`}><SignOut size={20} aria-hidden />{tf('site.commun.se_deconnecter', 'Se déconnecter')}</button>
         </div>
       )}
     </div>

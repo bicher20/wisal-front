@@ -120,7 +120,7 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
             <Link key={a.key} href={a.href} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-brand-ink">{a.label}</Link>
           ))}
           {me ? (
-            <button type="button" onClick={() => { setOpen(false); requestLogout(); }} className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-line-strong font-semibold text-ink">
+            <button type="button" onClick={() => { setOpen(false); void requestLogout(); }} className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-line-strong font-semibold text-ink">
               <SignOut size={20} aria-hidden />
               {tf('site.commun.se_deconnecter', 'Se déconnecter')}
             </button>

@@ -93,14 +93,11 @@ export function loginHrefFrom(pathname: string | null | undefined) {
   return loginHref(pathname);
 }
 
-/**
- * Déconnexion depuis n'importe quel écran (menu du compte, menu mobile, espace) : l'API efface les cookies, puis
- * rechargement complet vers l'accueil, qui vide les caches en mémoire et évite la redirection de garde vers la connexion.
- * Le brouillon d'annonce du compte est effacé. Un bouton passe par requestLogout, qui prévient d'abord.
- */
-export async function logout(all = false) {
-  const account = currentAccount();
-  await clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }).catch(() => undefined);
+/** Attente maximale de la réponse : un bouton « Se déconnecter » ne reste jamais bloqué. */
+const LOGOUT_TIMEOUT = 15_000;
+
+/** Efface de cet appareil ce qui appartient au compte, puis recharge l'accueil (évite la redirection de garde vers la connexion). */
+function leave(account: string | null) {
   rememberSession(false);
   // Avant de quitter la page : rien ne doit rester si le rechargement échoue, ni si « Retour » la ressort de la mémoire
   clearAllAccountData();
@@ -111,18 +108,45 @@ export async function logout(all = false) {
   window.location.assign('/');
 }
 
-/** Question posée avant d'effacer un brouillon (LogoutQuestion, dans Providers). */
-let question: ((all: boolean) => void) | null = null;
-export function onLogoutQuestion(ask: (all: boolean) => void): () => void {
-  question = ask;
+/**
+ * Déconnexion : l'API efface les cookies, puis cet appareil est vidé (brouillon d'annonce compris). Un 401 dit que la session
+ * est déjà finie. Toute autre réponse, une panne ou un silence : rien n'est effacé et la fonction rend `false`, car les
+ * cookies sont encore là ; la personne se croirait déconnectée alors que le suivant ouvrirait son compte.
+ * Un bouton passe par requestLogout.
+ */
+export async function logout(all = false): Promise<boolean> {
+  const account = currentAccount();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const silence = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('LOGOUT_TIMEOUT')), LOGOUT_TIMEOUT);
+  });
+  try {
+    await Promise.race([clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }), silence]);
+  } catch (e) {
+    if (!(e instanceof ApiError && e.status === 401)) return false;
+  } finally {
+    clearTimeout(timer);
+  }
+  leave(account);
+  return true;
+}
+
+/** Compte supprimé : l'API a déjà fermé la session et effacé les cookies, il ne reste qu'à vider cet appareil. */
+export const leaveDeletedAccount = () => leave(currentAccount());
+
+/** Fenêtre de déconnexion (LogoutQuestion, dans Providers) : brouillon qui serait effacé, ou déconnexion qui n'a pas abouti. */
+export type LogoutIssue = { all: boolean; reason: 'draft' | 'failed' };
+let show: ((issue: LogoutIssue) => void) | null = null;
+export function onLogoutIssue(fn: (issue: LogoutIssue) => void): () => void {
+  show = fn;
   return () => {
-    if (question === ask) question = null;
+    if (show === fn) show = null;
   };
 }
 
-/** « Se déconnecter » : confirmation si un brouillon d'annonce commencé, pas encore enregistré chez Wisal, serait effacé. */
-export function requestLogout(all = false) {
+/** « Se déconnecter » : confirmation si un brouillon d'annonce commencé serait effacé ; échec annoncé, avec un nouvel essai. */
+export async function requestLogout(all = false) {
   const account = currentAccount();
-  if (question && account && hasLocalDraft(account)) question(all);
-  else void logout(all);
+  if (show && account && hasLocalDraft(account)) return show({ all, reason: 'draft' });
+  if (!(await logout(all))) show?.({ all, reason: 'failed' });
 }
