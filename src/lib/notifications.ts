@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pollUnlessRefused } from '@/lib/query-client';
+import { accountOf } from './account-data';
 import { clientFetch } from './api';
 
 /** Notification de la cloche (API GET /api/notifications : 30 dernières + nombre de non lues). */
@@ -34,9 +35,10 @@ export function useMarkRead() {
         const items = prev.items.map((n) => (marked.includes(n.id) ? { ...n, readAt: now } : n));
         qc.setQueryData<NotificationList>(NOTIFICATIONS_QK, { items, unread: ids === 'all' ? 0 : Math.max(0, prev.unread - marked.length) });
       }
-      return { prev };
+      return { prev, account: accountOf(qc) };
     },
-    onError: (_e, _ids, ctx) => ctx?.prev && qc.setQueryData(NOTIFICATIONS_QK, ctx.prev),
+    // Session finie ou autre compte entre-temps : la liste du compte précédent ne revient pas
+    onError: (_e, _ids, ctx) => ctx?.prev && ctx.account === accountOf(qc) && qc.setQueryData(NOTIFICATIONS_QK, ctx.prev),
     onSettled: () => void qc.invalidateQueries({ queryKey: NOTIFICATIONS_QK }),
   });
 }

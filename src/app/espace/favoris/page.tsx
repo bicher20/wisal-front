@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { ListingCard } from '@/components/immo/listing-card';
 import { Unavailable } from '@/components/unavailable';
+import { accountOf } from '@/lib/account-data';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import type { ListingCard as Card } from '@/lib/immo/types';
@@ -29,11 +30,12 @@ export default function Favorites() {
     onMutate: (id) => {
       const prev = qc.getQueryData<{ items: Fav[] }>(QK);
       if (prev) qc.setQueryData(QK, { items: prev.items.filter((f) => f.id !== id) });
-      return { prev };
+      return { prev, account: accountOf(qc) };
     },
     onSuccess: () => toast.success(tf('espace.favoris.retire_de_vos_favoris', 'Retiré de vos favoris')),
     onError: (e, _id, ctx) => {
-      if (ctx?.prev) qc.setQueryData(QK, ctx.prev);
+      // Session finie ou autre compte entre-temps : la liste du compte précédent ne revient pas
+      if (ctx?.prev && ctx.account === accountOf(qc)) qc.setQueryData(QK, ctx.prev);
       toast.danger(errorMessage(e));
     },
     onSettled: () => void qc.invalidateQueries({ queryKey: QK }),

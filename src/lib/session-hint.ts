@@ -6,6 +6,9 @@
  */
 export const SESSION_HINT_KEY = 'wisal.session';
 
+/** Identifiant du compte ouvert dans ce navigateur (rien d'autre) : un onglet apprend ainsi qu'un autre a changé de compte. */
+export const SESSION_ACCOUNT_KEY = 'wisal.session.compte';
+
 /** Attribut des squelettes : `guest` visible par défaut, `user` masqué tant que l'indice n'est pas posé. */
 export const SKELETON_ATTR = 'data-session-skeleton';
 

@@ -78,8 +78,9 @@ describe('Déconnexion et brouillon d’annonce gardé sur l’appareil', () => 
     act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'wisal.session', newValue: null })));
     await waitFor(() => expect(screen.queryByRole('button', { expanded: false })).toBeNull());
     // Relecture du compte (401, puis renouvellement refusé) menée à son terme : elle retirerait sinon l'indice du test suivant
-    await waitFor(() => expect(api.of('POST', '/api/auth/refresh')).toHaveLength(1));
-    await act(() => new Promise((r) => setTimeout(r, 100)));
+    // (elle le retire en tout dernier : c'est la fin attendue, sans délai fixe)
+    await waitFor(() => expect(localStorage.getItem('wisal.session')).toBeNull());
+    expect(api.of('POST', '/api/auth/refresh')).toHaveLength(1);
     expect(localStorage.getItem(KEY)).toContain('Rabat');
   });
 
@@ -150,6 +151,21 @@ describe('Déconnexion qui n’aboutit pas : la personne sait qu’elle est enco
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Réessayer' }));
     await waitFor(() => expect(api.of('POST', '/api/auth/logout-all')).toHaveLength(2));
     expect(api.of('POST', LOGOUT)).toHaveLength(0);
+  });
+
+  it('« tous les appareils », session déjà finie (401) : pas de fausse réussite pour les autres (T2)', async () => {
+    store({ surfaceM2: '' });
+    out = { status: 401, body: { code: 'UNAUTHORIZED' } };
+    const api = open(<Profile />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Se déconnecter de tous les appareils' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toContain('Cet appareil est déconnecté');
+    expect(dialog.textContent).toMatch(/autres.*peut-être encore ouvertes/);
+    expect(within(dialog).getByRole('link', { name: 'Se reconnecter' }).getAttribute('href')).toBe('/connexion?suite=%2Fespace%2Fprofil');
+    // Cet appareil, lui, est bien vidé
+    expect(localStorage.getItem('wisal.session')).toBeNull();
+    expect(localStorage.getItem(KEY)).toBeNull();
+    expect(api.of('POST', '/api/auth/logout-all').length).toBeGreaterThan(0);
   });
 
   it('compte supprimé : tout est effacé, sans dépendre d’une déconnexion', async () => {

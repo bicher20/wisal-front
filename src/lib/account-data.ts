@@ -37,8 +37,12 @@ export function registerClient(client: QueryClient): () => void {
   clients.add(client);
   return () => void clients.delete(client);
 }
-/** Compte ouvert dans cet onglet (null : visiteur ou pas encore lu). */
-export const currentAccount = (): string | null => [...clients].map((c) => c.getQueryData<{ id: string } | null>(['me'])?.id).find(Boolean) ?? null;
+/** Compte lu par ce client (null : visiteur ou pas encore lu). */
+export const accountOf = (client: QueryClient): string | null => client.getQueryData<{ id: string } | null>(['me'])?.id ?? null;
+/** Compte ouvert dans cet onglet. */
+export const currentAccount = (): string | null => [...clients].map(accountOf).find(Boolean) ?? null;
+/** Même action sur chaque client de l'onglet. */
+export const eachClient = (fn: (client: QueryClient) => void) => clients.forEach(fn);
 
 /** Déconnexion : tout effacer sans rien relire ni toucher à `['me']`, la page est rechargée aussitôt. */
 export const clearAllAccountData = () => clients.forEach((c) => clearAccountData(c, { refetch: false }));
