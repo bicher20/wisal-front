@@ -150,3 +150,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 ## Formulaires et session — 24/12/2026 (lot F3, étape 1)
 - **Panne après un renouvellement** : un 401 `TOKEN_EXPIRED` reçu juste après un renouvellement réussi est une panne de l'API, pas une fin de session. Seul un autre 401 vide l'écran.
 - **Adresse de retour** (`suite`) : contrôlée une fois résolue, et décodée ; tout ce qui mènerait hors du site est remplacé par la page par défaut.
+- **Produit sans photo** : visuel neutre du site (`src/components/ui/photo-absente.tsx`) au panier et dans la liste d'envies.

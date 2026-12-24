@@ -11,8 +11,9 @@ import {
   Trash,
   Truck,
 } from "@phosphor-icons/react/dist/ssr";
-import Image from "next/image";
 import Link from "next/link";
+import { CardImage } from "@/components/ui/card-image";
+import { PHOTO_ABSENTE } from "@/components/ui/photo-absente";
 import { formatMad } from "@/lib/supply/format";
 import type { CartLine } from "@/lib/supply/types";
 import { useCart } from "./cart-context";
@@ -99,14 +100,17 @@ export function CartLines({ compact = false }: { compact?: boolean }) {
       {cart.items.map((l) => (
         <li key={l.variantId} className="flex gap-3 py-3">
           <div className="relative size-16 shrink-0 overflow-hidden rounded-xl bg-page">
-            {l.image && (
-              <Image
+            {l.image ? (
+              <CardImage
                 src={l.image}
                 alt=""
                 fill
                 sizes="64px"
                 className="object-cover"
+                fallback={PHOTO_ABSENTE}
               />
+            ) : (
+              PHOTO_ABSENTE
             )}
           </div>
           <div className="min-w-0 flex-1">

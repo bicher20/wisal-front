@@ -8,7 +8,7 @@ import { Checkout } from './checkout';
 
 const push = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push }), usePathname: () => '/supply/panier', useSearchParams: () => new URLSearchParams() }));
-const META = { categories: [], brands: [], seller: { name: 'Wisal', legalMentions: '' }, shipping: { freeThresholdCents: 0, defaultFeeCents: null, cities: [{ city: 'Rabat', feeCents: 0 }] }, paymentMethods: { cod: true, cmi: false }, quoteValidityDays: 30 } as SupplyMeta;
+const META = { categories: [], brands: [], seller: { name: 'Wisal', legalMentions: '' }, shipping: { freeThresholdCents: 0, defaultFeeCents: null, cities: [{ city: 'Rabat', feeCents: 0 }, { city: 'Salé', feeCents: 0 }] }, paymentMethods: { cod: true, cmi: false }, quoteValidityDays: 30 } as SupplyMeta;
 const item = { variantId: 'v1', productId: 'p1', productSlug: 'gants', slug: 'gants', productName: 'Gants', name: 'Gants', variantLabel: 'M', sku: 'G-M', image: null, qty: 1, unitPriceCents: 1000, lineTotalCents: 1000, stock: 9, available: 9, problem: null };
 const totals = { subtotalCents: 1000, discountCents: 0, shippingCents: 0, totalCents: 1000, promoCode: null, blockingItems: [] };
 const PLACE = '/api/supply/checkout';
@@ -34,6 +34,14 @@ async function fill() {
 beforeEach(() => {
   setupScreen();
   push.mockClear();
+});
+
+describe('Produit sans photo', () => {
+  it('visuel neutre du site au panier, pas un carré vide', async () => {
+    open({ status: 500 });
+    await screen.findByLabelText(/^Adresse/);
+    expect(document.querySelectorAll('li [data-photo-absente]')).toHaveLength(1);
+  });
 });
 
 describe('Commander (double clic)', () => {
