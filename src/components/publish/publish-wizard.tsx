@@ -17,6 +17,7 @@ import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, onlyChang
 import { readLocal, writeLocal } from '@/lib/publish/local-draft';
 import { mergeDraft, type Conflict } from '@/lib/publish/merge-draft';
 import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { NotCleared } from './not-cleared';
@@ -50,7 +51,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const STATUS = Object.fromEntries(Object.entries(STATUS_DEFAULT).map(([k, v]) => [k, { ...v, label: dictionary.label('statut.annonce', k, v.label), hint: dictionary.description('statut.annonce', k, v.hint) }]));
   const router = useRouter();
   const qc = useQueryClient();
-  const { data: me, isPending: mePending } = useMe();
+  const { data: me, isPending: mePending, refetch, unreadable } = useMe();
   const meta = useQuery({ queryKey: ['immo-meta'], queryFn: () => clientFetch<ImmoMeta>('/api/immo/meta'), staleTime: Infinity });
 
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -93,8 +94,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   // Garde : connexion obligatoire
   useEffect(() => {
-    if (!mePending && !me) router.replace(loginHref(editSlug ? `/immo/publier?annonce=${editSlug}` : '/immo/publier'));
-  }, [mePending, me, router, editSlug]);
+    if (!mePending && !unreadable && !me) router.replace(loginHref(editSlug ? `/immo/publier?annonce=${editSlug}` : '/immo/publier'));
+  }, [mePending, unreadable, me, router, editSlug]);
 
   const refresh = useCallback(async (slug: string) => {
     const l = await clientFetch<OwnListing>(`/api/immo/listings/${encodeURIComponent(slug)}`);
@@ -350,6 +351,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     return allowedUnits.map((u) => [u, all[u] ?? u]);
   }, [meta.data, draft.transaction, tf]);
 
+  if (unreadable) return <div className="mx-auto max-w-[960px] px-4 py-8"><Unavailable onRetry={() => void refetch()} /></div>;
   if (mePending || !me || !loaded) return <div className="mx-auto h-[70vh] max-w-[960px] animate-pulse px-4 py-8" aria-busy />;
 
   if (!allowed)

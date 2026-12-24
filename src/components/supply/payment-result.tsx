@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { ApiError } from '@/lib/api';
+import { Unavailable } from '@/components/unavailable';
 import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, supplyFetch } from '@/lib/supply/client';
 import { formatMad } from '@/lib/supply/format';
@@ -28,7 +29,7 @@ export function PaymentResult() {
   const sp = useSearchParams();
   const ref = (sp.get('ref') ?? '').toUpperCase();
   const hydrated = useHydrated();
-  const { data: me, isPending: mePending } = useMe();
+  const { data: me, isPending: mePending, refetch, unreadable } = useMe();
   const [email, setEmail] = useState<string | null>(() => (typeof window === 'undefined' || !ref ? null : recallOrderEmail(ref)));
   const [polls, setPolls] = useState(0);
   const valid = REF.test(ref);
@@ -44,6 +45,7 @@ export function PaymentResult() {
   });
 
   if (!valid) return <Box tone="neutral" title={tf('site.fournitures.reference_de_paiement_manquante', 'Référence de paiement manquante')} text={tf('site.fournitures.ouvrez_le_lien_depuis_votre_email_de', 'Ouvrez le lien depuis votre email de confirmation ou depuis votre espace.')} />;
+  if (unreadable && !email) return <Unavailable onRetry={() => void refetch()} />;
   if (!hydrated || mePending || (q.isPending && (me || email))) return <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!q.data) {
     const notFound = q.error instanceof ApiError && q.error.status === 404;

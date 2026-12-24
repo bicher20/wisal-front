@@ -26,10 +26,10 @@ export function DataRoomView() {
   const { id } = useParams<{ id: string }>();
   const pathname = usePathname();
   const router = useRouter();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   useEffect(() => {
-    if (!isPending && !me) router.replace(loginHref(pathname));
-  }, [isPending, me, pathname, router]);
+    if (!isPending && !unreadable && !me) router.replace(loginHref(pathname));
+  }, [isPending, unreadable, me, pathname, router]);
 
   const q = useQuery({
     queryKey: ['transfer-room', id],
@@ -57,6 +57,7 @@ export function DataRoomView() {
   // Accès refusé : plus aucun nom de document à l'écran, même déjà lu (effacé aussi de la mémoire : createQueryClient)
   const d = isRefusal(q.error) ? null : q.data;
   // Donnée déjà lue : une relecture en panne ne fait pas disparaître le dossier. null : refus gardé en cache par la fiche.
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (isPending || !me || q.isPending || (!d && q.isFetching && !isRefusal(q.error)) || (refused && requests.isPending)) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!d) {
     if (q.isError && isApiUnavailable(q.error)) return <Unavailable onRetry={() => void q.refetch()} />;

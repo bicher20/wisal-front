@@ -14,6 +14,7 @@ import { useState } from 'react';
 import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { PublishAs } from '@/components/publish/publish-as';
 import { FilterSelect } from '@/components/ui/filter-select';
+import { Unavailable } from '@/components/unavailable';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
@@ -34,7 +35,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
-  const { data: me, isPending, refetch: rereadMe } = useMe();
+  const { data: me, isPending, refetch: rereadMe, unreadable } = useMe();
   const [city, setCity] = useState<string | null>(null);
   const [tx, setTx] = useState<string | null>('full_sale');
   const [revenue, setRevenue] = useState<string | null>(null);
@@ -89,6 +90,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         )}
       </div>
     );
+  if (unreadable) return <Unavailable onRetry={() => void rereadMe()} />;
   return (
     <Form
       saisie={{ nom: 'ceder', pour: null }}

@@ -12,6 +12,7 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { submitPaymentForm, type PaymentStart } from '@/lib/payments';
 import { mustReread, useContactNotice } from '@/lib/consents';
 import { SITE } from '@/lib/seo/site';
+import { Unavailable } from '@/components/unavailable';
 import { useMe } from '@/lib/session';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
@@ -30,7 +31,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const REG_STATUS = dictionary.labels('statut.inscription_formation', REG_STATUS_DEFAULT);
-  const { data: me, isPending: mePending } = useMe();
+  const { data: me, isPending: mePending, refetch: rereadMe, unreadable: noAccount } = useMe();
   const qc = useQueryClient();
   const key = ['academy-course', initial.slug];
   const personal = useQuery({ queryKey: key, enabled: !!me, queryFn: () => clientFetch<CourseDetail>(`/api/academy/courses/${initial.slug}`) });
@@ -99,7 +100,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? tf('site.formation.note_paiement_carte', 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.') : tf('site.formation.note_paiement_organisateur', 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.'));
   /** Avant de valider (A03-4) : à qui vont les coordonnées, et quand. Affiché une fois, s'il reste une inscription possible. */
   const organisme = course.organization.name ?? SITE.name;
-  const sharing = canRegister && (notice.isPending ? <div aria-busy className="h-16 animate-pulse rounded-xl bg-page" /> : unreadable ? (
+  const sharing = noAccount ? <Unavailable onRetry={() => void rereadMe()} /> : canRegister && (notice.isPending ? <div aria-busy className="h-16 animate-pulse rounded-xl bg-page" /> : unreadable ? (
     <div role="alert" className="flex flex-col items-start gap-3 rounded-xl bg-danger/5 p-3 text-sm text-danger">
       <p>{tf('site.formation.texte_indisponible', 'Le texte à lire avant l’inscription n’a pas pu être chargé. L’inscription est possible dès qu’il s’affiche.')}</p>
       <Button variant="outline" className="h-11" isPending={notice.isFetching} onPress={() => void notice.refetch()}>{tf('site.commun.recharger', 'Recharger')}</Button>
@@ -138,6 +139,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     }
     if (s && !s.registrationOpen) return <p className="text-sm font-medium text-subtle">{s.status === 'cancelled' ? tf('site.formation.session_annulee', 'Session annulée') : tf('site.formation.inscriptions_closes', 'Inscriptions closes')}</p>;
     if (mePending) return <div className="h-11 w-40 animate-pulse rounded-xl bg-page" />;
+    if (noAccount) return null;
     if (!me) return signupLink;
     return (
       <Button isDisabled={notice.isPending || notice.isFetching || unreadable} isPending={register.isPending && register.variables === (s?.id ?? null)} onPress={() => register.mutate(s?.id ?? null)} className={`h-11 font-semibold ${s?.full ? '' : 'bg-brand text-white'}`} variant={s?.full ? 'outline' : 'primary'}>

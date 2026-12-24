@@ -12,6 +12,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { errorMessage, fieldErrors } from '@/lib/auth';
+import { Unavailable } from '@/components/unavailable';
 import { useMe } from '@/lib/session';
 import { rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
 import { formatMad } from '@/lib/supply/format';
@@ -49,7 +50,7 @@ function Row({ label, value, strong }: { label: string; value: string; strong?: 
 export function Checkout({ meta }: { meta: SupplyMeta }) {
   const { t: tf } = useDictionary();
   const { cart, loading } = useCart();
-  const { data: me } = useMe();
+  const { data: me, refetch, unreadable } = useMe();
   const router = useRouter();
   const qc = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -102,6 +103,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
     },
   });
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (loading) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!cart?.items.length)
     return (

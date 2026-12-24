@@ -16,6 +16,7 @@ import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
 import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
+import { Unavailable } from '@/components/unavailable';
 import { pathWithSearch, useMe } from '@/lib/session';
 import { useCities } from '@/lib/content/use-dictionary';
 import { villeConnue } from '@/lib/projet/prefill';
@@ -45,7 +46,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const { t: tf } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Ville reprise d'une annonce seulement si elle figure dans la liste proposée ; le visiteur la change à son gré
   const [city, setCity] = useState<string | null>(() => villeConnue(prefill?.ville, CITIES));
@@ -71,6 +72,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
     },
   });
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (isPending) return <div className="h-[640px] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
 
   if (done)

@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useMemo, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { fieldErrors } from '@/lib/auth';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, useMe } from '@/lib/session';
 
 type Props = { listingId: string; slug: string; title: string; contactMode: 'wisal' | 'direct' };
@@ -24,7 +25,7 @@ type Props = { listingId: string; slug: string; title: string; contactMode: 'wis
  */
 export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
   const { t: tf } = useDictionary();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const [message, setMessage] = useState(() => tf('site.immo.message_defaut', 'Bonjour, je suis intéressé(e) par « {titre} ». Pouvez-vous me recontacter pour organiser une visite ?', { titre: title }));
   const accords = useAccords('immo');
   const [phone, setPhone] = useState<string | null>(null);
@@ -46,6 +47,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (!me) return <GuestContact listingId={listingId} slug={slug} title={title} contactMode={contactMode} />;
 
   if (send.isSuccess)
