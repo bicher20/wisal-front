@@ -1,13 +1,15 @@
 'use client';
 
 import { Button, Modal } from '@heroui/react';
+import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { logout, onLogoutIssue, type LogoutIssue } from '@/lib/session';
+import { loginHref, logout, onLogoutIssue, type LogoutIssue } from '@/lib/session';
 
 /**
- * Déconnexion qui demande une réponse : un brouillon d'annonce n'existe que sur cet appareil et sera effacé, ou l'API n'a pas
- * confirmé la déconnexion (rien n'est effacé, le compte peut être encore ouvert : la personne doit le savoir avant de partir).
+ * Déconnexion qui demande une réponse : un brouillon d'annonce n'existe que sur cet appareil et sera effacé, l'API n'a pas
+ * confirmé la déconnexion (rien n'est effacé, le compte peut être encore ouvert : la personne doit le savoir avant de partir),
+ * ou cet appareil est déconnecté sans que les autres aient pu être fermés.
  */
 export function LogoutQuestion() {
   const { t: tf } = useDictionary();
@@ -18,10 +20,31 @@ export function LogoutQuestion() {
   const failed = issue.reason === 'failed';
   const confirm = async () => {
     setLeaving(true);
-    const done = await logout(issue.all);
+    const reason = await logout(issue.all);
     setLeaving(false);
-    setIssue(done ? null : { all: issue.all, reason: 'failed' });
+    setIssue(reason === 'done' ? null : { all: issue.all, reason });
   };
+  if (issue.reason === 'others')
+    return (
+      <Modal>
+        <Modal.Backdrop isOpen onOpenChange={(o) => !o && setIssue(null)}>
+          <Modal.Container>
+            <Modal.Dialog className="sm:max-w-[440px]">
+              <Modal.Header>
+                <Modal.Heading>{tf('site.commun.deconnexion_autres_titre', 'Cet appareil est déconnecté')}</Modal.Heading>
+              </Modal.Header>
+              <Modal.Body>
+                <p role="alert" className="text-sm text-subtle">{tf('site.commun.deconnexion_autres_texte', 'Votre session était déjà finie : les autres n’ont pas pu être fermées et sont peut-être encore ouvertes. Reconnectez-vous, puis choisissez de nouveau « Se déconnecter de tous les appareils ».')}</p>
+              </Modal.Body>
+              <Modal.Footer>
+                <Button variant="secondary" onPress={() => setIssue(null)}>{tf('site.commun.fermer', 'Fermer')}</Button>
+                <Link href={loginHref('/espace/profil')} onClick={() => setIssue(null)} className="inline-flex h-10 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white hover:bg-brand-hover">{tf('site.commun.se_reconnecter', 'Se reconnecter')}</Link>
+              </Modal.Footer>
+            </Modal.Dialog>
+          </Modal.Container>
+        </Modal.Backdrop>
+      </Modal>
+    );
   return (
     <Modal>
       <Modal.Backdrop isOpen onOpenChange={(o) => !o && setIssue(null)}>

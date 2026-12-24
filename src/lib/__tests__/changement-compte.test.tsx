@@ -34,10 +34,11 @@ function Probe() {
 }
 type Me = typeof ME | null;
 function start(first: Me) {
-  const now: { me: Me | 'panne'; mine: number; end?: boolean } = { me: first, mine: 200 };
+  const now: { me: Me | 'panne'; mine: number; renewed?: boolean } = { me: first, mine: 200 };
   const api = fakeApi({
     'GET /api/auth/me': () => (now.me === 'panne' ? { status: 503 } : now.me ? { body: now.me } : { status: 401, body: { code: 'UNAUTHORIZED' } }),
-    'POST /api/auth/refresh': { status: 401, body: { code: 'UNAUTHORIZED' } },
+    'POST /api/auth/refresh': () => (now.renewed ? { body: { ok: true } } : { status: 401, body: { code: 'UNAUTHORIZED' } }),
+    'POST /api/chat': { status: 401, body: { code: 'UNAUTHORIZED', message: 'Session finie' } },
     'POST /api/auth/logout': { status: 204 },
     'GET /api/leads/mine': () => (now.mine === 200 ? { body: { items: ['secret de A'] } } : { status: now.mine, body: { code: 'X' } }),
     'GET /api/immo/meta': { body: { nom: 'référence publique' } },
@@ -92,6 +93,41 @@ describe('Fin de session ou changement de compte : rien du compte précédent (c
     await act(() => logout());
     expect(JSON.stringify(client.getQueryCache().getAll().map((q) => q.state.data ?? null))).not.toContain('secret de A');
     expect(recallOrderEmail('S-UN')).toBeNull();
+  });
+
+  it.each([['renouvellement refusé', false], ['session renouvelée mais toujours refusée', true]])('action refusée par un 401 (%s) : même effet qu’une lecture (T1)', async (_cas, renewed) => {
+    const { now } = await openAsA();
+    Object.assign(now, { me: 'panne', mine: 503, renewed });
+    await act(() => clientFetch('/api/chat', { body: { body: 'x' } }).catch(() => undefined));
+    await screen.findByText('compte : visiteur');
+    await nothingLeft();
+  });
+
+  it('un autre onglet passe à un autre compte sans déconnexion (T3) : rien de A, même si la relecture est en panne', async () => {
+    const { now } = await openAsA();
+    expect(localStorage.getItem('wisal.session.compte')).toBe(ME.id);
+    Object.assign(now, { me: 'panne', mine: 503 });
+    // Le navigateur a déjà écrit la nouvelle valeur quand il prévient cet onglet ; l'indice, lui, n'a pas changé
+    localStorage.setItem('wisal.session.compte', B.id);
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'wisal.session.compte', newValue: B.id })));
+    await screen.findByText('compte : visiteur');
+    await nothingLeft();
+    // L'onglet qui apprend le changement n'efface pas la session de celui qui vient de se connecter
+    expect(localStorage.getItem('wisal.session')).toBe('1');
+    expect(localStorage.getItem('wisal.session.compte')).toBe(B.id);
+    now.me = B;
+    await act(() => client.refetchQueries({ queryKey: ['me'] }));
+    expect(await screen.findByText('compte : Autre')).toBeTruthy();
+  });
+
+  it('un visiteur apprend qu’un compte s’est connecté dans un autre onglet : compte lu, saisie gardée (T3)', async () => {
+    const { now } = start(null);
+    await screen.findByText('compte : visiteur');
+    type('saisie du visiteur');
+    now.me = B;
+    act(() => void window.dispatchEvent(new StorageEvent('storage', { key: 'wisal.session.compte', newValue: B.id })));
+    expect(await screen.findByText('compte : Autre')).toBeTruthy();
+    expect(field().value).toBe('saisie du visiteur');
   });
 
   it('déconnexion dans un autre onglet', async () => {
