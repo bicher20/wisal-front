@@ -1,6 +1,8 @@
 /** Champs marqués en erreur par HeroUI (Form, isInvalid), et messages libres de ErreurChamp. */
-const IN_ERROR = '[aria-invalid="true"], [data-invalid="true"], [data-erreur]'; // rien-en-dur: sélecteur CSS, jamais affiché
-const FOCUSABLE = 'input:not([type="hidden"]), textarea, select, button, [tabindex]'; // rien-en-dur: sélecteur CSS, jamais affiché
+// rien-en-dur: sélecteur CSS, jamais affiché
+const IN_ERROR = '[aria-invalid="true"], [data-invalid="true"], [data-erreur]';
+// rien-en-dur: sélecteur CSS, jamais affiché
+const FOCUSABLE = 'input:not([type="hidden"]), textarea, select, button, [tabindex]';
 
 const usable = (el: Element) => !el.matches(':disabled, [tabindex="-1"]') && !el.closest('[aria-hidden="true"], [inert]');
 const firstField = (root: Element | null) => (root ? [root, ...root.querySelectorAll(FOCUSABLE)].find((el): el is HTMLElement => el.matches(FOCUSABLE) && usable(el)) : undefined);
