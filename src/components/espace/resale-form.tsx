@@ -59,6 +59,8 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
   const router = useRouter();
   const [d, setD] = useState<Draft>(() => toDraft(resale));
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Photos en cours d'envoi : le formulaire attend la fin. */
+  const [sending, setSending] = useState(false);
   const meta = useQuery({ queryKey: ['equip-meta'], queryFn: () => clientFetch<{ categories: Category[] }>('/api/equip/meta'), staleTime: 3_600_000 });
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => ({ ...x, [k]: v }));
 
@@ -118,7 +120,7 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate(canSubmit);
+          if (!sending) save.mutate(canSubmit);
         }}
       >
         <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 sm:p-5">
@@ -159,18 +161,18 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
         {resale && !archived && (
           <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
             <h2 className="mb-3 text-base font-bold text-brand-ink">{tx('espace.reventes.photos')}</h2>
-            <PhotoManager listingId={resale.id} endpoint={`/api/equip/my-resales/${resale.id}`} photos={resale.photos} onChanged={() => qc.invalidateQueries({ queryKey: ['my-resale', resale.id] })} />
+            <PhotoManager onBusy={setSending} listingId={resale.id} endpoint={`/api/equip/my-resales/${resale.id}`} photos={resale.photos} onChanged={() => qc.invalidateQueries({ queryKey: ['my-resale', resale.id] })} />
           </section>
         )}
 
         <NotCleared refused={refused} labels={{ yearOfPurchase: tx('espace.reventes.champ_annee') }} />
         {!archived && (
           <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-            <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">
+            <Button type="submit" isPending={save.isPending || sending} className="flex-1 sm:flex-none">
               {!resale ? tx('espace.reventes.continuer') : canSubmit ? tx('espace.form.envoyer') : tx('espace.form.enregistrer')}
             </Button>
             {canSubmit && (
-              <Button variant="outline" isDisabled={save.isPending} onPress={() => save.mutate(false)}>
+              <Button variant="outline" isDisabled={save.isPending || sending} onPress={() => save.mutate(false)}>
                 {tx('espace.form.enregistrer')}
               </Button>
             )}

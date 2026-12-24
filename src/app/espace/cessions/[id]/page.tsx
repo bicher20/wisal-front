@@ -79,6 +79,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
   // Villes : liste unique gérée dans l'admin
   const CITIES = useCities();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Photos en cours d'envoi : le formulaire attend la fin. */
+  const [sending, setSending] = useState(false);
 
   const [refused, setRefused] = useState<string[]>([]);
 
@@ -136,7 +138,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate(canSubmit);
+          if (!sending) save.mutate(canSubmit);
         }}
       >
         <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 sm:p-5">
@@ -199,7 +201,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         {!archived && (
           <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
             <h2 className="mb-3 text-base font-bold text-brand-ink">{tx('espace.cessions.photos')}</h2>
-            <PhotoManager
+            <PhotoManager onBusy={setSending}
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}
               status={l.status}
@@ -222,11 +224,11 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         />
         {!archived && (
           <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-            <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">
+            <Button type="submit" isPending={save.isPending || sending} className="flex-1 sm:flex-none">
               {canSubmit ? tx('espace.form.envoyer') : tx('espace.form.enregistrer')}
             </Button>
             {canSubmit && (
-              <Button variant="outline" isDisabled={save.isPending} onPress={() => save.mutate(false)}>
+              <Button variant="outline" isDisabled={save.isPending || sending} onPress={() => save.mutate(false)}>
                 {tx('espace.form.enregistrer')}
               </Button>
             )}
