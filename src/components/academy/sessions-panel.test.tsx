@@ -83,11 +83,47 @@ describe('Preuve de l’information lue avant l’inscription (A03-4)', () => {
     expect(body(api, 1).contactNoticeVersion).toBe('v2');
   });
 
-  it.each([404, 503])('API sans ce texte (%i) : celui du site, inscription possible, aucune version inventée', async (status) => {
-    const api = start({ [NOTICE_PATH]: { status }, [`POST ${REGISTER}`]: { status: 201, body: { id: 'r', status: 'confirmed', payment: null } } });
+  it('API sans cette route (404) : texte du site, inscription possible, aucune version inventée', async () => {
+    const api = start({ [NOTICE_PATH]: { status: 404 }, [`POST ${REGISTER}`]: { status: 201, body: { id: 'r', status: 'confirmed', payment: null } } });
     await screen.findByText(NOTICE);
     fireEvent.click(screen.getByRole('button', { name: 'S’inscrire' }));
     await waitFor(() => expect(api.of('POST', REGISTER)).toHaveLength(1));
     expect(body(api)).not.toHaveProperty('contactNoticeVersion');
+  });
+
+  const RELOAD = { name: 'Recharger' };
+  const NO_TEXT = /Le texte à lire avant l’inscription n’a pas pu être chargé/;
+  it.each([503, 429, 500])('texte illisible (%i) : pas d’inscription sans preuve, et un nouvel essai (V5)', async (status) => {
+    let reply: object = { status, body: { code: 'X', message: 'x' } };
+    const api = start({ [NOTICE_PATH]: () => reply, [`POST ${REGISTER}`]: { status: 201, body: { id: 'r', status: 'confirmed', payment: null } } });
+    expect(await screen.findByText(NO_TEXT)).toBeTruthy();
+    expect(screen.queryByText(NOTICE)).toBeNull();
+    expect(screen.getByRole('button', { name: 'S’inscrire' })).toHaveProperty('disabled', true);
+    reply = notice('v1', 'Texte exact.');
+    fireEvent.click(screen.getByRole('button', RELOAD));
+    await screen.findByText('Texte exact.');
+    fireEvent.click(screen.getByRole('button', { name: 'S’inscrire' }));
+    await waitFor(() => expect(api.of('POST', REGISTER)).toHaveLength(1));
+    expect(body(api).contactNoticeVersion).toBe('v1');
+  });
+
+  it('texte changé, relecture en panne : l’ancien texte n’est plus proposé, inscription impossible jusqu’au nouveau (V4)', async () => {
+    let step = 0;
+    const api = start({
+      [NOTICE_PATH]: () => [notice('v1', 'Ancien texte.'), { status: 503, body: { code: 'X', message: 'x' } }, notice('v2', 'Nouveau texte.')][step]!,
+      [`POST ${REGISTER}`]: () => { step = 1; return { status: 409, body: { code: 'CONSENT_TEXT_CHANGED', message: 'Le texte a changé.' } }; },
+    });
+    await screen.findByText('Ancien texte.');
+    fireEvent.click(screen.getByRole('button', { name: 'S’inscrire' }));
+    expect(await screen.findByText(NO_TEXT)).toBeTruthy();
+    expect(screen.queryByText('Ancien texte.')).toBeNull();
+    expect(screen.queryByText(/relisez le texte ci-dessous/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'S’inscrire' })).toHaveProperty('disabled', true);
+    step = 2;
+    fireEvent.click(screen.getByRole('button', RELOAD));
+    await screen.findByText('Nouveau texte.');
+    expect(screen.getByText(/relisez le texte ci-dessous/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'S’inscrire' })).toHaveProperty('disabled', false);
+    expect(api.of('POST', REGISTER)).toHaveLength(1);
   });
 });

@@ -77,7 +77,7 @@ export function useAccords(rubric: string, profileIds: string[] = []) {
   };
 }
 
-/** Texte lu avant de s'inscrire à une formation, et sa version à envoyer comme preuve (A03-4). Illisible : le site montre le sien, sans version. */
+/** Texte lu avant de s'inscrire à une formation, et sa version à envoyer comme preuve (A03-4). Route absente (404) : le site montre le sien, sans version ; autre erreur : pas d'inscription. */
 export const useContactNotice = (courseId: string, enabled: boolean) => useQuery({ queryKey: ['contact-notice', courseId], ...READ, enabled, queryFn: () => clientFetch<Offer>(`/api/academy/courses/${encodeURIComponent(courseId)}/contact-notice`) });
 
 export type Accords = ReturnType<typeof useAccords>;

@@ -40,6 +40,10 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const canRegister = !!me && !course.canManage && (course.format === 'elearning' ? !course.myRegistration : course.sessions.some((s) => s.registrationOpen && !s.myRegistration));
   const notice = useContactNotice(course.id, canRegister);
   const [reread, setReread] = useState<{ message: string } | null>(null);
+  // Texte du site, sans version : seulement si l'API n'a pas encore cette route (404), et n'a donc jamais rien demandé à relire.
+  // Toute autre erreur : pas d'inscription sans preuve de ce qui a été lu (V5)
+  const noRoute = notice.error instanceof ApiError && notice.error.status === 404 && !reread;
+  const unreadable = canRegister && notice.isError && !noRoute;
   const alert = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     if (!reread) return;
@@ -63,8 +67,9 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     },
     onError: (e) => {
       // Texte ou organisme changé : aucune place n'est prise, la personne relit puis recommence
-      if (mustReread(e)) return void notice.refetch().then(() => setReread({ message: e.message }));
+      if (mustReread(e)) return notice.refetch().then(() => setReread({ message: e.message }));
       toast.danger(e instanceof ApiError ? e.message : tf('site.formation.inscription_impossible_reessayez', 'Inscription impossible. Réessayez.'));
+      return undefined;
     },
   });
   const pay = useMutation({
@@ -94,7 +99,12 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
   const note = (prices: (number | null | undefined)[]) => (prices.some((p) => paidOnline(p)) ? tf('site.formation.note_paiement_carte', 'Formation payante : réglez en ligne par carte bancaire sur la page sécurisée du CMI. Votre place est réservée pendant le paiement ; l’inscription est confirmée dès l’accord de la banque.') : tf('site.formation.note_paiement_organisateur', 'Inscription gratuite sur Wisal. Le règlement éventuel se fait directement auprès de l’organisateur, qui vous contacte après l’inscription.'));
   /** Avant de valider (A03-4) : à qui vont les coordonnées, et quand. Affiché une fois, s'il reste une inscription possible. */
   const organisme = course.organization.name ?? SITE.name;
-  const sharing = canRegister && (notice.isPending ? <div aria-busy className="h-16 animate-pulse rounded-xl bg-page" /> : (
+  const sharing = canRegister && (notice.isPending ? <div aria-busy className="h-16 animate-pulse rounded-xl bg-page" /> : unreadable ? (
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-xl bg-danger/5 p-3 text-sm text-danger">
+      <p>{tf('site.formation.texte_indisponible', 'Le texte à lire avant l’inscription n’a pas pu être chargé. L’inscription est possible dès qu’il s’affiche.')}</p>
+      <Button variant="outline" className="h-11" isPending={notice.isFetching} onPress={() => void notice.refetch()}>{tf('site.commun.recharger', 'Recharger')}</Button>
+    </div>
+  ) : (
     <div className="flex flex-col gap-1 text-sm text-subtle">
       {reread && <p ref={alert} tabIndex={-1} role="alert" className="rounded-xl bg-danger/5 p-3 text-danger">{reread.message} {tf('site.formation.pas_encore_inscrit', 'Vous n’êtes pas encore inscrit : relisez le texte ci-dessous, puis recommencez.')}</p>}
       {/* Texte de l'API affiché tel quel : c'est lui, et sa version, que l'inscription prouve */}
@@ -130,7 +140,7 @@ export function SessionsPanel({ initial }: { initial: CourseDetail }) {
     if (mePending) return <div className="h-11 w-40 animate-pulse rounded-xl bg-page" />;
     if (!me) return signupLink;
     return (
-      <Button isDisabled={notice.isPending} isPending={register.isPending && register.variables === (s?.id ?? null)} onPress={() => register.mutate(s?.id ?? null)} className={`h-11 font-semibold ${s?.full ? '' : 'bg-brand text-white'}`} variant={s?.full ? 'outline' : 'primary'}>
+      <Button isDisabled={notice.isPending || notice.isFetching || unreadable} isPending={register.isPending && register.variables === (s?.id ?? null)} onPress={() => register.mutate(s?.id ?? null)} className={`h-11 font-semibold ${s?.full ? '' : 'bg-brand text-white'}`} variant={s?.full ? 'outline' : 'primary'}>
         {s?.full ? tf('site.formation.rejoindre_la_liste_d_attente', 'Rejoindre la liste d’attente') : paidOnline(s ? s.price : course.elearningPrice) ? tf('site.formation.s_inscrire_et_payer', 'S’inscrire et payer') : course.format === 'elearning' ? tf('site.formation.acceder_a_la_formation', 'Accéder à la formation') : tf('site.formation.s_inscrire', 'S’inscrire')}
       </Button>
     );
