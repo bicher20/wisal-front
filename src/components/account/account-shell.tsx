@@ -94,9 +94,10 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           aria-current={active ? 'page' : undefined}
           className={`flex h-11 items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium transition-colors ${active ? 'bg-navy font-semibold text-white' : 'text-brand-ink hover:bg-page'}`}
         >
-          <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden />
-          {dictionary.tm(n.label)}
-          {count > 0 && <span className="ml-auto rounded-full bg-teal px-1.5 text-xs font-bold text-navy" aria-label={count > 1 ? tf('espace.menu.count_non_lus', '{count} non lus', { count }) : tf('espace.menu.un_non_lu', '1 non lu')}>{count}</span>}
+          <n.icon size={20} weight={active ? 'fill' : 'regular'} aria-hidden className="shrink-0" />
+          {/* Libellé trop long pour la colonne : sur deux lignes, sans rétrécir l'icône */}
+          <span className="lg:min-w-0 lg:whitespace-normal lg:leading-tight">{dictionary.tm(n.label)}</span>
+          {count > 0 && <span className="ml-auto shrink-0 rounded-full bg-teal px-1.5 text-xs font-bold text-navy" aria-label={count > 1 ? tf('espace.menu.count_non_lus', '{count} non lus', { count }) : tf('espace.menu.un_non_lu', '1 non lu')}>{count}</span>}
         </Link>
       </li>
     );
@@ -112,9 +113,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           {secondary.length > 0 && (
             <li className="shrink-0">
               <button type="button" aria-expanded={showMore} aria-controls="espace-menu-plus" onClick={() => setShowMore((v) => !v)} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
-                <DotsThreeOutline size={20} aria-hidden />
+                <DotsThreeOutline size={20} aria-hidden className="shrink-0" />
                 {showMore ? tf('espace.menu.moins', 'Moins') : tf('espace.menu.plus', 'Plus')}
-                <CaretDown size={14} aria-hidden className={`ml-auto transition-transform ${showMore ? 'rotate-180' : ''}`} />
+                <CaretDown size={14} aria-hidden className={`ml-auto shrink-0 transition-transform ${showMore ? 'rotate-180' : ''}`} />
               </button>
             </li>
           )}
@@ -125,7 +126,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           )}
           <li className="shrink-0 lg:mt-3 lg:border-t lg:border-line lg:pt-3">
             <button type="button" onClick={() => void requestLogout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
-              <SignOut size={20} aria-hidden />
+              <SignOut size={20} aria-hidden className="shrink-0" />
               {tf('espace.menu.se_deconnecter', 'Se déconnecter')}
             </button>
           </li>
