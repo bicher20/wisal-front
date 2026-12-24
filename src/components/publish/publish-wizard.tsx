@@ -10,6 +10,7 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
+import { takeState, trackState } from '@/lib/kept-input';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
@@ -30,6 +31,7 @@ import { useCities } from '@/lib/content/use-dictionary';
 // @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
 const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
 
@@ -69,6 +71,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   /** Dernière version enregistrée côté Wisal : un champ qui y figure et qui est vidé doit être effacé, pas omis (A01-16). */
   const savedDraft = useRef<Draft | null>(null);
   const [refused, setRefused] = useState<string[]>([]);
+  /** Modifications retrouvées après une session expirée, pas encore enregistrées. */
+  const [restored, setRestored] = useState(false);
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
   // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
@@ -102,12 +106,19 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           const l = await refresh(editSlug);
           if (cancel) return;
           if (!l.status) throw new ApiError(403, 'FORBIDDEN', tf('form.immo.vous_ne_pouvez_pas_modifier', 'Vous ne pouvez pas modifier cette annonce.'));
-          const d = fromListing(l);
+          const saved = fromListing(l);
+          const back = takeState<{ base: Draft; draft: Draft; step: number }>(`annonce:${l.id}`, me.id);
+          // Seulement ce que la personne avait changé : le reste a pu être corrigé depuis
+          const d = back ? { ...saved, ...Object.fromEntries((Object.keys(back.draft) as (keyof Draft)[]).filter((k) => !same(back.draft[k], back.base[k])).map((k) => [k, back.draft[k]])) } : saved;
           setDraft(d);
+          if (back) {
+            setRestored(true);
+            setCoordsDirty(!same([d.lat, d.lng], [saved.lat, saved.lng]));
+          }
           setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
-          lastSaved.current = JSON.stringify(toPayload(d, { includeCoords: false }));
-          savedDraft.current = d;
-          setStep(l.photos.length ? 5 : 3);
+          lastSaved.current = JSON.stringify(toPayload(saved, { includeCoords: false }));
+          savedDraft.current = saved;
+          setStep(back ? back.step : l.photos.length ? 5 : 3);
         } catch (e) {
           toast.danger(e instanceof ApiError ? e.message : tf('form.immo.annonce_introuvable', 'Annonce introuvable.'));
           router.replace('/espace/annonces');
@@ -162,6 +173,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     if (account && loaded && !listing && !editSlug) writeLocal(account, { draft, step: Math.min(step, 2) });
   }, [draft, step, loaded, listing, editSlug, account]);
 
+  // Annonce déjà créée : une session expirée ne perd pas ce qui n'est pas encore enregistré (en ligne, rien ne part tout seul)
+  useEffect(() => {
+    if (!listing || !loaded || submitted) return;
+    return trackState(`annonce:${listing.id}`, () => (savedDraft.current && !same(draft, savedDraft.current) ? { base: savedDraft.current, draft, step } : null));
+  }, [listing, loaded, submitted, draft, step]);
+
   const status = listing?.status ?? 'draft';
   // Une annonce en ligne modifiée repasse en vérification : pas d'enregistrement automatique dans ce cas
   const autosave = !!listing && ['draft', 'rejected', 'pending_review'].includes(status);
@@ -177,6 +194,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
       try {
         const r = await patchClearing(`/api/immo/my-listings/${listing.id}`, payload);
         lastSaved.current = sig;
+        setRestored(false);
         setRefused(r.refused);
         // Un champ non effacé garde sa valeur enregistrée : elle sera de nouveau à effacer au prochain envoi
         const kept = r.refused.map((x) => x.replace('details.', '')) as (keyof Draft)[];
@@ -411,6 +429,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         </div>
       )}
 
+      {restored && <p role="status" className="mb-6 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('site.commun.saisie_retrouvee', 'Votre session avait expiré : votre saisie est revenue. Vérifiez-la avant d’envoyer.')}</p>}
       <div className="mb-6 empty:hidden">{notCleared}</div>
 
       <Stepper step={step} onGo={goTo} canReach={(i) => i < 3 || !!listing} />

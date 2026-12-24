@@ -295,7 +295,8 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
       <Card title={tf('espace.emploi.confidentialite', 'Confidentialité')} id="visibilite">
         <RadioGroup isRequired value={d.visibility} onChange={(v) => set('visibility', v as Draft['visibility'])} name="visibility" aria-label={tf('espace.emploi.visibilite_du_profil', 'Visibilité du profil')}>
           {VISIBILITY.map((o) => (
-            <Radio key={o.value} value={o.value} className="rounded-xl border border-line p-3 data-[selected=true]:border-brand data-[selected=true]:bg-brand-soft">
+            // Se rendre visible aux recruteurs est un accord : jamais remis par le site après une session expirée (24/12/2026)
+            <Radio key={o.value} value={o.value} {...(o.value === 'searchable' ? { 'data-accord': '' } : {})} className="rounded-xl border border-line p-3 data-[selected=true]:border-brand data-[selected=true]:bg-brand-soft">
               <Radio.Content className="items-start">
                 <Radio.Control className="mt-0.5">
                   <Radio.Indicator />

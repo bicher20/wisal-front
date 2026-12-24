@@ -14,13 +14,17 @@ import { Providers } from '@/components/providers';
 import { CartProvider } from '@/components/supply/cart-context';
 import { Checkout } from '@/components/supply/checkout';
 import { RequestPanel } from '@/components/transfer/request-panel';
+import { PublishWizard } from '@/components/publish/publish-wizard';
 import { fakeApi, ME, setupScreen } from '@/lib/__tests__/ecran';
 import { clientFetch } from '@/lib/api';
+import { forgetInput } from '@/lib/kept-input';
 import { logout } from '@/lib/session';
 
 const address = vi.hoisted(() => ({ search: '' }));
 vi.mock('nuqs/adapters/next/app', () => ({ NuqsAdapter: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/', useSearchParams: () => new URLSearchParams(address.search), useParams: () => ({ id: 'x1' }) }));
+vi.mock('@/components/geo/location-picker', () => ({ LocationPicker: () => null }));
+vi.mock('next/image', () => ({ default: () => null }));
 vi.mock('@/components/auth/google-button', () => ({ GoogleButton: () => null }));
 
 const B = { ...ME, id: '99999999-9999-4999-8999-999999999999', firstName: 'Autre' };
@@ -76,6 +80,8 @@ const PARTIAL = /n’a pas pu revenir/;
 
 beforeEach(() => {
   setupScreen();
+  // Mémoire de l'onglet : un cas ne laisse rien au suivant
+  forgetInput();
   address.search = '';
 });
 
@@ -110,7 +116,7 @@ describe('Session expirée pendant la saisie', () => {
     expect((screen.getByRole('radio', { name: /Carte bancaire/ }) as HTMLInputElement).checked).toBe(true);
     // Un accord se donne : le site ne le redonne pas à la place de la personne, et le dit
     expect((screen.getByRole('checkbox', { name: /conditions générales/ }) as HTMLInputElement).checked).toBe(false);
-    expect(screen.getByText(NOTICE).textContent).toContain('Les cases d’accord sont à cocher de nouveau');
+    expect(screen.getByText(NOTICE).textContent).toContain('Vos accords sont à donner de nouveau');
     // Rendue une seule fois
     page.leave();
     page.back();
@@ -361,6 +367,94 @@ describe('Ce que la personne a fait depuis passe avant (K5, K7)', () => {
     page.back(<ResaleForm resale={{ ...resale, description: 'Version enregistrée, corrigée depuis par l’équipe.' } as never} />);
     await wait(300);
     expect(description().value).toBe('Version enregistrée, corrigée depuis par l’équipe.');
+    expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+});
+
+describe('Suites du second contrôle A19 (L2, CVthèque) et annonce en ligne', () => {
+  const CAREER = (profile: object | null) => ({
+    'GET /api/career/meta': { body: { contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: {}, specialties: L, languages: L, benefits: {}, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } },
+    'GET /api/career/profile': { body: { profile, cv: null, tags: [] } },
+  });
+  const choice = (name: RegExp) => screen.getByRole<HTMLInputElement>('radio', { name });
+
+  it('remise lente : une teinte vidée par un autre choix de la personne ne revient pas (L2)', async () => {
+    const shades = (label: string) => ({ label, values: ['A1', 'A2'] });
+    const meta = { ...LAB['GET /api/lab/meta'].body, shadeSystems: { un: shades('Teintier Un'), deux: shades('Teintier Deux') } };
+    const page = show(<OrderForm />, { ...LAB, 'GET /api/lab/meta': { body: meta } });
+    await screen.findByLabelText(/^Référence patient/);
+    await choose(/Laboratoire destinataire/, /Labo Deux/);
+    await choose(/^(?!.*Teinte$).*Teintier/, /Teintier Un/);
+    await choose(/Teinte(?!r)(?!i)/, /A1/);
+    await expire();
+    page.leave();
+    await signIn(ME);
+    client.removeQueries({ queryKey: ['lab-picker'] });
+    const slow = fetch;
+    vi.stubGlobal('fetch', async (...a: Parameters<typeof fetch>) => { if (String(a[0]).includes('/api/lab/labs')) await new Promise((r) => setTimeout(r, 2500)); return slow(...a); });
+    page.back();
+    expect((await screen.findByText(PARTIAL)).textContent).toContain('Laboratoire destinataire');
+    expect(screen.getByRole('button', { name: /A1/ })).toBeTruthy();
+    await choose(/Teintier/, /Teintier Deux/);
+    expect(screen.queryByRole('button', { name: /A1/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Laboratoire destinataire/ }).textContent).toContain('Labo Deux'));
+    await wait(400);
+    expect(screen.queryByRole('button', { name: /A1/ })).toBeNull();
+  });
+
+  it('« Visible dans la CVthèque » est un accord : jamais remis, et dit ; « Masqué », plus discret, revient', async () => {
+    const page = show(<ProfileEditor />, CAREER(null));
+    await screen.findByLabelText(/^Titre du profil/);
+    type(/^Titre du profil/, 'Assistante dentaire');
+    fireEvent.click(choice(/Visible dans la CVthèque/));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(field(/^Titre du profil/).value).toBe('Assistante dentaire'));
+    expect(choice(/Visible dans la CVthèque/).checked).toBe(false);
+    expect(choice(/Candidatures seulement/).checked).toBe(true);
+    expect((await screen.findByText(NOTICE)).textContent).toMatch(/accord/);
+    fireEvent.click(choice(/Masqué/));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(choice(/Masqué/).checked).toBe(true));
+  });
+
+  it('profil déjà visible, autre champ modifié : pas de faux rappel d’accord', async () => {
+    const profile = { headline: 'Ancien titre', profession: 'x', specialties: [], experienceLevel: 'x', yearsExperience: 1, city: 'Rabat', mobilityCities: [], contractTypes: [], availableFrom: null, summary: '', skills: [], languages: [], experiences: [], education: [], isStudent: false, school: '', graduationYear: null, visibility: 'searchable' };
+    const page = show(<ProfileEditor />, CAREER(profile));
+    await waitFor(() => expect(field(/^Titre du profil/).value).toBe('Ancien titre'));
+    type(/^Titre du profil/, 'Nouveau titre');
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    expect((await screen.findByText(NOTICE)).textContent).not.toMatch(/accord/);
+    expect(choice(/Visible dans la CVthèque/).checked).toBe(true);
+  });
+
+  it('annonce Immobilier en ligne : modifications non envoyées retrouvées, sans écraser ce qui a changé depuis', async () => {
+    const DESC = 'Description fictive assez longue pour passer le contrôle de cinquante caractères.';
+    let title = 'Local fictif au centre';
+    const listing = () => ({ id: 'l1', slug: 'local', status: 'published', transaction: 'rent', category: 'office', city: 'Rabat', district: null, addressPrivate: null, lat: null, lng: null, price: 5000, priceUnit: 'month', title, description: DESC, surfaceM2: 80, details: {}, photos: [{ id: 'p', small: '/p.jpg', large: '/p.jpg' }] });
+    const page = show(<PublishWizard editSlug="local" />, { 'GET /api/immo/meta': { body: { transactions: { rent: 'Location' }, categories: { office: 'Local' }, priceUnits: {} } }, 'GET /api/immo/listings/local': () => ({ body: listing() }) });
+    const details = async () => { fireEvent.click(await screen.findByRole('button', { name: /Détails/ })); return screen.findByLabelText<HTMLInputElement>(/^Description/); };
+    fireEvent.change(await details(), { target: { value: `${DESC} Ajout non envoyé.` } });
+    await expire();
+    page.leave();
+    expect(page.api.calls.filter((c) => c.method === 'PATCH')).toEqual([]);
+    title = 'Titre corrigé par l’équipe';
+    await signIn(ME);
+    page.back();
+    expect(await screen.findByText(NOTICE)).toBeTruthy();
+    expect((await details()).value).toBe(`${DESC} Ajout non envoyé.`);
+    expect(field(/^Titre de l’annonce/).value).toBe(title);
+    page.leave();
+    page.back();
+    expect((await details()).value).toBe(DESC);
     expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });

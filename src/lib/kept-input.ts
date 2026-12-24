@@ -24,7 +24,7 @@ type Snapshot = Left & { fields: Kept[] };
 export type Restored = Left & { restored: boolean; missing: string[] };
 
 type Field = { el: Element; label: string; /** Zone dont un geste change ce champ (liste et son bouton, groupe de choix). */ root: Element };
-type Tracked = { id: string; opened: Map<string, string>; touched: Map<string, { at: number; user: boolean }>; missing: Kept[]; writing: boolean };
+type Tracked = { id: string; opened: Map<string, string>; touched: Map<string, { at: number; user: boolean }>; missing: Kept[]; writing: boolean; /** Accords déjà en vigueur à l'ouverture (profil déjà visible) : ils ne sont pas à redonner. */ given: Set<Element> };
 
 let account: string | null = null;
 const kept = new Map<string, Snapshot>();
@@ -90,6 +90,8 @@ const read = (el: Element): string => (isBox(el) ? String(el.checked) : isNative
 const openedValue = (t: Tracked, key: string, el: Element) => t.opened.get(key) ?? (isNative(el) && !isBox(el) ? '' : 'false');
 const values = (form: HTMLFormElement) => new Map([...fieldsOf(form)].map(([key, f]) => [key, read(f.el)]));
 
+const givenIn = (form: HTMLFormElement) => new Set<Element>([...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].filter((c) => c.checked));
+
 /** Remet une valeur en prévenant React, comme une frappe ou un clic. */
 function write(el: Element, value: string) {
   if (isNative(el) && !isBox(el)) {
@@ -116,7 +118,7 @@ export function inputId({ nom, pour }: Saisie): string {
 
 /** Suit un formulaire affiché, et ce que la personne y change. */
 export function trackInput(form: HTMLFormElement, id: string): () => void {
-  const t: Tracked = { id, opened: values(form), touched: new Map(), missing: [], writing: false };
+  const t: Tracked = { id, opened: values(form), touched: new Map(), missing: [], writing: false, given: givenIn(form) };
   open.set(form, t);
   const onGesture = (e: Event) => {
     if (t.writing || !(e.target instanceof Node)) return;
@@ -137,6 +139,7 @@ export function settleInput(form: HTMLFormElement, sentAt: number) {
   for (const [key, { at }] of t.touched) if (at <= sentAt) t.touched.delete(key);
   for (const [key, value] of values(form)) if (!t.touched.has(key)) t.opened.set(key, value);
   t.missing = [];
+  t.given = givenIn(form);
 }
 
 function snapshot(form: HTMLFormElement, t: Tracked): Snapshot {
@@ -149,15 +152,37 @@ function snapshot(form: HTMLFormElement, t: Tracked): Snapshot {
   return {
     fields: [...fields, ...t.missing.filter((m) => !fields.some((f) => f.key === m.key))],
     files: [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].some((f) => !!f.files?.length),
-    consents: [...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].some((c) => c.checked),
+    consents: [...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].some((c) => c.checked && !t.given.has(c)),
   };
+}
+
+// ---------------------------------------------------------------- Écran sans formulaire (publication en étapes)
+
+const states = new Map<string, () => unknown>();
+const keptStates = new Map<string, unknown>();
+/** Écran qui tient lui-même sa saisie : `read` rend ce qui serait perdu, ou null. Repris une fois par `takeState`. */
+export function trackState(id: string, read: () => unknown): () => void {
+  states.set(id, read);
+  return () => {
+    if (states.get(id) === read) states.delete(id);
+  };
+}
+export function takeState<T>(id: string, of: string): T | null {
+  if (of !== account) return null;
+  const v = keptStates.get(id) as T | undefined;
+  keptStates.delete(id);
+  return v ?? null;
 }
 
 /** Fin de session subie : la saisie en cours de ce compte est mise de côté, avant que l'écran soit vidé. */
 export function keepInput(of: string | null) {
   if (!of) return;
-  if (of !== account) kept.clear();
+  if (of !== account) forgetInput();
   account = of;
+  for (const [id, readState] of states) {
+    const v = readState();
+    if (v !== null) keptStates.set(id, v);
+  }
   for (const [form, t] of open) {
     if (!form.isConnected) continue;
     const now = snapshot(form, t);
@@ -169,6 +194,7 @@ export function keepInput(of: string | null) {
 export function forgetInput(except?: string) {
   if (except && except === account) return;
   kept.clear();
+  keptStates.clear();
   account = null;
 }
 
@@ -195,9 +221,18 @@ export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: 
   if (!t || !saved) return;
   const start = Date.now();
   const here = () => form.isConnected && open.get(form) === t;
-  /** Un passage ; rend ce qui n'est pas en place. */
-  const pass = async () => {
-    for (const { key, value } of saved.fields) {
+  const inPlace = ({ key, value }: Kept, fields: Map<string, Field>) => {
+    const field = fields.get(key);
+    return !!field && (read(field.el) === value || changedByUser(t, fields, field, start));
+  };
+  /**
+   * Un passage sur ces champs ; rend ceux de la saisie qui ne sont pas en place. Un champ remis puis vidé par un choix de la
+   * personne n'en fait pas partie : il ne revient pas (L2).
+   */
+  const pass = async (todo: Kept[]) => {
+    const before = fieldsOf(form);
+    const placed = saved.fields.filter((f) => !todo.includes(f) && inPlace(f, before));
+    for (const { key, value } of todo) {
       const fields = fieldsOf(form);
       const field = fields.get(key);
       if (!field || read(field.el) === value || changedByUser(t, fields, field, start)) continue;
@@ -210,16 +245,13 @@ export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: 
     }
     await pause(30);
     const fields = fieldsOf(form);
-    return saved.fields.filter(({ key, value }) => {
-      const field = fields.get(key);
-      return !field || (read(field.el) !== value && !changedByUser(t, fields, field, start));
-    });
+    return [...todo, ...placed].filter((f) => !inPlace(f, fields));
   };
   const report = () => tell({ files: saved.files, consents: saved.consents, restored: saved.fields.length > t.missing.length, missing: [...new Set(t.missing.map((m) => m.label))] });
 
   t.missing = saved.fields;
   for (let i = 0; i < 6 && t.missing.length; i++) {
-    const left = await pass();
+    const left = await pass(saved.fields);
     // Écran quitté ou session encore finie entre-temps : la saisie reste gardée
     if (!here() || kept.get(t.id) !== saved) return;
     t.missing = left;
@@ -230,7 +262,7 @@ export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: 
     await pause(SLOW_STEP);
     if (!here()) return;
     const before = t.missing.length;
-    const left = await pass();
+    const left = await pass(t.missing);
     if (!here()) return;
     t.missing = left;
     if (left.length !== before) report();

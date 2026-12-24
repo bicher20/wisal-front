@@ -57,7 +57,7 @@ function SaisieGardee({ form, nom, pour, savedAt }: { form: RefObject<HTMLFormEl
           ? tf('site.commun.saisie_retrouvee', 'Votre session avait expiré : votre saisie est revenue. Vérifiez-la avant d’envoyer.')
           : tf('site.commun.session_avait_expire', 'Votre session avait expiré.')}
       {back.files && <> {tf('site.commun.saisie_retrouvee_fichiers', 'Les fichiers sont à choisir de nouveau.')}</>}
-      {back.consents && <> {tf('site.commun.saisie_retrouvee_accords', 'Les cases d’accord sont à cocher de nouveau : ce choix vous appartient.')}</>}
+      {back.consents && <> {tf('site.commun.saisie_retrouvee_accords', 'Vos accords sont à donner de nouveau : ce choix vous appartient.')}</>}
     </p>
   );
 }
