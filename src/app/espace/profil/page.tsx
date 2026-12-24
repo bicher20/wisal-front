@@ -8,10 +8,12 @@ import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { IdentityWarning } from '@/components/account/identity-warning';
 import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
+import { sameName } from '@/lib/identity';
 import { leaveDeletedAccount, requestLogout, useMe } from '@/lib/session';
 import { PasswordField } from '@/components/auth/password-field';
 
@@ -41,6 +43,8 @@ export default function Profile() {
   const qc = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pwErrors, setPwErrors] = useState<Record<string, string>>({});
+  /** Changement de nom en attente de confirmation. */
+  const [renaming, setRenaming] = useState<Record<string, string> | null>(null);
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => clientFetch<{ items: Session[] }>('/api/account/sessions') });
 
   const save = useMutation({
@@ -76,6 +80,18 @@ export default function Profile() {
   return (
     <>
       <PageTitle title={tf('espace.profil.profil_et_securite', 'Profil et sécurité')} />
+      {renaming && (
+        <IdentityWarning
+          title={tf('espace.profil.identite_verifiee_question', 'Changer un nom vérifié ?')}
+          onCancel={() => setRenaming(null)}
+          onConfirm={() => {
+            save.mutate(renaming);
+            setRenaming(null);
+          }}
+        >
+          <p>{tf('espace.profil.identite_verifiee_texte', 'L’équipe Wisal a vérifié votre identité sous votre nom actuel. Si vous le changez, votre badge est retiré tout de suite et votre compte repasse en vérification. Vos annonces déjà en ligne y restent, sans badge.')}</p>
+        </IdentityWarning>
+      )}
       <div className="grid gap-5">
         <Card title={tf('espace.profil.informations', 'Informations')}>
           <Form
@@ -85,7 +101,11 @@ export default function Profile() {
             className="grid gap-4 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();
-              save.mutate(Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>);
+              const body = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+              // Nom d'un praticien vérifié : prévenu avant d'enregistrer, la vérification repart (24/12/2026)
+              const renamed = !sameName(body.firstName, me.firstName) || !sameName(body.lastName, me.lastName);
+              if (renamed && me.professionalVerification === 'approved') setRenaming(body);
+              else save.mutate(body);
             }}
           >
             <TextField name="firstName" defaultValue={me.firstName} isRequired autoComplete="given-name">

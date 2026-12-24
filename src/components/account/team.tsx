@@ -4,6 +4,7 @@ import { Button, Input, TextField, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { StructureIdentity } from '@/components/account/structure-identity';
 import { FieldSelect } from '@/components/academy/field-select';
 import { FieldError } from '@/components/forms/field-error';
 import { Form } from '@/components/forms/form';
@@ -43,14 +44,15 @@ export function TeamPage() {
               ))}
             </div>
           )}
-          <Team key={org.id} org={org} me={me!.id} />
+          <Team key={org.id} org={org} me={me!} />
         </>
       )}
     </>
   );
 }
 
-function Team({ org, me }: { org: Org; me: string }) {
+function Team({ org, me: account }: { org: Org; me: Me }) {
+  const me = account.id;
   const { t: tf, record } = useDictionary();
   const roles = record('option.roles_structure', ORG_ROLES);
   const qc = useQueryClient();
@@ -172,6 +174,8 @@ function Team({ org, me }: { org: Org; me: string }) {
           )}
         </section>
       )}
+
+      {manages && <StructureIdentity org={org} me={account} />}
     </div>
   );
 }

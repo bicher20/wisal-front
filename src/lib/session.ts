@@ -18,8 +18,10 @@ export type Me = {
   kind: string;
   accountType: string;
   mfaEnabled: boolean;
+  /** Praticien vérifié par l'équipe : changer son nom relance la vérification. */
+  professionalVerification?: 'pending' | 'approved' | 'rejected' | null;
   credits?: number;
-  organizations?: { id: string; name: string; type: string; role: string; verificationStatus?: 'pending' | 'approved' | 'rejected' }[];
+  organizations?: { id: string; name: string; type: string; role: string; city?: string | null; verificationStatus?: 'pending' | 'approved' | 'rejected' }[];
   /** #59 : conditions d'utilisation à (ré)accepter avant d'utiliser l'espace. */
   termsRequired?: boolean;
   termsAcceptedAt?: string | null;

@@ -164,3 +164,12 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Demande renvoyée** : près des cases, une phrase dit que les choix du jour remplacent les accords donnés avant.
 - **Invitation et session** : effacée de l'onglet à la fin d'une session et à une connexion faite pour autre chose, sauf depuis la page d'invitation elle-même.
 - **Lectures et gestes dans le désordre** (`src/lib/reading-order.ts`) : le résultat d'un geste reste affiché jusqu'à une lecture commencée après sa fin, et une réponse plus ancienne que celle affichée est ignorée. Même règle pour une demande, un projet et `/accords`. Ces trois écrans se relisent au retour sur l'onglet.
+
+## Cession, formation, laboratoire et identité — 24/12/2026 (lot F3, étapes 4 à 6)
+- **Au nom de qui céder** : question posée sur `/transfer/ceder` à qui possède ou administre une structure, sans réponse proposée d'avance. Envoyée dans `organizationId` ; une API plus ancienne reçoit le choix dans les données de la demande, lues par l'équipe.
+- **Motif de la cession** : jamais sur la fiche publique, les listes ou le référencement. Montré seulement dans le dossier ouvert (`SALE_REASON`, un test le vérifie dans le code).
+- **Inscription à une formation** : le texte de l'API est affiché tel quel, et sa version part avec l'inscription. Texte changé : aucune place n'est prise, la personne relit et recommence. API sans ce texte : celui du site, sans version.
+- **Pièce d'un bon** : la corbeille suit `removable`.
+- **Identité vérifiée** (`src/lib/identity.ts`, mêmes règles que l'API) : avant de changer un nom vérifié, ou la ville d'un cabinet ou d'un laboratoire, la personne lit ce qu'elle perd et confirme. Casse, accents et espaces ne comptent pas. « Équipe » permet de changer le nom et la ville d'une structure à son propriétaire et à ses administrateurs.
+- **Saisie gardée, suites** : « Visible dans la CVthèque » est un accord, jamais remis. Les modifications non envoyées d'une annonce Immobilier en ligne reviennent aussi, sans écraser ce qui a changé depuis. `regles.test.ts` refuse un formulaire sans `saisie`, un destinataire absent ou fixe, et toute case inconnue qui ne passe pas par `CaseAccord`.
+- **Photo trop longue à envoyer** : l'envoi est interrompu à deux minutes, pour ne pas l'avoir deux fois.
