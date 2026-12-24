@@ -63,7 +63,7 @@ export const OUTAGE_LIFE = { stale: 30, revalidate: 1, expire: 5 };
 /** Étapes de connexion et d'inscription : un 401 y dit « mauvais mot de passe » ou « code expiré », pas « session à renouveler ». */
 const SIGN_IN = /^\/api\/auth\/(refresh|login|register|verify-email|resend-verification|google|forgot-password|reset-password)(\/|$)/;
 
-export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData; signal?: AbortSignal } = {}): Promise<T> {
   const method = init.method ?? (init.body || init.form ? 'POST' : 'GET');
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -78,6 +78,7 @@ export async function clientFetch<T>(path: string, init: { method?: string; body
         credentials: 'include',
         headers: csrf ? { ...headers, 'X-CSRF-Token': csrf } : headers,
         body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
+        ...(init.signal ? { signal: init.signal } : {}),
       }),
     { renew: !SIGN_IN.test(path) },
   );

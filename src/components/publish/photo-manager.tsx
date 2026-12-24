@@ -11,13 +11,16 @@ import { checkPhoto, PHOTO_MAX_COUNT, PHOTO_TYPES } from '@/lib/publish/form';
 export type ServerPhoto = { id: string; small: string; large: string };
 type Pending = { key: string; name: string; preview: string; state: 'queued' | 'uploading' | 'error'; error?: string };
 
-/** Délai par photo : sans réponse, le formulaire ne reste pas bloqué. */
+/** Délai par photo : sans réponse, l'envoi est interrompu (sinon la photo remise serait là deux fois) et le formulaire libéré. */
 const PHOTO_TIMEOUT = 120_000;
 class TooLong extends Error {}
-function withinDelay(sending: Promise<void>, message: string): Promise<void> {
+function withinDelay(sending: Promise<void>, stop: AbortController, message: string): Promise<void> {
   let timer: ReturnType<typeof setTimeout>;
   const late = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new TooLong(message)), PHOTO_TIMEOUT);
+    timer = setTimeout(() => {
+      reject(new TooLong(message));
+      stop.abort();
+    }, PHOTO_TIMEOUT);
   });
   sending.catch(() => undefined);
   return Promise.race([sending, late]).finally(() => clearTimeout(timer));
@@ -106,14 +109,17 @@ export function PhotoManager({
       try {
         const form = new FormData();
         form.append('photos', f);
-        const sending = clientFetch<{ status?: string } | null>(`${base}/photos`, { form }).then(async (r) => {
+        const stop = new AbortController();
+        const sending = clientFetch<{ status?: string } | null>(`${base}/photos`, { form, signal: stop.signal }).then(async (r) => {
+          if (stop.signal.aborted) return;
           if (status === 'published' && r?.status === 'pending_review') toReview = true;
           await onChanged();
-          // Même arrivée après le délai : la photo est là, son message d'échec disparaît
           drop(key);
         });
-        await withinDelay(sending, tf('site.commun.envoi_trop_long', 'L’envoi prend trop de temps : vérifiez votre réseau, puis ajoutez de nouveau cette photo.'));
+        await withinDelay(sending, stop, tf('site.commun.envoi_trop_long', 'L’envoi prend trop de temps : vérifiez votre réseau, puis ajoutez de nouveau cette photo.'));
       } catch (e) {
+        // Reçue par l'API juste avant l'interruption : la personne la voit avant de recommencer
+        if (e instanceof TooLong) void onChanged().catch(() => undefined);
         setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError || e instanceof TooLong ? e.message : tf('site.commun.envoi_impossible', 'Envoi impossible.') } : x)));
       }
     }
