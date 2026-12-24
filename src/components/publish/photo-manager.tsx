@@ -13,6 +13,8 @@ type Pending = { key: string; name: string; preview: string; state: 'queued' | '
 
 /** Délai par photo : sans réponse, l'envoi est interrompu (sinon la photo remise serait là deux fois) et le formulaire libéré. */
 const PHOTO_TIMEOUT = 120_000;
+/** Après une interruption, l'API peut encore finir d'enregistrer la photo : la liste est relue une seconde fois. */
+const SECOND_READ = 5_000;
 class TooLong extends Error {}
 function withinDelay(sending: Promise<void>, stop: AbortController, message: string): Promise<void> {
   let timer: ReturnType<typeof setTimeout>;
@@ -119,7 +121,11 @@ export function PhotoManager({
         await withinDelay(sending, stop, tf('site.commun.envoi_trop_long', 'L’envoi prend trop de temps : vérifiez votre réseau, puis ajoutez de nouveau cette photo.'));
       } catch (e) {
         // Reçue par l'API juste avant l'interruption : la personne la voit avant de recommencer
-        if (e instanceof TooLong) void onChanged().catch(() => undefined);
+        if (e instanceof TooLong) {
+          const reread = () => void onChanged().catch(() => undefined);
+          reread();
+          setTimeout(reread, SECOND_READ);
+        }
         setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError || e instanceof TooLong ? e.message : tf('site.commun.envoi_impossible', 'Envoi impossible.') } : x)));
       }
     }

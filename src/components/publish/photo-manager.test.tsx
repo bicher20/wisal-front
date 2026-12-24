@@ -52,6 +52,9 @@ describe('Envoi sans réponse (K6)', () => {
       expect(onChanged).toHaveBeenCalledTimes(1);
       await act(async () => { answer(); await vi.advanceTimersByTimeAsync(50); });
       expect(screen.getByText(/L’envoi prend trop de temps/)).toBeTruthy();
+      // L'API a pu finir après l'interruption : la liste est relue une seconde fois un peu plus tard
+      await act(() => vi.advanceTimersByTimeAsync(6_000));
+      expect(onChanged).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }
