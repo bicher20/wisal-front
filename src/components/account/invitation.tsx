@@ -10,13 +10,12 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
-import { forgetInvitation, INVITATION_TOKEN, keepInvitation, pendingInvitation } from '@/lib/invitation';
+import { forgetInvitation, INVITATION_PAGE, INVITATION_TOKEN, keepInvitation, pendingInvitation } from '@/lib/invitation';
 import { useLinkToken } from '@/lib/link-token';
 import { loginHref, requestLogout, useMe } from '@/lib/session';
 import { ORG_ROLES } from '@/lib/team';
 
 type View = { organization: string; role: string; expiresAt: string };
-const HERE = '/invitation';
 
 /** Invitation à rejoindre une structure : lue sans connexion, acceptée par un clic avec le compte de l'adresse invitée. */
 export function InvitationFlow() {
@@ -96,8 +95,8 @@ export function InvitationFlow() {
       ) : (
         <>
           <p className="text-sm text-subtle">{tf('site.invitation.meme_adresse', 'Connectez-vous ou créez votre compte avec l’adresse e-mail qui a reçu l’invitation. Vous reviendrez ici pour l’accepter.')}</p>
-          <Link href={loginHref(HERE)} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">{tf('site.commun.se_connecter', 'Se connecter')}</Link>
-          <Link href={`/inscription?suite=${encodeURIComponent(HERE)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">{tf('site.invitation.creer_un_compte', 'Créer un compte')}</Link>
+          <Link href={loginHref(INVITATION_PAGE)} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">{tf('site.commun.se_connecter', 'Se connecter')}</Link>
+          <Link href={`/inscription?suite=${encodeURIComponent(INVITATION_PAGE)}`} className="flex h-12 items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">{tf('site.invitation.creer_un_compte', 'Créer un compte')}</Link>
         </>
       )}
       <button

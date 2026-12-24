@@ -186,6 +186,8 @@ function Invite({ org, base, onSent }: { org: Org; base: string; onSent: () => P
     mutationFn: () => clientFetch<{ message?: string }>(`${base}/members`, { body: { email: email.trim(), role } }),
     onSuccess: () => {
       setEmail('');
+      // Un rôle étendu se choisit à chaque fois
+      setRole('member');
       void onSent();
     },
   });

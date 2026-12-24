@@ -7,6 +7,7 @@ import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { LogoutQuestion } from '@/components/account/logout-question';
 import { accountOf, registerClient } from '@/lib/account-data';
 import { ApiError } from '@/lib/api';
+import { leaveInvitation } from '@/lib/invitation';
 import { keepInput } from '@/lib/kept-input';
 import { createQueryClient } from '@/lib/query-client';
 import { followOtherTabs, forgetSession, useMe } from '@/lib/session';
@@ -32,6 +33,8 @@ export function Providers({ children }: { children: ReactNode }) {
   useEffect(() => onSessionEnded(() => {
     // Avant de vider l'écran : la même personne retrouvera sa saisie
     keepInput(accountOf(client));
+    // Un visiteur n'a pas de session à finir : il est peut-être en train de se connecter pour accepter
+    if (accountOf(client)) leaveInvitation(window.location.pathname);
     forgetSession(client);
   }), [client]);
   useEffect(() => registerClient(client), [client]);

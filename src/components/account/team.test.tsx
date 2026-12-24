@@ -1,13 +1,21 @@
 // @vitest-environment jsdom
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
+import { LoginFlow } from '@/components/auth/login-flow';
+import { Providers } from '@/components/providers';
+import { clientFetch } from '@/lib/api';
 import { InvitationFlow } from './invitation';
+import { useMe } from '@/lib/session';
 import { TeamPage } from './team';
 
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {} }), usePathname: () => '/espace/equipe', useSearchParams: () => new URLSearchParams() }));
+const address = vi.hoisted(() => ({ search: '' }));
+vi.mock('nuqs/adapters/next/app', () => ({ NuqsAdapter: ({ children }: { children: React.ReactNode }) => children }));
+vi.mock('@/components/auth/google-button', () => ({ GoogleButton: () => null }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/espace/equipe', useSearchParams: () => new URLSearchParams(address.search) }));
 beforeEach(() => {
   setupScreen();
+  address.search = '';
   window.history.replaceState(null, '', '/');
 });
 
@@ -59,6 +67,22 @@ describe('Équipe (A03-10, A07-7)', () => {
     expect(await screen.findByText(message)).toBeTruthy();
     expect(api.of('POST', `${base}/members`).map((c) => c.body)).toEqual([{ email: 'nouvelle@exemple.test', role: 'member' }]);
     expect(document.body.textContent).not.toMatch(/ajouté/i);
+  });
+
+  it('après un administrateur invité, la personne suivante est invitée comme membre (N4)', async () => {
+    const api = fakeApi({ ...as('owner'), ...MEMBERS, [`GET ${base}/invitations`]: { body: { items: [] } }, [`POST ${base}/members`]: { status: 202, body: { ok: true, message: 'Invitation envoyée.' } } });
+    renderScreen(<TeamPage />);
+    const invite = async (n: number) => {
+      fireEvent.change(await screen.findByLabelText(/^Adresse e-mail/), { target: { value: `p${n}@exemple.test` } });
+      fireEvent.submit(document.querySelector('form')!);
+      await waitFor(() => expect(api.of('POST', `${base}/members`)).toHaveLength(n));
+      await waitFor(() => expect(screen.getByLabelText<HTMLInputElement>(/^Adresse e-mail/).value).toBe(''));
+    };
+    fireEvent.click(await screen.findByRole('button', { name: /Rôle/ }));
+    fireEvent.click(await screen.findByRole('option', { name: 'Administrateur' }));
+    await invite(1);
+    await invite(2);
+    expect(api.of('POST', `${base}/members`).map((c) => (c.body as { role: string }).role)).toEqual(['admin', 'member']);
   });
 
   it('refus de l’API : dit sur place, saisie gardée', async () => {
@@ -153,5 +177,29 @@ describe('Page /invitation (A07-7)', () => {
     renderScreen(<InvitationFlow />);
     expect(await screen.findByText(/Ouvrez cette page depuis le lien reçu par e-mail/)).toBeTruthy();
     expect(stored()).not.toContain(TOKEN);
+  });
+
+  it.each([['sur une autre page : effacée', '/espace', false], ['sur la page d’invitation : gardée, le temps de se reconnecter', '/invitation', true]])('session finie %s (N7)', async (_cas, page, kept) => {
+    sessionStorage.setItem('wisal.invitation', TOKEN);
+    window.history.replaceState(null, '', page);
+    let me: object = { body: ME };
+    fakeApi({ 'GET /api/auth/me': () => me, 'POST /api/auth/refresh': { status: 401 }, 'GET /api/fin': { status: 401 } });
+    function Who() { return <p>{useMe().data?.firstName ?? 'visiteur'}</p>; }
+    render(<Providers><Who /></Providers>);
+    await screen.findByText('Test');
+    me = { status: 401 };
+    await act(() => clientFetch('/api/fin').catch(() => undefined));
+    await screen.findByText('visiteur');
+    expect(sessionStorage.getItem('wisal.invitation')).toBe(kept ? TOKEN : null);
+  });
+
+  it.each([['ailleurs que depuis l’invitation : effacée', '', false], ['depuis l’invitation : gardée', 'suite=/invitation', true]])('connexion %s (N7)', async (_cas, search, kept) => {
+    sessionStorage.setItem('wisal.invitation', TOKEN);
+    address.search = search;
+    const api = fakeApi({ 'GET /api/auth/me': { body: ME }, 'POST /api/auth/login': { body: {} } });
+    renderScreen(<LoginFlow />);
+    fireEvent.submit((await screen.findByRole('button', { name: 'Se connecter' })).closest('form')!);
+    await waitFor(() => expect(api.of('GET', '/api/auth/me').length).toBeGreaterThan(0));
+    await waitFor(() => expect(sessionStorage.getItem('wisal.invitation')).toBe(kept ? TOKEN : null));
   });
 });
