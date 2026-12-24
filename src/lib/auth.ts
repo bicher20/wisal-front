@@ -31,13 +31,14 @@ function staysOnSite(path: string): boolean {
 export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
   if (!v || !staysOnSite(v)) return fallback;
   let path = v.split(/[?#]/)[0]!;
+  try {
+    decodeURIComponent(path);
+  } catch {
+    return fallback;
+  }
   for (let i = 0; i < 5; i++) {
-    let decoded: string;
-    try {
-      decoded = decodeURIComponent(path);
-    } catch {
-      return fallback;
-    }
+    // Seuls les caractères ordinaires comptent ici ; un « % » écrit pour lui-même (« 100%25 ») n'est pas une erreur
+    const decoded = path.replace(/%([0-7][0-9a-f])/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
     if (decoded === path) return v;
     if (!staysOnSite(decoded)) return fallback;
     path = decoded;

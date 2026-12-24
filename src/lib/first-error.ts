@@ -4,7 +4,9 @@ const IN_ERROR = '[aria-invalid="true"], [data-invalid="true"], [data-erreur]';
 // rien-en-dur: sélecteur CSS, jamais affiché
 const FOCUSABLE = 'input:not([type="hidden"]), textarea, select, button, [tabindex]';
 
-const usable = (el: Element) => !el.matches(':disabled, [tabindex="-1"]') && !el.closest('[aria-hidden="true"], [inert]');
+/** Caché par lui-même ou par un parent (`hidden`, étape masquée) : le focus n'irait nulle part. */
+const shown = (el: Element | null): boolean => !el || (getComputedStyle(el).display !== 'none' && shown(el.parentElement));
+const usable = (el: Element) => !el.matches(':disabled, [tabindex="-1"]') && !el.closest('[aria-hidden="true"], [inert]') && shown(el);
 const firstField = (root: Element | null) => (root ? [root, ...root.querySelectorAll(FOCUSABLE)].find((el): el is HTMLElement => el.matches(FOCUSABLE) && usable(el)) : undefined);
 function fieldBefore(message: Element) {
   for (let el = message.previousElementSibling; el; el = el.previousElementSibling) {
