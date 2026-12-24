@@ -2,7 +2,8 @@
 import { ct } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, TextField, toast } from '@heroui/react';
+import { Button, Description, Input, TextField, toast } from '@heroui/react';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -78,6 +79,8 @@ export default function Profile() {
       <div className="grid gap-5">
         <Card title={tf('espace.profil.informations', 'Informations')}>
           <Form
+            saisie={{ nom: 'profil', pour: null }}
+            enregistreA={enregistre(save)}
             validationErrors={errors}
             className="grid gap-4 sm:grid-cols-2"
             onSubmit={(e) => {

@@ -1,10 +1,11 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Description, Form, Input, TextArea, TextField } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Description, Input, TextArea, TextField } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { fieldErrors } from '@/lib/auth';
 import type { AcademyMeta, ManagedCourse } from '@/lib/academy/types';
 import { stripHtml } from '@/lib/text';
@@ -68,10 +69,11 @@ export function CourseForm({
   const [level, setLevel] = useState<string>(initial?.level ?? 'all');
   const [language, setLanguage] = useState<string>(initial?.language ?? 'fr');
   const [audiences, setAudiences] = useState<string[]>(initial?.audiences ?? ['dentist']);
-  const errors = fieldErrors(error);
+  const errors = useMemo(() => fieldErrors(error), [error]);
 
   return (
     <Form
+      saisie={{ nom: 'formation', pour: initial?.id ?? 'nouvelle' }}
       validationErrors={errors}
       className="flex flex-col gap-5"
       onSubmit={(e) => {
@@ -100,7 +102,7 @@ export function CourseForm({
         });
       }}
     >
-      {!initial && orgOptions.length > 1 && <FieldSelect label={tf('form.formation.organisme', 'Organisme')} value={org} onChange={setOrg} options={orgOptions} description={tf('form.formation.la_formation_sera_publiee_au_nom_de_cet', 'La formation sera publiée au nom de cet organisme.')} />}
+      {!initial && orgOptions.length > 1 && <FieldSelect name="organizationId" label={tf('form.formation.organisme', 'Organisme')} value={org} onChange={setOrg} options={orgOptions} description={tf('form.formation.la_formation_sera_publiee_au_nom_de_cet', 'La formation sera publiée au nom de cet organisme.')} />}
 
       <TextField name="title" isRequired minLength={5} maxLength={140} defaultValue={initial?.title}>
         <Label>{tf('form.formation.titre_de_la_formation', 'Titre de la formation')}</Label>
@@ -115,10 +117,10 @@ export function CourseForm({
       </TextField>
 
       <div className="grid gap-4 sm:grid-cols-2">
-        <FieldSelect label={tf('form.formation.theme', 'Thème')} value={theme} onChange={setTheme} options={Object.entries(meta.themes)} />
-        <FieldSelect label={tf('form.formation.format', 'Format')} value={format} onChange={setFormat} options={Object.entries(meta.formats)} />
-        <FieldSelect label={tf('form.formation.niveau', 'Niveau')} value={level} onChange={setLevel} options={Object.entries(meta.levels)} />
-        <FieldSelect label={tf('form.formation.langue', 'Langue')} value={language} onChange={setLanguage} options={Object.entries(meta.languages)} />
+        <FieldSelect name="theme" label={tf('form.formation.theme', 'Thème')} value={theme} onChange={setTheme} options={Object.entries(meta.themes)} />
+        <FieldSelect name="format" label={tf('form.formation.format', 'Format')} value={format} onChange={setFormat} options={Object.entries(meta.formats)} />
+        <FieldSelect name="level" label={tf('form.formation.niveau', 'Niveau')} value={level} onChange={setLevel} options={Object.entries(meta.levels)} />
+        <FieldSelect name="language" label={tf('form.formation.langue', 'Langue')} value={language} onChange={setLanguage} options={Object.entries(meta.languages)} />
       </div>
 
       <CheckboxGroup value={audiences} onChange={setAudiences} isRequired name="audiences">
@@ -135,7 +137,7 @@ export function CourseForm({
             </Checkbox>
           ))}
         </div>
-        {errors.audiences && <p className="text-sm text-danger">{errors.audiences}</p>}
+        <ErreurChamp>{errors.audiences}</ErreurChamp>
       </CheckboxGroup>
 
       <TextField name="description" isRequired minLength={50} maxLength={8000} defaultValue={initial ? stripHtml(initial.description) : undefined}>

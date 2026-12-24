@@ -3,14 +3,18 @@ import { clabel, dictArray } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
+import { FieldError } from '@/components/forms/field-error';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { ApiError, clientFetch } from '@/lib/api';
+import { fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
 import { onRadioKeys } from '@/lib/radio-keys';
 
@@ -50,6 +54,8 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.equipement.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
+  const errors = useMemo(() => fieldErrors(send.error), [send.error]);
+
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
   if (send.isSuccess)
@@ -67,7 +73,9 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
     );
 
   return (
-    <form
+    <Form
+      saisie={{ nom: 'devis', pour: productIds.join() }}
+      validationErrors={errors}
       className="relative flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -83,13 +91,15 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         ))}
       </div>
       {!me && <GuestContactFields />}
-      <TextField value={city} onChange={setCity} maxLength={80} autoComplete="address-level2">
+      <TextField name="city" value={city} onChange={setCity} maxLength={80} autoComplete="address-level2">
         <Label optional>{tf('site.equipement.ville_du_cabinet', 'Ville du cabinet')}</Label>
         <Input placeholder={tf('site.equipement.casablanca', 'Casablanca')} />
+        <FieldError />
       </TextField>
-      <TextField value={message} onChange={setMessage} maxLength={3000}>
+      <TextField name="message" value={message} onChange={setMessage} maxLength={3000}>
         <Label>{tf('site.equipement.precisions_facultatif', 'Précisions (facultatif)')}</Label>
         <TextArea rows={3} placeholder={tf('site.equipement.ex_delai_souhaite_configuration_de', 'Ex. : délai souhaité, configuration de « {productName} »…', { productName })} />
+        <FieldError />
       </TextField>
       <Checkbox isSelected={financing} onChange={setFinancing}>
         <Checkbox.Content className="items-start text-sm text-subtle">
@@ -98,13 +108,9 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
           </Checkbox.Control>
           {tf('site.equipement.je_souhaite_une_proposition_de', 'Je souhaite une proposition de financement (crédit ou leasing).')}</Checkbox.Content>
       </Checkbox>
-      <Checkbox isSelected={consent} onChange={setConsent}>
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.equipement.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal.')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('site.equipement.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal.')}
+        </CaseAccord>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {action === 'demo' ? tf('site.equipement.demander_une_demonstration', 'Demander une démonstration') : action === 'callback' ? tf('site.equipement.etre_rappele', 'Être rappelé') : tf('site.equipement.recevoir_mon_devis', 'Recevoir mon devis')}
       </Button>
@@ -112,6 +118,6 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         <p className="text-xs text-subtle-2">
           {tf('site.equipement.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(pathname)} className="font-semibold text-brand-ink hover:underline">{tf('site.equipement.se_connecter', 'Se connecter')}</Link>{tf('site.equipement.vos_coordonnees_ne_sont_transmises_qu_a', '. Vos coordonnées ne sont transmises qu’à l’équipe Wisal.')}</p>
       )}
-    </form>
+    </Form>
   );
 }

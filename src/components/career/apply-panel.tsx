@@ -2,6 +2,7 @@
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { CheckCircle, FileText, UploadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -139,7 +140,8 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
 
   return (
     <ConnectedFrame>
-      <form
+      <Form
+        saisie={{ nom: 'candidature', pour: jobId }}
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
@@ -194,7 +196,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
         <Button type="submit" isPending={apply.isPending} isDisabled={!canSend} className="h-12 w-full bg-brand font-semibold text-white">
           {tf('form.candidature.envoyer_ma_candidature', 'Envoyer ma candidature')}</Button>
         <p className="text-xs text-subtle-2">{tx.PRIVACY_TEXT}</p>
-      </form>
+      </Form>
     </ConnectedFrame>
   );
 }

@@ -4,6 +4,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, TextArea, toast } from '@heroui/react';
 import { ArrowLeft, PaperPlaneRight } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Form } from '@/components/forms/form';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
@@ -64,8 +65,9 @@ export function Thread() {
       {closed ? (
         <p className="border-t border-line px-4 py-3 text-sm text-subtle">{tf('espace.messages.conversation_cloturee_ecrivez_un_nouveau', 'Conversation clôturée. Écrivez un nouveau message si besoin.')}</p>
       ) : (
-        <form
-          className="flex items-end gap-2 border-t border-line p-3"
+        <Form
+          saisie={{ nom: 'message', pour: id }}
+          className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
             if (body.trim()) send.mutate();
@@ -89,7 +91,7 @@ export function Thread() {
           <Button type="submit" isIconOnly aria-label={tf('espace.messages.envoyer', 'Envoyer')} isPending={send.isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
             <PaperPlaneRight size={20} />
           </Button>
-        </form>
+        </Form>
       )}
     </div>
   );

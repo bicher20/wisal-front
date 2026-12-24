@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
@@ -55,6 +56,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const [errors, setErrors] = useState<Errors>({});
   const [coordsDirty, setCoordsDirty] = useState(false);
   const [saving, setSaving] = useState(false);
+  /** Photos en cours d'envoi : ni « Continuer » ni envoi en vérification avant la fin. */
+  const [sending, setSending] = useState(false);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
   const [submitted, setSubmitted] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
@@ -148,8 +151,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     setErrors(e);
     setShowAlert(true);
     window.setTimeout(() => {
-      const el = document.querySelector<HTMLElement>('[data-invalid="true"] input, [data-invalid="true"] textarea, [data-invalid="true"] button, [aria-invalid="true"]');
-      (el ?? document.getElementById('etape'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const title = document.getElementById('etape');
+      if (!title?.parentElement || !focusFirstError(title.parentElement)) title?.scrollIntoView({ block: 'center' });
     }, 60);
   }, [setErrors]);
 
@@ -207,6 +210,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const scrollTop = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
   async function next() {
+    if (key === 'photos' && sending) return;
     const e = validateStep(key, draft, listing?.photos.length ?? 0);
     // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
     if (key === 'localisation' && pinPending) e.lat = tf('form.immo.confirmez_la_position', 'Confirmez la position sur la carte, ou retirez le repère.');
@@ -270,7 +274,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   }
 
   async function submit() {
-    if (!listing) return;
+    if (!listing || sending) return;
     for (const s of STEPS.slice(0, 5)) {
       const e = validateStep(s.key, draft, listing.photos.length);
       if (Object.keys(e).length) {
@@ -481,7 +485,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                 onUnconfirm={() => setDraft((d) => ({ ...d, locationConfirmed: false }))}
                 onPendingChange={setPinPending}
               />
-              {errors.lat && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
+              {errors.lat && <p data-erreur role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
                 <MapPin size={14} className="mt-px shrink-0" aria-hidden />
                 {tf('form.immo.cherchez_l_adresse_ou_touchez_la_carte', 'Cherchez l’adresse ou touchez la carte, ajustez le repère puis confirmez. Le site n’affiche qu’une zone approximative (environ 500 m).')}</p>
@@ -516,6 +520,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
             listingId={listing.id}
             photos={listing.photos}
             status={listing.status}
+            onBusy={setSending}
             onChanged={async () => {
               await refresh(listing.slug);
               setErrors((e) => ({ ...e, photos: undefined }));
@@ -565,7 +570,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               <span />
             )}
             {key === 'recap' ? (
-              <Button onPress={() => void submit()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
+              <Button onPress={() => void submit()} isPending={saving || sending} className="h-12 bg-brand px-6 font-semibold text-white">
                 {['draft', 'rejected'].includes(status)
                   ? trusted
                     ? tf('site.immo.publier_l_annonce', 'Publier l’annonce')
@@ -573,7 +578,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                   : tf('form.immo.enregistrer_les_modifications', 'Enregistrer les modifications')}
               </Button>
             ) : (
-              <Button onPress={() => void next()} isPending={saving} className="h-12 bg-brand px-6 font-semibold text-white">
+              <Button onPress={() => void next()} isPending={saving || (key === 'photos' && sending)} className="h-12 bg-brand px-6 font-semibold text-white">
                 {key === 'details' && !listing ? tf('form.immo.enregistrer_et_continuer', 'Enregistrer et continuer') : tf('form.immo.continuer', 'Continuer')}
               </Button>
             )}

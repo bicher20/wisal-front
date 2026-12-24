@@ -11,6 +11,18 @@ import { checkPhoto, PHOTO_MAX_COUNT, PHOTO_TYPES } from '@/lib/publish/form';
 export type ServerPhoto = { id: string; small: string; large: string };
 type Pending = { key: string; name: string; preview: string; state: 'queued' | 'uploading' | 'error'; error?: string };
 
+/** Délai par photo : sans réponse, le formulaire ne reste pas bloqué. */
+const PHOTO_TIMEOUT = 120_000;
+class TooLong extends Error {}
+function withinDelay(sending: Promise<void>, message: string): Promise<void> {
+  let timer: ReturnType<typeof setTimeout>;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new TooLong(message)), PHOTO_TIMEOUT);
+  });
+  sending.catch(() => undefined);
+  return Promise.race([sending, late]).finally(() => clearTimeout(timer));
+}
+
 /**
  * Photos de l'annonce : glisser-déposer ou choix de fichiers, envoi une par une (progression et erreur par photo),
  * réorganisation (glisser sur ordinateur, flèches au clavier et sur mobile), suppression. La première est la photo principale.
@@ -22,6 +34,7 @@ export function PhotoManager({
   error,
   endpoint,
   status,
+  onBusy,
 }: {
   listingId: string;
   photos: ServerPhoto[];
@@ -31,6 +44,8 @@ export function PhotoManager({
   endpoint?: string;
   /** Statut actuel de l'annonce : une photo ajoutée à une annonce en ligne peut la renvoyer en vérification. */
   status?: string;
+  /** Vrai pendant l'envoi : le formulaire attend avant de continuer. Prévenu à la fin même si cet écran est quitté. */
+  onBusy?: (busy: boolean) => void;
 }) {
   const { t: tf } = useDictionary();
   const base = endpoint ?? `/api/immo/my-listings/${listingId}`;
@@ -40,6 +55,13 @@ export function PhotoManager({
   const [dragIndex, setDragIndex] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  /** Lots en cours : un second peut être choisi avant la fin du premier. */
+  const batches = useRef(0);
+  const track = (n: 1 | -1) => {
+    batches.current += n;
+    setBusy(batches.current > 0);
+    onBusy?.(batches.current > 0);
+  };
 
   useEffect(() => setOrder(photos), [photos]);
   const previews = useRef(new Set<string>());
@@ -76,7 +98,7 @@ export function PhotoManager({
     const items: Pending[] = accepted.map((f, i) => ({ key: `${Date.now()}-${i}-${f.name}`, name: f.name, preview: URL.createObjectURL(f), state: 'queued' }));
     items.forEach((it) => previews.current.add(it.preview));
     setPending((p) => [...p, ...items]);
-    setBusy(true);
+    track(1);
     let toReview = false;
     for (const [i, f] of accepted.entries()) {
       const key = items[i]!.key;
@@ -84,15 +106,18 @@ export function PhotoManager({
       try {
         const form = new FormData();
         form.append('photos', f);
-        const r = await clientFetch<{ status?: string } | null>(`${base}/photos`, { form });
-        if (status === 'published' && r?.status === 'pending_review') toReview = true;
-        await onChanged();
-        drop(key);
+        const sending = clientFetch<{ status?: string } | null>(`${base}/photos`, { form }).then(async (r) => {
+          if (status === 'published' && r?.status === 'pending_review') toReview = true;
+          await onChanged();
+          // Même arrivée après le délai : la photo est là, son message d'échec disparaît
+          drop(key);
+        });
+        await withinDelay(sending, tf('site.commun.envoi_trop_long', 'L’envoi prend trop de temps : vérifiez votre réseau, puis ajoutez de nouveau cette photo.'));
       } catch (e) {
-        setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError ? e.message : tf('site.commun.envoi_impossible', 'Envoi impossible.') } : x)));
+        setPending((p) => p.map((x) => (x.key === key ? { ...x, state: 'error', error: e instanceof ApiError || e instanceof TooLong ? e.message : tf('site.commun.envoi_impossible', 'Envoi impossible.') } : x)));
       }
     }
-    setBusy(false);
+    track(-1);
     if (toReview) toast.warning(tf('site.commun.photo_annonce_en_verification', 'Photo ajoutée : l’équipe Wisal vérifie l’annonce avant de la remettre en ligne.'));
   }
 
@@ -141,7 +166,7 @@ export function PhotoManager({
           setDragOver(false);
           void addFiles(e.dataTransfer.files);
         }}
-        className={`flex flex-col items-center justify-center gap-3 rounded-[var(--radius)] border-2 border-dashed p-8 text-center transition-colors ${dragOver ? 'border-brand bg-brand-soft' : error ? 'border-danger/60 bg-card' : 'border-line-strong bg-card'}`}
+        className={`flex flex-col items-center justify-center gap-3 rounded-[var(--radius)] border-2 border-dashed p-8 text-center transition-colors ${dragOver ? 'border-brand bg-brand-soft' : error && !busy ? 'border-danger/60 bg-card' : 'border-line-strong bg-card'}`}
       >
         <UploadSimple size={32} className="text-brand" aria-hidden />
         <p className="font-semibold text-ink">{tf('site.commun.glissez_vos_photos_ici', 'Glissez vos photos ici')}</p>
@@ -161,8 +186,8 @@ export function PhotoManager({
           }}
         />
       </div>
-      {error && !done && (
-        <p className="flex items-center gap-2 text-sm text-danger" role="alert">
+      {error && !done && !busy && (
+        <p data-erreur className="flex items-center gap-2 text-sm text-danger" role="alert">
           <WarningCircle size={16} aria-hidden /> {error}
         </p>
       )}

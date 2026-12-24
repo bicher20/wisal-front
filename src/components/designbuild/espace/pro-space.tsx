@@ -1,13 +1,14 @@
 'use client';
 
-import { Button, Checkbox, CheckboxGroup, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Input, TextArea, TextField, toast } from '@heroui/react';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Eye, ImageSquare, Trash, Tray } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { PageTitle } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
@@ -171,13 +172,16 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
+  const errors = useMemo(() => fieldErrors(save.error), [save.error]);
   const offered: [string, string][] = [
     ...(rubrics.includes('design') ? Object.entries(meta.designServices) : []),
     ...(rubrics.includes('build') ? Object.entries(meta.buildTrades) : []),
   ];
   return (
     <Form
-      validationErrors={fieldErrors(save.error)}
+      saisie={{ nom: 'fiche-pro', pour: initial?.id ?? 'nouvelle' }}
+      enregistreA={enregistre(save)}
+      validationErrors={errors}
       className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();
@@ -271,7 +275,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
         <Input inputMode="numeric" min={0} />
         <FieldError />
       </TextField>
-      <FieldSelect label={tf('espace.projets.unite_du_tarif', 'Unité du tarif')} value={unit} onChange={setUnit} options={Object.entries(meta.priceUnits)} isRequired={false} placeholder={tf('espace.projets.aucune', 'Aucune')} />
+      <FieldSelect name="priceUnit" label={tf('espace.projets.unite_du_tarif', 'Unité du tarif')} value={unit} onChange={setUnit} options={Object.entries(meta.priceUnits)} isRequired={false} placeholder={tf('espace.projets.aucune', 'Aucune')} />
       <TextField name="yearsExperience" type="number" defaultValue={initial?.yearsExperience?.toString()}>
         <Label optional>{tf('espace.projets.annees_d_experience', 'Années d’expérience')}</Label>
         <Input inputMode="numeric" min={0} />

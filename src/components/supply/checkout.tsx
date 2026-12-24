@@ -2,7 +2,9 @@
 
 import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Form, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -61,6 +63,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
 
   const canOtherCity = meta.shipping.defaultFeeCents !== null;
   const city = citySel === OTHER ? otherCity.trim() : (citySel ?? '');
+  /** Champ affiché qui porte la ville : son erreur s'efface quand la personne le corrige. */
+  const cityField = citySel === OTHER ? 'otherCity' : 'citySelect';
   const cartKey = cart ? `${cart.count}-${cart.subtotalCents}` : '';
 
   // Totaux calculés par l'API (seule autorité sur les prix, la livraison et les remises)
@@ -91,7 +95,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
     },
     onError: (e) => {
       placing.current = false;
-      setErrors(fieldErrors(e));
+      const { city: refusedCity, ...others } = fieldErrors(e);
+      setErrors(refusedCity ? { ...others, [cityField]: refusedCity } : others);
       toast.danger(errorMessage(e));
       void qc.invalidateQueries({ queryKey: CART_KEY });
     },
@@ -111,13 +116,14 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
 
   return (
     <Form
+      saisie={{ nom: 'commande', pour: null }}
       validationErrors={errors}
       className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0 lg:items-start"
       onSubmit={(e) => {
         e.preventDefault();
         // Double clic, ou Entrée pendant l'envoi : une seule commande
         if (placing.current) return;
-        if (!city) return setErrors({ city: tf('site.fournitures.choisissez_ville_livraison', 'Choisissez votre ville de livraison.') });
+        if (!city) return setErrors({ [cityField]: tf('site.fournitures.choisissez_ville_livraison', 'Choisissez votre ville de livraison.') });
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         setErrors({});
         placing.current = true;
@@ -177,7 +183,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
               <Input placeholder={tf('site.fournitures.n_rue_quartier_cabinet', 'N°, rue, quartier, cabinet…')} />
               <FieldError />
             </TextField>
-            <Select value={citySel ?? undefined} onChange={(v) => setCitySel(v ? String(v) : null)} isRequired isInvalid={!!errors.city} className="w-full" name="citySelect">
+            <Select value={citySel ?? undefined} onChange={(v) => setCitySel(v ? String(v) : null)} isRequired className="w-full" name="citySelect">
               <Label>{tf('site.fournitures.ville', 'Ville')}</Label>
               <Select.Trigger className="h-11">
                 <Select.Value>{({ isPlaceholder, defaultChildren }) => (isPlaceholder ? tf('site.fournitures.choisir_la_ville', 'Choisir la ville') : defaultChildren)}</Select.Value>
@@ -193,16 +199,17 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
                   ))}
                 </ListBox>
               </Select.Popover>
-              {errors.city && <p className="text-xs text-danger">{errors.city}</p>}
+              <FieldError />
             </Select>
             <TextField name="postalCode" maxLength={10} autoComplete="postal-code">
               <Label>{tf('site.fournitures.code_postal_facultatif', 'Code postal (facultatif)')}</Label>
               <Input inputMode="numeric" />
             </TextField>
             {citySel === OTHER && (
-              <TextField value={otherCity} onChange={setOtherCity} isRequired minLength={2} maxLength={80} autoComplete="address-level2" className="sm:col-span-2">
+              <TextField name="otherCity" value={otherCity} onChange={setOtherCity} isRequired minLength={2} maxLength={80} autoComplete="address-level2" className="sm:col-span-2">
                 <Label>{tf('site.fournitures.nom_de_la_ville', 'Nom de la ville')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
             )}
             <TextField name="note" maxLength={500} className="sm:col-span-2">
@@ -277,17 +284,12 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
           <Row label={tf('site.fournitures.total_ttc', 'Total TTC')} value={formatMad(totals?.totalCents ?? cart.subtotalCents)} strong />
           {totals?.vat && totals.vat.totalVatCents > 0 && <Row label={tf('site.fournitures.dont_tva_v', 'dont TVA ({taux})', { taux: totals.vat.rates.map((r) => `${r.rateBp / 100} %`).join(', ') })} value={formatMad(totals.vat.totalVatCents)} />}
         </div>
-        <Checkbox isSelected={terms} onChange={setTerms} isRequired>
-          <Checkbox.Content className="items-start text-sm text-subtle">
-            <Checkbox.Control className="mt-0.5">
-              <Checkbox.Indicator />
-            </Checkbox.Control>
+        <CaseAccord checked={terms} onChange={setTerms} isRequired>
             <span>
               {tf('site.fournitures.j_accepte_les', 'J’accepte les') + ' '}<Link href="/cgv" target="_blank" className="font-semibold text-ink underline">{tf('site.fournitures.conditions_generales_de_vente', 'conditions générales de vente')}</Link>.
             </span>
-          </Checkbox.Content>
-        </Checkbox>
-        {errors.acceptTerms && <p className="text-xs text-danger">{errors.acceptTerms}</p>}
+        </CaseAccord>
+        <ErreurChamp>{errors.acceptTerms}</ErreurChamp>
         <Button type="submit" isDisabled={blocking || !terms} isPending={place.isPending || redirecting} className="h-12 w-full bg-brand font-semibold text-white">
           {method === 'cmi' ? tf('site.fournitures.payer_par_carte', 'Payer par carte') : tf('site.fournitures.valider_la_commande', 'Valider la commande')}
         </Button>

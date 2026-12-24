@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
@@ -78,6 +79,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
   // Villes : liste unique gérée dans l'admin
   const CITIES = useCities();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  /** Photos en cours d'envoi : le formulaire attend la fin. */
+  const [sending, setSending] = useState(false);
 
   const [refused, setRefused] = useState<string[]>([]);
 
@@ -131,11 +134,13 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
       <PageTitle title={tx('espace.cessions.modifier_titre')} subtitle={tx('espace.cessions.modifier_aide')} />
       {l.status === 'rejected' && l.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: l.rejectionReason })}</p>}
       <Form
+        saisie={{ nom: 'cession', pour: l.id }}
+        enregistreA={enregistre(save)}
         validationErrors={errors}
         className="grid gap-5"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate(canSubmit);
+          if (!sending) save.mutate(canSubmit);
         }}
       >
         <fieldset disabled={archived} className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-4 sm:grid-cols-2 sm:p-5">
@@ -153,11 +158,13 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
           <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
             <Label>{tx('espace.cessions.champ_quartier')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           {wanted ? (
             <TextField value={d.budgetMax} onChange={(v) => set('budgetMax', v)} name="budgetMax" inputMode="numeric">
               <Label>{tx('espace.cessions.champ_budget')}</Label>
               <Input />
+              <FieldError />
             </TextField>
           ) : (
             <>
@@ -172,6 +179,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
                 </Toggle>
               </div>
               <FormSelect
+                name="revenueRange"
                 label={tx('espace.cessions.champ_ca')}
                 value={d.revenueRange || null}
                 onChange={(v) => set('revenueRange', v === NONE ? '' : v)}
@@ -181,10 +189,12 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
               <TextField value={d.chairs} onChange={(v) => set('chairs', v)} name="chairs" inputMode="numeric">
                 <Label>{tx('espace.cessions.champ_fauteuils')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
               <TextField value={d.yearsActive} onChange={(v) => set('yearsActive', v)} name="yearsActive" inputMode="numeric">
                 <Label>{tx('espace.cessions.champ_annees')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
             </>
           )}
@@ -193,7 +203,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         {!archived && (
           <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
             <h2 className="mb-3 text-base font-bold text-brand-ink">{tx('espace.cessions.photos')}</h2>
-            <PhotoManager
+            <PhotoManager onBusy={setSending}
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}
               status={l.status}
@@ -216,11 +226,11 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
         />
         {!archived && (
           <div className="sticky bottom-0 -mx-4 flex flex-wrap gap-2 border-t border-line bg-page/95 px-4 py-3 sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
-            <Button type="submit" isPending={save.isPending} className="flex-1 sm:flex-none">
+            <Button type="submit" isPending={save.isPending || sending} className="flex-1 sm:flex-none">
               {canSubmit ? tx('espace.form.envoyer') : tx('espace.form.enregistrer')}
             </Button>
             {canSubmit && (
-              <Button variant="outline" isDisabled={save.isPending} onPress={() => save.mutate(false)}>
+              <Button variant="outline" isDisabled={save.isPending || sending} onPress={() => save.mutate(false)}>
                 {tx('espace.form.enregistrer')}
               </Button>
             )}

@@ -2,6 +2,7 @@
 import { ct } from '@/lib/content/current';
 
 import { Description, ListBox, Select } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { Label } from '@/components/ui/field-label';
 
 /** Liste déroulante de formulaire (choix obligatoire), même rendu que les filtres du site. */
@@ -32,6 +33,7 @@ export function FieldSelect({
         <Select.Indicator />
       </Select.Trigger>
       {description && <Description>{description}</Description>}
+      <FieldError />
       <Select.Popover>
         <ListBox>
           {options.map(([v, l]) => (

@@ -1,7 +1,9 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Input, TextArea, TextField, toast } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
@@ -93,6 +95,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
 
   return (
     <Form
+      saisie={{ nom: 'projet', pour: [rubric, wishedPro?.id, listingId].join() }}
       validationErrors={errors}
       className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5  sm:p-6"
       onSubmit={(e) => {
@@ -137,7 +140,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.votre_cabinet', 'Votre cabinet')}</legend>
         <div>
           <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} />
-          {errors.city && <p className="mt-1 text-sm text-danger">{errors.city}</p>}
+          <ErreurChamp>{errors.city}</ErreurChamp>
         </div>
         <TextField name="surfaceM2" type="number" isRequired defaultValue={prefill?.surface?.toString()}>
           <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
@@ -156,11 +159,11 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </TextField>
         <div>
           <FieldSelect label={tf('form.projet.demarrage_souhaite', 'Démarrage souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} />
-          {errors.timeline && <p className="mt-1 text-sm text-danger">{errors.timeline}</p>}
+          <ErreurChamp>{errors.timeline}</ErreurChamp>
         </div>
         <div>
           <FieldSelect label={tf('form.projet.votre_local', 'Votre local')} value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
-          {errors.premises && <p className="mt-1 text-sm text-danger">{errors.premises}</p>}
+          <ErreurChamp>{errors.premises}</ErreurChamp>
         </div>
       </fieldset>
 
@@ -178,7 +181,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
             </Checkbox>
           ))}
         </div>
-        {errors.trades && <p className="text-sm text-danger">{errors.trades}</p>}
+        <ErreurChamp>{errors.trades}</ErreurChamp>
       </CheckboxGroup>
 
       <Checkbox isSelected={flag} onChange={setFlag}>
@@ -225,13 +228,9 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </label>
       </div>
 
-      <Checkbox isSelected={consent} onChange={setConsent} className="items-start">
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('form.projet.j_accepte_que_wisal_transmette_mes', 'J’accepte que Wisal transmette mes coordonnées aux professionnels qu’elle sélectionne pour ce projet. Sans cet accord, ils reçoivent le projet sans vos coordonnées et répondent via Wisal.')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('form.projet.j_accepte_que_wisal_transmette_mes', 'J’accepte que Wisal transmette mes coordonnées aux professionnels qu’elle sélectionne pour ce projet. Sans cet accord, ils reçoivent le projet sans vos coordonnées et répondent via Wisal.')}
+        </CaseAccord>
 
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:self-start sm:px-8">
         {rubric === 'design' ? tf('form.projet.envoyer_mon_projet', 'Envoyer mon projet') : tf('form.projet.envoyer_ma_demande_de_devis', 'Envoyer ma demande de devis')}

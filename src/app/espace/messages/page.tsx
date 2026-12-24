@@ -2,19 +2,20 @@
 
 import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import type { Conversation } from '@/lib/account';
 import { Unavailable } from '@/components/unavailable';
 import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
-import { errorMessage } from '@/lib/auth';
+import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 
 export default function Messages() {
@@ -70,8 +71,11 @@ function NewConversation({ onCancel }: { onCancel: () => void }) {
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
+  const errors = useMemo(() => fieldErrors(create.error), [create.error]);
   return (
     <Form
+      saisie={{ nom: 'nouveau-message', pour: null }}
+      validationErrors={errors}
       className="mb-6 flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={(e) => {
         e.preventDefault();

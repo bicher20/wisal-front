@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { fakeApi, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
+import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
 import { AccountShell } from './account-shell';
 
 const router = vi.hoisted(() => ({ replace: vi.fn(), refresh: vi.fn() }));
@@ -18,6 +18,14 @@ describe('Ouverture de l’espace', () => {
     renderScreen(<AccountShell>contenu</AccountShell>);
     expect(await screen.findByRole('button', { name: 'Réessayer' })).toBeTruthy();
     expect(router.replace).not.toHaveBeenCalled();
+  });
+
+  it('un libellé long ne rétrécit aucune icône du menu', async () => {
+    fakeApi({ 'GET /api/auth/me': { body: ME } });
+    renderScreen(<AccountShell>contenu</AccountShell>);
+    const link = await screen.findByRole('link', { name: 'Aménagement et travaux' });
+    expect(link.querySelector('svg')!.getAttribute('class')).toContain('shrink-0');
+    for (const svg of document.querySelectorAll('nav svg')) expect(svg.getAttribute('class')).toContain('shrink-0');
   });
 
   it('visiteur : renvoyé vers la connexion', async () => {

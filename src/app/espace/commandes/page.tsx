@@ -3,7 +3,8 @@
 import { Button, toast } from '@heroui/react';
 import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import { CardImage } from '@/components/ui/card-image';
+import { PHOTO_ABSENTE } from '@/components/ui/photo-absente';
 import Link from 'next/link';
 import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
@@ -78,7 +79,7 @@ export default function MyOrdersPage() {
             {wishes.data.items.map((p) => (
               <li key={p.id}>
                 <Link href={`/supply/${p.slug}`} className="flex items-center gap-3 rounded-[var(--radius)] shadow-card bg-card p-3 hover:shadow-raised">
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-page">{p.image && <Image src={p.image.small} alt="" fill sizes="56px" className="object-cover" />}</div>
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-lg bg-page">{p.image ? <CardImage src={p.image.small} alt="" fill sizes="56px" className="object-cover" fallback={PHOTO_ABSENTE} /> : PHOTO_ABSENTE}</div>
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">{p.name}</p>
                     <p className="text-sm text-subtle">{p.priceFromCents !== null ? formatMad(p.priceFromCents) : '—'}{p.inStock ? '' : tf('espace.commandes.rupture', ' · rupture')}</p>

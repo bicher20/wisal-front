@@ -1,7 +1,6 @@
 import { cdescription, clabel, corder, ct, cvisible, dictArray } from '@/lib/content/current';
 import { ApiError } from './api';
 
-/** Redirection après connexion : chemin interne uniquement (jamais « //site » ni une URL externe). */
 /** Page d'arrivée après l'inscription quand aucune page de retour n'est demandée : la première étape du profil choisi. */
 export function landingFor(type: string): string {
   if (type === 'candidate' || type === 'student') return '/espace/career/profil';
@@ -10,19 +9,41 @@ export function landingFor(type: string): string {
   return '/espace';
 }
 
-export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
-  if (!v || !v.startsWith('/') || v.startsWith('//') || v.startsWith('/\\')) return fallback;
-  // Les navigateurs ignorent tabulations et retours à la ligne dans une URL : « /\t/evil.test » deviendrait « //evil.test »
-  // eslint-disable-next-line no-control-regex
-  if (/[\u0000-\u001f\u007f\\]/.test(v)) return fallback;
-  // Contrôle final : résolu depuis une origine fictive, le chemin doit rester sur cette origine
+/**
+ * Le chemin reste-t-il sur le site une fois lu par un navigateur ? Barres inverses, tabulations et retours à la ligne sont
+ * refusés (ignorés ou convertis en « / » dans une URL), comme un chemin qui se résout en « //hôte » (« /.//hôte »).
+ */
+function staysOnSite(path: string): boolean {
+  if (!path.startsWith('/') || /[\u0000-\u001f\u007f\\]/.test(path)) return false;
   try {
     const base = 'https://wisal.invalid';
-    if (new URL(v, base).origin !== base) return fallback;
+    const url = new URL(path, base);
+    return url.origin === base && !url.pathname.startsWith('//');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Adresse de retour venue de l'URL (`suite`) : chemin du site uniquement, sinon `fallback`. Le chemin est aussi contrôlé
+ * décodé, autant de fois qu'il est encodé (« /%2F%2Fhôte ») ; les paramètres, eux, peuvent contenir n'importe quelle adresse.
+ */
+export function safeNext(v: string | null | undefined, fallback = '/espace'): string {
+  if (!v || !staysOnSite(v)) return fallback;
+  let path = v.split(/[?#]/)[0]!;
+  try {
+    decodeURIComponent(path);
   } catch {
     return fallback;
   }
-  return v;
+  for (let i = 0; i < 5; i++) {
+    // Seuls les caractères ordinaires comptent ici ; un « % » écrit pour lui-même (« 100%25 ») n'est pas une erreur
+    const decoded = path.replace(/%([0-7][0-9a-f])/gi, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
+    if (decoded === path) return v;
+    if (!staysOnSite(decoded)) return fallback;
+    path = decoded;
+  }
+  return fallback;
 }
 
 /**

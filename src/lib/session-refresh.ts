@@ -169,9 +169,13 @@ export async function fetchWithSession(method: string, run: (csrf?: string) => P
   const renewal = await renewSession(sentAt);
   if (renewal === 'unavailable') throw new Error('SESSION_RENEWAL_UNAVAILABLE');
   if (renewal === 'ok') {
-    // Encore 401 avec une session toute neuve (compte désactivé, session révoquée à l'instant) : c'est bien la fin
+    // Encore 401 avec une session toute neuve : compte désactivé ou session révoquée à l'instant, c'est bien la fin. Sauf
+    // TOKEN_EXPIRED : le jeton vient d'être renouvelé, l'API n'a donc pas pu le vérifier (base en panne). C'est une panne (M1, G1).
     const again = await send();
-    if (again.status === 401) ended.forEach((fn) => fn());
+    if (again.status !== 401) return again;
+    const body = (await again.clone().json().catch(() => null)) as { code?: string } | null;
+    if (body?.code === 'TOKEN_EXPIRED') throw new Error('SESSION_RENEWAL_UNAVAILABLE');
+    ended.forEach((fn) => fn());
     return again;
   }
   const body = (await res.clone().json().catch(() => null)) as { code?: string } | null;

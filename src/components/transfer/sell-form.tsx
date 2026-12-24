@@ -1,7 +1,9 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Form, TextArea, TextField, toast } from '@heroui/react';
+import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
@@ -70,6 +72,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
     );
   return (
     <Form
+      saisie={{ nom: 'ceder', pour: null }}
       validationErrors={errors}
       className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
@@ -92,13 +95,9 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         <TextArea rows={5} placeholder={tf('form.cession.activite_nombre_de_fauteuils_equipe', 'Activité, nombre de fauteuils, équipe, raisons de la cession, accompagnement envisagé…')} />
         <FieldError />
       </TextField>
-      <Checkbox isSelected={consent} onChange={setConsent} className="sm:col-span-2">
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('form.cession.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (expert-comptable, financement).')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent} className="sm:col-span-2">
+          {tf('form.cession.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (expert-comptable, financement).')}
+        </CaseAccord>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:col-span-2">{tf('form.cession.envoyer_ma_demande_confidentielle', 'Envoyer ma demande confidentielle')}</Button>
     </Form>
   );
