@@ -13,6 +13,7 @@ import { DeleteControl, type Blocker } from '@/components/account/my-ads';
 import { useAcademyMeta } from '@/lib/academy/client';
 import { COURSE_STATUS as COURSE_STATUS_DEFAULT, formatPriceMad, formatSessionDates, fromLocalInput, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { CourseWithSessions, ManagedSession, Registrant } from '@/lib/academy/types';
+import { LoadFailure } from '@/components/load-failure';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { env } from '@/lib/env';
@@ -60,7 +61,7 @@ export default function ManageCourse() {
   const attendees = action.error instanceof ApiError && action.error.code === 'COURSE_HAS_ATTENDEES' ? action.error.message : null;
 
   if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.formation.formation_introuvable', 'Formation introuvable.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.formation.formation_introuvable', 'Formation introuvable.')}</LoadFailure>;
   const c = q.data;
   const st = COURSE_STATUS[c.status]!;
   const canSubmit = c.status === 'draft' || c.status === 'rejected';

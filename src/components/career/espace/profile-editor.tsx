@@ -11,6 +11,7 @@ import { TagPicker } from '@/components/tags/tag-picker';
 import type { TagChip } from '@/lib/tags/types';
 import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { CandidateProfile, CvMeta } from '@/lib/career/types';
@@ -58,7 +59,7 @@ export function ProfileEditor() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['career-profile'], queryFn: () => clientFetch<{ profile: CandidateProfile | null; cv: CvMeta; tags?: TagChip[] }>('/api/career/profile') });
   if (q.isPending || meta.isPending) return <div className="h-[70vh] animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError || meta.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.emploi.impossible_de_charger_votre_profil', 'Impossible de charger votre profil. Réessayez dans un instant.')}</p>;
+  if (!q.data || !meta.data) return <LoadFailure error={q.error ?? meta.error} onRetry={() => void Promise.all([q.refetch(), meta.refetch()])}>{tf('espace.emploi.impossible_de_charger_votre_profil', 'Impossible de charger votre profil. Réessayez dans un instant.')}</LoadFailure>;
   const initial: Draft = q.data.profile ? { ...EMPTY, ...q.data.profile, summary: q.data.profile.summary ?? '', school: q.data.profile.school ?? '' } : EMPTY;
   return (
     <>

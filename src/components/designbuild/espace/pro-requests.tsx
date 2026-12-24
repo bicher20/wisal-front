@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { StaleNotice } from '@/components/stale-notice';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, Envelope, Phone } from '@phosphor-icons/react/dist/ssr';
@@ -9,6 +10,8 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
+import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -30,9 +33,10 @@ export function ProRequests() {
       <Link href="/espace/pro" className="mb-3 inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.espace_professionnel', 'Espace professionnel')}</Link>
       <PageTitle title={tf('espace.projets.demandes_recues', 'Demandes reçues')} subtitle={tf('espace.projets.projets_que_l_equipe_wisal_vous_a', 'Projets que l’équipe Wisal vous a transmis. Répondez par un devis PDF ou déclinez.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
@@ -75,7 +79,7 @@ export function ProRequestView() {
     void qc.invalidateQueries({ queryKey: ['pro-requests'] });
   };
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.demande_introuvable', 'Demande introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.demande_introuvable', 'Demande introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</LoadFailure>;
   const r = q.data;
   const st = FORWARD_STATUS[r.status]!;
   const closed = r.projectStatus === 'cancelled' || r.projectStatus === 'completed';
@@ -122,7 +126,12 @@ export function ProRequestView() {
               <p className="mt-2 font-display text-xl font-bold text-ink">{r.quote.amountMad !== null ? mad(r.quote.amountMad) : tf('espace.projets.montant_dans_le_pdf', 'Montant dans le PDF')}</p>
               {r.quote.delayWeeks && <p className="text-sm text-subtle">{tf('espace.projets.delai', 'Délai :') + ' '}{r.quote.delayWeeks}{' ' + tf('espace.projets.semaines', 'semaines')}</p>}
               <p className="mt-2 whitespace-pre-line text-sm text-ink">{r.quote.message}</p>
-              {r.quote.documentId && <div className="mt-2"><DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} /></div>}
+              {r.quote.documentId && (
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                  <DocButton id={r.quote.documentId} label={tf('espace.projets.devis_pdf', 'Devis PDF')} open={openDoc} />
+                  {!closed && <RemovePiece key={r.quote.documentId} path={`/api/pros/me/requests/${r.forwardId}/documents/${r.quote.documentId}`} name={tf('espace.projets.devis_pdf', 'Devis PDF')} onRemoved={() => qc.setQueryData<ProRequestDetail>(key, (x) => x && { ...x, quote: x.quote && { ...x.quote, documentId: null } })} onChange={refresh} />}
+                </div>
+              )}
             </section>
           ) : r.status === 'declined' ? (
             <p className="rounded-xl bg-card p-4 text-sm text-subtle">{tf('espace.projets.vous_avez_decline_cette_demande', 'Vous avez décliné cette demande.')}</p>

@@ -13,6 +13,7 @@ import { MyAdsSkeleton, useAdsTexts } from '@/components/account/my-ads';
 import { FormSelect, Toggle } from '@/components/career/espace/form-bits';
 import { NotCleared } from '@/components/publish/not-cleared';
 import { PhotoManager } from '@/components/publish/photo-manager';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useCities } from '@/lib/content/use-dictionary';
@@ -47,11 +48,13 @@ export default function EditTransfer() {
   const slug = mine.data?.items.find((x) => x.id === id)?.slug;
   const detail = useQuery({ queryKey: ['transfer-own', slug], enabled: !!slug, queryFn: () => clientFetch<Own>(`/api/transfer/listings/${slug}`) });
   if (mine.isPending || (slug && detail.isPending)) return <MyAdsSkeleton />;
-  if (!slug || detail.isError || !detail.data) {
+  if (!slug || !detail.data) {
+    // Sans adresse alors que la liste est lue : l'annonce n'est pas (ou plus) à cette personne, ce n'est pas une panne
+    const failed = slug ? detail : mine;
     return (
       <div className="grid gap-4">
         <BackLink />
-        <p role="alert" className="text-sm text-danger">{tx('espace.form.introuvable')}</p>
+        <LoadFailure error={failed.data ? null : failed.error} onRetry={() => void failed.refetch()}>{tx('espace.form.introuvable')}</LoadFailure>
       </div>
     );
   }

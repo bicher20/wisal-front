@@ -11,7 +11,7 @@ import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
-import { useMe } from '@/lib/session';
+import { leaveDeletedAccount, requestLogout, useMe } from '@/lib/session';
 import { PasswordField } from '@/components/auth/password-field';
 
 type Session = { id: string; userAgent: string | null; ip: string | null; createdAt: string; lastUsedAt: string; current: boolean };
@@ -71,12 +71,6 @@ export default function Profile() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['sessions'] }),
     onError: (e) => toast.danger(errorMessage(e)),
   });
-  const logout = async (all: boolean) => {
-    await clientFetch(all ? '/api/auth/logout-all' : '/api/auth/logout', { method: 'POST' }).catch(() => undefined);
-    // Rechargement complet : vide tous les caches en mémoire et évite la redirection de garde vers la connexion
-    window.location.assign('/');
-  };
-
   if (!me) return null;
   return (
     <>
@@ -157,8 +151,8 @@ export default function Profile() {
             </ul>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Button variant="outline" onPress={() => void logout(false)}>{tf('espace.profil.se_deconnecter', 'Se déconnecter')}</Button>
-            <Button variant="ghost" onPress={() => void logout(true)}>{tf('espace.profil.se_deconnecter_de_tous_les_appareils', 'Se déconnecter de tous les appareils')}</Button>
+            <Button variant="outline" onPress={() => void requestLogout()}>{tf('espace.profil.se_deconnecter', 'Se déconnecter')}</Button>
+            <Button variant="ghost" onPress={() => void requestLogout(true)}>{tf('espace.profil.se_deconnecter_de_tous_les_appareils', 'Se déconnecter de tous les appareils')}</Button>
           </div>
         </Card>
 
@@ -167,7 +161,7 @@ export default function Profile() {
           <div className="mt-4 flex flex-wrap gap-2">
             <a href={`${process.env.NEXT_PUBLIC_API_URL}/api/account/export`} className="inline-flex h-10 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-page">
               {tf('espace.profil.telecharger_mes_donnees', 'Télécharger mes données')}</a>
-            <DeleteAccount onDeleted={() => void logout(false)} />
+            <DeleteAccount onDeleted={leaveDeletedAccount} />
           </div>
         </Card>
       </div>

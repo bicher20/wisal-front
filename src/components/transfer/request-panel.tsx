@@ -7,7 +7,7 @@ import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Unavailable } from '@/components/unavailable';
 import { ApiError, clientFetch, isApiUnavailable } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
@@ -43,6 +43,14 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
 
   // Demande déjà faite sur cette annonce : son état remplace le formulaire (l'API refuserait un second envoi)
   const requests = useQuery({ queryKey: ['my-transfer-requests'], enabled: !!me && !wanted, retry: false, queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
+
+  const request = requests.data?.items.find((r) => r.listingId === listingId);
+  // Dossier refusé alors que la demande en mémoire est « accordée » : l'accès vient d'être fermé, la demande est relue
+  const refused = room.data === null && request?.status === 'approved' && !request.suspended;
+  const reread = requests.refetch;
+  useEffect(() => {
+    if (refused) void reread();
+  }, [refused, reread]);
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
@@ -84,9 +92,8 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
 
   // isFetched pour le dossier : relu après une panne, il ne remplace pas le formulaire (la saisie serait perdue)
   if (!room.isFetched || requests.isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
-  const request = requests.data?.items.find((r) => r.listingId === listingId);
   if (request?.status === 'approved' && request.suspended) return <RoomSuspended />;
-  if (request) return <RequestStatus request={request} />;
+  if (request) return <RequestStatus request={request} refused={refused} />;
   // Panne à la relecture : la liste déjà lue suffit, le formulaire et sa saisie restent
   if (!requests.data && requests.isError && isApiUnavailable(requests.error)) return <Unavailable onRetry={() => void requests.refetch()} />;
 
@@ -107,16 +114,16 @@ function RoomSuspended() {
 }
 
 /** Demande déjà envoyée, refusée ou accès fermé : l'état réel, et le suivi dans l'espace du repreneur. */
-function RequestStatus({ request: r }: { request: MyAccessRequest }) {
+function RequestStatus({ request: r, refused }: { request: MyAccessRequest; refused: boolean }) {
   const { t: tf, labels } = useDictionary();
-  const closed = r.status === 'declined';
+  const closed = refused || r.status === 'declined';
   // Accordé, mais le dossier n'a pas pu être lu ici (panne) : on y mène quand même
-  const open = r.status === 'approved';
+  const open = !refused && r.status === 'approved';
   const st = labels('statut.acces_dossier', ACCESS_STATUS_DEFAULT)[r.status];
   return (
     <div className="flex flex-col items-start gap-3">
       <h2 className="text-lg font-bold text-brand-ink">{closed ? tf('site.cession.acces_ferme', 'Accès au dossier fermé') : open ? tf('site.cession.acces_au_dossier_accorde', 'Accès au dossier accordé') : tf('site.cession.demande_deja_envoyee', 'Demande déjà envoyée')}</h2>
-      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+      {!refused && <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>}
       {closed && <p className="text-sm text-subtle">{tf('site.cession.acces_ferme_texte', 'Votre demande n’a pas été retenue, ou votre accès a été fermé. Écrivez à l’équipe Wisal pour toute question.')}</p>}
       {(r.status === 'requested' || r.status === 'prequalified') && <p className="text-sm text-subtle">{tf('site.cession.votre_demande_est_en_cours_d_etude_vous', 'Votre demande est en cours d’étude : vous serez prévenu dès que le cédant ouvre son dossier.')}</p>}
       {open && (

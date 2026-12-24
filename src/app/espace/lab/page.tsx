@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { ChatCircleDots, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
@@ -7,6 +8,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { StatusBadge } from '@/components/lab/status-badge';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useMyLabs } from '@/lib/lab/hooks';
@@ -28,7 +30,7 @@ export default function LabSpace() {
   const orders = useQuery({
     queryKey: ['lab-orders', current, status],
     enabled: !!me && !labs.isPending,
-    refetchInterval: 30_000,
+    refetchInterval: pollUnlessRefused(30_000),
     queryFn: () => clientFetch<{ items: OrderListItem[]; total: number }>(`/api/lab/orders?as=${current}${status === 'open' ? '&status=open' : ''}`),
   });
 
@@ -81,9 +83,10 @@ export default function LabSpace() {
           <input type="checkbox" checked={status === 'all'} onChange={(e) => setStatus(e.target.checked ? 'all' : 'open')} className="size-4 accent-[var(--accent)]" />
           {tf('espace.labo.afficher_aussi_les_bons_livres_ou', 'Afficher aussi les bons livrés ou annulés')}</label>
       </div>
+      <StaleNotice query={orders} />
       {orders.isPending || labs.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : orders.isError ? (
+      ) : !orders.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.labo.impossible_de_charger_les_bons_de', 'Impossible de charger les bons de travail.')}</p>
       ) : orders.data.items.length === 0 ? (
         current === 'lab' ? (

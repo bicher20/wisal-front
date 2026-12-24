@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { forgetSession } from '@/lib/session';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { termsHref } from './terms-acceptance';
@@ -58,6 +59,8 @@ export function LoginFlow() {
   const [sentAt, setSentAt] = useState(0);
 
   const done = async () => {
+    // Un autre compte était ouvert : oublié tout de suite, même si la lecture du nouveau échoue
+    forgetSession(qc);
     await qc.invalidateQueries({ queryKey: ['me'] });
     let target = next;
     const me = await clientFetch<{ accountType?: string; termsRequired?: boolean }>('/api/auth/me').catch(() => null);

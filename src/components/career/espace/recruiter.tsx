@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { StaleNotice } from '@/components/stale-notice';
 import { Label } from '@/components/ui/field-label';
 import { ArrowLeft, DownloadSimple, EnvelopeSimple, Eye, Phone, Plus } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -10,6 +11,7 @@ import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { DeleteControl, useFocusParams } from '@/components/account/my-ads';
 import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { label, STATUS_TONE } from '@/lib/career/format';
@@ -63,9 +65,10 @@ export function MyJobs() {
             <Plus size={16} aria-hidden />{' ' + tf('espace.emploi.publier_une_offre', 'Publier une offre')}</Link>
         }
       />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
@@ -147,7 +150,7 @@ export function ManageJob() {
   });
 
   if (jobs.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (!summary) return <p role="alert" className="text-sm text-danger">{tf('espace.emploi.offre_introuvable_ou_acces_non_autorise', 'Offre introuvable ou accès non autorisé.')}</p>;
+  if (!summary) return <LoadFailure error={jobs.data ? null : jobs.error} onRetry={() => void jobs.refetch()}>{tf('espace.emploi.offre_introuvable_ou_acces_non_autorise', 'Offre introuvable ou accès non autorisé.')}</LoadFailure>;
   const st = LISTING_STATUS[summary.status] ?? { label: summary.status, tone: '' };
   const statuses = meta.data?.applicationStatuses ?? {};
   const counts = apps.data?.counts ?? {};
@@ -283,7 +286,7 @@ export function ReceivedApplicationView() {
     onError: (e) => toast.danger(errorMessage(e)),
   });
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{errorMessage(q.error)}</LoadFailure>;
   const a = q.data;
   const statuses = meta.data?.applicationStatuses ?? {};
   const m = meta.data;

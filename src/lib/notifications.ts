@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from './api';
 
 /** Notification de la cloche (API GET /api/notifications : 30 dernières + nombre de non lues). */
@@ -14,7 +15,7 @@ export function useNotifications(enabled: boolean) {
   return useQuery({
     queryKey: NOTIFICATIONS_QK,
     enabled,
-    refetchInterval: 60_000,
+    refetchInterval: pollUnlessRefused(60_000),
     refetchOnWindowFocus: true,
     queryFn: () => clientFetch<NotificationList>('/api/notifications'),
   });

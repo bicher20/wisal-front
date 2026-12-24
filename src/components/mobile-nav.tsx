@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UnreadBadge } from '@/components/notification-bell';
 import { useNotifications } from '@/lib/notifications';
-import { loginHrefFrom, logout, useMe } from '@/lib/session';
+import { loginHrefFrom, requestLogout, useMe } from '@/lib/session';
 
 type NavLink = { key: string; href: string; label: string; description?: string | undefined };
 
@@ -120,7 +120,7 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
             <Link key={a.key} href={a.href} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-brand-ink">{a.label}</Link>
           ))}
           {me ? (
-            <button type="button" onClick={() => void logout()} className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-line-strong font-semibold text-ink">
+            <button type="button" onClick={() => { setOpen(false); void requestLogout(); }} className="flex h-12 items-center justify-center gap-2 rounded-full border-[1.5px] border-line-strong font-semibold text-ink">
               <SignOut size={20} aria-hidden />
               {tf('site.commun.se_deconnecter', 'Se déconnecter')}
             </button>

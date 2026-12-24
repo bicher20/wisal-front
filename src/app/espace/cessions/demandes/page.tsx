@@ -5,6 +5,7 @@ import { ArrowLeft, FolderOpen, ShieldCheck } from '@phosphor-icons/react/dist/s
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { MyAdsSkeleton, useAdsTexts } from '@/components/account/my-ads';
 import { ApiError, clientFetch } from '@/lib/api';
@@ -80,9 +81,10 @@ export default function SellerAccessRequests() {
           </Link>
         </p>
       )}
+      <StaleNotice query={q} />
       {q.isPending ? (
         <MyAdsSkeleton />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tx('espace.annonces.erreur_chargement')}</p>
       ) : sorted.length === 0 ? (
         <EmptyState

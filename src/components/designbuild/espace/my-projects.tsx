@@ -6,8 +6,11 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef } from 'react';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
+import { LoadFailure } from '@/components/load-failure';
+import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
@@ -30,9 +33,10 @@ export function MyProjects() {
         subtitle={tf('espace.projets.amenagement_conception_et_travaux_suivez', 'Aménagement (conception) et travaux : suivez chaque demande et comparez les devis.')}
         action={<Link href="/espace/pro" className="text-sm font-semibold text-brand-ink hover:underline">{tf('espace.projets.vous_etes_un_professionnel', 'Vous êtes un professionnel ?')}</Link>}
       />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.projets.impossible_de_charger_vos_projets', 'Impossible de charger vos projets. Réessayez dans un instant.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
@@ -106,7 +110,7 @@ export function MyProjectDetail() {
   });
 
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.projet_introuvable', 'Projet introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{q.error instanceof ApiError && q.error.status === 404 ? tf('espace.projets.projet_introuvable', 'Projet introuvable.') : tf('espace.projets.chargement_impossible', 'Chargement impossible.')}</LoadFailure>;
   const p = q.data;
   const st = PROJECT_STATUS[p.status];
   const open = p.status !== 'cancelled' && p.status !== 'completed';
@@ -161,7 +165,10 @@ export function MyProjectDetail() {
             {p.documents.length ? (
               <ul className="flex flex-col gap-1">
                 {p.documents.map((d) => (
-                  <li key={d.id}><DocButton id={d.id} label={d.filename} open={openDoc} /></li>
+                  <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <DocButton id={d.id} label={d.filename} open={openDoc} />
+                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onRemoved={() => qc.setQueryData<MyProject>(key, (x) => x && { ...x, documents: x.documents.filter((y) => y.id !== d.id) })} onChange={refresh} />}
+                  </li>
                 ))}
               </ul>
             ) : (

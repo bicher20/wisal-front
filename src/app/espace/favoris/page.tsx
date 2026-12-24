@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { toast } from '@heroui/react';
 import { HeartBreak, MapPin } from '@phosphor-icons/react/dist/ssr';
@@ -46,6 +47,7 @@ export default function Favorites() {
   return (
     <>
       <PageTitle title={tf('espace.favoris.favoris', 'Favoris')} subtitle={tf('espace.favoris.les_annonces_que_vous_avez_sauvegardees', 'Les annonces que vous avez sauvegardées.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : !q.data ? (

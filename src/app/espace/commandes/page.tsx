@@ -5,6 +5,7 @@ import { DownloadSimple } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
 import Link from 'next/link';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { downloadQuote } from '@/components/supply/quote';
 import { errorMessage } from '@/lib/auth';
@@ -41,9 +42,10 @@ export default function MyOrdersPage() {
       <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Boutique Supply')}</Link>} />
       <section aria-labelledby="cmd" className="flex flex-col gap-3">
         <h2 id="cmd" className="sr-only">{tf('espace.commandes.mes_commandes', 'Mes commandes')}</h2>
+        <StaleNotice query={orders} />
         {orders.isPending ? (
           <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
-        ) : orders.isError ? (
+        ) : !orders.data ? (
           <p role="alert" className="text-sm text-danger">{tf('espace.commandes.impossible_de_charger_vos_commandes', 'Impossible de charger vos commandes.')}</p>
         ) : orders.data.items.length ? (
           <ul className="flex flex-col gap-2">

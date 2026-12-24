@@ -10,13 +10,15 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { LoadFailure } from '@/components/load-failure';
+import { RemovePiece } from '@/components/remove-piece';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
-import { isRefusal } from '@/lib/query-client';
+import { isRefusal, pollUnlessRefused } from '@/lib/query-client';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
@@ -36,7 +38,7 @@ export function OrderDetailView() {
   const { t: tf } = useDictionary();
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['lab-order', id], refetchInterval: 30_000, queryFn: () => clientFetch<OrderDetail>(`/api/lab/orders/${id}`) });
+  const q = useQuery({ queryKey: ['lab-order', id], refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<OrderDetail>(`/api/lab/orders/${id}`) });
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ['lab-order', id] });
     void qc.invalidateQueries({ queryKey: ['lab-orders'] });
@@ -95,7 +97,7 @@ export function OrderDetailView() {
   };
 
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.labo.bon_de_travail_introuvable', 'Bon de travail introuvable.')}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.labo.bon_de_travail_introuvable', 'Bon de travail introuvable.')}</LoadFailure>;
   const { order: o, role, lab, dentist, events, allowedTransitions, canCancel, files } = q.data;
   const closed = o.status === 'cancelled' || o.status === 'delivered';
   const reached = new Set(events.map((e) => e.status));
@@ -210,6 +212,7 @@ export function OrderDetailView() {
                       <button type="button" onClick={() => void download(f.id)} aria-label={tf('espace.labo.telecharger_filename', 'Télécharger {filename}', { filename: f.filename })} className="flex size-9 items-center justify-center rounded-lg text-ink hover:bg-page">
                         <DownloadSimple size={18} />
                       </button>
+                      {(role.isDentist || role.isLab) && !closed && <RemovePiece path={`/api/lab/orders/${id}/files/${f.id}`} name={f.filename} onRemoved={() => qc.setQueryData<OrderDetail>(['lab-order', id], (x) => x && { ...x, files: x.files.filter((y) => y.id !== f.id) })} onChange={refresh} />}
                     </span>
                   </li>
                 ))}
@@ -278,7 +281,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
   const qc = useQueryClient();
   const [body, setBody] = useState('');
   const end = useRef<HTMLDivElement>(null);
-  const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: 15_000, queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
+  const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: pollUnlessRefused(15_000), queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
   const send = useMutation({
     mutationFn: () => clientFetch(`/api/lab/orders/${orderId}/messages`, { body: { body } }),
     onSuccess: () => {

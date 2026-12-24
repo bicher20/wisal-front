@@ -8,11 +8,12 @@ import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Unavailable } from '@/components/unavailable';
+import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { termsHref } from '@/components/auth/terms-acceptance';
 import { useNotifications } from '@/lib/notifications';
-import { loginHref, logout, pathWithSearch, useMe } from '@/lib/session';
+import { loginHref, pathWithSearch, requestLogout, useMe } from '@/lib/session';
 
 type Me = NonNullable<ReturnType<typeof useMe>['data']>;
 type NavEntry = { href: string; label: Msg; icon: Icon; exact?: boolean; badge?: 'chat' | 'notif'; primary?: (me: Me) => boolean; /** Réservée aux profils `primary` (jamais sous « Plus ») */ only?: boolean };
@@ -56,7 +57,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const dictionary = useDictionary();
   const [showMore, setShowMore] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: 30_000, queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
+  const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const notifications = useNotifications(!!me);
 
   // Adresse complète (chemin + paramètres) : un lien prérempli (ex. ?ville= du bloc « Étapes suivantes ») survit à la connexion
@@ -123,7 +124,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
             </li>
           )}
           <li className="shrink-0 lg:mt-3 lg:border-t lg:border-line lg:pt-3">
-            <button type="button" onClick={() => void logout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
+            <button type="button" onClick={() => void requestLogout()} className="flex h-11 w-full items-center gap-2.5 whitespace-nowrap rounded-full px-4 text-[0.9375rem] font-medium text-brand-ink hover:bg-page">
               <SignOut size={20} aria-hidden />
               {tf('espace.menu.se_deconnecter', 'Se déconnecter')}
             </button>

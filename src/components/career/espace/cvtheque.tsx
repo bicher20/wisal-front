@@ -5,6 +5,7 @@ import { Coins, DownloadSimple, EnvelopeSimple, LockKey, LockKeyOpen, Phone } fr
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useState } from 'react';
+import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { useMe } from '@/lib/session';
 import { FilterSelect } from '@/components/ui/filter-select';
@@ -84,9 +85,10 @@ export function CvTheque() {
           <FilterSelect label={tf('espace.emploi.profil', 'Profil')} value={f.student} onChange={(v) => set({ student: v })} options={[['true', tf('espace.emploi.etudiants_jeunes_diplomes', 'Étudiants / jeunes diplômés')], ['false', tf('espace.emploi.professionnels', 'Professionnels')]]} allLabel={tf('espace.emploi.tous', 'Tous')} />
         </div>
       )}
+      <StaleNotice query={q} />
       {q.isPending || !m ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
       ) : q.data.items.length ? (
         <>

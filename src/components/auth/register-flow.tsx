@@ -9,6 +9,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
+import { forgetSession } from '@/lib/session';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
@@ -93,6 +94,8 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
   const orgLabel = ACCOUNT_TYPES.find((t) => t.value === type)?.org;
 
   const done = async () => {
+    // Un autre compte était ouvert : oublié tout de suite, même si la lecture du nouveau échoue
+    forgetSession(qc);
     await qc.invalidateQueries({ queryKey: ['me'] });
     router.replace(next);
     router.refresh();

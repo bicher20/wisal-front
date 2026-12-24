@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { PageTitle } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { DesignBuildMeta, MyProfile, Rubric } from '@/lib/designbuild/types';
@@ -24,8 +25,9 @@ export function ProSpace() {
   const meta = useDesignBuildMeta();
   const q = useQuery({ queryKey: ['my-pro-profiles'], queryFn: () => clientFetch<{ items: MyProfile[] }>('/api/pros/me/profiles') });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['my-pro-profiles'] });
-  if (q.isPending || !meta.data) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</p>;
+  if (q.isPending || meta.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
+  if (!meta.data) return <LoadFailure error={meta.error} onRetry={() => void meta.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
   const profile = q.data.items[0];
   return (
     <div className="flex flex-col gap-6">
@@ -101,7 +103,8 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
     mutationFn: (files: File[]) => {
       const form = new FormData();
       for (const f of files) form.append('photos', f);
-      return clientFetch(`/api/pros/me/profiles/${p.id}/photos`, { form });
+      // `status` : absent des versions précédentes de l'API (liste des photos seule)
+      return clientFetch<{ status?: string }>(`/api/pros/me/profiles/${p.id}/photos`, { form });
     },
     onSuccess: onChange,
     onError: (e) => toast.danger(errorMessage(e)),
@@ -132,6 +135,7 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
           <ImageSquare size={18} aria-hidden />{' ' + tf('espace.projets.ajouter_des_photos', 'Ajouter des photos')}</Button>
       </div>
       <p className="text-xs text-subtle-2">{tf('espace.projets.uniquement_vos_propres_realisations_de', 'Uniquement vos propres réalisations de cabinets, sans patient ni donnée personnelle visible.')}</p>
+      {add.data?.status === 'pending' && <p role="status" className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('espace.projets.photo_fiche_en_verification', 'Photos ajoutées : votre fiche repart en vérification. Elle revient en ligne après le contrôle de l’équipe Wisal.')}</p>}
       {p.photos.length > 0 && (
         <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {p.photos.map((ph) => (

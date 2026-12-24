@@ -4,7 +4,8 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { clientFetch } from '@/lib/api';
+import { Unavailable } from '@/components/unavailable';
+import { clientFetch, isApiUnavailable } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 
@@ -32,7 +33,8 @@ export function RenewBanner() {
     onError: (e) => toast.danger(errorMessage(e)),
   });
   if (!valid || q.isPending) return null;
-  if (q.isError) return <p role="alert" className="mb-5 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-ink">{tf('espace.menu.cette_annonce_est_introuvable_ou_ne_vous', 'Cette annonce est introuvable ou ne vous appartient pas.')}</p>;
+  if (!q.data && isApiUnavailable(q.error)) return <div className="mb-5"><Unavailable onRetry={() => void q.refetch()} /></div>;
+  if (!q.data) return <p role="alert" className="mb-5 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-ink">{tf('espace.menu.cette_annonce_est_introuvable_ou_ne_vous', 'Cette annonce est introuvable ou ne vous appartient pas.')}</p>;
   const l = q.data;
   return (
     <section aria-labelledby="renew-title" className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] border border-brand/40 bg-card p-4" data-testid="renew-banner">

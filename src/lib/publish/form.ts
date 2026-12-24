@@ -32,6 +32,8 @@ export const FLAGS: [string, string][] = dictArray<[string, string]>([
 ], ([k, l]) => [k, clabel('option.details_immo', k, l)]);
 
 export type Draft = {
+  /** Au nom de qui publier (`me` ou une structure) ; vide : proposition par défaut. Sert à la création, absent du corps modifié. */
+  publishAs?: string;
   transaction: string;
   category: string;
   city: string;

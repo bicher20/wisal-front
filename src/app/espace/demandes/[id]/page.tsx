@@ -9,6 +9,7 @@ import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { LEAD_STATUS as LEAD_STATUS_DEFAULT, type MyLeadDetail } from '@/lib/account';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
@@ -74,11 +75,11 @@ export default function RequestDetail() {
       <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.demandes.mes_demandes', 'Mes demandes')}</Link>
   );
   if (q.isPending) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError)
+  if (!q.data)
     return (
       <div className="flex flex-col gap-3">
         {back}
-        <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>
+        <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{errorMessage(q.error)}</LoadFailure>
       </div>
     );
   const l = q.data;

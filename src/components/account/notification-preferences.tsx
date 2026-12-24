@@ -4,6 +4,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Switch, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
+import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 
@@ -55,9 +56,8 @@ export function NotificationPreferences() {
       </div>
       {q.isPending ? (
         <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
-        <p role="alert" className="text-sm text-danger">
-          {tf('espace.notifications.impossible_de_charger_vos_preferences', 'Impossible de charger vos préférences. Réessayez dans un instant.')}</p>
+      ) : !q.data ? (
+        <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.notifications.impossible_de_charger_vos_preferences', 'Impossible de charger vos préférences. Réessayez dans un instant.')}</LoadFailure>
       ) : (
         <div className="grid gap-5">
           {q.data.emailPaused && (

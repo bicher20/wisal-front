@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -32,6 +33,7 @@ export default function Alerts() {
   return (
     <>
       <PageTitle title={tf('espace.alertes.alertes', 'Alertes')} subtitle={tf('espace.alertes.un_email_vous_previent_des_nouvelles', 'Un email vous prévient des nouvelles annonces qui correspondent à vos recherches.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-40 animate-pulse rounded-[var(--radius)] bg-card" />
       ) : !q.data ? (

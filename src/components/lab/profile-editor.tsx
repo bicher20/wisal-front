@@ -10,6 +10,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/account/account-shell';
+import { LoadFailure } from '@/components/load-failure';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useLabMeta, useMyLabs } from '@/lib/lab/hooks';
@@ -39,6 +40,8 @@ export function ProfileEditorPage() {
   const meta = useLabMeta();
   const [orgId, setOrgId] = useState<string | null>(null);
   if (labs.isPending || meta.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
+  const failure = [labs, meta].find((x) => !x.data && x.error);
+  if (failure) return <LoadFailure error={failure.error} onRetry={() => void failure.refetch()}>{errorMessage(failure.error)}</LoadFailure>;
   const items = labs.data?.items ?? [];
   if (items.length === 0 || !meta.data) {
     return (
@@ -96,7 +99,7 @@ function Editor({ orgId, meta }: { orgId: string; meta: LabMeta }) {
     retryDelay: 1500,
   });
   if (q.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
-  if (q.isError) return <p role="alert" className="text-sm text-danger">{errorMessage(q.error)}</p>;
+  if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{errorMessage(q.error)}</LoadFailure>;
   return <EditorForm orgId={orgId} meta={meta} data={q.data} onSaved={() => void qc.invalidateQueries({ queryKey: ['lab-profile', orgId] })} />;
 }
 

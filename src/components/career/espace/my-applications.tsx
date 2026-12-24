@@ -1,5 +1,6 @@
 'use client';
 
+import { StaleNotice } from '@/components/stale-notice';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -30,9 +31,10 @@ export function MyApplications() {
   return (
     <>
       <PageTitle title={tf('espace.emploi.mes_candidatures', 'Mes candidatures')} subtitle={tf('espace.emploi.vous_etes_prevenu_par_email_a_chaque', 'Vous êtes prévenu par email à chaque étape importante.')} />
+      <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : q.isError ? (
+      ) : !q.data ? (
         <p role="alert" className="text-sm text-danger">{tf('espace.emploi.impossible_de_charger_vos_candidatures', 'Impossible de charger vos candidatures.')}</p>
       ) : q.data.items.length ? (
         <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
