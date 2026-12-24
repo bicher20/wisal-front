@@ -1,0 +1,4 @@
+# Faux positifs vérifiés un par un : commit:fichier:règle:ligne. Jamais une règle ni un fichier entier.
+# Jetons inventés des tests d'invitation et d'accord (24/12/2026)
+329c525a08f7e2e1efd475af067dc4a27680996d:src/components/account/team.test.tsx:generic-api-key:91
+1ff0555974b1715d2bcd64b96801daf5816f45ff:src/components/consents/accords.test.tsx:generic-api-key:246

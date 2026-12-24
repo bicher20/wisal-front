@@ -3,8 +3,9 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
-import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, Heart, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -25,14 +26,14 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
   const { t: tf } = useDictionary();
   const { data: me, isPending } = useMe();
   const [message, setMessage] = useState(() => tf('site.immo.message_defaut', 'Bonjour, je suis intéressé(e) par « {titre} ». Pouvez-vous me recontacter pour organiser une visite ?', { titre: title }));
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords('immo');
   const [phone, setPhone] = useState<string | null>(null);
   const qc = useQueryClient();
 
   const send = useMutation({
-    mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/contact`, { body: { message, partnerConsent: consent, source: utm() } }),
+    mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/contact`, { body: { message, ...accords.body(), source: utm() } }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['my-requests'] }),
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
+    onError: (e) => accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   const revealPhone = useMutation({
@@ -73,9 +74,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
         <TextArea rows={5} className="w-full" />
         <FieldError />
       </TextField>
-      <CaseAccord checked={consent} onChange={setConsent}>
-          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       {contactMode === 'direct' &&
@@ -87,7 +86,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
           <Button variant="outline" isPending={revealPhone.isPending} onPress={() => revealPhone.mutate()} className="h-12 w-full">
             <Phone size={18} aria-hidden />{' ' + tf('site.immo.afficher_le_numero', 'Afficher le numéro')}</Button>
         ))}
-      <p className="text-xs text-subtle-2">{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a', 'Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur de ce bien.')}</p>
+      <p className="text-xs text-subtle-2">{tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal et à l’annonceur de ce bien. Personne d’autre ne les reçoit sans votre accord.')}</p>
     </Form>
   );
 }
@@ -149,11 +148,12 @@ function utm() {
 function GuestContact({ listingId, slug, title, contactMode }: Props) {
   const { t: tf } = useDictionary();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords('immo');
   const [sentTo, setSentTo] = useState<string | null>(null);
   const send = useMutation({
     mutationFn: (b: Record<string, unknown>) => clientFetch('/api/immo/listings/' + listingId + '/contact', { body: b }),
     onError: (e) => {
+      if (accords.refused(e)) return;
       setErrors(fieldErrors(e));
       toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
     },
@@ -178,7 +178,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         send.mutate(
-          { name: f.name, email: f.email, phone: f.phone, message: f.message, partnerConsent: consent, website: f.website || undefined, source: utm() },
+          { name: f.name, email: f.email, phone: f.phone, message: f.message, ...accords.body(), website: f.website || undefined, source: utm() },
           { onSuccess: () => setSentTo(String(f.email)) },
         );
       }}
@@ -210,12 +210,10 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
           {tf('site.immo.site_web', 'Site web')}<input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <CaseAccord checked={consent} onChange={setConsent}>
-          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">{tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       <p className="text-xs text-subtle-2">
-        {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a_2', '. Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur.')}</p>
+        {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>. {tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal et à l’annonceur de ce bien. Personne d’autre ne les reçoit sans votre accord.')}</p>
     </Form>
   );
 }

@@ -3,8 +3,9 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
-import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -33,7 +34,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   const [tx, setTx] = useState<string | null>('full_sale');
   const [revenue, setRevenue] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<string | null>(null);
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords('transfer');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const send = useMutation({
     mutationFn: ({ message, guest }: { message: string; guest?: ReturnType<typeof guestContactFrom> }) =>
@@ -46,10 +47,11 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
           message,
           data: { transaction: tx, revenueRange: revenue, timeline },
           source: { landingPage: '/transfer/ceder' },
-          partnerConsent: consent,
+          ...accords.body(),
         },
       }),
     onError: (e) => {
+      if (accords.refused(e)) return;
       setErrors(fieldErrors(e));
       toast.danger(errorMessage(e));
     },
@@ -95,9 +97,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         <TextArea rows={5} placeholder={tf('form.cession.activite_nombre_de_fauteuils_equipe', 'Activité, nombre de fauteuils, équipe, raisons de la cession, accompagnement envisagé…')} />
         <FieldError />
       </TextField>
-      <CaseAccord checked={consent} onChange={setConsent} className="sm:col-span-2">
-          {tf('form.cession.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (expert-comptable, financement).')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} className="sm:col-span-2" />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:col-span-2">{tf('form.cession.envoyer_ma_demande_confidentielle', 'Envoyer ma demande confidentielle')}</Button>
     </Form>
   );

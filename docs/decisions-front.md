@@ -154,3 +154,13 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Panne après un renouvellement** : un 401 `TOKEN_EXPIRED` reçu juste après un renouvellement réussi est une panne de l'API, pas une fin de session. Seul un autre 401 vide l'écran.
 - **Adresse de retour** (`suite`) : contrôlée une fois résolue, et décodée ; tout ce qui mènerait hors du site est remplacé par la page par défaut.
 - **Produit sans photo** : visuel neutre du site (`src/components/ui/photo-absente.tsx`) au panier et dans la liste d'envies.
+
+## Accords, invitations et équipe — 24/12/2026 (lot F3, étapes 2 et 3)
+- **Accord par destinataire nommé** (`src/lib/consents.ts`, seul endroit qui connaît la forme de l'API) : une case décochée par partenaire ou professionnel, avec le texte de l'API tel quel, en texte simple. L'empreinte lue avec ce texte est renvoyée avec l'accord. Texte ou nom changé avant l'envoi : le nouveau est montré, sa case décochée, et la personne envoie de nouveau. Sans partenaire proposé, ou liste illisible : aucune case, et la demande part sans parler d'accord.
+- **Retrait** : dans la fiche d'une demande ou d'un projet, et par le lien reçu par e-mail (`/accords`). Toujours possible, même sur une demande clôturée ; donner un accord ne l'est plus.
+- **Jeton d'un lien** (`src/lib/link-token.ts`) : lu après « # », retiré aussitôt de l'adresse, envoyé seulement dans le corps d'une requête. Celui de `/accords` ne quitte pas la mémoire de la page. Celui de `/invitation` est gardé dans l'onglet le temps de se connecter ou de s'inscrire, puis effacé.
+- **Invitation** : acceptée par un clic, jamais à l'ouverture du lien. L'écran « Équipe » montre le message de l'API tel quel et ne dit jamais si une adresse a un compte.
+- **Après un geste sur un accord** (`useGestes`, A19) : l'écran dit tout de suite ce qui vient d'être enregistré ; si la réponse s'est perdue, il dit que l'état est inconnu et propose de recharger. Il ne montre jamais l'ancien état. Le résultat reçoit le focus et est annoncé.
+- **Demande renvoyée** : près des cases, une phrase dit que les choix du jour remplacent les accords donnés avant.
+- **Invitation et session** : effacée de l'onglet à la fin d'une session et à une connexion faite pour autre chose, sauf depuis la page d'invitation elle-même.
+- **Lectures et gestes dans le désordre** (`src/lib/reading-order.ts`) : le résultat d'un geste reste affiché jusqu'à une lecture commencée après sa fin, et une réponse plus ancienne que celle affichée est ignorée. Même règle pour une demande, un projet et `/accords`. Ces trois écrans se relisent au retour sur l'onglet.

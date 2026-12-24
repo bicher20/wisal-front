@@ -4,7 +4,9 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
 import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -230,30 +232,29 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
 function FinanceLink({ listingId }: { listingId: string }) {
   const { t: tf } = useDictionary();
   const [open, setOpen] = useState(false);
+  if (open) return <FinanceForm listingId={listingId} />;
+  return (
+    <button type="button" onClick={() => setOpen(true)} className="self-start text-sm font-semibold text-brand-ink hover:underline">
+      {tf('site.cession.besoin_d_un_financement_pour_cette', 'Besoin d’un financement pour cette reprise ?')}</button>
+  );
+}
+
+function FinanceForm({ listingId }: { listingId: string }) {
+  const { t: tf } = useDictionary();
   const [contribution, setContribution] = useState('');
-  const [consent, setConsent] = useState(false);
-  const [done, setDone] = useState<string | null>(null);
+  const accords = useAccords('finance');
   const send = useMutation({
-    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, partnerConsent: consent } }),
-    onSuccess: (r) => setDone(r.reference),
-    onError: (e) => toast.danger(errorMessage(e)),
+    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, ...accords.body() } }),
+    onError: (e) => accords.refused(e) || toast.danger(errorMessage(e)),
   });
-  if (done) return <p className="text-sm text-ok" role="status">{tf('site.cession.demande_de_financement', 'Demande de financement') + ' '}{done}{' ' + tf('site.cession.envoyee_l_equipe_wisal_vous_rappelle', 'envoyée : l’équipe Wisal vous rappelle.')}</p>;
-  if (!open)
-    return (
-      <button type="button" onClick={() => setOpen(true)} className="self-start text-sm font-semibold text-brand-ink hover:underline">
-        {tf('site.cession.besoin_d_un_financement_pour_cette', 'Besoin d’un financement pour cette reprise ?')}</button>
-    );
+  if (send.data) return <p className="text-sm text-ok" role="status">{tf('site.cession.demande_de_financement', 'Demande de financement') + ' '}{send.data.reference}{' ' + tf('site.cession.envoyee_l_equipe_wisal_vous_rappelle', 'envoyée : l’équipe Wisal vous rappelle.')}</p>;
   return (
     <div className="flex flex-col gap-3 rounded-xl border border-line p-3">
       <TextField value={contribution} onChange={setContribution} inputMode="numeric">
         <Label>{tf('site.cession.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
         <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
-      {/* Facultatif et jamais coché d'avance : sans lui, l'équipe ne peut pas transmettre la demande à une banque (A01-13) */}
-      <CaseAccord checked={consent} onChange={setConsent}>
-          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} />
       <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>
   );

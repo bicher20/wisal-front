@@ -33,9 +33,9 @@ describe('Demande de financement (A14-6)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continuer vers les pièces' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Terminer sans pièces pour l’instant' }));
     expect((await screen.findByRole('status')).textContent).toContain('F-2026-1');
-    // financeRequestSchema (objet strict) : aucun champ en trop, consentement faux tant que la case n'est pas cochée
+    // financeRequestSchema (objet strict) : aucun champ en trop, et rien sur les accords quand aucun partenaire n'est proposé
     expect(api.of('POST', '/api/finance/requests').map((c) => c.body)).toEqual([
-      { object: 'equipment', type: 'leasing', amount: 300000, durationMonths: 60, personalContribution: 50000, situation: 'installed', city: 'Rabat', partnerConsent: false, source: { landingPage: '/finance/demande' } },
+      { object: 'equipment', type: 'leasing', amount: 300000, durationMonths: 60, personalContribution: 50000, situation: 'installed', city: 'Rabat', source: { landingPage: '/finance/demande' } },
     ]);
   });
 

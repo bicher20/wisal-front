@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
+import { leaveInvitation } from '@/lib/invitation';
 import { forgetSession } from '@/lib/session';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
@@ -97,6 +98,7 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
   const done = async () => {
     // Un autre compte était ouvert : oublié tout de suite, même si la lecture du nouveau échoue
     forgetSession(qc);
+    leaveInvitation(next);
     await qc.invalidateQueries({ queryKey: ['me'] });
     router.replace(next);
     router.refresh();

@@ -3,8 +3,9 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Description, Input, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
-import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -131,7 +132,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
   const [amount, setAmount] = useState<number>(num(sp.get('montant'), 10_000, 100_000_000) ?? 500_000);
   const [months, setMonths] = useState<number | undefined>(num(sp.get('duree'), 6, 300));
   const [contribution, setContribution] = useState<number | undefined>(num(sp.get('apport'), 0, 100_000_000));
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords('finance');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const create = useMutation({
@@ -142,6 +143,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     onError: (e) => {
+      if (accords.refused(e)) return;
       setErrors(fieldErrors(e));
       toast.danger(errorMessage(e));
     },
@@ -166,7 +168,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
           situation,
           city: f.city?.trim() || undefined,
           message: f.message?.trim() || undefined,
-          partnerConsent: consent,
+          ...accords.body(),
           source: Object.fromEntries(Object.entries({ utmSource: p.get('utm_source'), utmMedium: p.get('utm_medium'), utmCampaign: p.get('utm_campaign'), landingPage: '/finance/demande' }).filter((x): x is [string, string] => !!x[1])),
         });
       }}
@@ -217,9 +219,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         <TextArea rows={3} placeholder={tf('site.financement.ex_reprise_d_un_cabinet_de_deux', 'Ex. : reprise d’un cabinet de deux fauteuils, ouverture prévue en septembre.')} />
         <FieldError />
       </TextField>
-      <CaseAccord checked={consent} onChange={setConsent} className="sm:col-span-2">
-          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} className="sm:col-span-2" />
       <div className="sm:col-span-2">
         <Button type="submit" isPending={create.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:px-8">
           {tf('site.financement.continuer_vers_les_pieces', 'Continuer vers les pièces')}</Button>

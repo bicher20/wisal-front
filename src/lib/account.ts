@@ -1,4 +1,5 @@
 import { clabel, ct, dictLabels, dictMap, dictRecord } from '@/lib/content/current';
+import type { LeadConsents } from './consents';
 import { RUBRICS } from './rubrics';
 export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
 
@@ -19,7 +20,8 @@ export type MyLeadDetail = {
   closedAt: string | null;
   documents: { id: string; filename: string; mime: string; sizeBytes: number; createdAt: string }[];
   canAddDocuments: boolean;
-};
+  /** Absents : API antérieure aux accords par partenaire. */
+} & Partial<LeadConsents>;
 
 // @dictionnaire statut.demande
 export const LEAD_STATUS: Record<MyLead['status'], { label: string; tone: string }> = dictLabels('statut.demande', {

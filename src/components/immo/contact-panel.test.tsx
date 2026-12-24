@@ -23,9 +23,9 @@ describe('Demande sur une annonce, sans compte (A14-6)', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Envoyer ma demande' }));
     expect(await screen.findByText('Demande envoyée')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toContain('visiteur@exemple.test');
-    // Règle de l'API (contactSchema, objet strict) : partnerConsent faux tant que la case n'est pas cochée, piège à robots absent
+    // Règle de l'API (contactSchema, objet strict) : rien sur les accords sans partenaire proposé, piège à robots absent
     expect(api.of('POST', PATH).map((c) => c.body)).toEqual([
-      { name: 'Test Wisal', phone: '06 12 34 56 78', email: 'visiteur@exemple.test', message: 'Bonjour, je souhaite visiter ce local.', partnerConsent: false, source: { landingPage: '/' } },
+      { name: 'Test Wisal', phone: '06 12 34 56 78', email: 'visiteur@exemple.test', message: 'Bonjour, je souhaite visiter ce local.', source: { landingPage: '/' } },
     ]);
   });
 
