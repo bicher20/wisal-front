@@ -8,8 +8,7 @@ import { LogoutQuestion } from '@/components/account/logout-question';
 import { registerClient } from '@/lib/account-data';
 import { ApiError } from '@/lib/api';
 import { createQueryClient } from '@/lib/query-client';
-import { forgetSession, useMe } from '@/lib/session';
-import { SESSION_HINT_KEY } from '@/lib/session-hint';
+import { followOtherTabs, forgetSession, useMe } from '@/lib/session';
 import { onSessionEnded } from '@/lib/session-refresh';
 
 /** Une seule nouvelle tentative, et aucune pour un refus métier (4xx : droits, introuvable) : message affiché tout de suite. */
@@ -31,16 +30,7 @@ export function Providers({ children }: { children: ReactNode }) {
   const [client] = useState(() => createQueryClient({ queries: { staleTime: 30_000, retry: noRetryOn4xx, refetchOnWindowFocus: false } }));
   useEffect(() => onSessionEnded(() => forgetSession(client)), [client]);
   useEffect(() => registerClient(client), [client]);
-  // Session finie dans un autre onglet (indice retiré) : celui-ci ne garde pas le compte à l'écran
-  useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== SESSION_HINT_KEY || e.newValue !== null) return;
-      forgetSession(client);
-      void client.invalidateQueries({ queryKey: ['me'] });
-    };
-    window.addEventListener('storage', onStorage);
-    return () => window.removeEventListener('storage', onStorage);
-  }, [client]);
+  useEffect(() => followOtherTabs(client), [client]);
   return (
     <QueryClientProvider client={client}>
       <NuqsAdapter>
