@@ -5,6 +5,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
 import { FieldError } from '@/components/forms/field-error';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -73,7 +74,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
 
   return (
     <Form
-      saisie={`devis:${productIds.join()}`}
+      saisie={{ nom: 'devis', pour: productIds.join() }}
       validationErrors={errors}
       className="relative flex flex-col gap-4"
       onSubmit={(e) => {
@@ -107,13 +108,9 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
           </Checkbox.Control>
           {tf('site.equipement.je_souhaite_une_proposition_de', 'Je souhaite une proposition de financement (crédit ou leasing).')}</Checkbox.Content>
       </Checkbox>
-      <Checkbox isSelected={consent} onChange={setConsent}>
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.equipement.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal.')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('site.equipement.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal.')}
+        </CaseAccord>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {action === 'demo' ? tf('site.equipement.demander_une_demonstration', 'Demander une démonstration') : action === 'callback' ? tf('site.equipement.etre_rappele', 'Être rappelé') : tf('site.equipement.recevoir_mon_devis', 'Recevoir mon devis')}
       </Button>

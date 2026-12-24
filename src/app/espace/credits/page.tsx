@@ -4,6 +4,7 @@ import { dictRecord } from '@/lib/content/current';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
@@ -87,10 +88,12 @@ export default function CreditsPage() {
               </Button>
             </div>
           )}
-          <TextField value={message} onChange={setMessage} maxLength={1000} className="mt-4">
+          <Form saisie={{ nom: 'credits', pour: null }} onSubmit={(e) => e.preventDefault()} className="mt-4 flex flex-col gap-3">
+          <TextField value={message} onChange={setMessage} maxLength={1000}>
             <Label>{tf('espace.credits.message_facultatif', 'Message (facultatif)')}</Label>
             <TextArea rows={3} placeholder={tf('espace.credits.besoin_particulier_facture_au_nom_du', 'Besoin particulier, facture au nom du cabinet…')} />
           </TextField>
+          </Form>
           <Button isPending={request.isPending} onPress={() => request.mutate()} variant={anyForSale ? 'outline' : 'primary'} className={`mt-4 font-semibold ${anyForSale ? '' : 'bg-brand text-white'}`}>
             {anyForSale ? tf('espace.credits.demander_a_l_equipe_virement', 'Demander à l’équipe (virement)') : tf('espace.credits.envoyer_la_demande', 'Envoyer la demande')}
           </Button>

@@ -2,7 +2,7 @@
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Description, Input, Switch, TextArea, TextField, toast } from '@heroui/react';
-import { ErreurChamp, Form } from '@/components/forms/form';
+import { enregistre, ErreurChamp, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -160,7 +160,8 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
         )}
       </div>
       <Form
-        saisie={`fiche-labo:${orgId}`}
+        saisie={{ nom: 'fiche-labo', pour: orgId }}
+        enregistreA={enregistre(save)}
         validationErrors={errors}
         className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {

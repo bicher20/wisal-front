@@ -141,7 +141,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
   return (
     <ConnectedFrame>
       <Form
-        saisie={`candidature:${jobId}`}
+        saisie={{ nom: 'candidature', pour: jobId }}
         className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();

@@ -98,7 +98,7 @@ export function OrderForm() {
 
   return (
     <Form
-      saisie="bon-de-travail"
+      saisie={{ nom: 'bon-de-travail', pour: sp.get('lab') ?? 'libre' }}
       validationErrors={errors}
       className="flex flex-col gap-6"
       onSubmit={async (e) => {

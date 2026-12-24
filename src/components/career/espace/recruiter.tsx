@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { DeleteControl, useFocusParams } from '@/components/account/my-ads';
 import { FeatureListing, usePromotionData } from '@/components/promotions/feature-listing';
+import { enregistre, Form } from '@/components/forms/form';
 import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
@@ -343,10 +344,12 @@ export function ReceivedApplicationView() {
             <p className="mt-3 text-xs text-subtle-2">{tf('espace.emploi.le_candidat_est_prevenu_par_email_sauf', 'Le candidat est prévenu par email (sauf pour la simple lecture).')}</p>
           </section>
           <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
+            <Form saisie={{ nom: 'note', pour: id }} enregistreA={move.variables?.note !== undefined ? enregistre(move) : undefined} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3">
             <TextField value={noteValue} onChange={setNote} maxLength={2000}>
               <Label>{tf('espace.emploi.note_privee', 'Note privée')}</Label>
               <TextArea rows={3} placeholder={tf('espace.emploi.visible_uniquement_par_votre_equipe', 'Visible uniquement par votre équipe')} />
             </TextField>
+            </Form>
             <Button size="sm" variant="outline" className="mt-2" isDisabled={note === null} isPending={move.isPending && move.variables?.note !== undefined} onPress={() => move.mutate({ status: a.status === 'submitted' ? 'viewed' : (a.status as 'viewed'), note: noteValue })}>
               {tf('espace.emploi.enregistrer_la_note', 'Enregistrer la note')}</Button>
           </section>

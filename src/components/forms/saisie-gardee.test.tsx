@@ -3,18 +3,24 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ProfileEditor } from '@/components/career/espace/profile-editor';
 import { JobForm } from '@/components/career/espace/job-form';
+import ProfilePage from '@/app/espace/profil/page';
 import { ProjectForm } from '@/components/designbuild/project-form';
+import { ResaleForm } from '@/components/espace/resale-form';
 import { FinanceRequestFlow } from '@/components/finance/request-flow';
+import { OrderForm } from '@/components/lab/order-form';
 import { Providers } from '@/components/providers';
 import { CartProvider } from '@/components/supply/cart-context';
 import { Checkout } from '@/components/supply/checkout';
+import { RequestPanel } from '@/components/transfer/request-panel';
 import { fakeApi, ME, setupScreen } from '@/lib/__tests__/ecran';
 import { clientFetch } from '@/lib/api';
 import { logout } from '@/lib/session';
 
+const address = vi.hoisted(() => ({ search: '' }));
 vi.mock('nuqs/adapters/next/app', () => ({ NuqsAdapter: ({ children }: { children: React.ReactNode }) => children }));
-vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/', useSearchParams: () => new URLSearchParams() }));
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/', useSearchParams: () => new URLSearchParams(address.search), useParams: () => ({ id: 'x1' }) }));
 vi.mock('@/components/auth/google-button', () => ({ GoogleButton: () => null }));
 
 const B = { ...ME, id: '99999999-9999-4999-8999-999999999999', firstName: 'Autre' };
@@ -31,20 +37,22 @@ function Grab() {
 }
 const now: { me: typeof ME | null } = { me: ME };
 const wait = (ms = 60) => act(() => new Promise((r) => setTimeout(r, ms)));
-function show(ui: React.ReactNode) {
+function show(ui: React.ReactNode, routes: Parameters<typeof fakeApi>[0] = {}) {
   now.me = ME;
-  fakeApi({
+  const api = fakeApi({
     'GET /api/auth/me': () => (now.me ? { body: now.me } : { status: 401, body: { code: 'UNAUTHORIZED' } }),
     'POST /api/auth/refresh': { status: 401, body: { code: 'UNAUTHORIZED' } },
     'POST /api/auth/logout': { status: 204 },
     'GET /api/expire': { status: 401, body: { code: 'UNAUTHORIZED' } },
     'GET /api/supply/cart': { body: { items: [item], count: 1, subtotalCents: 1000, freeShippingThresholdCents: 0, remainingForFreeShippingCents: 0 } },
     'POST /api/supply/checkout/totals': { body: { subtotalCents: 1000, discountCents: 0, shippingCents: 0, totalCents: 1000, promoCode: null, blockingItems: [] } },
+    ...routes,
   });
   localStorage.setItem('wisal-supply-cart', 'jeton-fictif');
-  const page = (visible: boolean) => <Providers><Grab />{visible && ui}</Providers>;
-  const { rerender } = render(page(true));
-  return { leave: () => rerender(page(false)), back: () => rerender(page(true)) };
+  const page = (screen: React.ReactNode) => <Providers><Grab />{screen}</Providers>;
+  const { rerender } = render(page(ui));
+  /** `other` : autre écran que celui d'origine (autre destinataire). */
+  return { api, leave: () => rerender(page(null)), back: (other?: React.ReactNode) => rerender(page(other ?? ui)) };
 }
 const expire = async () => {
   now.me = null;
@@ -64,8 +72,12 @@ const choose = async (list: RegExp, option: RegExp) => {
   await wait(20);
 };
 const NOTICE = /votre saisie est revenue/;
+const PARTIAL = /n’a pas pu revenir/;
 
-beforeEach(setupScreen);
+beforeEach(() => {
+  setupScreen();
+  address.search = '';
+});
 
 describe('Session expirée pendant la saisie', () => {
   const fillOrder = async () => {
@@ -96,7 +108,9 @@ describe('Session expirée pendant la saisie', () => {
     await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
     expect([field(/^Adresse/).value, field(/^Instructions/).value, field(/^Nom de la ville/).value, field(/^Prénom/).value]).toEqual(['1 rue des Orangers', 'Sonner deux fois', 'Salé', 'Test']);
     expect((screen.getByRole('radio', { name: /Carte bancaire/ }) as HTMLInputElement).checked).toBe(true);
-    expect((screen.getByRole('checkbox', { name: /conditions générales/ }) as HTMLInputElement).checked).toBe(true);
+    // Un accord se donne : le site ne le redonne pas à la place de la personne, et le dit
+    expect((screen.getByRole('checkbox', { name: /conditions générales/ }) as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByText(NOTICE).textContent).toContain('Les cases d’accord sont à cocher de nouveau');
     // Rendue une seule fois
     page.leave();
     page.back();
@@ -189,5 +203,164 @@ describe('Session expirée pendant la saisie', () => {
     await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
     expect([field(/^Intitulé/).value, field(/^Description/).value]).toEqual(['Assistante dentaire confirmée', 'Texte long de l’offre']);
     expect(screen.getByRole('button', { name: /Type de contrat/ }).textContent).toContain('Choix Y');
+  });
+});
+
+const LAB = {
+  'GET /api/lab/meta': { body: { workCategories: { x: 'Fixe' }, workTypes: { crown: { label: 'Couronne', category: 'x', teeth: 'required' } }, materials: L, shadeSystems: {}, statuses: {}, teeth: { permanent: [], deciduous: [] }, cities: [], files: { maxBytes: 1, maxPerOrder: 5, accepted: [] } } },
+  'GET /api/lab/labs': { body: { items: [{ id: 'lab-1', name: 'Labo Un', city: null }, { id: 'lab-2', name: 'Labo Deux', city: null }], total: 2, page: 1, pages: 1 } },
+  'GET /api/lab/orders': { body: { items: [] } },
+};
+const project = (props: object = {}, meta: object = {}) => <ProjectForm rubric="design" meta={{ designServices: {}, buildTrades: {}, timelines: L, premises: L, ...meta } as never} {...props} />;
+
+describe('La saisie ne change jamais de destinataire (K1, K2)', () => {
+  it('bon de travail : ouvert pour un autre laboratoire, rien n’est repris ; pour le même, tout revient', async () => {
+    address.search = 'lab=lab-1';
+    const page = show(<OrderForm />, LAB);
+    fireEvent.change(await screen.findByLabelText(/^Référence patient/), { target: { value: 'AB-0142' } });
+    await expire();
+    page.leave();
+    await signIn(ME);
+    address.search = 'lab=lab-2';
+    page.back();
+    await screen.findByLabelText(/^Référence patient/);
+    await wait(300);
+    expect(field(/^Référence patient/).value).toBe('');
+    expect(screen.getByRole('button', { name: /Laboratoire destinataire/ }).textContent).toContain('Labo Deux');
+    page.leave();
+    address.search = 'lab=lab-1';
+    page.back();
+    await waitFor(() => expect(field(/^Référence patient/).value).toBe('AB-0142'));
+    expect(screen.getByRole('button', { name: /Laboratoire destinataire/ }).textContent).toContain('Labo Un');
+  });
+
+  it('projet : message écrit pour un professionnel, demande rouverte pour un autre', async () => {
+    const page = show(project({ wishedPro: { id: 'p1', name: 'Atelier Un' } }));
+    await screen.findByLabelText(/^Précisions/);
+    type(/^Précisions/, 'Pour Atelier Un');
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back(project({ wishedPro: { id: 'p2', name: 'Atelier Deux' } }));
+    await screen.findByLabelText(/^Précisions/);
+    await wait(300);
+    expect(field(/^Précisions/).value).toBe('');
+    page.leave();
+    page.back();
+    await waitFor(() => expect(field(/^Précisions/).value).toBe('Pour Atelier Un'));
+  });
+});
+
+describe('Rien ne manque sans le dire (K3, point 7)', () => {
+  it('bon de travail : dents des deux dentitions, laboratoire dont la liste répond lentement', async () => {
+    const page = show(<OrderForm />, LAB);
+    await screen.findByLabelText(/^Référence patient/);
+    await choose(/Laboratoire destinataire/, /Labo Deux/);
+    await choose(/Type de travail/, /Couronne/);
+    const tooth = (n: number) => fireEvent.click(screen.getAllByRole('checkbox').find((g) => g.textContent === String(n))!);
+    tooth(11);
+    fireEvent.click(screen.getByRole('radio', { name: 'Temporaire' }));
+    tooth(51);
+    await expire();
+    page.leave();
+    await signIn(ME);
+    const slow = fetch;
+    vi.stubGlobal('fetch', async (...a: Parameters<typeof fetch>) => { if (String(a[0]).includes('/api/lab/labs')) await new Promise((r) => setTimeout(r, 700)); return slow(...a); });
+    page.back();
+    await screen.findByLabelText(/^Référence patient/);
+    await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
+    expect(screen.getByText(/^Sélection/).textContent).toMatch(/11.*51/);
+    expect(screen.getByRole('button', { name: /Laboratoire destinataire/ }).textContent).toContain('Labo Deux');
+  });
+
+  it('un choix qui n’existe plus est nommé, et la saisie n’est pas dite revenue', async () => {
+    const page = show(project());
+    await screen.findByLabelText(/^Surface/);
+    type(/^Surface/, '120');
+    await choose(/Démarrage souhaité/, /Choix Y/);
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back(project({}, { timelines: { x: 'Choix X' } }));
+    const notice = await screen.findByText(PARTIAL);
+    expect(notice.textContent).toContain('Démarrage souhaité');
+    expect(notice.textContent).not.toContain('Surface');
+    expect(screen.queryByText(NOTICE)).toBeNull();
+    expect(field(/^Surface/).value).toBe('120');
+  });
+
+  it('profil candidat : lignes ajoutées et compétences', async () => {
+    const page = show(<ProfileEditor />, {
+      'GET /api/career/meta': { body: { contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: {}, specialties: L, languages: L, benefits: {}, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } },
+      'GET /api/career/profile': { body: { profile: null, cv: null, tags: [] } },
+      'GET /api/tags': { body: { items: [{ slug: 'cfao', label: 'CFAO', facet: 'skill' }] } },
+    });
+    fireEvent.click(await screen.findByRole('button', { name: 'Ajouter une expérience' }));
+    type(/^Cabinet ou employeur/, 'Cabinet fictif');
+    fireEvent.click(await screen.findByRole('button', { name: /CFAO/ }));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(screen.getByText(NOTICE)).toBeTruthy());
+    expect(field(/^Cabinet ou employeur/).value).toBe('Cabinet fictif');
+    expect(screen.getByRole('button', { name: /^Retirer CFAO/ })).toBeTruthy();
+  });
+
+  it('nom et téléphone du profil', async () => {
+    const page = show(<ProfilePage />, { 'GET /api/account/sessions': { body: { items: [] } } });
+    await screen.findByLabelText(/^Prénom/);
+    type(/^Prénom/, 'Salma');
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(field(/^Prénom/).value).toBe('Salma'));
+  });
+
+  it('dossier de cession : session finie à l’étape de l’engagement (K4)', async () => {
+    const ID = '44444444-4444-4444-8444-444444444444';
+    const page = show(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={{ version: '1', text: 'Texte fictif' } as never} />, { [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }, 'GET /api/transfer/my-requests': { body: { items: [] } } });
+    fireEvent.change(await screen.findByLabelText(/^Votre projet/), { target: { value: 'Reprise en association, apport disponible.' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await screen.findByText('Texte fictif');
+    fireEvent.click(screen.getByRole('checkbox', { name: /J’ai lu et j’accepte/ }));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(field(/^Votre projet/).value).toBe('Reprise en association, apport disponible.'));
+    expect(screen.queryByText('Texte fictif')).toBeNull();
+  });
+});
+
+describe('Ce que la personne a fait depuis passe avant (K5, K7)', () => {
+  it('texte récrit en visiteur : gardé ; les autres champs reviennent', async () => {
+    show(project());
+    await screen.findByLabelText(/^Surface/);
+    type(/^Surface/, '120');
+    type(/^Précisions/, 'Ancien texte');
+    await expire();
+    type(/^Précisions/, 'Texte récrit');
+    await signIn(ME);
+    await waitFor(() => expect(field(/^Surface/).value).toBe('120'));
+    expect(field(/^Précisions/).value).toBe('Texte récrit');
+  });
+
+  it('saisie déjà enregistrée : ni remise ni annoncée', async () => {
+    const resale = { id: 'r1', status: 'published', name: 'Fauteuil fictif', brand: null, model: null, description: 'Description fictive de plus de trente caractères.', condition: 'used', basePrice: 1000, yearOfPurchase: null, categoryId: 'c', photos: [] };
+    const page = show(<ResaleForm resale={resale as never} />, { 'GET /api/equip/meta': { body: { categories: [{ id: 'c', name: 'Fauteuils', children: [] }] } }, 'PATCH /api/equip/my-resales/r1': { body: {} } });
+    const description = () => document.querySelector<HTMLTextAreaElement>('textarea[name="description"]')!;
+    fireEvent.change(description(), { target: { value: 'Autre description fictive de plus de trente caractères.' } });
+    fireEvent.submit(document.querySelector('form')!);
+    await waitFor(() => expect(page.api.of('PATCH', '/api/equip/my-resales/r1')).toHaveLength(1));
+    await wait();
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back(<ResaleForm resale={{ ...resale, description: 'Version enregistrée, corrigée depuis par l’équipe.' } as never} />);
+    await wait(300);
+    expect(description().value).toBe('Version enregistrée, corrigée depuis par l’équipe.');
+    expect(screen.queryByText(NOTICE)).toBeNull();
   });
 });

@@ -168,6 +168,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
   if (declining)
     return (
       <Form
+        saisie={{ nom: 'refus', pour: forwardId }}
         validationErrors={declineErrors}
         className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {
@@ -188,7 +189,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
     );
   return (
     <Form
-      saisie={`reponse:${forwardId}`}
+      saisie={{ nom: 'reponse', pour: forwardId }}
       validationErrors={errors}
       encType="multipart/form-data"
       className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"

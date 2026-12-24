@@ -2,8 +2,9 @@
 
 import { PaymentHelp } from '@/components/whatsapp/payment-help';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField, toast } from '@heroui/react';
 import { ErreurChamp, Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -115,7 +116,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
 
   return (
     <Form
-      saisie="commande"
+      saisie={{ nom: 'commande', pour: null }}
       validationErrors={errors}
       className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0 lg:items-start"
       onSubmit={(e) => {
@@ -283,16 +284,11 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
           <Row label={tf('site.fournitures.total_ttc', 'Total TTC')} value={formatMad(totals?.totalCents ?? cart.subtotalCents)} strong />
           {totals?.vat && totals.vat.totalVatCents > 0 && <Row label={tf('site.fournitures.dont_tva_v', 'dont TVA ({taux})', { taux: totals.vat.rates.map((r) => `${r.rateBp / 100} %`).join(', ') })} value={formatMad(totals.vat.totalVatCents)} />}
         </div>
-        <Checkbox isSelected={terms} onChange={setTerms} isRequired>
-          <Checkbox.Content className="items-start text-sm text-subtle">
-            <Checkbox.Control className="mt-0.5">
-              <Checkbox.Indicator />
-            </Checkbox.Control>
+        <CaseAccord checked={terms} onChange={setTerms} isRequired>
             <span>
               {tf('site.fournitures.j_accepte_les', 'J’accepte les') + ' '}<Link href="/cgv" target="_blank" className="font-semibold text-ink underline">{tf('site.fournitures.conditions_generales_de_vente', 'conditions générales de vente')}</Link>.
             </span>
-          </Checkbox.Content>
-        </Checkbox>
+        </CaseAccord>
         <ErreurChamp>{errors.acceptTerms}</ErreurChamp>
         <Button type="submit" isDisabled={blocking || !terms} isPending={place.isPending || redirecting} className="h-12 w-full bg-brand font-semibold text-white">
           {method === 'cmi' ? tf('site.fournitures.payer_par_carte', 'Payer par carte') : tf('site.fournitures.valider_la_commande', 'Valider la commande')}

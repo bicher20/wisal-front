@@ -149,10 +149,12 @@ export function OrderDetailView() {
 
       {role.isLab && !closed && next.length > 0 && (
         <section aria-label={tf('espace.labo.faire_avancer_le_bon', 'Faire avancer le bon')} className="flex flex-col gap-3 rounded-[var(--radius)] border border-brand/40 bg-card p-4">
+          <Form saisie={{ nom: 'etape-bon', pour: id }} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3">
           <TextField value={note} onChange={setNote} maxLength={1000}>
             <Label>{tf('espace.labo.message_joint_au_changement_d_etape', 'Message joint au changement d’étape (facultatif)')}</Label>
             <TextArea rows={2} placeholder={tf('espace.labo.ex_livraison_prevue_jeudi_par_coursier', 'Ex. livraison prévue jeudi par coursier')} />
           </TextField>
+          </Form>
           <div className="flex flex-wrap gap-2">
             {next.map((s) => (
               <Button key={s} isPending={status.isPending && status.variables === s} onPress={() => status.mutate(s)} className={s === next[0] ? 'bg-brand font-semibold text-white' : ''} variant={s === next[0] ? 'primary' : 'outline'}>
@@ -237,10 +239,12 @@ export function OrderDetailView() {
             <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
               {cancelling ? (
                 <div className="flex flex-col gap-3">
+                  <Form saisie={{ nom: 'annulation-bon', pour: id }} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3">
                   <TextField value={reason} onChange={setReason} isRequired minLength={3} maxLength={500}>
                     <Label>{tf('espace.labo.raison_de_l_annulation', 'Raison de l’annulation')}</Label>
                     <TextArea rows={2} />
                   </TextField>
+                  </Form>
                   <div className="flex gap-2">
                     <Button variant="secondary" onPress={() => setCancelling(false)}>{tf('espace.labo.retour', 'Retour')}</Button>
                     <Button variant="danger" isDisabled={reason.trim().length < 3} isPending={cancel.isPending} onPress={() => cancel.mutate()}>
@@ -321,7 +325,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
       </div>
       {canWrite && !closed && (
         <Form
-          saisie={`message-labo:${orderId}`}
+          saisie={{ nom: 'message-labo', pour: orderId }}
           className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();

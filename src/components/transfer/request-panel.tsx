@@ -1,8 +1,9 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
@@ -179,8 +180,9 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
       </div>
     );
 
-  if (step === 'nda')
-    return (
+  return (
+    <>
+      {step === 'nda' && (
       <div className="flex flex-col gap-4">
         <h2 className="flex items-center gap-2 text-lg font-bold text-brand-ink"><LockKey size={20} aria-hidden />{' ' + tf('site.cession.engagement_de_confidentialite', 'Engagement de confidentialité')}</h2>
         {nda ? (
@@ -190,26 +192,21 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
         ) : (
           <p role="alert" className="text-sm text-danger">{tf('site.cession.texte_indisponible_pour_le_moment', 'Texte indisponible pour le moment. Réessayez dans un instant.')}</p>
         )}
-        <Checkbox isSelected={accepted} onChange={setAccepted} isDisabled={!nda}>
-          <Checkbox.Content className="items-start text-sm text-ink">
-            <Checkbox.Control className="mt-0.5">
-              <Checkbox.Indicator />
-            </Checkbox.Control>
-            {tf('site.cession.j_ai_lu_et_j_accepte_l_engagement_de', 'J’ai lu et j’accepte l’engagement de confidentialité')}{nda ? tf('site.cession.version_version', ' (version {version})', { version: nda.version }) : ''}{tf('site.cession.mon_acceptation_est_enregistree_et_vaut', '. Mon acceptation est enregistrée et vaut signature.')}</Checkbox.Content>
-        </Checkbox>
+        <CaseAccord checked={accepted} onChange={setAccepted} isDisabled={!nda}>
+            {tf('site.cession.j_ai_lu_et_j_accepte_l_engagement_de', 'J’ai lu et j’accepte l’engagement de confidentialité')}{nda ? tf('site.cession.version_version', ' (version {version})', { version: nda.version }) : ''}{tf('site.cession.mon_acceptation_est_enregistree_et_vaut', '. Mon acceptation est enregistrée et vaut signature.')}
+        </CaseAccord>
         <div className="flex gap-2">
           <Button variant="secondary" onPress={() => setStep('project')}>{tf('site.cession.retour', 'Retour')}</Button>
           <Button isPending={send.isPending} isDisabled={!accepted || !nda} onPress={() => send.mutate()} className="flex-1 bg-brand font-semibold text-white">
             {tf('site.cession.accepter_et_envoyer', 'Accepter et envoyer')}</Button>
         </div>
       </div>
-    );
-
-  return (
+      )}
+      {/* Caché pendant l'engagement, jamais retiré : la saisie reste à garder si la session finit à cette étape */}
     <Form
-      saisie={`dossier:${listingId}`}
+      saisie={{ nom: 'dossier', pour: listingId }}
       validationErrors={errors}
-      className="flex flex-col gap-4"
+      className={step === 'nda' ? 'hidden' : 'flex flex-col gap-4'}
       onSubmit={(e) => {
         e.preventDefault();
         setStep('nda');
@@ -225,6 +222,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
       <Button type="submit" className="h-12 w-full bg-brand font-semibold text-white">{tf('site.cession.continuer', 'Continuer')}</Button>
       <FinanceLink listingId={listingId} />
     </Form>
+    </>
   );
 }
 
@@ -253,13 +251,9 @@ function FinanceLink({ listingId }: { listingId: string }) {
         <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
       {/* Facultatif et jamais coché d'avance : sans lui, l'équipe ne peut pas transmettre la demande à une banque (A01-13) */}
-      <Checkbox isSelected={consent} onChange={setConsent}>
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}
+        </CaseAccord>
       <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>
   );

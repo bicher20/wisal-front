@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
@@ -134,7 +134,8 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
       <PageTitle title={tx('espace.cessions.modifier_titre')} subtitle={tx('espace.cessions.modifier_aide')} />
       {l.status === 'rejected' && l.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: l.rejectionReason })}</p>}
       <Form
-        saisie={`cession:${l.id}`}
+        saisie={{ nom: 'cession', pour: l.id }}
+        enregistreA={enregistre(save)}
         validationErrors={errors}
         className="grid gap-5"
         onSubmit={(e) => {

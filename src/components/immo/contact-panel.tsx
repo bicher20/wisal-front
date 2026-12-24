@@ -1,8 +1,9 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, Heart, Phone } from '@phosphor-icons/react/dist/ssr';
@@ -58,7 +59,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
 
   return (
     <Form
-      saisie={`contact:${listingId}`}
+      saisie={{ nom: 'contact', pour: listingId }}
       validationErrors={errors}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
@@ -72,13 +73,9 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
         <TextArea rows={5} className="w-full" />
         <FieldError />
       </TextField>
-      <Checkbox isSelected={consent} onChange={setConsent} className="items-start">
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}
+        </CaseAccord>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       {contactMode === 'direct' &&
@@ -213,13 +210,9 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
           {tf('site.immo.site_web', 'Site web')}<input name="website" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
-      <Checkbox isSelected={consent} onChange={setConsent}>
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent}>
+          {tf('site.immo.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal (financement, équipement).')}
+        </CaseAccord>
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">{tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       <p className="text-xs text-subtle-2">
         {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a_2', '. Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur.')}</p>

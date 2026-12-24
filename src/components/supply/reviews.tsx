@@ -2,6 +2,7 @@
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { Star } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -32,7 +33,8 @@ export function ReviewForm({ slug }: { slug: string }) {
   });
   if (done || !viewer.data?.canReview) return null;
   return (
-    <form
+    <Form
+      saisie={{ nom: 'avis', pour: slug }}
       className="mt-4 rounded-xl border border-line bg-card p-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -53,6 +55,6 @@ export function ReviewForm({ slug }: { slug: string }) {
       </TextField>
       <Button type="submit" isDisabled={!rating} isPending={m.isPending} className="mt-3 h-11 bg-brand font-semibold text-white">
         {tf('site.fournitures.publier_mon_avis', 'Publier mon avis')}</Button>
-    </form>
+    </Form>
   );
 }

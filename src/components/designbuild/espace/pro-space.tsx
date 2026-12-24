@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Checkbox, CheckboxGroup, Input, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Eye, ImageSquare, Trash, Tray } from '@phosphor-icons/react/dist/ssr';
@@ -179,7 +179,8 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
   ];
   return (
     <Form
-      saisie={`fiche-pro:${initial?.id ?? 'nouvelle'}`}
+      saisie={{ nom: 'fiche-pro', pour: initial?.id ?? 'nouvelle' }}
+      enregistreA={enregistre(save)}
       validationErrors={errors}
       className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {

@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
@@ -116,7 +116,8 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
       <PageTitle title={resale ? tx('espace.reventes.modifier_titre') : tx('espace.reventes.nouvelle_titre')} subtitle={tx('espace.reventes.aide')} />
       {resale?.status === 'rejected' && resale.rejectionReason && <p className="rounded-lg bg-danger/5 p-3 text-sm text-ink">{tx('espace.annonces.motif', { motif: resale.rejectionReason })}</p>}
       <Form
-        saisie={`revente:${resale?.id ?? 'nouvelle'}`}
+        saisie={{ nom: 'revente', pour: resale?.id ?? 'nouvelle' }}
+        enregistreA={enregistre(save)}
         validationErrors={errors}
         className="grid gap-5"
         onSubmit={(e) => {

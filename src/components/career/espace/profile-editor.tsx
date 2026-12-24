@@ -3,7 +3,7 @@
 import { msg, type Msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Input, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form, GroupeGarde } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -190,7 +190,8 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
 
   return (
     <Form
-      saisie="profil-candidat"
+      saisie={{ nom: 'profil-candidat', pour: null }}
+      enregistreA={enregistre(save)}
       validationErrors={errors}
       className="grid gap-5"
       onSubmit={(e) => {
@@ -219,7 +220,9 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
             <FieldError />
           </TextField>
           <div className="sm:col-span-2">
-            <TagPicker label={tf('espace.emploi.competences', 'Compétences')} description={tf('espace.emploi.choisies_dans_la_liste_commune_les', 'Choisies dans la liste commune : les recruteurs vous trouvent par ces compétences et nous vous proposons les offres qui les demandent.')} facets={['skill']} value={skills} onChange={setSkills} />
+            <GroupeGarde nom={tf('espace.emploi.competences', 'Compétences')} value={skills} onChange={setSkills}>
+              <TagPicker label={tf('espace.emploi.competences', 'Compétences')} description={tf('espace.emploi.choisies_dans_la_liste_commune_les', 'Choisies dans la liste commune : les recruteurs vous trouvent par ces compétences et nous vous proposons les offres qui les demandent.')} facets={['skill']} value={skills} onChange={setSkills} />
+            </GroupeGarde>
           </div>
           <TextField value={d.summary ?? ''} onChange={(v) => set('summary', v)} name="summary" maxLength={2000} className="sm:col-span-2">
             <Label optional>{tf('espace.emploi.presentation', 'Présentation')}</Label>
@@ -318,6 +321,7 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
 function Rows<T>({ title, addLabel, rows, onChange, empty, render }: { title: string; addLabel: string; rows: T[]; onChange: (v: T[]) => void; empty: T; render: (row: T, update: (r: T) => void) => React.ReactNode }) {
   const { t: tf } = useDictionary();
   return (
+    <GroupeGarde nom={title} value={rows} onChange={onChange}>
     <div>
       <h3 className="mb-2 font-semibold text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>{title}</h3>
       <div className="grid gap-3">
@@ -336,6 +340,7 @@ function Rows<T>({ title, addLabel, rows, onChange, empty, render }: { title: st
         </button>
       )}
     </div>
+    </GroupeGarde>
   );
 }
 

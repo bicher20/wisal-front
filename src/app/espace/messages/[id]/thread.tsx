@@ -66,7 +66,7 @@ export function Thread() {
         <p className="border-t border-line px-4 py-3 text-sm text-subtle">{tf('espace.messages.conversation_cloturee_ecrivez_un_nouveau', 'Conversation clôturée. Écrivez un nouveau message si besoin.')}</p>
       ) : (
         <Form
-          saisie={`message:${id}`}
+          saisie={{ nom: 'message', pour: id }}
           className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();

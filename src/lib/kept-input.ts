@@ -3,59 +3,98 @@
  * avait écrit en se reconnectant. Déconnexion volontaire ou autre compte : tout est oublié.
  *
  * Gardée en mémoire dans l'onglet, jamais sur l'appareil : un ordinateur partagé n'en garde rien une fois l'onglet fermé ou
- * rechargé. Le formulaire est lu et rempli par ses champs, comme le ferait le remplissage automatique du navigateur : rien à
- * prévoir dans chaque formulaire. Ni mot de passe, ni fichier (un navigateur interdit de le remettre).
+ * rechargé. Le formulaire est lu et rempli par ses champs, comme le ferait le remplissage automatique du navigateur ; un état
+ * qui ne se lit pas à l'écran (dents, lignes ajoutées) passe par GroupeGarde. Seulement ce que la personne a changé elle-même,
+ * et jamais par-dessus ce qu'elle a écrit depuis. Ni mot de passe, ni fichier (un navigateur interdit de le remettre), ni case
+ * d'accord : un accord se donne, le site ne le redonne pas à la place de la personne.
  */
-type Field = { key: string; value: string };
-type Snapshot = { fields: Field[]; files: boolean };
+
+/**
+ * Désigne un formulaire. `pour` : le destinataire ou l'objet (laboratoire, professionnel, annonce, conversation), pour qu'une
+ * saisie ne revienne jamais dans le formulaire d'un autre ; `null` seulement s'il n'y en a pas (à justifier dans
+ * regles.test.ts). L'adresse de la page compte aussi : `?lab=`, `?pro=`, `?montant=`.
+ */
+export type Saisie = { nom: string; pour: string | null };
+
+/** `files`, `consents` : la personne avait joint des fichiers, ou coché un accord. Dits, jamais remis. */
+type Left = { files: boolean; consents: boolean };
+type Kept = { key: string; value: string; label: string };
+type Snapshot = Left & { fields: Kept[] };
+/** `missing` : champs qui n'ont pas pu être remis, par leur nom (vide : champ sans nom). `restored` : au moins un l'a été. */
+export type Restored = Left & { restored: boolean; missing: string[] };
+
+type Field = { el: Element; label: string; /** Zone dont un geste change ce champ (liste et son bouton, groupe de choix). */ root: Element };
+type Tracked = { id: string; opened: Map<string, string>; touched: Map<string, { at: number; user: boolean }>; missing: Kept[]; writing: boolean };
 
 let account: string | null = null;
 const kept = new Map<string, Snapshot>();
-/** Formulaires à l'écran : leur état à l'ouverture, pour ne garder que ce que la personne a changé. */
-const open = new Map<HTMLFormElement, { id: string; opened: string }>();
+const open = new Map<HTMLFormElement, Tracked>();
 
 // rien-en-dur: sélecteur CSS, jamais affiché
 const FIELDS = 'input, textarea, select, [role="radio"], [role="checkbox"], button[aria-pressed]';
+const CONSENT = '[data-accord]';
+const GROUP = '[data-garde-groupe]';
 const SKIPPED = new Set(['hidden', 'password', 'file', 'submit', 'button']);
 type Native = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement;
 const isNative = (el: Element): el is Native => el.matches('input, textarea, select');
 const isBox = (el: Element): el is HTMLInputElement => el instanceof HTMLInputElement && (el.type === 'checkbox' || el.type === 'radio');
+const isRadio = (el: Element) => (isBox(el) ? el.type === 'radio' : el.getAttribute('role') === 'radio');
+const isText = (el: Element) => isNative(el) && !isBox(el) && !(el instanceof HTMLSelectElement) && !el.hasAttribute('data-garde');
 
-/** Texte qui désigne le champ à l'écran ; pour une liste, celui placé avant ses options. */
+/** Nom d'une liste HeroUI : son vrai champ est caché et sans nom, c'est son bouton qui est désigné. */
+function listName(el: HTMLSelectElement): string {
+  const button = rootOf(el).querySelector('button[aria-labelledby]');
+  const names = (button?.getAttribute('aria-labelledby') ?? '').split(' ').map((id) => document.getElementById(id));
+  return names.find((n) => n && !button!.contains(n))?.textContent ?? '';
+}
+
+/** Texte qui désigne le champ à l'écran. */
 function nameOf(el: Element): string {
-  if (!isNative(el)) return el.getAttribute('aria-label') ?? el.textContent ?? '';
-  const label = el.labels?.[0];
-  if (!label) return el.getAttribute('aria-label') ?? '';
-  return el instanceof HTMLSelectElement ? [...label.childNodes].filter((n) => !n.contains(el)).map((n) => n.textContent).join('') : (label.textContent ?? '');
+  const raw = () => {
+    if (!isNative(el) || el.hasAttribute('data-garde')) return el.getAttribute('aria-label') ?? el.textContent ?? '';
+    if (el instanceof HTMLSelectElement) return listName(el);
+    return el.labels?.[0]?.textContent ?? el.getAttribute('aria-label') ?? '';
+  };
+  return raw().replace(/\s*\(facultatif\)\s*$/, '').trim();
+}
+
+function rootOf(el: Element): Element {
+  if (el.hasAttribute('data-garde')) return el.closest(GROUP) ?? el;
+  if (el instanceof HTMLSelectElement) return el.closest('[aria-hidden="true"]')?.parentElement ?? el;
+  if (isRadio(el)) return el.closest('[role="radiogroup"]') ?? el;
+  return el.closest('label') ?? el;
 }
 
 /** Champs de saisie du formulaire, chacun avec une clé stable (type, nom, libellé, rang). */
-function fieldsOf(form: HTMLFormElement): Map<string, Element> {
-  const out = new Map<string, Element>();
+function fieldsOf(form: HTMLFormElement): Map<string, Field> {
+  const out = new Map<string, Field>();
   for (const el of form.querySelectorAll(FIELDS)) {
-    if (isNative(el) ? el instanceof HTMLInputElement && (SKIPPED.has(el.type) || el.getAttribute('aria-hidden') === 'true') : el.closest('label')) continue;
-    // Piège à robots : hors de l'écran, à ne jamais remplir
-    if (el.matches('input') && !isBox(el) && el.closest('[aria-hidden="true"]')) continue;
-    const base = `${el.tagName}|${isNative(el) ? el.name : ''}|${isBox(el) ? el.value : ''}|${nameOf(el)}`;
+    if (el.closest(CONSENT)) continue;
+    if (!el.hasAttribute('data-garde')) {
+      if (el.closest(GROUP)) continue;
+      if (isNative(el) ? el instanceof HTMLInputElement && SKIPPED.has(el.type) : el.closest('label')) continue;
+      // Piège à robots : hors de l'écran, à ne jamais remplir
+      if (el.matches('input') && !isBox(el) && el.closest('[aria-hidden="true"]')) continue;
+    }
+    const label = nameOf(el);
+    const base = `${el.tagName}|${isNative(el) ? el.name : ''}|${isBox(el) ? el.value : ''}|${label}`;
     let key = base;
     for (let i = 2; out.has(key); i++) key = `${base}|${i}`;
-    out.set(key, el);
+    out.set(key, { el, label, root: rootOf(el) });
   }
   return out;
 }
 
 const read = (el: Element): string => (isBox(el) ? String(el.checked) : isNative(el) ? el.value : (el.getAttribute('aria-checked') ?? el.getAttribute('aria-pressed') ?? 'false'));
-
-function snapshot(form: HTMLFormElement): Snapshot {
-  return {
-    fields: [...fieldsOf(form)].map(([key, el]) => ({ key, value: read(el) })),
-    files: [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].some((f) => !!f.files?.length),
-  };
-}
+/** Valeur à l'ouverture ; un champ apparu depuis était vide. */
+const openedValue = (t: Tracked, key: string, el: Element) => t.opened.get(key) ?? (isNative(el) && !isBox(el) ? '' : 'false');
+const values = (form: HTMLFormElement) => new Map([...fieldsOf(form)].map(([key, f]) => [key, read(f.el)]));
 
 /** Remet une valeur en prévenant React, comme une frappe ou un clic. */
 function write(el: Element, value: string) {
   if (isNative(el) && !isBox(el)) {
+    // Option pas encore chargée, ou qui n'existe plus : l'écrire viderait la liste
+    if (el instanceof HTMLSelectElement && ![...el.options].some((o) => o.value === value)) return;
     const proto = el instanceof HTMLSelectElement ? HTMLSelectElement : el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : HTMLInputElement;
     Object.getOwnPropertyDescriptor(proto.prototype, 'value')!.set!.call(el, value);
     el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }));
@@ -63,16 +102,55 @@ function write(el: Element, value: string) {
     el.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
     return;
   }
-  // Bouton radio : seul le choix fait se clique, les autres suivent
-  if (value !== 'true' && (el.getAttribute('role') === 'radio' || (isBox(el) && el.type === 'radio'))) return;
   if (el instanceof HTMLInputElement) el.click();
   else el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
 }
 
-/** Suit un formulaire affiché. `id` : le désigne dans tout le site (« commande », « contact:<annonce> »). */
+/** Paramètres de mesure : ils ne changent ni le destinataire ni l'objet. */
+const MEASURE = /^(utm_\w+|gclid|fbclid|mesure)$/;
+/** À lire une fois la page affichée. */
+export function inputId({ nom, pour }: Saisie): string {
+  const params = [...new URLSearchParams(window.location.search)].filter(([k]) => !MEASURE.test(k));
+  return JSON.stringify([nom, pour, window.location.pathname, params]);
+}
+
+/** Suit un formulaire affiché, et ce que la personne y change. */
 export function trackInput(form: HTMLFormElement, id: string): () => void {
-  open.set(form, { id, opened: JSON.stringify(snapshot(form)) });
-  return () => void open.delete(form);
+  const t: Tracked = { id, opened: values(form), touched: new Map(), missing: [], writing: false };
+  open.set(form, t);
+  const onGesture = (e: Event) => {
+    if (t.writing || !(e.target instanceof Node)) return;
+    for (const [key, { el, root }] of fieldsOf(form)) if ((isText(el) ? e.type !== 'click' && e.type !== 'keydown' && el === e.target : root.contains(e.target))) t.touched.set(key, { at: Date.now(), user: true });
+  };
+  const types = ['input', 'change', 'click', 'keydown'];
+  for (const type of types) form.addEventListener(type, onGesture, true);
+  return () => {
+    for (const type of types) form.removeEventListener(type, onGesture, true);
+    if (open.get(form) === t) open.delete(form);
+  };
+}
+
+/** Saisie enregistrée par l'API : ce qui a été écrit avant l'envoi n'est plus à garder. */
+export function settleInput(form: HTMLFormElement, sentAt: number) {
+  const t = open.get(form);
+  if (!t) return;
+  for (const [key, { at }] of t.touched) if (at <= sentAt) t.touched.delete(key);
+  for (const [key, value] of values(form)) if (!t.touched.has(key)) t.opened.set(key, value);
+  t.missing = [];
+}
+
+function snapshot(form: HTMLFormElement, t: Tracked): Snapshot {
+  const fields: Kept[] = [];
+  for (const [key, { el, label }] of fieldsOf(form)) {
+    const value = read(el);
+    if (!t.touched.has(key) || value === openedValue(t, key, el) || (isRadio(el) && value !== 'true')) continue;
+    fields.push({ key, value, label });
+  }
+  return {
+    fields: [...fields, ...t.missing.filter((m) => !fields.some((f) => f.key === m.key))],
+    files: [...form.querySelectorAll<HTMLInputElement>('input[type="file"]')].some((f) => !!f.files?.length),
+    consents: [...form.querySelectorAll<HTMLInputElement>(`${CONSENT} input`)].some((c) => c.checked),
+  };
 }
 
 /** Fin de session subie : la saisie en cours de ce compte est mise de côté, avant que l'écran soit vidé. */
@@ -80,9 +158,10 @@ export function keepInput(of: string | null) {
   if (!of) return;
   if (of !== account) kept.clear();
   account = of;
-  for (const [form, { id, opened }] of open) {
-    const now = snapshot(form);
-    if (form.isConnected && JSON.stringify(now) !== opened) kept.set(id, now);
+  for (const [form, t] of open) {
+    if (!form.isConnected) continue;
+    const now = snapshot(form, t);
+    if (now.fields.length || now.files || now.consents) kept.set(t.id, now);
   }
 }
 
@@ -93,30 +172,67 @@ export function forgetInput(except?: string) {
   account = null;
 }
 
-const pause = () => new Promise((r) => setTimeout(r, 30));
+/** La personne a changé ce champ (ou un autre choix du même groupe) : avant la remise, ou pendant. */
+function changedByUser(t: Tracked, fields: Map<string, Field>, field: Field, since: number): boolean {
+  return [...fields].some(([key, f]) => {
+    const touch = f.root === field.root ? t.touched.get(key) : undefined;
+    return !!touch?.user && (touch.at >= since || read(f.el) !== openedValue(t, key, f.el));
+  });
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** Listes lentes à charger : essais suivants, sans attendre pour prévenir la personne. */
+const SLOW_STEP = 250;
+const SLOW_TRIES = 40;
 
 /**
- * Remet la saisie gardée de ce compte dans le formulaire. Plusieurs passages : un choix peut faire apparaître d'autres
- * champs, ou en vider. Rend null si rien n'était gardé, sinon dit si des fichiers sont à choisir de nouveau.
+ * Remet la saisie gardée de ce compte dans le formulaire, si elle lui est destinée. Plusieurs passages : un choix peut faire
+ * apparaître d'autres champs, en vider, ou attendre sa liste. `tell` est appelé dès le résultat connu, puis s'il s'améliore.
  */
-export async function restoreInput(form: HTMLFormElement, id: string, of: string): Promise<{ files: boolean } | null> {
-  const saved = of === account ? kept.get(id) : undefined;
-  if (!saved) return null;
-  for (let pass = 0; pass < 6; pass++) {
-    let changed = false;
+export async function restoreInput(form: HTMLFormElement, of: string, tell: (r: Restored) => void): Promise<void> {
+  const t = open.get(form);
+  const saved = t && of === account ? kept.get(t.id) : undefined;
+  if (!t || !saved) return;
+  const start = Date.now();
+  const here = () => form.isConnected && open.get(form) === t;
+  /** Un passage ; rend ce qui n'est pas en place. */
+  const pass = async () => {
     for (const { key, value } of saved.fields) {
-      const el = fieldsOf(form).get(key);
-      if (!el || read(el) === value) continue;
-      write(el, value);
-      changed = true;
+      const fields = fieldsOf(form);
+      const field = fields.get(key);
+      if (!field || read(field.el) === value || changedByUser(t, fields, field, start)) continue;
+      t.writing = true;
+      write(field.el, value);
+      t.writing = false;
+      t.touched.set(key, { at: Date.now(), user: false });
       // L'écran se redessine : le champ suivant peut dépendre de celui-ci
       await Promise.resolve();
     }
-    await pause();
+    await pause(30);
+    const fields = fieldsOf(form);
+    return saved.fields.filter(({ key, value }) => {
+      const field = fields.get(key);
+      return !field || (read(field.el) !== value && !changedByUser(t, fields, field, start));
+    });
+  };
+  const report = () => tell({ files: saved.files, consents: saved.consents, restored: saved.fields.length > t.missing.length, missing: [...new Set(t.missing.map((m) => m.label))] });
+
+  t.missing = saved.fields;
+  for (let i = 0; i < 6 && t.missing.length; i++) {
+    const left = await pass();
     // Écran quitté ou session encore finie entre-temps : la saisie reste gardée
-    if (!form.isConnected || kept.get(id) !== saved) return null;
-    if (!changed) break;
+    if (!here() || kept.get(t.id) !== saved) return;
+    t.missing = left;
   }
-  kept.delete(id);
-  return { files: saved.files };
+  kept.delete(t.id);
+  report();
+  for (let i = 0; i < SLOW_TRIES && t.missing.length; i++) {
+    await pause(SLOW_STEP);
+    if (!here()) return;
+    const before = t.missing.length;
+    const left = await pass();
+    if (!here()) return;
+    t.missing = left;
+    if (left.length !== before) report();
+  }
 }

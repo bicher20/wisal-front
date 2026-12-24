@@ -2,7 +2,7 @@
 
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Description, Input, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form, GroupeGarde } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -157,7 +157,8 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
 
   return (
     <Form
-      saisie={`offre:${job?.id ?? 'nouvelle'}`}
+      saisie={{ nom: 'offre', pour: job?.id ?? 'nouvelle' }}
+      enregistreA={enregistre(save)}
       validationErrors={errors}
       className="grid gap-5"
       onSubmit={(e) => {
@@ -235,7 +236,9 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
         <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.precisions', 'Précisions')}</h2>
         <div className="grid gap-5">
           {dentistJob && <ChipChoice label={tf('espace.emploi.activites_du_cabinet', 'Activités du cabinet')} options={Object.entries(meta.specialties)} value={d.details.specialties} onChange={(v) => setDet('specialties', v)} />}
-          <TagPicker label={tf('espace.emploi.competences_recherchees', 'Compétences recherchées')} description={tf('espace.emploi.choisies_dans_la_liste_commune_votre', 'Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont.')} facets={['skill']} value={skills} onChange={setSkills} />
+          <GroupeGarde nom={tf('espace.emploi.competences_recherchees', 'Compétences recherchées')} value={skills} onChange={setSkills}>
+            <TagPicker label={tf('espace.emploi.competences_recherchees', 'Compétences recherchées')} description={tf('espace.emploi.choisies_dans_la_liste_commune_votre', 'Choisies dans la liste commune : votre offre est proposée en priorité aux candidats qui les ont.')} facets={['skill']} value={skills} onChange={setSkills} />
+          </GroupeGarde>
           <ChipChoice label={tf('espace.emploi.langues_utiles', 'Langues utiles')} options={Object.entries(meta.languages)} value={d.details.languages} onChange={(v) => setDet('languages', v)} />
           <ChipChoice label={tf('espace.emploi.avantages', 'Avantages')} options={Object.entries(meta.benefits)} value={d.details.benefits} onChange={(v) => setDet('benefits', v)} />
           <div className="grid gap-4 sm:grid-cols-3">

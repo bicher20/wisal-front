@@ -3,6 +3,7 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useId, useRef, useState } from 'react';
 import { formatTeeth, LOWER_DECIDUOUS, LOWER_PERMANENT, toothLabel, UPPER_DECIDUOUS, UPPER_PERMANENT } from '@/lib/lab/teeth';
+import { GroupeGarde } from '@/components/forms/form';
 import { onRadioKeys } from '@/lib/radio-keys';
 
 type Props = {
@@ -68,7 +69,9 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
     refs.current[i]?.focus();
   };
 
+  // Une seule dentition est affichée à la fois : les dents choisies sont gardées d'un bloc, pas dent par dent
   return (
+    <GroupeGarde nom={label} value={value} onChange={onChange}>
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span id={labelId} className="text-sm font-medium text-ink">
@@ -183,5 +186,6 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
         </p>
       )}
     </div>
+    </GroupeGarde>
   );
 }

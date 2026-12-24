@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Description, Modal, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { Flag } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -44,7 +45,8 @@ export function ReportButton({ listingId }: { listingId: string }) {
                 <Modal.Header>
                   <Modal.Heading>{tf('site.immo.signaler_cette_annonce', 'Signaler cette annonce')}</Modal.Heading>
                 </Modal.Header>
-                <Modal.Body className="flex flex-col gap-4">
+                <Modal.Body>
+                  <Form saisie={{ nom: 'signalement', pour: listingId }} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-4">
                   <RadioGroup value={reason} onChange={setReason} name="reason">
                     <Label>{tf('site.immo.motif', 'Motif')}</Label>
                     {REASONS.map(([v, l]) => (
@@ -63,6 +65,7 @@ export function ReportButton({ listingId }: { listingId: string }) {
                     <TextArea rows={3} />
                     <Description>{tf('site.immo.aucune_donnee_personnelle_n_est', 'Aucune donnée personnelle n’est transmise à l’annonceur.')}</Description>
                   </TextField>
+                  </Form>
                 </Modal.Body>
                 <Modal.Footer>
                   <Button variant="secondary" slot="close">{tf('site.immo.annuler', 'Annuler')}</Button>

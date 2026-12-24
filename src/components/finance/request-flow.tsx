@@ -1,8 +1,9 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Description, Input, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Input, ListBox, NumberField, Select, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
+import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
@@ -148,7 +149,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
 
   return (
     <Form
-      saisie="financement"
+      saisie={{ nom: 'financement', pour: null }}
       validationErrors={errors}
       className="grid gap-5 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2 sm:p-6"
       onSubmit={(e) => {
@@ -216,13 +217,9 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         <TextArea rows={3} placeholder={tf('site.financement.ex_reprise_d_un_cabinet_de_deux', 'Ex. : reprise d’un cabinet de deux fauteuils, ouverture prévue en septembre.')} />
         <FieldError />
       </TextField>
-      <Checkbox isSelected={consent} onChange={setConsent} className="sm:col-span-2">
-        <Checkbox.Content className="items-start text-sm text-subtle">
-          <Checkbox.Control className="mt-0.5">
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}</Checkbox.Content>
-      </Checkbox>
+      <CaseAccord checked={consent} onChange={setConsent} className="sm:col-span-2">
+          {tf('site.financement.j_accepte_que_mon_dossier_soit_presente', 'J’accepte que mon dossier soit présenté aux banques et sociétés de leasing partenaires de Wisal.')}
+        </CaseAccord>
       <div className="sm:col-span-2">
         <Button type="submit" isPending={create.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:px-8">
           {tf('site.financement.continuer_vers_les_pieces', 'Continuer vers les pièces')}</Button>
