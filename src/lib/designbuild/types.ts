@@ -1,3 +1,4 @@
+import type { ProjectProfessional } from '@/lib/consents';
 export type Rubric = 'design' | 'build';
 
 export type DesignBuildMeta = {
@@ -76,6 +77,8 @@ export type MyProject = {
   message: string | null;
   listingId: string | null;
   partnerConsent: boolean;
+  /** Professionnels sollicités et accord donné à chacun ; absent : API antérieure. */
+  professionals?: ProjectProfessional[];
   createdAt: string;
   timeline: { type: string; note: string | null; createdAt: string }[];
   quotes: ProjectQuote[];

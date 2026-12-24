@@ -17,6 +17,7 @@ import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/li
 import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
 import { formatDate } from '@/lib/format';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
+import { AccordLigne } from '@/components/consents/accords-donnes';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Liste des projets Design / Build du dentiste. */
@@ -154,12 +155,33 @@ export function MyProjectDetail() {
         )}
       </section>
 
+      {p.professionals && p.professionals.length > 0 && (
+        <section aria-labelledby="accords" className="rounded-[var(--radius)] shadow-card bg-card p-5">
+          <h2 id="accords" className="text-lg font-bold text-brand-ink">{tf('espace.accords.professionnels', 'Professionnels sollicités')}</h2>
+          <p className="mb-4 mt-1 text-sm text-subtle">{tf('espace.accords.professionnels_aide', 'Chacun a reçu votre projet sans vos coordonnées. Vos coordonnées, votre message et vos fichiers ne s’ouvrent qu’à ceux que vous acceptez.')}</p>
+          <ul className="divide-y divide-line">
+            {p.professionals.map((x) => (
+              <AccordLigne
+                key={x.forwardId}
+                name={x.name}
+                link={<Link href={`/${p.rubric}/pro/${x.slug}`} className="hover:underline">{x.name}</Link>}
+                since={x.consentAt}
+                offer={open ? x.consent : null}
+                onAccept={(consentVersion) => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { body: { consentVersion } })}
+                onWithdraw={() => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { method: 'DELETE' })}
+                reload={() => qc.invalidateQueries({ queryKey: key })}
+              />
+            ))}
+          </ul>
+        </section>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
         <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
           <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.votre_demande', 'Votre demande')}</h2>
           <Facts items={projectFacts(p.details, meta.data)} />
           {p.message && <p className="whitespace-pre-line border-t border-line pt-3 text-sm text-ink">{p.message}</p>}
-          <p className="text-xs text-subtle-2">{p.partnerConsent ? tf('espace.projets.vous_avez_accepte_que_vos_coordonnees', 'Vous avez accepté que vos coordonnées soient transmises aux professionnels sélectionnés.') : tf('espace.projets.vos_coordonnees_ne_sont_pas_transmises', 'Vos coordonnées ne sont pas transmises : les professionnels répondent via Wisal.')}</p>
+          {!p.professionals && <p className="text-xs text-subtle-2">{p.partnerConsent ? tf('espace.projets.vous_avez_accepte_que_vos_coordonnees', 'Vous avez accepté que vos coordonnées soient transmises aux professionnels sélectionnés.') : tf('espace.projets.vos_coordonnees_ne_sont_pas_transmises', 'Vos coordonnées ne sont pas transmises : les professionnels répondent via Wisal.')}</p>}
           <div className="flex flex-col gap-2 border-t border-line pt-3">
             <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.projets.plans_et_photos', 'Plans et photos')}</h3>
             {p.documents.length ? (

@@ -3,7 +3,7 @@ import { forgetInput } from './kept-input';
 import { forgetOrderEmails } from './supply/client';
 
 /** Lectures communes à tous (textes, listes de référence) : gardées quand le compte change. Toute autre est effacée. */
-const isPublic = (key: unknown) => /^(me|content-dictionary|geo|upload-limits|tag-options)$|-meta$/.test(String(key));
+const isPublic = (key: unknown) => /^(me|content-dictionary|geo|upload-limits|tag-options|consent-partners|consent-professionals)$|-meta$/.test(String(key));
 const isAccountQuery = (q: Query) => !isPublic(q.queryKey[0]);
 
 /**

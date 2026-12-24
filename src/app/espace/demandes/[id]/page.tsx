@@ -7,6 +7,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef } from 'react';
+import { AccordsDonnes } from '@/components/consents/accords-donnes';
 import { PageTitle } from '@/components/account/account-shell';
 import { LEAD_STATUS as LEAD_STATUS_DEFAULT, type MyLeadDetail } from '@/lib/account';
 import { LoadFailure } from '@/components/load-failure';
@@ -120,6 +121,19 @@ export default function RequestDetail() {
             ))}
           </dl>
           {l.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-page p-3 text-sm text-ink">{l.message}</p>}
+        </section>
+      )}
+
+      {l.consents && (
+        <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="accords">
+          <h2 id="accords" className="mb-3 font-bold text-brand-ink">{tf('espace.accords.titre', 'Partage de vos coordonnées')}</h2>
+          <AccordsDonnes
+            data={{ consents: l.consents, consentRequests: l.consentRequests ?? [], generalConsentAt: l.generalConsentAt ?? null }}
+            closed={!!l.closedAt}
+            grant={(partnerId, consentVersion) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents`, { body: { partnerId, consentVersion } })}
+            withdraw={(partnerId) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents${partnerId ? `/${partnerId}` : ''}`, { method: 'DELETE' })}
+            reload={() => qc.invalidateQueries({ queryKey: ['my-request', id] })}
+          />
         </section>
       )}
 

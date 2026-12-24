@@ -3,8 +3,9 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, CheckboxGroup, Input, TextArea, TextField, toast } from '@heroui/react';
 import { ErreurChamp, Form } from '@/components/forms/form';
-import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -53,7 +54,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const [premises, setPremises] = useState<string | null>(listingId ? 'found_on_wisal' : null);
   const [items, setItems] = useState<string[]>([]);
   const [flag, setFlag] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords(rubric, wishedPro ? [wishedPro.id] : []);
   const [done, setDone] = useState<{ id: string; reference: string; email?: string } | null>(null);
   const copy = RUBRIC_COPY[rubric];
   const options = rubric === 'design' ? meta.designServices : meta.buildTrades;
@@ -64,6 +65,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const send = useMutation({
     mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/projects', { body }),
     onError: (e) => {
+      if (accords.refused(e)) return;
       setErrors(errorsByField(e));
       toast.danger(e instanceof ApiError ? e.message : tf('form.projet.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
     },
@@ -77,7 +79,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-xl font-bold text-brand-ink">{tf('form.projet.demande', 'Demande')}{' '}{done.reference} {' '}{tf('form.projet.envoyee', 'envoyée')}</h2>
         <p className="text-sm text-subtle">
-          {tf('form.projet.l_equipe_wisal_etudie_votre_projet_et_le', 'L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés')}{consent ? '' : tf('form.projet.apres_votre_accord_pour_partager_vos', ' après votre accord pour partager vos coordonnées')}{tf('form.projet.vous_recevez_leurs_propositions', '. Vous recevez leurs propositions')}{' '}{me ? tf('form.projet.dans_votre_espace', 'dans votre espace') : tf('form.projet.par_email', 'par email')}.
+          {tf('form.projet.l_equipe_wisal_etudie_votre_projet_et_le', 'L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés')}{tf('form.projet.vous_recevez_leurs_propositions', '. Vous recevez leurs propositions')}{' '}{me ? tf('form.projet.dans_votre_espace', 'dans votre espace') : tf('form.projet.par_email', 'par email')}.
         </p>
         {me ? (
           <Link href={`/espace/projets/${done.id}`} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
@@ -119,7 +121,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           message: String(f.message ?? '').trim() || undefined,
           listingId: listingId ?? undefined,
           wishedProfileIds: wishedPro ? [wishedPro.id] : [],
-          partnerConsent: consent,
+          ...accords.body(),
           source: { landingPage: window.location.pathname, utmSource: new URLSearchParams(window.location.search).get('utm_source') ?? undefined },
         };
         if (!me) Object.assign(body, { name: f.name, email: f.email, phone: f.phone, website: f.website || undefined });
@@ -228,9 +230,8 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </label>
       </div>
 
-      <CaseAccord checked={consent} onChange={setConsent}>
-          {tf('form.projet.j_accepte_que_wisal_transmette_mes', 'J’accepte que Wisal transmette mes coordonnées aux professionnels qu’elle sélectionne pour ce projet. Sans cet accord, ils reçoivent le projet sans vos coordonnées et répondent via Wisal.')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} />
+      <p className="text-sm text-subtle">{tf('form.projet.professionnels_sans_coordonnees', 'Les autres professionnels choisis par Wisal reçoivent votre projet sans vos coordonnées ni vos fichiers, et vous répondent par Wisal. Vous pourrez ensuite accepter ceux que vous voulez, un par un.')}</p>
 
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:self-start sm:px-8">
         {rubric === 'design' ? tf('form.projet.envoyer_mon_projet', 'Envoyer mon projet') : tf('form.projet.envoyer_ma_demande_de_devis', 'Envoyer ma demande de devis')}

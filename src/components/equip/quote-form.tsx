@@ -5,8 +5,9 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
 import { Form } from '@/components/forms/form';
 import { FieldError } from '@/components/forms/field-error';
-import { CaseAccord } from '@/components/consents/case-accord';
+import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
+import { useAccords } from '@/lib/consents';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -38,7 +39,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
   const [message, setMessage] = useState('');
   const [city, setCity] = useState('');
   const [financing, setFinancing] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const accords = useAccords('equip');
   const send = useMutation({
     mutationFn: (guest?: ReturnType<typeof guestContactFrom>) => {
       const p = new URLSearchParams(window.location.search);
@@ -48,10 +49,10 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         if (v) source[key] = v.slice(0, 200);
       }
       return clientFetch<{ reference: string }>('/api/equip/requests', {
-        body: { ...guest, productIds, action, message: message.trim() || undefined, city: city.trim() || undefined, wantsFinancing: financing, partnerConsent: consent, source },
+        body: { ...guest, productIds, action, message: message.trim() || undefined, city: city.trim() || undefined, wantsFinancing: financing, ...accords.body(), source },
       });
     },
-    onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.equipement.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
+    onError: (e) => accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.equipement.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   const errors = useMemo(() => fieldErrors(send.error), [send.error]);
@@ -108,15 +109,13 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
           </Checkbox.Control>
           {tf('site.equipement.je_souhaite_une_proposition_de', 'Je souhaite une proposition de financement (crédit ou leasing).')}</Checkbox.Content>
       </Checkbox>
-      <CaseAccord checked={consent} onChange={setConsent}>
-          {tf('site.equipement.j_accepte_d_etre_recontacte_par_des', 'J’accepte d’être recontacté par des partenaires Wisal.')}
-        </CaseAccord>
+      <AccordsFormulaire accords={accords} />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {action === 'demo' ? tf('site.equipement.demander_une_demonstration', 'Demander une démonstration') : action === 'callback' ? tf('site.equipement.etre_rappele', 'Être rappelé') : tf('site.equipement.recevoir_mon_devis', 'Recevoir mon devis')}
       </Button>
       {!me && (
         <p className="text-xs text-subtle-2">
-          {tf('site.equipement.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(pathname)} className="font-semibold text-brand-ink hover:underline">{tf('site.equipement.se_connecter', 'Se connecter')}</Link>{tf('site.equipement.vos_coordonnees_ne_sont_transmises_qu_a', '. Vos coordonnées ne sont transmises qu’à l’équipe Wisal.')}</p>
+          {tf('site.equipement.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(pathname)} className="font-semibold text-brand-ink hover:underline">{tf('site.equipement.se_connecter', 'Se connecter')}</Link>. {tf('site.equipement.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal. Personne d’autre ne les reçoit sans votre accord.')}</p>
       )}
     </Form>
   );
