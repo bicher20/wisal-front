@@ -12,6 +12,7 @@ import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 import { identityChange } from '@/lib/identity';
 import type { Me } from '@/lib/session';
+import { useChanges } from '@/lib/use-changes';
 import { IdentityWarning } from './identity-warning';
 
 type Org = NonNullable<Me['organizations']>[number];
@@ -22,13 +23,14 @@ export function StructureIdentity({ org, me }: { org: Org; me: Me }) {
   const { t: tf } = useDictionary();
   const CITIES = useCities();
   const qc = useQueryClient();
-  const [name, setName] = useState(org.name);
-  const [city, setCity] = useState<string | null>(org.city ?? null);
+  const fiche = useChanges({ name: org.name, city: org.city ?? '' });
   /** Changement qui attend l'accord de la personne. */
   const [pending, setPending] = useState<Change | null>(null);
   const save = useMutation({
     mutationFn: (change: Change) => clientFetch(`/api/account/organizations/${org.id}`, { method: 'PATCH', body: change }),
-    onSuccess: () => {
+    onSuccess: (_r, sent) => {
+      qc.setQueryData<Me | null>(['me'], (now) => now && { ...now, organizations: (now.organizations ?? []).map((o) => (o.id === org.id ? { ...o, ...sent } : o)) });
+      fiche.saved(sent);
       toast.success(tf('espace.equipe.structure_enregistree', 'Structure enregistrée.'));
       void qc.invalidateQueries({ queryKey: ['me'] });
     },
@@ -49,7 +51,7 @@ export function StructureIdentity({ org, me }: { org: Org; me: Me }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (save.isPending) return;
-          const change: Change = { ...(name.trim() !== org.name ? { name: name.trim() } : {}), ...(city && city !== org.city ? { city } : {}) };
+          const change: Change = fiche.changes();
           if (!Object.keys(change).length) return;
           const { structure, practice } = identityChange(org, change);
           // Pour un autre propriétaire, le site ne sait pas s'il est vérifié : dit seulement avec le reste
@@ -57,12 +59,12 @@ export function StructureIdentity({ org, me }: { org: Org; me: Me }) {
           else save.mutate(change);
         }}
       >
-        <TextField name="name" value={name} onChange={setName} isRequired minLength={2} maxLength={160}>
+        <TextField name="name" value={fiche.values.name} onChange={(v) => fiche.set('name', v)} isRequired minLength={2} maxLength={160}>
           <Label>{tf('espace.equipe.nom_structure', 'Nom de la structure')}</Label>
           <Input />
           <FieldError />
         </TextField>
-        <FieldSelect name="city" label={tf('espace.equipe.ville', 'Ville')} value={city} onChange={setCity} isRequired={false} options={[...new Set([...(org.city ? [org.city] : []), ...CITIES])].map((c) => [c, c])} />
+        <FieldSelect name="city" label={tf('espace.equipe.ville', 'Ville')} value={fiche.values.city || null} onChange={(v) => fiche.set('city', v ?? fiche.values.city)} isRequired={false} options={[...new Set([...(org.city ? [org.city] : []), ...CITIES])].map((c) => [c, c])} />
         <Button type="submit" isPending={save.isPending} className="h-11 justify-self-start bg-brand font-semibold text-white sm:col-span-2">{tf('espace.equipe.enregistrer', 'Enregistrer')}</Button>
       </Form>
       {pending && lost && (

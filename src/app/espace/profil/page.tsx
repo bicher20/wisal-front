@@ -14,7 +14,8 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
 import { sameName } from '@/lib/identity';
-import { leaveDeletedAccount, requestLogout, useMe } from '@/lib/session';
+import { leaveDeletedAccount, requestLogout, useMe, type Me } from '@/lib/session';
+import { useChanges } from '@/lib/use-changes';
 import { PasswordField } from '@/components/auth/password-field';
 
 type Session = { id: string; userAgent: string | null; ip: string | null; createdAt: string; lastUsedAt: string; current: boolean };
@@ -40,16 +41,19 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
 export default function Profile() {
   const { t: tf } = useDictionary();
   const { data: me } = useMe();
+  const fiche = useChanges({ firstName: me?.firstName ?? '', lastName: me?.lastName ?? '', phone: me?.phone ?? '' });
   const qc = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pwErrors, setPwErrors] = useState<Record<string, string>>({});
   /** Changement de nom en attente de confirmation. */
-  const [renaming, setRenaming] = useState<Record<string, string> | null>(null);
+  const [renaming, setRenaming] = useState<Partial<typeof fiche.values> | null>(null);
   const sessions = useQuery({ queryKey: ['sessions'], queryFn: () => clientFetch<{ items: Session[] }>('/api/account/sessions') });
 
   const save = useMutation({
-    mutationFn: (b: Record<string, string>) => clientFetch('/api/account/profile', { method: 'PATCH', body: b }),
-    onSuccess: () => {
+    mutationFn: (b: Partial<typeof fiche.values>) => clientFetch('/api/account/profile', { method: 'PATCH', body: b }),
+    onSuccess: (_r, sent) => {
+      qc.setQueryData<Me | null>(['me'], (now) => now && { ...now, ...sent });
+      fiche.saved(sent);
       setErrors({});
       toast.success(tf('espace.profil.profil_enregistre', 'Profil enregistré'));
       void qc.invalidateQueries({ queryKey: ['me'] });
@@ -101,24 +105,25 @@ export default function Profile() {
             className="grid gap-4 sm:grid-cols-2"
             onSubmit={(e) => {
               e.preventDefault();
-              const body = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
+              const change = fiche.changes();
+              if (!Object.keys(change).length) return void toast(tf('espace.profil.aucun_changement', 'Aucun changement à enregistrer.'));
               // Nom d'un praticien vérifié : prévenu avant d'enregistrer, la vérification repart (24/12/2026)
-              const renamed = !sameName(body.firstName, me.firstName) || !sameName(body.lastName, me.lastName);
-              if (renamed && me.professionalVerification === 'approved') setRenaming(body);
-              else save.mutate(body);
+              const renamed = !sameName(change.firstName ?? me.firstName, me.firstName) || !sameName(change.lastName ?? me.lastName, me.lastName);
+              if (renamed && me.professionalVerification === 'approved') setRenaming(change);
+              else save.mutate(change);
             }}
           >
-            <TextField name="firstName" defaultValue={me.firstName} isRequired autoComplete="given-name">
+            <TextField name="firstName" value={fiche.values.firstName} onChange={(v) => fiche.set('firstName', v)} isRequired autoComplete="given-name">
               <Label>{tf('espace.profil.prenom', 'Prénom')}</Label>
               <Input />
               <FieldError />
             </TextField>
-            <TextField name="lastName" defaultValue={me.lastName} isRequired autoComplete="family-name">
+            <TextField name="lastName" value={fiche.values.lastName} onChange={(v) => fiche.set('lastName', v)} isRequired autoComplete="family-name">
               <Label>{tf('espace.profil.nom', 'Nom')}</Label>
               <Input />
               <FieldError />
             </TextField>
-            <TextField name="phone" type="tel" defaultValue={me.phone ?? ''} isRequired autoComplete="tel">
+            <TextField name="phone" type="tel" value={fiche.values.phone} onChange={(v) => fiche.set('phone', v)} isRequired autoComplete="tel">
               <Label>{tf('espace.profil.telephone', 'Téléphone')}</Label>
               <Input />
               <FieldError />

@@ -11,9 +11,10 @@ const O = '55555555-5555-4555-8555-555555555555';
 const base = `/api/account/organizations/${O}`;
 type Org = { name?: string; type?: string; role?: string; city?: string | null; verificationStatus?: string };
 const start = (org: Org = {}, me: object = {}, reply: object = { body: {} }) => {
-  const api = fakeApi({ 'GET /api/auth/me': { body: { ...ME, ...me, organizations: [{ id: O, name: 'Cabinet Fictif', type: 'cabinet', role: 'owner', city: 'Rabat', verificationStatus: 'approved', ...org }] } }, [`GET ${base}/members`]: { body: { items: [] } }, [`GET ${base}/invitations`]: { body: { items: [] } }, [`PATCH ${base}`]: reply });
-  renderScreen(<TeamPage />);
-  return { sent: () => api.of('PATCH', base).map((c) => c.body) };
+  const current = { id: O, name: 'Cabinet Fictif', type: 'cabinet', role: 'owner', city: 'Rabat', verificationStatus: 'approved', ...org };
+  const api = fakeApi({ 'GET /api/auth/me': () => ({ body: { ...ME, ...me, organizations: [{ ...current }] } }), [`GET ${base}/members`]: { body: { items: [] } }, [`GET ${base}/invitations`]: { body: { items: [] } }, [`PATCH ${base}`]: reply });
+  const { client } = renderScreen(<TeamPage />);
+  return { client, current, sent: () => api.of('PATCH', base).map((c) => c.body) };
 };
 const section = async () => within((await screen.findByRole('heading', { name: 'Nom et ville' })).closest('section')!);
 const rename = async (value: string) => fireEvent.change((await section()).getByLabelText(/^Nom de la structure/), { target: { value } });
@@ -89,5 +90,29 @@ describe('Nom et ville d’une structure (H1, X2 à X4)', () => {
     await save();
     expect(await (await section()).findByText('Ce nom mélange plusieurs alphabets.')).toBeTruthy();
     expect((await section()).getByLabelText<HTMLInputElement>(/^Nom de la structure/).value).toBe('Autre nom');
+  });
+
+  it('nom changé ailleurs, compte relu, puis ville changée ici : seule la ville part (V6)', async () => {
+    const { client, current, sent } = start({ verificationStatus: 'pending' });
+    await section();
+    current.name = 'Nom changé ailleurs';
+    await act(() => client.refetchQueries({ queryKey: ['me'] }));
+    expect((await section()).getByLabelText<HTMLInputElement>(/^Nom de la structure/).value).toBe('Nom changé ailleurs');
+    await move('Casablanca');
+    await save();
+    await waitFor(() => expect(sent()).toEqual([{ city: 'Casablanca' }]));
+  });
+
+  it('après un enregistrement, l’ancienne saisie ne repart pas (V6)', async () => {
+    const { client, current, sent } = start({ verificationStatus: 'pending' });
+    await rename('Nom enregistré ici');
+    current.name = 'Nom enregistré ici';
+    await save();
+    await waitFor(() => expect(sent()).toHaveLength(1));
+    current.name = 'Nom changé ailleurs';
+    await act(() => client.refetchQueries({ queryKey: ['me'] }));
+    await move('Casablanca');
+    await save();
+    await waitFor(() => expect(sent()).toEqual([{ name: 'Nom enregistré ici' }, { city: 'Casablanca' }]));
   });
 });
