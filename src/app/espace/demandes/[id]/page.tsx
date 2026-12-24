@@ -15,6 +15,7 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate } from '@/lib/format';
+import { readInOrder } from '@/lib/reading-order';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Libellés des données courantes d'une demande ; les autres clés ne sont pas affichées. */
@@ -52,7 +53,8 @@ export default function RequestDetail() {
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
-  const q = useQuery({ queryKey: ['my-request', id], queryFn: () => clientFetch<MyLeadDetail>(`/api/leads/mine/${encodeURIComponent(id)}`) });
+  // Relue au retour sur l'onglet : un accord a pu être donné ou retiré ailleurs
+  const q = useQuery({ queryKey: ['my-request', id], structuralSharing: false, refetchOnWindowFocus: 'always', queryFn: () => readInOrder(() => clientFetch<MyLeadDetail>(`/api/leads/mine/${encodeURIComponent(id)}`)) });
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -129,11 +131,11 @@ export default function RequestDetail() {
           <h2 id="accords" className="mb-3 font-bold text-brand-ink">{tf('espace.accords.titre', 'Partage de vos coordonnées')}</h2>
           <AccordsDonnes
             data={{ consents: l.consents, consentRequests: l.consentRequests ?? [], generalConsentAt: l.generalConsentAt ?? null }}
-            readAt={q.dataUpdatedAt}
+            reading={l}
             closed={!!l.closedAt}
             grant={(partnerId, consentVersion) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents`, { body: { partnerId, consentVersion } })}
             withdraw={(partnerId) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents${partnerId ? `/${partnerId}` : ''}`, { method: 'DELETE' })}
-            reload={() => qc.invalidateQueries({ queryKey: ['my-request', id] })}
+            reload={() => q.refetch({ throwOnError: true })}
           />
         </section>
       )}

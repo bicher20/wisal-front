@@ -15,6 +15,7 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
+import { readInOrder, sameReading } from '@/lib/reading-order';
 import { formatDate } from '@/lib/format';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
 import { AccordLigne, useGestes } from '@/components/consents/accords-donnes';
@@ -82,15 +83,15 @@ export function MyProjectDetail() {
   const qc = useQueryClient();
   const meta = useDesignBuildMeta();
   const key = ['my-project', id];
-  const q = useQuery({ queryKey: key, queryFn: () => clientFetch<MyProject>(`/api/projects/mine/${id}`) });
+  // Relu au retour sur l'onglet : un accord a pu être donné ou retiré ailleurs
+  const q = useQuery({ queryKey: key, structuralSharing: false, refetchOnWindowFocus: 'always', queryFn: () => readInOrder(() => clientFetch<MyProject>(`/api/projects/mine/${id}`)) });
   const openDoc = useOpenDocument();
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: key });
     void qc.invalidateQueries({ queryKey: ['my-projects'] });
   };
-  const reread = () => qc.invalidateQueries({ queryKey: key });
-  const gestes = useGestes(q.dataUpdatedAt, reread);
+  const gestes = useGestes(q.data, () => q.refetch({ throwOnError: true }));
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -173,7 +174,6 @@ export function MyProjectDetail() {
                 offer={open && x.canConsent !== false ? x.consent : null}
                 onAccept={(consentVersion) => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { body: { consentVersion } })}
                 onWithdraw={() => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { method: 'DELETE' })}
-                reload={reread}
               />
             ))}
           </ul>
@@ -193,7 +193,7 @@ export function MyProjectDetail() {
                 {p.documents.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
                     <DocButton id={d.id} label={d.filename} open={openDoc} />
-                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onRemoved={() => qc.setQueryData<MyProject>(key, (x) => x && { ...x, documents: x.documents.filter((y) => y.id !== d.id) })} onChange={refresh} />}
+                    {open && <RemovePiece path={`/api/projects/mine/${id}/documents/${d.id}`} name={d.filename} onRemoved={() => qc.setQueryData<MyProject>(key, (x) => x && sameReading(x, { ...x, documents: x.documents.filter((y) => y.id !== d.id) }))} onChange={refresh} />}
                   </li>
                 ))}
               </ul>

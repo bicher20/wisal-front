@@ -163,3 +163,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Après un geste sur un accord** (`useGestes`, A19) : l'écran dit tout de suite ce qui vient d'être enregistré ; si la réponse s'est perdue, il dit que l'état est inconnu et propose de recharger. Il ne montre jamais l'ancien état. Le résultat reçoit le focus et est annoncé.
 - **Demande renvoyée** : près des cases, une phrase dit que les choix du jour remplacent les accords donnés avant.
 - **Invitation et session** : effacée de l'onglet à la fin d'une session et à une connexion faite pour autre chose, sauf depuis la page d'invitation elle-même.
+- **Lectures et gestes dans le désordre** (`src/lib/reading-order.ts`) : le résultat d'un geste reste affiché jusqu'à une lecture commencée après sa fin, et une réponse plus ancienne que celle affichée est ignorée. Même règle pour une demande, un projet et `/accords`. Ces trois écrans se relisent au retour sur l'onglet.

@@ -10,40 +10,71 @@ import { errorMessage } from '@/lib/auth';
 import { mustReread, type LeadConsents, type Offer } from '@/lib/consents';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
+import { readStart, tick } from '@/lib/reading-order';
 import { CaseAccord } from './case-accord';
 
-/** Ce que l'on sait d'un accord depuis le geste de la personne, tant que les données n'ont pas été relues. */
-type Outcome = { kind: 'given' | 'withdrawn' | 'unknown'; at: string; readAt: number };
+/** Ce que l'on sait d'un accord depuis la fin du geste (`end`), tant qu'aucune lecture commencée après n'est arrivée. */
+type Outcome = { kind: 'given' | 'withdrawn' | 'unknown'; at: string; end: number };
 /** Réponse perdue ou panne : l'API a pu enregistrer le geste. Un refus net (4xx), lui, n'a rien changé. */
 const maybeDone = (e: unknown) => !(e instanceof ApiError) || e.status >= 500 || e.status === 408 || e.status === 0;
 
 /**
  * Gestes sur des accords (A19, N1) : l'écran dit tout de suite ce qui vient d'être fait, ou que l'état est inconnu, jamais
- * l'ancien état. Oublié dès que les données sont relues (`readAt` : date ou numéro de la dernière lecture réussie).
+ * l'ancien état. Même règle pour les trois écrans : le résultat reste affiché jusqu'à une lecture commencée après sa fin (Q1).
+ * `data` vient de `readInOrder` ; `reload` relit et échoue si la lecture échoue.
  */
-export function useGestes(readAt: number, reload: () => Promise<unknown>) {
+export function useGestes(data: object | null | undefined, reload: () => Promise<unknown>) {
   const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({});
   /** Dernière ligne touchée : son état reçoit le focus et est annoncé (N6). */
   const [last, setLast] = useState<{ ids: string[] } | null>(null);
   return {
-    outcome: (id: string): Outcome | undefined => (outcomes[id]?.readAt === readAt ? outcomes[id] : undefined),
+    outcome: (id: string): Outcome | undefined => (outcomes[id] && (!data || readStart(data) < outcomes[id].end) ? outcomes[id] : undefined),
     last,
+    /** « Recharger » : cette lecture-ci dira l'état, quoi qu'il arrive aux précédentes. */
+    reread: async () => {
+      setOutcomes((o) => Object.fromEntries(Object.entries(o).map(([id, x]) => [id, x.kind === 'unknown' && x.end === Infinity ? { ...x, end: tick() } : x])));
+      await reload();
+    },
     run: async (ids: string[], kind: 'given' | 'withdrawn', action: () => Promise<unknown>) => {
-      const mark = (k: Outcome['kind']) => setOutcomes((o) => ({ ...o, ...Object.fromEntries(ids.map((id) => [id, { kind: k, at: new Date().toISOString(), readAt }])) }));
+      const mark = (k: Outcome['kind'], end: number) => setOutcomes((o) => ({ ...o, ...Object.fromEntries(ids.map((id) => [id, { kind: k, at: new Date().toISOString(), end }])) }));
+      const quiet = () => void reload().catch(() => undefined);
+      const used = document.activeElement;
       try {
         await action();
       } catch (e) {
-        if (maybeDone(e)) mark('unknown');
-        if (maybeDone(e) || mustReread(e)) void reload();
+        if (maybeDone(e)) {
+          // L'API peut enregistrer encore : lue trop tôt, elle dirait l'ancien état. Inconnu jusqu'à une lecture faite un peu après (Q5)
+          mark('unknown', Infinity);
+          setTimeout(() => {
+            setOutcomes((o) => ({ ...o, ...Object.fromEntries(ids.filter((id) => o[id]?.kind === 'unknown' && o[id].end === Infinity).map((id) => [id, { ...o[id]!, end: tick() }])) }));
+            quiet();
+          }, SETTLE);
+        } else if (mustReread(e)) quiet();
         throw e;
       }
-      mark(kind);
-      setLast({ ids });
-      void reload();
+      mark(kind, tick());
+      // Focus sur le résultat, sauf si la personne est passée à autre chose pendant l'envoi (Q3)
+      const now = document.activeElement;
+      if (!now || now === document.body || (now === used && now.tagName === 'BUTTON')) setLast({ ids });
+      quiet();
     },
   };
 }
 type Gestes = ReturnType<typeof useGestes>;
+/** Temps laissé à l'API pour finir un geste dont la réponse s'est perdue. */
+const SETTLE = 3_000;
+
+/** « Recharger » : occupé pendant la lecture, puis la raison d'un échec (Q2). */
+function Reread({ reread }: { reread: () => Promise<unknown> }) {
+  const { t: tf } = useDictionary();
+  const run = useMutation({ mutationFn: reread });
+  return (
+    <>
+      <Button size="sm" variant="outline" className="mt-2 min-h-11" isPending={run.isPending} onPress={() => run.mutate()}>{tf('espace.accords.recharger', 'Recharger')}</Button>
+      {run.error && <p role="alert" className="mt-2 text-sm text-danger">{tf('espace.accords.recharger_echec', 'L’état n’a pas pu être relu.')} {errorMessage(run.error)}</p>}
+    </>
+  );
+}
 
 /** Destinataire à accepter : son texte, une case décochée, puis la validation. Texte changé entre-temps : relu, case décochée. */
 function Accept({ offer, onAccept }: { offer: Offer; onAccept: (version: string) => Promise<unknown> }) {
@@ -66,7 +97,7 @@ function Accept({ offer, onAccept }: { offer: Offer; onAccept: (version: string)
 }
 
 /** Un destinataire : accord en vigueur (à retirer), ou à donner. `offer` absent : plus rien à accepter ici. */
-export function AccordLigne({ id, gestes, name, link, given, withdrawn, offer, onAccept, onWithdraw, reload }: { id: string; gestes: Gestes; name: string; link?: ReactNode; given: string | null; withdrawn?: string | null; offer: Offer | null; onAccept: (version: string) => Promise<unknown>; onWithdraw: () => Promise<unknown>; reload: () => Promise<unknown> }) {
+export function AccordLigne({ id, gestes, name, link, given, withdrawn, offer, onAccept, onWithdraw }: { id: string; gestes: Gestes; name: string; link?: ReactNode; given: string | null; withdrawn?: string | null; offer: Offer | null; onAccept: (version: string) => Promise<unknown>; onWithdraw: () => Promise<unknown> }) {
   const { t: tf } = useDictionary();
   const status = useRef<HTMLParagraphElement>(null);
   const now = gestes.outcome(id);
@@ -97,7 +128,7 @@ export function AccordLigne({ id, gestes, name, link, given, withdrawn, offer, o
               tf('espace.accords.pas_donne', 'Accord non donné : vos coordonnées ne lui sont pas transmises.')
             )}
           </p>
-          {now?.kind === 'unknown' && <Button size="sm" variant="outline" className="mt-2 min-h-11" onPress={() => void reload()}>{tf('espace.accords.recharger', 'Recharger')}</Button>}
+          {now?.kind === 'unknown' && <Reread reread={gestes.reread} />}
         </div>
         {since && (
           <ConfirmButton
@@ -116,21 +147,22 @@ export function AccordLigne({ id, gestes, name, link, given, withdrawn, offer, o
 
 type Props = {
   data: LeadConsents;
-  /** Date ou numéro de la dernière lecture réussie de `data`. */
-  readAt: number;
+  /** Ce que la lecture a rendu (`readInOrder`), si `data` en est extrait. */
+  reading?: object;
   closed?: boolean;
   grant: (partnerId: string, version: string) => Promise<unknown>;
   /** null : tous les accords. */
   withdraw: (partnerId: string | null) => Promise<unknown>;
+  /** Relit, et échoue si la lecture échoue. */
   reload: () => Promise<unknown>;
 };
 /** Accord général d'avant, suivi comme une ligne. */
 const GENERAL = 'general';
 
 /** Accords d'une demande : ceux que l'équipe demande, ceux donnés, ceux retirés. Même écran dans l'espace et par le lien reçu par e-mail. */
-export function AccordsDonnes({ data, readAt, closed = false, grant, withdraw, reload }: Props) {
+export function AccordsDonnes({ data, reading = data, closed = false, grant, withdraw, reload }: Props) {
   const { t: tf } = useDictionary();
-  const gestes = useGestes(readAt, reload);
+  const gestes = useGestes(reading, reload);
   const asked = closed ? [] : data.consentRequests;
   // Un partenaire retiré puis accepté de nouveau a plusieurs lignes : la plus récente dit l'état ; une demande en cours passe avant
   const rows = data.consents.filter((c, i) => data.consents.findIndex((x) => x.partnerId === c.partnerId) === i && !asked.some((r) => r.partnerId === c.partnerId));
@@ -147,7 +179,7 @@ export function AccordsDonnes({ data, readAt, closed = false, grant, withdraw, r
       {asked.some((r) => !gestes.outcome(r.partnerId)) && <p className="rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('espace.accords.demande', 'Wisal vous demande votre accord avant de transmettre votre demande. Vous êtes libre de refuser : il suffit de ne rien cocher.')}</p>}
       <ul className="divide-y divide-line">
         {lines.map((l) => (
-          <AccordLigne key={l.id} {...l} gestes={gestes} onAccept={(v) => grant(l.id, v)} onWithdraw={() => withdraw(l.id)} reload={reload} />
+          <AccordLigne key={l.id} {...l} gestes={gestes} onAccept={(v) => grant(l.id, v)} onWithdraw={() => withdraw(l.id)} />
         ))}
       </ul>
       {general && <p className="text-sm text-subtle">{tf('espace.accords.general', 'Vous aviez donné un accord général le {date}. Il ne permet plus aucune transmission : chaque partenaire doit maintenant être accepté par son nom.', { date: formatDate(general) })}</p>}

@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import RequestDetail from '@/app/espace/demandes/[id]/page';
 import { MyProjectDetail } from '@/components/designbuild/espace/my-projects';
@@ -8,10 +8,12 @@ import { QuoteForm } from '@/components/equip/quote-form';
 import { FinanceRequestFlow } from '@/components/finance/request-flow';
 import { ContactPanel } from '@/components/immo/contact-panel';
 import { RequestPanel } from '@/components/transfer/request-panel';
+import { Providers } from '@/components/providers';
 import { SellForm } from '@/components/transfer/sell-form';
 import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
 import { LienAccords } from './lien-accords';
 
+vi.mock('nuqs/adapters/next/app', () => ({ NuqsAdapter: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/', useParams: () => ({ id: 'd1' }), useSearchParams: () => new URLSearchParams() }));
 beforeEach(() => {
   setupScreen();
@@ -343,6 +345,154 @@ describe('Après un geste, l’écran ne dit jamais le contraire de ce qui est e
     await confirm(`Retirer mon accord pour ${A.name}`, 'Retirer mon accord');
     await wait(500);
     expect(document.activeElement?.textContent?.trim()).toMatch(/^Accord retiré le/);
+  });
+});
+
+describe('Lectures et gestes dans le désordre (A19, Q1 à Q5)', () => {
+  const NOT_GIVEN = /Accord non donné/;
+  const request = (p: typeof A) => ({ partnerId: p.id, partnerName: p.name, version: p.version, text: p.text });
+  /** Serveur fictif : accords enregistrés, et lectures dont chaque réponse est retenue jusqu'à `answer`. */
+  function server() {
+    const granted = new Set<string>();
+    const reads: { state: object; answer: (r?: object) => Promise<void> }[] = [];
+    let hold = false;
+    const state = () => ({ reference: 'WSL-9', consents: [A, B].filter((p) => granted.has(p.id)).map((p) => given(p)), consentRequests: [A, B].filter((p) => !granted.has(p.id)).map(request), generalConsentAt: null });
+    const read = (wrap: (s: object) => object) => () => {
+      const now = { body: wrap(state()) };
+      if (!hold) return now;
+      return new Promise<object>((resolve) => reads.push({ state: now, answer: (r = now) => act(async () => { resolve(r); await new Promise((x) => setTimeout(x, 30)); }) }));
+    };
+    return { granted, reads, read, holdReads: (v = true) => { hold = v; } };
+  }
+  const link = () => window.history.replaceState(null, '', `/accords#${'a'.repeat(30)}.${'b'.repeat(30)}`);
+  const give = (p: typeof A) => {
+    fireEvent.click(box(p.name));
+    fireEvent.click(screen.getByRole('button', { name: `Donner mon accord pour ${p.name}` }));
+  };
+  const line = (p: typeof A) => screen.getAllByText(p.name)[0]!.closest('li')!;
+  const DOWN = { status: 503, body: { code: 'ERROR', message: 'Panne fictive.' } };
+
+  it('/accords, sans panne : deux accords coup sur coup, première relecture arrivée en dernier', async () => {
+    link();
+    const s = server();
+    fakeApi({ 'POST /api/consents/link/view': s.read((x) => x), 'POST /api/consents/link/grant': (c) => { s.granted.add((c.body as { partnerId: string }).partnerId); return { status: 204 }; } });
+    renderScreen(<LienAccords />);
+    await screen.findByText('Demande WSL-9');
+    s.holdReads();
+    give(A);
+    await waitFor(() => expect(s.reads).toHaveLength(1));
+    give(B);
+    await waitFor(() => expect(s.reads).toHaveLength(2));
+    await s.reads[1]!.answer();
+    await s.reads[0]!.answer();
+    for (const p of [A, B]) expect(line(p).textContent).toMatch(/Accord donné le/);
+    expect(screen.queryByText(NOT_GIVEN)).toBeNull();
+  });
+
+  it('demande : relecture finie pendant l’envoi, puis la suivante en panne', async () => {
+    const s = server();
+    let finish = () => {};
+    let down = false;
+    const read = s.read((x) => lead(x));
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': () => (down ? DOWN : read()), 'POST /api/leads/mine/d1/consents': () => new Promise((r) => { finish = () => { s.granted.add('a'); down = true; r({ status: 204 }); }; }) });
+    const { client } = renderScreen(<RequestDetail />);
+    await screen.findByText(A.text);
+    give(A);
+    await act(() => client.refetchQueries({ queryKey: ['my-request'] }));
+    await act(async () => finish());
+    await waitFor(() => expect(line(A).textContent).toMatch(/Accord donné le/));
+    await wait();
+    expect(line(A).textContent).toMatch(/Accord donné le/);
+  });
+
+  it('demande : deux accords coup sur coup, seconde relecture en panne', async () => {
+    const s = server();
+    let down = false;
+    const read = s.read((x) => lead(x));
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': () => (down ? DOWN : read()), 'POST /api/leads/mine/d1/consents': (c) => { const id = (c.body as { partnerId: string }).partnerId; return new Promise((r) => setTimeout(() => { s.granted.add(id); if (id === 'b') down = true; r({ status: 204 }); }, id === 'a' ? 10 : 150)); } });
+    renderScreen(<RequestDetail />);
+    await screen.findByText(A.text);
+    give(A);
+    give(B);
+    await wait(400);
+    for (const p of [A, B]) expect(line(p).textContent).toMatch(/Accord donné le/);
+  });
+
+  it('projet : relecture finie pendant l’envoi, puis la suivante en panne', async () => {
+    let finish = () => {};
+    let down = false;
+    const project = { id: 'd1', reference: 'P-1', rubric: 'design', city: 'Rabat', status: 'forwarded', details: {}, message: null, listingId: null, partnerConsent: false, createdAt: D, timeline: [], quotes: [], documents: [], professionals: [{ forwardId: 'f1', name: 'Atelier Fictif', slug: 'atelier', consentAt: null, consent: { name: 'Atelier Fictif', version: v('d'), text: 'J’accepte Atelier Fictif.' } }] };
+    fakeApi({ ...me, 'GET /api/pros/meta': { body: { designServices: L, buildTrades: L, timelines: L, premises: L, priceUnits: L } }, 'GET /api/projects/mine/d1': () => (down ? DOWN : { body: structuredClone(project) }), 'POST /api/projects/mine/d1/professionals/f1/consent': () => new Promise((r) => { finish = () => { down = true; r({ status: 204 }); }; }) });
+    const { client } = renderScreen(<MyProjectDetail />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Atelier Fictif/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Donner mon accord pour Atelier Fictif' }));
+    await act(() => client.refetchQueries({ queryKey: ['my-project'] }));
+    await act(async () => finish());
+    expect(await screen.findByText(/^Accord donné le/)).toBeTruthy();
+    await wait();
+    expect(screen.queryByText(NOT_GIVEN)).toBeNull();
+  });
+
+  it.each([['demande, panne', 'space'], ['/accords, trop d’essais (429)', 'link']])('« Recharger » qui échoue : attente, puis raison (%s) (Q2)', async (_cas, where) => {
+    link();
+    const s = server();
+    let reply: object | null = null;
+    let waiting = () => {};
+    const read = s.read(where === 'space' ? (x) => lead(x) : (x) => x);
+    const slow = () => (reply ? new Promise<object>((r) => { waiting = () => r(reply!); }) : read());
+    const lost = () => { reply = where === 'space' ? DOWN : { status: 429, body: { code: 'RATE_LIMITED', message: 'Trop d’essais : patientez.' } }; return DOWN; };
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': slow, 'POST /api/leads/mine/d1/consents': lost, 'POST /api/consents/link/view': slow, 'POST /api/consents/link/grant': lost });
+    renderScreen(where === 'space' ? <RequestDetail /> : <LienAccords />);
+    await screen.findByText(A.text);
+    give(A);
+    const again = await screen.findByRole('button', { name: 'Recharger' });
+    fireEvent.click(again);
+    await waitFor(() => expect(again.getAttribute('data-pending')).toBe('true'));
+    await act(async () => { waiting(); await new Promise((r) => setTimeout(r, 50)); });
+    expect(within(line(A)).getAllByRole('alert').map((x) => x.textContent).join()).toContain(where === 'space' ? 'Panne fictive.' : 'Trop d’essais : patientez.');
+    expect(again.getAttribute('data-pending')).toBeNull();
+    expect(screen.getByText(/Nous ne savons pas si votre choix/)).toBeTruthy();
+  });
+
+  it('la personne est passée à la case suivante pendant l’envoi : le focus y reste (Q3)', async () => {
+    const s = server();
+    let finish = () => {};
+    const api = fakeApi({ ...me, 'GET /api/leads/mine/d1': s.read((x) => lead(x)), 'POST /api/leads/mine/d1/consents': () => new Promise((r) => { finish = () => { s.granted.add('a'); r({ status: 204 }); }; }) });
+    renderScreen(<RequestDetail />);
+    await screen.findByText(A.text);
+    screen.getByRole('button', { name: `Donner mon accord pour ${A.name}` }).focus();
+    give(A);
+    box(B.name).focus();
+    await waitFor(() => expect(api.of('POST', '/api/leads/mine/d1/consents')).toHaveLength(1));
+    await act(async () => finish());
+    await screen.findByText(/^Accord donné le/);
+    await wait(400);
+    expect(document.activeElement).toBe(box(B.name));
+  });
+
+  it.each([['demande', 'space'], ['/accords', 'link']])('retour sur l’onglet : accord retiré ailleurs, relu (%s) (Q4)', async (_cas, where) => {
+    link();
+    const s = server();
+    s.granted.add('a');
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': s.read((x) => lead(x)), 'POST /api/consents/link/view': s.read((x) => x) });
+    // Réglages réels du site : aucune relecture au retour sur l'onglet, sauf là où elle est demandée
+    render(<Providers>{where === 'space' ? <RequestDetail /> : <LienAccords />}</Providers>);
+    await screen.findByText(/^Accord donné le/);
+    s.granted.delete('a');
+    act(() => void document.dispatchEvent(new Event('visibilitychange', { bubbles: true })));
+    await waitFor(() => expect(screen.queryByText(/^Accord donné le/)).toBeNull());
+  });
+
+  it('réponse perdue, enregistrée après une relecture trop rapide : jamais « non donné » entre les deux (Q5)', async () => {
+    const s = server();
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': s.read((x) => lead(x)), 'POST /api/leads/mine/d1/consents': () => { setTimeout(() => s.granted.add('a'), 700); return DOWN; } });
+    renderScreen(<RequestDetail />);
+    await screen.findByText(A.text);
+    give(A);
+    await screen.findByText(/Nous ne savons pas si votre choix/);
+    await wait(500);
+    expect(line(A).textContent).not.toMatch(NOT_GIVEN);
+    await waitFor(() => expect(line(A).textContent).toMatch(/Accord donné le/));
   });
 });
 
