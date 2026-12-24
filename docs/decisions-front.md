@@ -146,3 +146,6 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Brouillon d'annonce** : un par compte sur l'appareil. L'ancien brouillon commun est effacé sans être lu. Une session coupée le garde ; la déconnexion volontaire l'efface, après confirmation si la personne a commencé à le remplir (`requestLogout`, seul chemin des boutons « Se déconnecter »). Tant que l'API n'a pas confirmé (réponse réussie, ou 401 : session déjà finie), rien n'est effacé et la page dit que la déconnexion n'a pas abouti. « Tous les appareils » avec une session déjà finie : cet appareil est vidé, et la page dit que les autres sont peut-être encore ouverts.
 - **Au nom de qui publier, suite** : `organizationId` est toujours envoyé à la création (`null` : en son nom), et rien n'est créé tant que le compte n'est pas lu. Une structure quittée ou refusée fait reposer la question, sans choix à la place de la personne.
 - **Image, suite** : construite et chargée, contrôlée, puis publiée depuis le cache.
+
+## Formulaires et session — 24/12/2026 (lot F3, étape 1)
+- **Panne après un renouvellement** : un 401 `TOKEN_EXPIRED` reçu juste après un renouvellement réussi est une panne de l'API, pas une fin de session. Seul un autre 401 vide l'écran.

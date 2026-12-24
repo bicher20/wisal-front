@@ -201,6 +201,34 @@ describe('renouvellement de session (A05-1)', () => {
   });
 });
 
+describe('panne juste après un renouvellement réussi (M1, G1)', () => {
+  /** L'API répond 401 TOKEN_EXPIRED quand sa base ne répond pas ; une session vraiment finie répond UNAUTHORIZED. */
+  const after = (code: string) => {
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', (input: string, init?: RequestInit) => (String(input).endsWith('/api/auth/me') ? Promise.resolve(new Response(JSON.stringify({ code, message: 'Session expirée.' }), { status: 401 })) : real(input, init)));
+  };
+
+  it('401 TOKEN_EXPIRED : panne passagère, la session n’est pas déclarée finie', async () => {
+    after('TOKEN_EXPIRED');
+    const tab = await openTab();
+    const end = vi.fn();
+    tab.onSessionEnded(end);
+    const e = await tab.clientFetch('/api/auth/me').catch((x: unknown) => x);
+    expect(s.refreshes).toBe(1);
+    expect(end).not.toHaveBeenCalled();
+    expect(tab.isApiUnavailable(e)).toBe(true);
+  });
+
+  it('401 UNAUTHORIZED : session révoquée, c’est bien la fin', async () => {
+    after('UNAUTHORIZED');
+    const tab = await openTab();
+    const end = vi.fn();
+    tab.onSessionEnded(end);
+    await expect(tab.clientFetch('/api/auth/me')).rejects.toMatchObject({ status: 401 });
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('jeton expiré sur une route ouverte à tous (E2)', () => {
   it.each(['lecture', 'écriture'])('client connecté : session renouvelée puis requête rejouée en client (%s)', async (kind) => {
     const tab = await openTab();
