@@ -1,13 +1,14 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, Heart, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
@@ -39,6 +40,8 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.numero_indisponible', 'Numéro indisponible.')),
   });
 
+  const errors = useMemo(() => fieldErrors(send.error), [send.error]);
+
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
   if (!me) return <GuestContact listingId={listingId} slug={slug} title={title} contactMode={contactMode} />;
@@ -54,7 +57,8 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
     );
 
   return (
-    <form
+    <Form
+      validationErrors={errors}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
         e.preventDefault();
@@ -62,9 +66,10 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
       }}
     >
       <h2 className="text-lg font-bold text-brand-ink">{contactMode === 'wisal' ? tf('site.immo.etre_rappele_par_wisal', 'Être rappelé par Wisal') : tf('site.immo.contacter_l_annonceur', 'Contacter l’annonceur')}</h2>
-      <TextField value={message} onChange={setMessage} isRequired minLength={10} maxLength={3000} className="w-full">
+      <TextField name="message" value={message} onChange={setMessage} isRequired minLength={10} maxLength={3000} className="w-full">
         <Label>{tf('site.immo.votre_message', 'Votre message')}</Label>
         <TextArea rows={5} className="w-full" />
+        <FieldError />
       </TextField>
       <Checkbox isSelected={consent} onChange={setConsent} className="items-start">
         <Checkbox.Content className="items-start text-sm text-subtle">
@@ -85,7 +90,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
             <Phone size={18} aria-hidden />{' ' + tf('site.immo.afficher_le_numero', 'Afficher le numéro')}</Button>
         ))}
       <p className="text-xs text-subtle-2">{tf('site.immo.vos_coordonnees_ne_sont_transmises_qu_a', 'Vos coordonnées ne sont transmises qu’à l’équipe Wisal et à l’annonceur de ce bien.')}</p>
-    </form>
+    </Form>
   );
 }
 

@@ -39,6 +39,16 @@ describe('Demande de financement (A14-6)', () => {
     ]);
   });
 
+  it('refus de l’API : focus sur le premier champ en erreur, saisie gardée', async () => {
+    fakeApi({ 'GET /api/auth/me': { body: ME }, 'POST /api/finance/requests': { status: 400, body: { code: 'VALIDATION_ERROR', message: 'Certains champs sont incorrects.', details: [{ path: ['message'], message: 'Texte refusé.' }, { path: ['amount'], message: 'Montant refusé.' }] } } });
+    renderScreen(<FinanceRequestFlow meta={META} />);
+    await screen.findByLabelText(/^Ville du projet/);
+    await choose(/Votre situation/, 'Installé');
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer vers les pièces' }));
+    expect(await screen.findByText('Montant refusé.')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText(/^Montant à financer/));
+  });
+
   it('sans compte : l’inscription se fait sur place, avec retour à la demande et simulation conservée', async () => {
     fakeApi({ 'GET /api/auth/me': { status: 401 }, 'POST /api/auth/refresh': { status: 401 } });
     renderScreen(<FinanceRequestFlow meta={META} />);

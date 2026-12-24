@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
@@ -131,10 +132,12 @@ export function ResaleForm({ resale }: { resale?: Resale }) {
           <TextField value={d.brand} onChange={(v) => set('brand', v)} name="brand" maxLength={80}>
             <Label>{tx('espace.reventes.champ_marque')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           <TextField value={d.model} onChange={(v) => set('model', v)} name="model" maxLength={80}>
             <Label>{tx('espace.reventes.champ_modele')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           <TextField value={d.basePrice} onChange={(v) => set('basePrice', v)} name="basePrice" inputMode="numeric" isRequired>
             <Label>{tx('espace.reventes.champ_prix')}</Label>

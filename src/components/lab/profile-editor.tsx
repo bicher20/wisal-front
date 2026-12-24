@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Input, Switch, TextArea, TextField, toast } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -194,7 +195,7 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
             onChange={setWorkTypes}
           />
         ))}
-        {errors.workTypes && <p role="alert" className="text-sm text-danger">{errors.workTypes}</p>}
+        <ErreurChamp>{errors.workTypes}</ErreurChamp>
         <Chips label={tf('espace.labo.materiaux_travailles', 'Matériaux travaillés')} options={Object.entries(meta.materials).filter(([k]) => k !== 'autre')} value={materials} onChange={setMaterials} />
         <Chips label={tf('espace.labo.villes_desservies', 'Villes desservies')} hint={tf('espace.labo.villes_ou_vous_recuperez_et_livrez_les', 'Villes où vous récupérez et livrez les travaux.')} options={meta.cities.map((c) => [c, c])} value={cities} onChange={setCities} />
         <div className="grid gap-4 sm:grid-cols-3">

@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -174,24 +175,27 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
             <Input placeholder={tf('espace.emploi.ex_assistante_dentaire_confirmee_maarif', 'Ex. : Assistante dentaire confirmée — Maârif')} />
             <FieldError />
           </TextField>
-          <FormSelect label={tf('espace.emploi.metier', 'Métier')} value={d.category || null} onChange={(v) => set('category', v)} options={Object.entries(meta.professions)} isRequired />
-          <FormSelect label={tf('espace.emploi.type_de_contrat', 'Type de contrat')} value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
-          <FormSelect label={tf('espace.emploi.experience_demandee', 'Expérience demandée')} value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
-          <FormSelect label={tf('espace.emploi.temps_de_travail', 'Temps de travail')} value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
-          <FormSelect label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <FormSelect name="category" label={tf('espace.emploi.metier', 'Métier')} value={d.category || null} onChange={(v) => set('category', v)} options={Object.entries(meta.professions)} isRequired />
+          <FormSelect name="transaction" label={tf('espace.emploi.type_de_contrat', 'Type de contrat')} value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
+          <FormSelect name="experienceLevel" label={tf('espace.emploi.experience_demandee', 'Expérience demandée')} value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
+          <FormSelect name="schedule" label={tf('espace.emploi.temps_de_travail', 'Temps de travail')} value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
+          <FormSelect name="city" label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
           <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
             <Label>{tf('espace.emploi.quartier_facultatif', 'Quartier (facultatif)')}</Label>
             <Input placeholder={tf('espace.emploi.ex_maarif', 'Ex. : Maârif')} />
+            <FieldError />
           </TextField>
           {datesUseful && (
             <>
-              <TextField value={d.details.startDate} onChange={(v) => setDet('startDate', v)} type="date">
+              <TextField name="startDate" value={d.details.startDate} onChange={(v) => setDet('startDate', v)} type="date">
                 <Label>{tf('espace.emploi.debut', 'Début')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
-              <TextField value={d.details.endDate} onChange={(v) => setDet('endDate', v)} type="date">
+              <TextField name="endDate" value={d.details.endDate} onChange={(v) => setDet('endDate', v)} type="date">
                 <Label>{tf('espace.emploi.fin', 'Fin')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
             </>
           )}
@@ -207,7 +211,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
       <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
         <h2 className="mb-4 text-lg font-bold text-brand-ink">{tf('espace.emploi.remuneration', 'Rémunération')}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
-          <FormSelect label={tf('espace.emploi.unite', 'Unité')} value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
+          <FormSelect name="salaryPeriod" label={tf('espace.emploi.unite', 'Unité')} value={d.details.salaryPeriod} onChange={(v) => setDet('salaryPeriod', v)} options={Object.entries(meta.salaryPeriods)} />
           <TextField value={d.price} onChange={(v) => set('price', v)} name="price" inputMode="numeric">
             <Label optional>{d.details.salaryPeriod === 'percent' ? tf('espace.emploi.pourcentage', 'Pourcentage') : tf('espace.emploi.minimum_mad', 'Minimum (MAD)')}</Label>
             <Input />

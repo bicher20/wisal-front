@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { StaleNotice } from '@/components/stale-notice';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
@@ -8,7 +9,7 @@ import { ArrowLeft, Envelope, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
 import { RemovePiece } from '@/components/remove-piece';
@@ -162,9 +163,12 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
     onSuccess: onDone,
     onError: (e) => toast.danger(errorMessage(e)),
   });
+  const errors = useMemo(() => fieldErrors(send.error), [send.error]);
+  const declineErrors = useMemo(() => fieldErrors(decline.error), [decline.error]);
   if (declining)
     return (
       <Form
+        validationErrors={declineErrors}
         className="flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-5"
         onSubmit={(e) => {
           e.preventDefault();
@@ -174,6 +178,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
         <TextField name="reason" isRequired minLength={3} maxLength={500}>
           <Label>{tf('espace.projets.motif_lu_par_l_equipe_wisal', 'Motif (lu par l’équipe Wisal)')}</Label>
           <TextArea rows={3} placeholder={tf('espace.projets.planning_complet_hors_zone', 'Planning complet, hors zone…')} />
+          <FieldError />
         </TextField>
         <div className="flex gap-2">
           <Button type="submit" variant="danger" isPending={decline.isPending}>{tf('espace.projets.decliner', 'Décliner')}</Button>
@@ -183,7 +188,7 @@ function QuoteForm({ forwardId, onDone }: { forwardId: string; onDone: () => voi
     );
   return (
     <Form
-      validationErrors={fieldErrors(send.error)}
+      validationErrors={errors}
       encType="multipart/form-data"
       className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5"
       onSubmit={(e) => {

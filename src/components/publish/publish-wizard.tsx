@@ -7,6 +7,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
@@ -148,8 +149,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     setErrors(e);
     setShowAlert(true);
     window.setTimeout(() => {
-      const el = document.querySelector<HTMLElement>('[data-invalid="true"] input, [data-invalid="true"] textarea, [data-invalid="true"] button, [aria-invalid="true"]');
-      (el ?? document.getElementById('etape'))?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      const title = document.getElementById('etape');
+      if (!title?.parentElement || !focusFirstError(title.parentElement)) title?.scrollIntoView({ block: 'center' });
     }, 60);
   }, [setErrors]);
 
@@ -481,7 +482,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
                 onUnconfirm={() => setDraft((d) => ({ ...d, locationConfirmed: false }))}
                 onPendingChange={setPinPending}
               />
-              {errors.lat && <p role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
+              {errors.lat && <p data-erreur role="alert" className="mt-2 text-sm font-medium text-danger">{errors.lat}</p>}
               <p className="mt-2 flex items-start gap-1.5 text-xs text-subtle">
                 <MapPin size={14} className="mt-px shrink-0" aria-hidden />
                 {tf('form.immo.cherchez_l_adresse_ou_touchez_la_carte', 'Cherchez l’adresse ou touchez la carte, ajustez le repère puis confirmez. Le site n’affiche qu’une zone approximative (environ 500 m).')}</p>

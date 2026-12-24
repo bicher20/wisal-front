@@ -178,7 +178,7 @@ export function ToothChart({ value, onChange, readOnly = false, label: labelProp
         )}
       </p>
       {error && (
-        <p role="alert" className="text-sm font-medium text-danger">
+        <p data-erreur role="alert" className="text-sm font-medium text-danger">
           {error}
         </p>
       )}

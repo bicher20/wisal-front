@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Checkbox, CheckboxGroup, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Checkbox, CheckboxGroup, Input, TextArea, TextField, toast } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
@@ -137,7 +138,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.votre_cabinet', 'Votre cabinet')}</legend>
         <div>
           <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} />
-          {errors.city && <p className="mt-1 text-sm text-danger">{errors.city}</p>}
+          <ErreurChamp>{errors.city}</ErreurChamp>
         </div>
         <TextField name="surfaceM2" type="number" isRequired defaultValue={prefill?.surface?.toString()}>
           <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
@@ -156,11 +157,11 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </TextField>
         <div>
           <FieldSelect label={tf('form.projet.demarrage_souhaite', 'Démarrage souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} />
-          {errors.timeline && <p className="mt-1 text-sm text-danger">{errors.timeline}</p>}
+          <ErreurChamp>{errors.timeline}</ErreurChamp>
         </div>
         <div>
           <FieldSelect label={tf('form.projet.votre_local', 'Votre local')} value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
-          {errors.premises && <p className="mt-1 text-sm text-danger">{errors.premises}</p>}
+          <ErreurChamp>{errors.premises}</ErreurChamp>
         </div>
       </fieldset>
 
@@ -178,7 +179,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
             </Checkbox>
           ))}
         </div>
-        {errors.trades && <p className="text-sm text-danger">{errors.trades}</p>}
+        <ErreurChamp>{errors.trades}</ErreurChamp>
       </CheckboxGroup>
 
       <Checkbox isSelected={flag} onChange={setFlag}>

@@ -1,6 +1,7 @@
 'use client';
 
-import { Button, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
@@ -153,11 +154,13 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
           <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
             <Label>{tx('espace.cessions.champ_quartier')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           {wanted ? (
             <TextField value={d.budgetMax} onChange={(v) => set('budgetMax', v)} name="budgetMax" inputMode="numeric">
               <Label>{tx('espace.cessions.champ_budget')}</Label>
               <Input />
+              <FieldError />
             </TextField>
           ) : (
             <>
@@ -172,6 +175,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
                 </Toggle>
               </div>
               <FormSelect
+                name="revenueRange"
                 label={tx('espace.cessions.champ_ca')}
                 value={d.revenueRange || null}
                 onChange={(v) => set('revenueRange', v === NONE ? '' : v)}
@@ -181,10 +185,12 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
               <TextField value={d.chairs} onChange={(v) => set('chairs', v)} name="chairs" inputMode="numeric">
                 <Label>{tx('espace.cessions.champ_fauteuils')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
               <TextField value={d.yearsActive} onChange={(v) => set('yearsActive', v)} name="yearsActive" inputMode="numeric">
                 <Label>{tx('espace.cessions.champ_annees')}</Label>
                 <Input />
+                <FieldError />
               </TextField>
             </>
           )}

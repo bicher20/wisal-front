@@ -151,3 +151,4 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Panne après un renouvellement** : un 401 `TOKEN_EXPIRED` reçu juste après un renouvellement réussi est une panne de l'API, pas une fin de session. Seul un autre 401 vide l'écran.
 - **Adresse de retour** (`suite`) : contrôlée une fois résolue, et décodée ; tout ce qui mènerait hors du site est remplacé par la page par défaut.
 - **Produit sans photo** : visuel neutre du site (`src/components/ui/photo-absente.tsx`) au panier et dans la liste d'envies.
+- **Formulaire refusé** : la personne est amenée au premier champ en erreur, au milieu de l'écran et avec le focus. Une seule règle, dans `src/components/forms/form.tsx` : tout formulaire qui reçoit des erreurs par champ utilise ce `Form` et non celui de HeroUI. Un champ qui n'affiche pas son message est suivi de `ErreurChamp`.

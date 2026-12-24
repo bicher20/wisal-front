@@ -2,6 +2,7 @@
 import { ct } from '@/lib/content/current';
 
 import { Checkbox, ListBox, Select } from '@heroui/react';
+import { FieldError } from '@/components/forms/field-error';
 import { Label } from '@/components/ui/field-label';
 
 /** Liste déroulante de formulaire (valeur obligatoire, sans option « tous »). */
@@ -29,6 +30,7 @@ export function FormSelect({
         <Select.Value />
         <Select.Indicator />
       </Select.Trigger>
+      <FieldError />
       <Select.Popover>
         <ListBox>
           {options.map(([v, l]) => (

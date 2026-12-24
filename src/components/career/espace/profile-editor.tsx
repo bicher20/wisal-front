@@ -2,7 +2,8 @@
 
 import { msg, type Msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Form, Input, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Input, Radio, RadioGroup, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { FileText, Plus, Trash, UploadSimple } from '@phosphor-icons/react/dist/ssr';
@@ -203,16 +204,18 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
             <Input placeholder={tf('espace.emploi.ex_assistante_dentaire_5_ans_en', 'Ex. : Assistante dentaire, 5 ans en omnipratique')} />
             <FieldError />
           </TextField>
-          <FormSelect label={tf('espace.emploi.metier', 'Métier')} value={d.profession || null} onChange={(v) => set('profession', v)} options={Object.entries(meta.professions)} isRequired />
-          <FormSelect label={tf('espace.emploi.niveau_d_experience', 'Niveau d’expérience')} value={d.experienceLevel || null} onChange={(v) => set('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
-          <FormSelect label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <FormSelect name="profession" label={tf('espace.emploi.metier', 'Métier')} value={d.profession || null} onChange={(v) => set('profession', v)} options={Object.entries(meta.professions)} isRequired />
+          <FormSelect name="experienceLevel" label={tf('espace.emploi.niveau_d_experience', 'Niveau d’expérience')} value={d.experienceLevel || null} onChange={(v) => set('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
+          <FormSelect name="city" label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
           <TextField value={String(d.yearsExperience)} onChange={(v) => set('yearsExperience', Math.max(0, Math.min(60, Number(v.replace(/\D/g, '')) || 0)))} name="yearsExperience" inputMode="numeric">
             <Label optional>{tf('espace.emploi.annees_d_experience', 'Années d’expérience')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           <TextField value={d.availableFrom ?? ''} onChange={(v) => set('availableFrom', v || null)} name="availableFrom" type="date">
             <Label optional>{tf('espace.emploi.disponible_a_partir_du', 'Disponible à partir du')}</Label>
             <Input />
+            <FieldError />
           </TextField>
           <div className="sm:col-span-2">
             <TagPicker label={tf('espace.emploi.competences', 'Compétences')} description={tf('espace.emploi.choisies_dans_la_liste_commune_les', 'Choisies dans la liste commune : les recruteurs vous trouvent par ces compétences et nous vous proposons les offres qui les demandent.')} facets={['skill']} value={skills} onChange={setSkills} />
@@ -220,6 +223,7 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
           <TextField value={d.summary ?? ''} onChange={(v) => set('summary', v)} name="summary" maxLength={2000} className="sm:col-span-2">
             <Label optional>{tf('espace.emploi.presentation', 'Présentation')}</Label>
             <TextArea rows={4} placeholder={tf('espace.emploi.votre_parcours_ce_que_vous_recherchez', 'Votre parcours, ce que vous recherchez…')} />
+            <FieldError />
           </TextField>
         </div>
       </Card>
@@ -275,9 +279,10 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
               <Label>{tf('espace.emploi.ecole_ou_faculte', 'École ou faculté')}</Label>
               <Input placeholder={tf('espace.emploi.ex_faculte_de_medecine_dentaire_de', 'Ex. : Faculté de médecine dentaire de Casablanca')} />
             </TextField>
-            <TextField value={d.graduationYear ? String(d.graduationYear) : ''} onChange={(v) => set('graduationYear', Number(v.replace(/\D/g, '')) || null)} inputMode="numeric">
+            <TextField name="graduationYear" value={d.graduationYear ? String(d.graduationYear) : ''} onChange={(v) => set('graduationYear', Number(v.replace(/\D/g, '')) || null)} inputMode="numeric">
               <Label>{tf('espace.emploi.annee_de_diplome', 'Année de diplôme')}</Label>
               <Input />
+              <FieldError />
             </TextField>
           </div>
         )}

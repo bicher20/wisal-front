@@ -1,13 +1,14 @@
 'use client';
 
-import { Button, Description, Disclosure, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Disclosure, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, CalendarPlus, DownloadSimple, Eye, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CourseForm, type CoursePayload } from '@/components/academy/course-form';
 import { DeleteControl, type Blocker } from '@/components/account/my-ads';
 import { useAcademyMeta } from '@/lib/academy/client';
@@ -209,11 +210,12 @@ function NewSession({ course, onDone, onCancel }: { course: CourseWithSessions; 
     },
     onError: (e) => toast.danger(errorMessage(e)),
   });
+  const errors = useMemo(() => fieldErrors(create.error), [create.error]);
   const num = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : Number.parseInt(String(v), 10));
   const txt = (v: FormDataEntryValue | null) => (String(v ?? '').trim() === '' ? null : String(v).trim());
   return (
     <Form
-      validationErrors={fieldErrors(create.error)}
+      validationErrors={errors}
       className="grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
       onSubmit={(e) => {
         e.preventDefault();

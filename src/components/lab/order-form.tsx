@@ -1,7 +1,8 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, Description, Form, Input, TextArea, TextField, toast } from '@heroui/react';
+import { Button, Description, Input, TextArea, TextField, toast } from '@heroui/react';
+import { ErreurChamp, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FileArrowUp, MagnifyingGlass, Trash, WarningCircle } from '@phosphor-icons/react/dist/ssr';
@@ -104,7 +105,7 @@ export function OrderForm() {
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         setError(null);
         setErrors({});
-        if (!labId) return setError(tf('form.lab.choisissez_un_laboratoire', 'Choisissez un laboratoire.'));
+        if (!labId) return setErrors({ labOrganizationId: tf('form.lab.choisissez_un_laboratoire', 'Choisissez un laboratoire.') });
         if (!workType) return setErrors({ workType: tf('form.lab.choisissez_le_type_de_travail', 'Choisissez le type de travail.') });
         setPending(true);
         try {
@@ -176,6 +177,7 @@ export function OrderForm() {
           options={preselected ? [[labId!, lastLab?.id === labId ? tf('form.lab.nom_dernier_laboratoire', '{nom} (votre dernier laboratoire)', { nom: lastLab.name }) : tf('form.lab.laboratoire_choisi_annuaire', 'Laboratoire choisi depuis l’annuaire')], ...labOptions] : labOptions}
           allLabel={labs.isPending ? tf('form.lab.chargement', 'Chargement…') : tf('form.lab.choisir_un_laboratoire', 'Choisir un laboratoire')}
         />
+        <ErreurChamp>{errors.labOrganizationId}</ErreurChamp>
         <p className="text-xs text-subtle">
           {tf('form.lab.seuls_les_laboratoires_verifies_par_l', 'Seuls les laboratoires vérifiés par l’équipe Wisal reçoivent des bons de travail.')}{' '}<Link href="/lab" className="font-semibold text-brand-ink hover:underline">{tf('form.lab.parcourir_l_annuaire', 'Parcourir l’annuaire')}</Link>
         </p>
@@ -201,7 +203,7 @@ export function OrderForm() {
             options={Object.entries(m.workTypes).map(([k, w]) => [k, `${m.workCategories[w.category] ?? ''} · ${w.label}`])}
             allLabel={tf('form.lab.choisir', 'Choisir')}
           />
-          {errors.workType && <p role="alert" className="mt-1 text-sm text-danger">{errors.workType}</p>}
+          <ErreurChamp>{errors.workType}</ErreurChamp>
         </div>
         {wt?.teeth !== 'none' && (
           <ToothChart value={teeth} onChange={setTeeth} label={wt?.teeth === 'required' ? tf('form.lab.dents_concernees_obligatoire', 'Dents concernées (obligatoire)') : tf('form.lab.dents_concernees_facultatif', 'Dents concernées (facultatif)')} error={errors.teeth ?? null} />
@@ -222,13 +224,13 @@ export function OrderForm() {
           {shadeSystem && (
             <div>
               <FilterSelect label={tf('form.lab.teinte', 'Teinte')} value={shade} onChange={setShade} options={(m.shadeSystems[shadeSystem]?.values ?? []).map((v) => [v, v])} allLabel={tf('form.lab.choisir', 'Choisir')} />
-              {errors.shade && <p role="alert" className="mt-1 text-sm text-danger">{errors.shade}</p>}
+              <ErreurChamp>{errors.shade}</ErreurChamp>
             </div>
           )}
         </div>
         <label className="flex flex-col gap-1 text-sm font-medium text-ink sm:max-w-xs">
           {tf('form.lab.date_souhaitee_facultatif', 'Date souhaitée (facultatif)')}<input type="date" name="dueDate" min={today()} className="h-11 rounded-[var(--field-radius)] border border-line bg-card px-3 text-ink" />
-          {errors.dueDate && <span role="alert" className="text-sm font-normal text-danger">{errors.dueDate}</span>}
+          {errors.dueDate && <span data-erreur role="alert" className="text-sm font-normal text-danger">{errors.dueDate}</span>}
         </label>
         <TextField name="notes" maxLength={3000}>
           <Label optional>{tf('form.lab.instructions_pour_le_laboratoire', 'Instructions pour le laboratoire')}</Label>

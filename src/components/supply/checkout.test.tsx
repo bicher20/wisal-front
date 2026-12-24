@@ -36,6 +36,31 @@ beforeEach(() => {
   push.mockClear();
 });
 
+describe('Refus de la commande', () => {
+  const refused = (field: string, message: string) => ({ status: 400, body: { code: 'VALIDATION_ERROR', message: 'Certains champs sont incorrects.', details: [{ path: [field], message }] } });
+
+  it('la personne est amenée au premier champ refusé', async () => {
+    open(refused('phone', 'Numéro marocain invalide.'));
+    const form = await fill();
+    fireEvent.submit(form);
+    expect(await screen.findByText('Numéro marocain invalide.')).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByLabelText(/^Téléphone/));
+  });
+
+  it('ville refusée : focus sur la liste, et en choisir une autre lève l’erreur, sans quoi le navigateur bloquerait l’envoi', async () => {
+    open(refused('city', 'Pas de livraison dans cette ville.'));
+    const form = await fill();
+    fireEvent.submit(form);
+    expect(await screen.findByText('Pas de livraison dans cette ville.')).toBeTruthy();
+    const list = screen.getByRole('button', { name: /Ville/ });
+    expect(document.activeElement).toBe(list);
+    fireEvent.click(list);
+    fireEvent.click(await screen.findByRole('option', { name: /Salé/ }));
+    await waitFor(() => expect(screen.queryByText('Pas de livraison dans cette ville.')).toBeNull());
+    expect((form as HTMLFormElement).checkValidity()).toBe(true);
+  });
+});
+
 describe('Produit sans photo', () => {
   it('visuel neutre du site au panier, pas un carré vide', async () => {
     open({ status: 500 });
