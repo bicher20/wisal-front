@@ -8,6 +8,7 @@ import { FieldError } from '@/components/forms/field-error';
 import { useMemo, useState } from 'react';
 import { fieldErrors } from '@/lib/auth';
 import type { AcademyMeta, ManagedCourse } from '@/lib/academy/types';
+import { useOrgNames } from '@/lib/org-names';
 import { stripHtml } from '@/lib/text';
 import { FieldSelect } from './field-select';
 
@@ -62,7 +63,8 @@ export function CourseForm({
   onSubmit: (p: CoursePayload) => void;
 }) {
   const { t: tf } = useDictionary();
-  const orgOptions: [string, string][] = [...(organizations ?? []).map((o) => [o.id, o.name] as [string, string]), ...(canPublishAsWisal ? [['wisal', tf('form.formation.proposee_par_wisal', 'Wisal (formation proposée par Wisal)')] as [string, string]] : [])];
+  const nameOf = useOrgNames(organizations ?? []);
+  const orgOptions: [string, string][] = [...(organizations ?? []).map((o) => [o.id, nameOf(o.id)] as [string, string]), ...(canPublishAsWisal ? [['wisal', tf('form.formation.proposee_par_wisal', 'Wisal (formation proposée par Wisal)')] as [string, string]] : [])];
   const [org, setOrg] = useState<string | null>(initial ? (initial.organizationId ?? 'wisal') : (orgOptions[0]?.[0] ?? null));
   const [theme, setTheme] = useState<string | null>(initial?.theme ?? null);
   const [format, setFormat] = useState<string>(initial?.format ?? 'in_person');

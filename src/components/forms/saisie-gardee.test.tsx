@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SellForm } from '@/components/transfer/sell-form';
 import { ProfileEditor } from '@/components/career/espace/profile-editor';
 import { JobForm } from '@/components/career/espace/job-form';
 import ProfilePage from '@/app/espace/profil/page';
@@ -460,6 +461,60 @@ describe('Suites du second contrôle A19 (L2, CVthèque) et annonce en ligne', (
 });
 
 describe('Contrôle de la PR #50 (V1 à V3)', () => {
+  const O1 = '11111111-aaaa-4111-8111-111111111111';
+  const O2 = '22222222-bbbb-4222-8222-222222222222';
+  const org = (id: string, type: string, city: string | null = 'Rabat') => ({ id, name: 'Atlas', type, city, role: 'owner' });
+  const withOrgs = (...organizations: object[]) => ({ ...ME, organizations }) as unknown as typeof ME;
+  const sell = <SellForm meta={{ transactions: {}, revenueRanges: {} } as never} />;
+  const chosen = () => screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent);
+
+  it('deux structures du même nom : distinguées à l’écran par leur type et leur ville', async () => {
+    show(sell);
+    await screen.findByLabelText(/^Votre projet/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab', 'Fès')));
+    expect((await screen.findAllByRole('radio')).map((r) => r.textContent)).toEqual(['En mon nom', 'Atlas (Cabinet, Rabat)', 'Atlas (Laboratoire, Fès)']);
+  });
+
+  it.each([
+    ['liste rendue dans un autre ordre : la même structure', [org(O2, 'lab'), org(O1, 'cabinet')], ['Atlas (Cabinet, Rabat)'], O1],
+    ['structure quittée : question reposée, jamais l’autre du même nom', [org(O2, 'lab')], [], null],
+  ])('cession, session expirée, %s (V1)', async (_cas, after, expected, sent) => {
+    const page = show(sell, { 'POST /api/leads': { status: 201, body: { id: 'l', reference: 'C-1' } } });
+    await screen.findByLabelText(/^Votre projet/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab')));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Atlas (Cabinet, Rabat)' }));
+    type(/^Votre projet/, 'Cession fictive de deux fauteuils.');
+    await expire();
+    page.leave();
+    await signIn(withOrgs(...after));
+    page.back();
+    await waitFor(() => expect(field(/^Votre projet/).value).toBe('Cession fictive de deux fauteuils.'));
+    await wait(200);
+    expect(chosen()).toEqual(expected);
+    fireEvent.submit(document.querySelector('form')!);
+    await wait(100);
+    expect(page.api.of('POST', '/api/leads').map((c) => (c.body as { organizationId: string }).organizationId)).toEqual(sent ? [sent] : []);
+    if (!sent) {
+      expect(screen.getByText(PARTIAL).textContent).toContain('Au nom de qui');
+      // Le rappel reste affiché tant que la personne n'a pas répondu
+      await wait(600);
+      expect(screen.getByText('Choisissez au nom de qui vous cédez.')).toBeTruthy();
+    }
+  });
+
+  it('offre d’emploi, structure quittée : question reposée, sans proposer l’autre structure (V1)', async () => {
+    const page = show(<JobForm meta={{ contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: L, specialties: L, languages: L, benefits: L, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } as never} />);
+    await screen.findByLabelText(/^Intitulé/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab')));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Atlas (Cabinet, Rabat)' }));
+    await expire();
+    page.leave();
+    await signIn(withOrgs(org(O2, 'lab')));
+    page.back();
+    await screen.findByText(PARTIAL);
+    expect(chosen()).toEqual([]);
+  });
+
   const DESC = 'Description fictive assez longue pour passer le contrôle de cinquante caractères.';
   const base = { id: 'l1', slug: 'local', transaction: 'rent', category: 'office', city: 'Rabat', district: null, addressPrivate: null, lat: null, lng: null, price: 5000, priceUnit: 'month', title: 'Local fictif au centre', description: DESC, surfaceM2: 80, photos: [{ id: 'p', small: '/p.jpg', large: '/p.jpg' }] };
   const wizard = (status: string) => {

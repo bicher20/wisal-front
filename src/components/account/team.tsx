@@ -15,6 +15,7 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
+import { useOrgNames } from '@/lib/org-names';
 import { useMe, type Me } from '@/lib/session';
 import { canInvite, canRemove, ORG_ROLES, type TeamInvitation, type TeamMember } from '@/lib/team';
 
@@ -28,6 +29,7 @@ export function TeamPage() {
   const [chosen, setChosen] = useState<string | null>(null);
   const orgs = me?.organizations ?? [];
   const org = orgs.find((o) => o.id === chosen) ?? orgs[0];
+  const nameOf = useOrgNames(orgs);
   return (
     <>
       <PageTitle title={tf('espace.equipe.titre', 'Équipe')} subtitle={tf('espace.equipe.sous_titre', 'Les personnes qui travaillent avec vous dans votre structure.')} />
@@ -39,7 +41,7 @@ export function TeamPage() {
             <div className="mb-4 flex flex-wrap gap-2">
               {orgs.map((o) => (
                 <button key={o.id} type="button" aria-pressed={o.id === org.id} onClick={() => setChosen(o.id)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${o.id === org.id ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-subtle'}`}>
-                  {o.name}
+                  {nameOf(o.id)}
                 </button>
               ))}
             </div>
