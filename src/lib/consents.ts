@@ -19,7 +19,7 @@ export type LeadConsents = {
   generalConsentAt: string | null;
 };
 /** Professionnel sollicité pour un projet, et ce que le client lit avant de l'accepter. */
-export type ProjectProfessional = { forwardId: string; name: string; slug: string; consentAt: string | null; /** null : professionnel qui ne peut plus être accepté. */ consent: Offer | null };
+export type ProjectProfessional = { forwardId: string; name: string; slug: string; consentAt: string | null; /** null : professionnel qui ne peut plus être accepté. */ consent: Offer | null; /** false : l'API refuserait l'accord ; absent : version antérieure. */ canConsent?: boolean };
 
 type Consents = { partnerConsents?: { partnerId: string; consentVersion: string }[]; professionalConsents?: { profileId: string; consentVersion: string }[] };
 

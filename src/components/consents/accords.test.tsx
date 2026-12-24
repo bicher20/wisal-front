@@ -56,6 +56,7 @@ describe('Formulaires de demande : un accord par partenaire nommé (A06-1)', () 
     await screen.findByText(A.text);
     expect(urls().filter((u) => u.includes('/consents/'))).toEqual([`http://api.test/api/consents/partners?rubric=${rubric}`]);
     expect([box(A.name).checked, box(B.name).checked]).toEqual([false, false]);
+    expect(screen.getByText(/vos choix d’aujourd’hui remplacent les accords donnés avant/)).toBeTruthy();
     await fill?.();
     fireEvent.click(box(B.name));
     submit();
@@ -242,17 +243,123 @@ describe('Accords dans l’espace', () => {
   });
 });
 
+describe('Après un geste, l’écran ne dit jamais le contraire de ce qui est enregistré (A19, N1, N5, N6)', () => {
+  const ASK = { consents: [], consentRequests: [{ partnerId: 'a', partnerName: A.name, version: A.version, text: A.text }], generalConsentAt: null };
+  const NOT_GIVEN = /Accord non donné/;
+  const UNKNOWN = /Nous ne savons pas si votre choix a été enregistré/;
+  const give = async () => {
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Banque Fictive/ }));
+    fireEvent.click(screen.getByRole('button', { name: `Donner mon accord pour ${A.name}` }));
+  };
+  /** `write` : réponse au geste ; ensuite, la relecture répond `after`. */
+  const space = (first: object, method: string, write: object, after: object) => {
+    let done = false;
+    const path = method === 'POST' ? '/api/leads/mine/d1/consents' : '/api/leads/mine/d1/consents/a';
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': () => (done ? after : { body: lead(first) }), [`${method} ${path}`]: () => { done = true; return write; } });
+    return { recover: (reply: object) => { after = reply; } };
+  };
+
+  it('accord enregistré, relecture en panne : dit donné', async () => {
+    space(ASK, 'POST', { status: 204 }, { status: 503 });
+    renderScreen(<RequestDetail />);
+    await give();
+    expect(await screen.findByText(/^Accord donné le/)).toBeTruthy();
+    await wait();
+    expect(screen.queryByText(NOT_GIVEN)).toBeNull();
+    expect(screen.getByRole('button', { name: `Retirer mon accord pour ${A.name}` })).toBeTruthy();
+  });
+
+  it('réponse perdue et relecture en panne : état inconnu, puis l’état réel une fois relu', async () => {
+    const s = space(ASK, 'POST', { status: 503, body: { code: 'ERROR', message: 'Panne fictive.' } }, { status: 503 });
+    renderScreen(<RequestDetail />);
+    await give();
+    expect(await screen.findByText(UNKNOWN)).toBeTruthy();
+    expect(screen.queryByText(NOT_GIVEN)).toBeNull();
+    s.recover({ body: lead({ ...ASK, consents: [given(A)], consentRequests: [] }) });
+    fireEvent.click(screen.getByRole('button', { name: 'Recharger' }));
+    expect(await screen.findByText(/^Accord donné le/)).toBeTruthy();
+    expect(screen.queryByText(UNKNOWN)).toBeNull();
+  });
+
+  it('refus net de l’API : l’accord n’est pas donné, et c’est dit', async () => {
+    space(ASK, 'POST', { status: 409, body: { code: 'LEAD_CLOSED', message: 'Cette demande est clôturée.' } }, { status: 503 });
+    renderScreen(<RequestDetail />);
+    await give();
+    expect(await screen.findByText('Cette demande est clôturée.')).toBeTruthy();
+    expect(screen.getByText(NOT_GIVEN)).toBeTruthy();
+    expect(screen.queryByText(UNKNOWN)).toBeNull();
+  });
+
+  it('retrait enregistré, relecture en panne : dit retiré, un par un comme pour tous', async () => {
+    space({ consents: [given(A)], consentRequests: [], generalConsentAt: null }, 'DELETE', { status: 204 }, { status: 503 });
+    renderScreen(<RequestDetail />);
+    await confirm(`Retirer mon accord pour ${A.name}`, 'Retirer mon accord');
+    expect(await screen.findByText(/^Accord retiré le/)).toBeTruthy();
+    expect(screen.queryByText(/^Accord donné/)).toBeNull();
+  });
+
+  it('/accords : tout retirer, puis relecture refusée (429) : plus aucun accord dit en vigueur', async () => {
+    const token = `${'a'.repeat(30)}.${'b'.repeat(30)}`;
+    window.history.replaceState(null, '', `/accords#${token}`);
+    let done = false;
+    fakeApi({ 'POST /api/consents/link/view': () => (done ? { status: 429, body: { code: 'RATE_LIMITED', message: 'Trop d’essais.' } } : { body: { reference: 'WSL-9', consents: [given(A), given(B)], consentRequests: [], generalConsentAt: D } }), 'POST /api/consents/link/withdraw': () => { done = true; return { status: 204 }; } });
+    renderScreen(<LienAccords />);
+    await confirm('Retirer tous mes accords', 'Retirer tous mes accords');
+    expect(await screen.findAllByText(/^Accord retiré le/)).toHaveLength(2);
+    expect(screen.queryByText(/^Accord donné/)).toBeNull();
+    expect(screen.queryByText(/Vous aviez donné un accord général/)).toBeNull();
+  });
+
+  const pro = (more: object = {}) => ({ forwardId: 'f1', name: 'Atelier Fictif', slug: 'atelier', consentAt: null, consent: { name: 'Atelier Fictif', version: v('d'), text: 'J’accepte Atelier Fictif.' }, ...more });
+  const project = (p: object) => ({ id: 'd1', reference: 'P-1', rubric: 'design', city: 'Rabat', status: 'forwarded', details: {}, message: null, listingId: null, partnerConsent: false, createdAt: D, timeline: [], quotes: [], documents: [], professionals: [p] });
+  const META = { 'GET /api/pros/meta': { body: { designServices: L, buildTrades: L, timelines: L, premises: L, priceUnits: L } } };
+
+  it('projet : accord enregistré, relecture en panne', async () => {
+    let done = false;
+    fakeApi({ ...me, ...META, 'GET /api/projects/mine/d1': () => (done ? { status: 503 } : { body: project(pro()) }), 'POST /api/projects/mine/d1/professionals/f1/consent': () => { done = true; return { status: 204 }; } });
+    renderScreen(<MyProjectDetail />);
+    fireEvent.click(await screen.findByRole('checkbox', { name: /Atelier Fictif/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Donner mon accord pour Atelier Fictif' }));
+    expect(await screen.findByText(/^Accord donné le/)).toBeTruthy();
+    await wait();
+    expect(screen.queryByText(NOT_GIVEN)).toBeNull();
+  });
+
+  it('professionnel qui ne peut plus être accepté : aucun bouton qui serait refusé (N5)', async () => {
+    fakeApi({ ...me, ...META, 'GET /api/projects/mine/d1': { body: project(pro({ canConsent: false })) } });
+    renderScreen(<MyProjectDetail />);
+    await screen.findByText(NOT_GIVEN);
+    expect(boxes()).toHaveLength(0);
+  });
+
+  it('clavier et lecteur d’écran : le résultat reçoit le focus et est annoncé, après un accord comme après un retrait (N6)', async () => {
+    let state: object = ASK;
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': () => ({ body: lead(state) }), 'POST /api/leads/mine/d1/consents': () => { state = { ...ASK, consents: [given(A)], consentRequests: [] }; return { status: 204 }; }, 'DELETE /api/leads/mine/d1/consents/a': () => { state = { ...ASK, consents: [given(A, { withdrawnAt: D })], consentRequests: [] }; return { status: 204 }; } });
+    renderScreen(<RequestDetail />);
+    await give();
+    await wait(400);
+    expect(document.activeElement?.textContent?.trim()).toMatch(/^Accord donné le/);
+    expect(document.activeElement?.getAttribute('role')).toBe('status');
+    await confirm(`Retirer mon accord pour ${A.name}`, 'Retirer mon accord');
+    await wait(500);
+    expect(document.activeElement?.textContent?.trim()).toMatch(/^Accord retiré le/);
+  });
+});
+
 describe('Page /accords : lien reçu par e-mail', () => {
   const TOKEN = 'charge-fictive_0123456789.signature-fictive_0123456789';
   const VIEW = 'POST /api/consents/link/view';
   const data = { reference: 'WSL-9', consents: [given(B)], consentRequests: [{ partnerId: 'a', partnerName: A.name, version: A.version, text: A.text }], generalConsentAt: null };
 
   it('jeton retiré de l’adresse, envoyé seulement dans le corps, gardé nulle part', async () => {
-    window.history.replaceState(null, '', `/accords#${TOKEN}`);
+    window.history.replaceState({ __NA: true }, '', `/accords#${TOKEN}`);
+    const replaced = vi.spyOn(window.history, 'replaceState');
     const api = fakeApi({ [VIEW]: { body: data }, 'POST /api/consents/link/grant': { status: 204 }, 'POST /api/consents/link/withdraw': { status: 204 } });
     const { client } = renderScreen(<LienAccords />);
     await screen.findByText('Demande WSL-9');
     expect(window.location.href).not.toContain(TOKEN);
+    // État nul : sinon Next garde l'ancienne adresse, jeton compris, et la réécrit à sa prochaine mise à jour (N3)
+    expect(replaced.mock.calls.map((c) => c[0])).toEqual([null]);
     fireEvent.click(box(A.name));
     fireEvent.click(screen.getByRole('button', { name: `Donner mon accord pour ${A.name}` }));
     await waitFor(() => expect(api.of('POST', '/api/consents/link/grant').map((c) => c.body)).toEqual([{ token: TOKEN, partnerId: 'a', consentVersion: A.version }]));

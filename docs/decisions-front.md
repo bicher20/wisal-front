@@ -160,3 +160,6 @@ Depuis une fiche Immo ou une fiche de cession, le visiteur passe en un clic au b
 - **Retrait** : dans la fiche d'une demande ou d'un projet, et par le lien reçu par e-mail (`/accords`). Toujours possible, même sur une demande clôturée ; donner un accord ne l'est plus.
 - **Jeton d'un lien** (`src/lib/link-token.ts`) : lu après « # », retiré aussitôt de l'adresse, envoyé seulement dans le corps d'une requête. Celui de `/accords` ne quitte pas la mémoire de la page. Celui de `/invitation` est gardé dans l'onglet le temps de se connecter ou de s'inscrire, puis effacé.
 - **Invitation** : acceptée par un clic, jamais à l'ouverture du lien. L'écran « Équipe » montre le message de l'API tel quel et ne dit jamais si une adresse a un compte.
+- **Après un geste sur un accord** (`useGestes`, A19) : l'écran dit tout de suite ce qui vient d'être enregistré ; si la réponse s'est perdue, il dit que l'état est inconnu et propose de recharger. Il ne montre jamais l'ancien état. Le résultat reçoit le focus et est annoncé.
+- **Demande renvoyée** : près des cases, une phrase dit que les choix du jour remplacent les accords donnés avant.
+- **Invitation et session** : effacée de l'onglet à la fin d'une session et à une connexion faite pour autre chose, sauf depuis la page d'invitation elle-même.

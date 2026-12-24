@@ -33,6 +33,8 @@ export function AccordsFormulaire({ accords, className = '' }: { accords: Accord
       <legend className="mb-1 text-sm font-semibold text-ink">{tf('form.accord.titre', 'Partager ma demande (facultatif)')}</legend>
       {notice}
       <p className="text-sm text-subtle">{tf('form.accord.aide', 'Cochez seulement ceux que vous acceptez : les autres ne reçoivent pas vos coordonnées. Vous pourrez changer d’avis ensuite.')}</p>
+      {/* Toujours vrai, que le site connaisse ou non une demande précédente : l'API ne garde que les derniers choix */}
+      <p className="text-sm text-subtle">{tf('form.accord.remplace', 'Si vous avez déjà envoyé la même demande, vos choix d’aujourd’hui remplacent les accords donnés avant.')}</p>
       {offers.map((o) => (
         <CaseAccord key={o.key} checked={accords.isTicked(o)} onChange={(v) => accords.tick(o, v)}>
           {o.text}

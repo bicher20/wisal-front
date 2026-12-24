@@ -17,7 +17,7 @@ import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/li
 import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
 import { formatDate } from '@/lib/format';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
-import { AccordLigne } from '@/components/consents/accords-donnes';
+import { AccordLigne, useGestes } from '@/components/consents/accords-donnes';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** Liste des projets Design / Build du dentiste. */
@@ -89,6 +89,8 @@ export function MyProjectDetail() {
     void qc.invalidateQueries({ queryKey: key });
     void qc.invalidateQueries({ queryKey: ['my-projects'] });
   };
+  const reread = () => qc.invalidateQueries({ queryKey: key });
+  const gestes = useGestes(q.dataUpdatedAt, reread);
   const upload = useMutation({
     mutationFn: (file: File) => {
       const form = new FormData();
@@ -163,13 +165,15 @@ export function MyProjectDetail() {
             {p.professionals.map((x) => (
               <AccordLigne
                 key={x.forwardId}
+                id={x.forwardId}
+                gestes={gestes}
                 name={x.name}
                 link={<Link href={`/${p.rubric}/pro/${x.slug}`} className="hover:underline">{x.name}</Link>}
-                since={x.consentAt}
-                offer={open ? x.consent : null}
+                given={x.consentAt}
+                offer={open && x.canConsent !== false ? x.consent : null}
                 onAccept={(consentVersion) => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { body: { consentVersion } })}
                 onWithdraw={() => clientFetch(`/api/projects/mine/${id}/professionals/${x.forwardId}/consent`, { method: 'DELETE' })}
-                reload={() => qc.invalidateQueries({ queryKey: key })}
+                reload={reread}
               />
             ))}
           </ul>

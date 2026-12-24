@@ -129,6 +129,7 @@ export default function RequestDetail() {
           <h2 id="accords" className="mb-3 font-bold text-brand-ink">{tf('espace.accords.titre', 'Partage de vos coordonnées')}</h2>
           <AccordsDonnes
             data={{ consents: l.consents, consentRequests: l.consentRequests ?? [], generalConsentAt: l.generalConsentAt ?? null }}
+            readAt={q.dataUpdatedAt}
             closed={!!l.closedAt}
             grant={(partnerId, consentVersion) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents`, { body: { partnerId, consentVersion } })}
             withdraw={(partnerId) => clientFetch(`/api/leads/mine/${encodeURIComponent(id)}/consents${partnerId ? `/${partnerId}` : ''}`, { method: 'DELETE' })}

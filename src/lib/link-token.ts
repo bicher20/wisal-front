@@ -7,7 +7,8 @@ import { useEffect, useRef } from 'react';
 export function takeLinkToken(shape: RegExp): string | null {
   const raw = window.location.hash.slice(1);
   if (!raw) return null;
-  window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+  // État nul : Next recopie alors le sien et retient l'adresse propre. Avec le sien, il garderait l'ancienne, jeton compris (N3)
+  window.history.replaceState(null, '', window.location.pathname + window.location.search);
   return shape.test(raw) ? raw : '';
 }
 
