@@ -100,6 +100,7 @@ export function OrderForm() {
 
   return (
     <Form
+      protege={!pending}
       saisie={{ nom: 'bon-de-travail', pour: sp.get('lab') ?? 'libre' }}
       validationErrors={errors}
       className="flex flex-col gap-6"

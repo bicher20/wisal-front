@@ -190,6 +190,7 @@ function ProfileForm({ initial, initialTags, meta, onSaved }: { initial: Draft; 
 
   return (
     <Form
+      protege={!save.isPending}
       saisie={{ nom: 'profil-candidat', pour: null }}
       enregistreA={enregistre(save)}
       validationErrors={errors}

@@ -184,6 +184,14 @@ function snapshot(form: HTMLFormElement, t: Tracked): Snapshot {
   };
 }
 
+/** La personne a-t-elle changé ou joint quelque chose qui n'est pas encore enregistré ? */
+export function hasInput(form: HTMLFormElement): boolean {
+  const t = open.get(form);
+  if (!t) return false;
+  const now = snapshot(form, t);
+  return now.fields.length > 0 || now.files || now.consents;
+}
+
 // ---------------------------------------------------------------- Écran sans formulaire (publication en étapes)
 
 const states = new Map<string, () => unknown>();
