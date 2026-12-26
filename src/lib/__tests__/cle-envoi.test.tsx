@@ -2,6 +2,7 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import Messages from '@/app/espace/messages/page';
 import { CreateAlertButton } from '@/components/alerts/create-alert-button';
 import { ReportButton } from '@/components/immo/report-button';
 import { OrderForm } from '@/components/lab/order-form';
@@ -46,6 +47,16 @@ const ECRANS: Ecran[] = [
     envoyer: () => void fireEvent.click(screen.getByTestId('create-alert')),
   },
   {
+    nom: 'nouvelle conversation', chemin: '/api/chat', ecran: <Messages />,
+    preparer: async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Nouveau message' }));
+      fireEvent.change(await screen.findByLabelText(/^Objet/), { target: { value: 'Question' } });
+      fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: 'Bonjour' } });
+    },
+    envoyer: () => void fireEvent.submit(document.querySelector('form')!),
+    changer: () => void fireEvent.change(screen.getByLabelText(/^Message/), { target: { value: 'Bonsoir' } }),
+  },
+  {
     nom: 'signalement d’une annonce', chemin: '/api/immo/listings/a1/report', ecran: <ReportButton listingId="a1" />,
     preparer: async () => {
       fireEvent.click(screen.getByRole('button', { name: /Signaler l’annonce/ }));
@@ -88,7 +99,7 @@ describe('Réponse perdue (E8)', () => {
 
 describe('Envoi réussi', () => {
   it('même signalement refait plus tard : nouvelle clé, pas l’ancienne réponse rejouée', async () => {
-    const { chemin, ecran, preparer, envoyer } = ECRANS[2]!;
+    const { chemin, ecran, preparer, envoyer } = ECRANS.find((e) => e.nom.startsWith('signalement'))!;
     const envois = reseau(chemin, 0);
     renderScreen(ecran);
     for (const n of [1, 2]) {
