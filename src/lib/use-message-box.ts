@@ -3,9 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 import { clientFetch } from './api';
 import { errorMessage } from './auth';
-
-/** Clé d'envoi ; sans randomUUID (page en http hors localhost), assez d'aléa pour un message. */
-const newKey = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+import { useSendKey } from './send-key';
 
 /**
  * Champ de message d'une conversation (messagerie, bon de laboratoire), envoyé par le bouton ou la touche Entrée.
@@ -16,18 +14,15 @@ const newKey = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toS
 export function useMessageBox(path: string, onSent: () => void) {
   const [body, setText] = useState('');
   const sending = useRef(false);
-  const lost = useRef<{ text: string; key: string } | null>(null);
+  const sendKey = useSendKey();
   const setBody = (text: string) => {
-    if (!text.trim() && !sending.current) lost.current = null;
+    if (!text.trim() && !sending.current) sendKey.forget();
     setText(text);
   };
   const mutation = useMutation({
-    mutationFn: (text: string) => {
-      if (lost.current?.text !== text) lost.current = { text, key: newKey() };
-      return clientFetch(path, { body: { body: text }, key: lost.current.key });
-    },
+    mutationFn: (text: string) => clientFetch(path, { body: { body: text }, key: sendKey.keyFor(text) }),
     onSuccess: (_r, text) => {
-      lost.current = null;
+      sendKey.forget();
       setText((typed) => (typed.startsWith(text) ? typed.slice(text.length).trimStart() : typed));
       onSent();
     },

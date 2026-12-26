@@ -17,6 +17,7 @@ import { useLabMeta } from '@/lib/lab/hooks';
 import { formatBytes } from '@/lib/lab/teeth';
 import type { Directory, OrderListItem } from '@/lib/lab/types';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
+import { useSendKey } from '@/lib/send-key';
 import { useMe } from '@/lib/session';
 import { ToothChart } from './tooth-chart';
 
@@ -66,6 +67,7 @@ export function OrderForm() {
   const [pending, setPending] = useState(false);
   const [dragging, setDragging] = useState(false);
   const input = useRef<HTMLInputElement>(null);
+  const sendKey = useSendKey();
 
   if (me && me.accountType !== 'practitioner') {
     return (
@@ -110,19 +112,20 @@ export function OrderForm() {
         if (!workType) return setErrors({ workType: tf('form.lab.choisissez_le_type_de_travail', 'Choisissez le type de travail.') });
         setPending(true);
         try {
-          const created = await clientFetch<{ id: string; reference: string }>('/api/lab/orders', {
-            body: {
-              labOrganizationId: labId,
-              patientRef: f.patientRef,
-              workType,
-              teeth,
-              material,
-              shadeSystem: shade ? shadeSystem : null,
-              shade,
-              dueDate: f.dueDate || null,
-              notes: f.notes ?? '',
-            },
-          });
+          const body = {
+            labOrganizationId: labId,
+            patientRef: f.patientRef,
+            workType,
+            teeth,
+            material,
+            shadeSystem: shade ? shadeSystem : null,
+            shade,
+            dueDate: f.dueDate || null,
+            notes: f.notes ?? '',
+          };
+          // Réponse perdue puis même bon renvoyé : le même bon, ses fichiers y sont joints
+          const created = await clientFetch<{ id: string; reference: string }>('/api/lab/orders', { body, key: sendKey.keyFor(body) });
+          sendKey.forget();
           // Envoi des fichiers un par un, avec progression ; un échec n'annule pas le bon (fichier renvoyable depuis le détail)
           let failed = 0;
           for (let i = 0; i < files.length; i++) {
