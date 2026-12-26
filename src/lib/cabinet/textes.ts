@@ -88,6 +88,7 @@ export const HISTORIQUE: Record<string, Msg> = {
   demande_prise_en_charge: msg('projet.historique.demande_prise_en_charge', 'Demande {reference} : premier contact de l’équipe Wisal'),
   demande_cloturee: msg('projet.historique.demande_cloturee', 'Demande {reference} clôturée'),
   demande_transmise: msg('projet.historique.demande_transmise', 'Demande {reference} transmise à des professionnels'),
+  devis_choisi: msg('projet.historique.devis_choisi', 'Devis retenu pour la demande {reference}'),
   devis_recu: msg('projet.historique.devis_recu', 'Devis reçu pour la demande {reference}'),
   demande_en_cours: msg('projet.historique.demande_en_cours', 'Demande {reference} en cours de réalisation'),
   demande_terminee: msg('projet.historique.demande_terminee', 'Demande {reference} terminée'),
