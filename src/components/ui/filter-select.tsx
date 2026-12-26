@@ -33,7 +33,7 @@ export function FilterSelect({
     <Select value={value ?? ALL} onChange={(v) => onChange(!v || v === ALL ? null : String(v))} isRequired={required} className={`relative w-full min-w-0 ${className}`}>
       <Label optional={optional} className={compact ? 'sr-only' : 'text-xs font-medium text-subtle-2'}>{label}</Label>
       <Select.Trigger className="h-11">
-        <Select.Value />
+        <Select.Value className="truncate" />
         <Select.Indicator />
       </Select.Trigger>
       <Select.Popover>
