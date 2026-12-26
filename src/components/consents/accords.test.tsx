@@ -437,7 +437,7 @@ describe('Lectures et gestes dans le désordre (A19, Q1 à Q5)', () => {
     link();
     const s = server();
     let reply: object | null = null;
-    let waiting = () => {};
+    let waiting: (() => void) | null = null;
     const read = s.read(where === 'space' ? (x) => lead(x) : (x) => x);
     const slow = () => (reply ? new Promise<object>((r) => { waiting = () => r(reply!); }) : read());
     const lost = () => { reply = where === 'space' ? DOWN : { status: 429, body: { code: 'RATE_LIMITED', message: 'Trop d’essais : patientez.' } }; return DOWN; };
@@ -447,11 +447,35 @@ describe('Lectures et gestes dans le désordre (A19, Q1 à Q5)', () => {
     give(A);
     const again = await screen.findByRole('button', { name: 'Recharger' });
     fireEvent.click(again);
-    await waitFor(() => expect(again.getAttribute('data-pending')).toBe('true'));
-    await act(async () => { waiting(); await new Promise((r) => setTimeout(r, 50)); });
+    await waitFor(() => expect(waiting).not.toBeNull());
+    expect(again.getAttribute('data-pending')).toBe('true');
+    await act(async () => { waiting!(); await new Promise((r) => setTimeout(r, 50)); });
     expect(within(line(A)).getAllByRole('alert').map((x) => x.textContent).join()).toContain(where === 'space' ? 'Panne fictive.' : 'Trop d’essais : patientez.');
     expect(again.getAttribute('data-pending')).toBeNull();
     expect(screen.getByText(/Nous ne savons pas si votre choix/)).toBeTruthy();
+  });
+
+  it('« Recharger » sans aucune réponse : abandonné après 15 secondes, et c’est dit (R1)', async () => {
+    const s = server();
+    let silent = false;
+    const read = s.read((x) => lead(x));
+    fakeApi({ ...me, 'GET /api/leads/mine/d1': () => (silent ? new Promise<object>(() => {}) : read()), 'POST /api/leads/mine/d1/consents': () => { silent = true; return DOWN; } });
+    renderScreen(<RequestDetail />);
+    await screen.findByText(A.text);
+    give(A);
+    const again = await screen.findByRole('button', { name: 'Recharger' });
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      fireEvent.click(again);
+      await act(() => vi.advanceTimersByTimeAsync(14_000));
+      expect(again.getAttribute('data-pending')).toBe('true');
+      await act(() => vi.advanceTimersByTimeAsync(1_500));
+      expect(again.getAttribute('data-pending')).toBeNull();
+      expect(screen.getByText(/L’état n’a pas pu être relu/)).toBeTruthy();
+      expect(screen.getByText(/Nous ne savons pas si votre choix/)).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('la personne est passée à la case suivante pendant l’envoi : le focus y reste (Q3)', async () => {

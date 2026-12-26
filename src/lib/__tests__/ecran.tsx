@@ -23,7 +23,7 @@ export function fakeApi(routes: Record<string, Route>) {
       const body = init.body instanceof FormData ? init.body : typeof init.body === 'string' ? JSON.parse(init.body) : undefined;
       const call = { method, path, body };
       calls.push(call);
-      const route = path === '/api/auth/csrf' ? { body: { csrfToken: 'jeton-de-test' } } : (routes[`${method} ${path}`] ?? { status: 404, body: { code: 'NOT_FOUND', message: 'Introuvable.' } });
+      const route = path === '/api/auth/csrf' ? { body: { csrfToken: 'jeton-de-test', idempotency: true } } : (routes[`${method} ${path}`] ?? { status: 404, body: { code: 'NOT_FOUND', message: 'Introuvable.' } });
       const { status = 200, body: out = null } = typeof route === 'function' ? await route(call) : route;
       return new Response(status === 204 ? null : JSON.stringify(out), { status, headers: { 'Content-Type': 'application/json' } });
     }),

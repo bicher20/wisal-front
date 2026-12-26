@@ -63,11 +63,20 @@ export function useGestes(data: object | null | undefined, reload: () => Promise
 type Gestes = ReturnType<typeof useGestes>;
 /** Temps laissé à l'API pour finir un geste dont la réponse s'est perdue. */
 const SETTLE = 3_000;
+/** Attente maximale de « Recharger ». Une réponse plus tardive met quand même l'état à jour. */
+const REREAD_TIMEOUT = 15_000;
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const silence = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('REREAD_TIMEOUT')), ms);
+  });
+  return Promise.race([work, silence]).finally(() => clearTimeout(timer));
+}
 
-/** « Recharger » : occupé pendant la lecture, puis la raison d'un échec (Q2). */
+/** « Recharger » : occupé pendant la lecture, puis la raison d'un échec (Q2) ; abandonné après 15 secondes sans réponse (R1). */
 function Reread({ reread }: { reread: () => Promise<unknown> }) {
   const { t: tf } = useDictionary();
-  const run = useMutation({ mutationFn: reread });
+  const run = useMutation({ mutationFn: () => withTimeout(reread(), REREAD_TIMEOUT) });
   return (
     <>
       <Button size="sm" variant="outline" className="mt-2 min-h-11" isPending={run.isPending} onPress={() => run.mutate()}>{tf('espace.accords.recharger', 'Recharger')}</Button>

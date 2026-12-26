@@ -16,6 +16,7 @@ import { useMemo, useState } from 'react';
 import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { ApiError, clientFetch } from '@/lib/api';
 import { fieldErrors } from '@/lib/auth';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, useMe } from '@/lib/session';
 import { onRadioKeys } from '@/lib/radio-keys';
 
@@ -33,7 +34,7 @@ const ACTIONS: [Action, string][] = dictArray<[Action, string]>([
  */
 export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: { productIds: string[]; productName: string; defaultAction?: Action }) {
   const { t: tf } = useDictionary();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const pathname = usePathname();
   const [action, setAction] = useState<Action>(defaultAction);
   const [message, setMessage] = useState('');
@@ -57,6 +58,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
 
   const errors = useMemo(() => fieldErrors(send.error), [send.error]);
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
   if (send.isSuccess)

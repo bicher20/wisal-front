@@ -21,7 +21,5 @@ export const RUBRICS: readonly Rubric[] = [
   { key: 'media', label: 'Actualités', href: '/media', description: 'Actualités et guides' },
 ] as const;
 
-export const PRIMARY_NAV = RUBRICS.slice(0, 6);
-
 /** Libellé d'une rubrique par sa clé (« immo » → « Immobilier »). */
 export const rubricLabel = (key: string) => RUBRICS.find((r) => r.key === key)?.label ?? key;

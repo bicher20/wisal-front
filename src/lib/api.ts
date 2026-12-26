@@ -1,6 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { env } from './env';
-import { fetchWithSession } from './session-refresh';
+import { acceptsKeys, fetchWithSession } from './session-refresh';
 import { onApiSuccess } from './stats/auto';
 
 /** Erreur renvoyée par l'API Wisal : toujours { code, message, details? }, message en français. */
@@ -63,7 +63,8 @@ export const OUTAGE_LIFE = { stale: 30, revalidate: 1, expire: 5 };
 /** Étapes de connexion et d'inscription : un 401 y dit « mauvais mot de passe » ou « code expiré », pas « session à renouveler ». */
 const SIGN_IN = /^\/api\/auth\/(refresh|login|register|verify-email|resend-verification|google|forgot-password|reset-password)(\/|$)/;
 
-export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData } = {}): Promise<T> {
+/** `key` : clé d'envoi du geste, la même s'il est recommencé après une réponse perdue ; l'API rend alors sa première réponse (routes `cleEnvoi`). */
+export async function clientFetch<T>(path: string, init: { method?: string; body?: unknown; form?: FormData; signal?: AbortSignal; key?: string } = {}): Promise<T> {
   const method = init.method ?? (init.body || init.form ? 'POST' : 'GET');
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (init.body !== undefined) headers['Content-Type'] = 'application/json';
@@ -76,8 +77,9 @@ export async function clientFetch<T>(path: string, init: { method?: string; body
       fetch(`${env.NEXT_PUBLIC_API_URL}${path}`, {
         method,
         credentials: 'include',
-        headers: csrf ? { ...headers, 'X-CSRF-Token': csrf } : headers,
+        headers: { ...headers, ...(csrf ? { 'X-CSRF-Token': csrf } : {}), ...(init.key && acceptsKeys() ? { 'Idempotency-Key': init.key } : {}) },
         body: init.form ?? (init.body !== undefined ? JSON.stringify(init.body) : undefined),
+        ...(init.signal ? { signal: init.signal } : {}),
       }),
     { renew: !SIGN_IN.test(path) },
   );

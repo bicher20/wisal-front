@@ -6,15 +6,19 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { ApiError, clientFetch } from '@/lib/api';
 import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
+import { takeState, trackState } from '@/lib/kept-input';
 import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
 import { patchClearing } from '@/lib/publish/clear';
-import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
+import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, onlyChanged, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
 import { readLocal, writeLocal } from '@/lib/publish/local-draft';
+import { mergeDraft, type Conflict } from '@/lib/publish/merge-draft';
 import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, useMe } from '@/lib/session';
 import { Choice, LongText, Segmented, Text, Toggle } from './fields';
 import { NotCleared } from './not-cleared';
@@ -24,14 +28,15 @@ import { LocationPicker } from '@/components/geo/location-picker';
 import type { ConfirmedLocation } from '@/lib/geo/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useCities } from '@/lib/content/use-dictionary';
-
+import { ChoixVersions } from '@/components/forms/choix-versions';
 
 /** Libellés courts des transactions ; modifiables dans l'admin (Libellés et listes > Formulaires et filtres). */
 // @dictionnaire option.transaction_courte
 const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vente', lease_transfer: 'Cession de bail', part_time: 'Temps partiel' };
 const OTHER_CITY = '__autre__';
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
+const timeOf = (d: Date) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: fuseauMaroc(d) }).format(d);
 
 /**
  * Dépôt d'annonce Immo en 6 étapes (comme Leboncoin, Avito, Mubawab) :
@@ -47,7 +52,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   const STATUS = Object.fromEntries(Object.entries(STATUS_DEFAULT).map(([k, v]) => [k, { ...v, label: dictionary.label('statut.annonce', k, v.label), hint: dictionary.description('statut.annonce', k, v.hint) }]));
   const router = useRouter();
   const qc = useQueryClient();
-  const { data: me, isPending: mePending } = useMe();
+  const { data: me, isPending: mePending, refetch, unreadable } = useMe();
   const meta = useQuery({ queryKey: ['immo-meta'], queryFn: () => clientFetch<ImmoMeta>('/api/immo/meta'), staleTime: Infinity });
 
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
@@ -69,6 +74,13 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   /** Dernière version enregistrée côté Wisal : un champ qui y figure et qui est vidé doit être effacé, pas omis (A01-16). */
   const savedDraft = useRef<Draft | null>(null);
   const [refused, setRefused] = useState<string[]>([]);
+  /** Modifications retrouvées après une session expirée, pas encore enregistrées. */
+  const [restored, setRestored] = useState(false);
+  /** Brouillon tel que retrouvé : rien ne s'enregistre tout seul tant que la personne n'y a pas touché (V3). */
+  const [untouched, setUntouched] = useState<Draft | null>(null);
+  const [found, setFound] = useState<Conflict[]>([]);
+  // Champ réécrit depuis par la personne : elle a déjà choisi
+  const conflicts = found.filter((c) => (Object.keys(c.saved) as (keyof Draft)[]).every((k) => same(draft[k], c.saved[k])));
 
   const allowed = !!me && (me.kind === 'staff' || PUBLISHER_TYPES.has(me.accountType));
   // parcours-16 : structure vérifiée par l'équipe → l'annonce est publiée tout de suite, le bouton le dit
@@ -83,8 +95,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   // Garde : connexion obligatoire
   useEffect(() => {
-    if (!mePending && !me) router.replace(loginHref(editSlug ? `/immo/publier?annonce=${editSlug}` : '/immo/publier'));
-  }, [mePending, me, router, editSlug]);
+    if (!mePending && !unreadable && !me) router.replace(loginHref(editSlug ? `/immo/publier?annonce=${editSlug}` : '/immo/publier'));
+  }, [mePending, unreadable, me, router, editSlug]);
 
   const refresh = useCallback(async (slug: string) => {
     const l = await clientFetch<OwnListing>(`/api/immo/listings/${encodeURIComponent(slug)}`);
@@ -102,12 +114,21 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           const l = await refresh(editSlug);
           if (cancel) return;
           if (!l.status) throw new ApiError(403, 'FORBIDDEN', tf('form.immo.vous_ne_pouvez_pas_modifier', 'Vous ne pouvez pas modifier cette annonce.'));
-          const d = fromListing(l);
+          const saved = fromListing(l);
+          const back = takeState<{ base: Draft; draft: Draft; step: number }>(`annonce:${l.id}`, me.id);
+          // Seulement ce que la personne avait changé : le reste a pu être corrigé depuis (V2, V3)
+          const { draft: d, conflicts: both } = back ? mergeDraft(back.base, back.draft, saved) : { draft: saved, conflicts: [] };
           setDraft(d);
+          if (back) {
+            setRestored(!same(d, saved));
+            setUntouched(d);
+            setFound(both);
+            setCoordsDirty(!same([d.lat, d.lng], [saved.lat, saved.lng]));
+          }
           setCityOther(!!d.city && !PUBLISH_CITIES.includes(d.city));
-          lastSaved.current = JSON.stringify(toPayload(d, { includeCoords: false }));
-          savedDraft.current = d;
-          setStep(l.photos.length ? 5 : 3);
+          lastSaved.current = JSON.stringify(toPayload(saved, { includeCoords: false }));
+          savedDraft.current = saved;
+          setStep(back ? back.step : l.photos.length ? 5 : 3);
         } catch (e) {
           toast.danger(e instanceof ApiError ? e.message : tf('form.immo.annonce_introuvable', 'Annonce introuvable.'));
           router.replace('/espace/annonces');
@@ -162,6 +183,17 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     if (account && loaded && !listing && !editSlug) writeLocal(account, { draft, step: Math.min(step, 2) });
   }, [draft, step, loaded, listing, editSlug, account]);
 
+  // Annonce déjà créée : une session expirée ne perd pas ce qui n'est pas encore enregistré (en ligne, rien ne part tout seul)
+  useEffect(() => {
+    if (!listing || !loaded || submitted) return;
+    return trackState(`annonce:${listing.id}`, () => {
+      const base = savedDraft.current;
+      if (!base || (!conflicts.length && same(draft, base))) return null;
+      // Choix pas encore fait : les deux versions sont gardées, il sera reposé
+      return { base: Object.assign({}, base, ...conflicts.map((c) => c.base)) as Draft, draft: Object.assign({}, draft, ...conflicts.map((c) => c.mine)) as Draft, step };
+    });
+  }, [listing, loaded, submitted, draft, step, conflicts]);
+
   const status = listing?.status ?? 'draft';
   // Une annonce en ligne modifiée repasse en vérification : pas d'enregistrement automatique dans ce cas
   const autosave = !!listing && ['draft', 'rejected', 'pending_review'].includes(status);
@@ -170,13 +202,16 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     async (d: Draft, opts: { silent?: boolean } = {}) => {
       if (!listing) return true;
       const sig = JSON.stringify(toPayload(d, { includeCoords: coordsDirty }));
-      const payload = toPayload(d, { includeCoords: coordsDirty, saved: savedDraft.current });
+      const whole = toPayload(d, { includeCoords: coordsDirty, saved: savedDraft.current });
+      const payload = savedDraft.current ? onlyChanged(whole, toPayload(savedDraft.current, { includeCoords: true })) : whole;
       // Repère retiré : seul le corps comparé à la version enregistrée le montre
       if (sig === lastSaved.current && !(payload.lat === null && !refused.includes('lat'))) return true;
+      if (!Object.keys(payload).length) return true;
       setSaving(true);
       try {
         const r = await patchClearing(`/api/immo/my-listings/${listing.id}`, payload);
         lastSaved.current = sig;
+        setRestored(false);
         setRefused(r.refused);
         // Un champ non effacé garde sa valeur enregistrée : elle sera de nouveau à effacer au prochain envoi
         const kept = r.refused.map((x) => x.replace('details.', '')) as (keyof Draft)[];
@@ -201,11 +236,12 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   );
 
   // Enregistrement automatique (1,5 s après la dernière saisie), seulement si les étapes remplies sont valides
+  const waiting = conflicts.length > 0 || draft === untouched;
   useEffect(() => {
-    if (!autosave || !canCreate(draft) || Object.keys(validateStep('prix', draft)).length) return;
+    if (!autosave || waiting || !canCreate(draft) || Object.keys(validateStep('prix', draft)).length) return;
     const t = window.setTimeout(() => void save(draft, { silent: true }), 1500);
     return () => window.clearTimeout(t);
-  }, [draft, autosave, save]);
+  }, [draft, autosave, waiting, save]);
 
   const scrollTop = () => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -275,6 +311,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   async function submit() {
     if (!listing || sending) return;
+    // Deux versions d'un champ : la personne choisit avant d'envoyer
+    if (conflicts.length) return void document.getElementById('versions')?.focus();
     for (const s of STEPS.slice(0, 5)) {
       const e = validateStep(s.key, draft, listing.photos.length);
       if (Object.keys(e).length) {
@@ -314,6 +352,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     return allowedUnits.map((u) => [u, all[u] ?? u]);
   }, [meta.data, draft.transaction, tf]);
 
+  if (unreadable) return <div className="mx-auto max-w-[960px] px-4 py-8"><Unavailable onRetry={() => void refetch()} /></div>;
   if (mePending || !me || !loaded) return <div className="mx-auto h-[70vh] max-w-[960px] animate-pulse px-4 py-8" aria-busy />;
 
   if (!allowed)
@@ -347,6 +386,42 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     />
   );
 
+  const VERSION_LABELS: Partial<Record<Conflict['unit'], string>> = {
+    position: tf('form.immo.version_ville_position', 'Ville et position sur la carte'),
+    transaction: tf('form.immo.version_transaction_prix', 'Type de transaction et prix'),
+    category: tf('form.immo.type_de_bien', 'Type de bien'),
+    district: tf('form.immo.quartier', 'Quartier'),
+    addressPrivate: tf('form.immo.adresse_exacte_privee', 'Adresse exacte (privée)'),
+    title: tf('form.immo.titre_de_l_annonce', 'Titre de l’annonce'),
+    description: tf('form.immo.description', 'Description'),
+    surfaceM2: tf('form.immo.surface', 'Surface'),
+    floor: tf('form.immo.etage', 'Étage'),
+    roomsPossible: tf('form.immo.salles_possibles', 'Salles possibles'),
+    electricalPowerKva: tf('form.immo.puissance_electrique', 'Puissance électrique'),
+    monthlyCharges: tf('form.immo.charges_mensuelles', 'Charges mensuelles'),
+    depositMonths: tf('form.immo.caution', 'Caution'),
+    availableFrom: tf('form.immo.disponible_a_partir_du', 'Disponible à partir du'),
+  };
+  const versionLabel = (c: Conflict) => VERSION_LABELS[c.unit] ?? '';
+  const versionText = (d: Partial<Draft>) => {
+    const { city, lat, transaction, price, priceUnit, category } = d;
+    if (city !== undefined) return [city, lat !== null && tf('form.immo.version_repere', 'repère posé')].filter(Boolean).join(', ');
+    if (transaction !== undefined) return [SHORT_TX[transaction] ?? transaction, price && formatPrice(Number(price), priceUnit ?? null)].filter(Boolean).join(', ');
+    if (category !== undefined) return meta.data?.categories[category] ?? category;
+    return String(Object.values(d)[0] ?? '');
+  };
+  const choose = (unit: string, mine: boolean) => {
+    const c = conflicts.find((x) => x.unit === unit);
+    setFound((all) => all.filter((x) => x.unit !== unit));
+    setUntouched(null);
+    if (!c || !mine) return;
+    setDraft((d) => ({ ...d, ...c.mine }));
+    if (c.unit !== 'position') return;
+    setCityOther(!!c.mine.city && !PUBLISH_CITIES.includes(c.mine.city));
+    setCoordsDirty(c.mine.lat !== null);
+    setPickerKey((k) => k + 1);
+  };
+
   if (submitted && listing) {
     const st = STATUS[submitted] ?? STATUS.pending_review!;
     return (
@@ -364,6 +439,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
               // parcours-16 : nouvelle annonce vierge (ni brouillon précédent, ni « Brouillon enregistré à … »)
               setListing(null);
               savedDraft.current = null;
+              setFound([]);
+              setUntouched(null);
               setRefused([]);
               setDraft(EMPTY_DRAFT);
               setStep(0);
@@ -396,7 +473,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <h1 className="mt-1 text-2xl font-bold text-brand-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
-          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_jusqu_a_deconnexion', 'Brouillon gardé sur cet appareil jusqu’à votre déconnexion')}
+          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeOf(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_jusqu_a_deconnexion', 'Brouillon gardé sur cet appareil jusqu’à votre déconnexion')}
         </p>
       </div>
 
@@ -411,6 +488,8 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
         </div>
       )}
 
+      {restored && <p role="status" className="mb-6 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">{tf('site.commun.saisie_retrouvee', 'Votre session avait expiré : votre saisie est revenue. Vérifiez-la avant d’envoyer.')}</p>}
+      <div className="mb-6 empty:hidden"><ChoixVersions id="versions" items={conflicts.map((c) => ({ key: c.unit, label: versionLabel(c), mine: versionText(c.mine) }))} onChoose={choose} /></div>
       <div className="mb-6 empty:hidden">{notCleared}</div>
 
       <Stepper step={step} onGo={goTo} canReach={(i) => i < 3 || !!listing} />

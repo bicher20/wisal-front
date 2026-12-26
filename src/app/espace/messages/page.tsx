@@ -17,6 +17,7 @@ import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { formatDate } from '@/lib/format';
+import { useSendKey } from '@/lib/send-key';
 
 export default function Messages() {
   const { t: tf } = useDictionary();
@@ -63,9 +64,11 @@ function NewConversation({ onCancel }: { onCancel: () => void }) {
   const { t: tf } = useDictionary();
   const router = useRouter();
   const qc = useQueryClient();
+  const sendKey = useSendKey();
   const create = useMutation({
-    mutationFn: (b: { subject: string; body: string }) => clientFetch<{ id: string }>('/api/chat', { body: b }),
+    mutationFn: (b: { subject: string; body: string }) => clientFetch<{ id: string }>('/api/chat', { body: b, key: sendKey.keyFor(b) }),
     onSuccess: (r) => {
+      sendKey.forget();
       void qc.invalidateQueries({ queryKey: ['conversations'] });
       router.push(`/espace/messages/${r.id}`);
     },

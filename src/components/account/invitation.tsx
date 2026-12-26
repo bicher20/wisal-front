@@ -12,6 +12,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
 import { forgetInvitation, INVITATION_PAGE, INVITATION_TOKEN, keepInvitation, pendingInvitation } from '@/lib/invitation';
 import { useLinkToken } from '@/lib/link-token';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, requestLogout, useMe } from '@/lib/session';
 import { ORG_ROLES } from '@/lib/team';
 
@@ -20,7 +21,7 @@ type View = { organization: string; role: string; expiresAt: string };
 /** Invitation à rejoindre une structure : lue sans connexion, acceptée par un clic avec le compte de l'adresse invitée. */
 export function InvitationFlow() {
   const { t: tf, record } = useDictionary();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const qc = useQueryClient();
   const [state, setState] = useState<{ view?: View; error?: unknown; missing?: boolean; refused?: boolean }>({});
 
@@ -72,6 +73,7 @@ export function InvitationFlow() {
       </div>
     );
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   const otherAddress = accept.error instanceof ApiError && accept.error.code === 'INVITATION_OTHER_ADDRESS';
   return (
     <div className="flex flex-col gap-4">

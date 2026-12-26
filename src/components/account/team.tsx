@@ -4,6 +4,7 @@ import { Button, Input, TextField, toast } from '@heroui/react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { StructureIdentity } from '@/components/account/structure-identity';
 import { FieldSelect } from '@/components/academy/field-select';
 import { FieldError } from '@/components/forms/field-error';
 import { Form } from '@/components/forms/form';
@@ -14,6 +15,7 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
+import { useOrgNames } from '@/lib/org-names';
 import { useMe, type Me } from '@/lib/session';
 import { canInvite, canRemove, ORG_ROLES, type TeamInvitation, type TeamMember } from '@/lib/team';
 
@@ -27,6 +29,7 @@ export function TeamPage() {
   const [chosen, setChosen] = useState<string | null>(null);
   const orgs = me?.organizations ?? [];
   const org = orgs.find((o) => o.id === chosen) ?? orgs[0];
+  const nameOf = useOrgNames(orgs);
   return (
     <>
       <PageTitle title={tf('espace.equipe.titre', 'Équipe')} subtitle={tf('espace.equipe.sous_titre', 'Les personnes qui travaillent avec vous dans votre structure.')} />
@@ -38,19 +41,20 @@ export function TeamPage() {
             <div className="mb-4 flex flex-wrap gap-2">
               {orgs.map((o) => (
                 <button key={o.id} type="button" aria-pressed={o.id === org.id} onClick={() => setChosen(o.id)} className={`min-h-11 rounded-full border px-4 text-sm font-medium ${o.id === org.id ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line bg-card text-subtle'}`}>
-                  {o.name}
+                  {nameOf(o.id)}
                 </button>
               ))}
             </div>
           )}
-          <Team key={org.id} org={org} me={me!.id} />
+          <Team key={org.id} org={org} me={me!} />
         </>
       )}
     </>
   );
 }
 
-function Team({ org, me }: { org: Org; me: string }) {
+function Team({ org, me: account }: { org: Org; me: Me }) {
+  const me = account.id;
   const { t: tf, record } = useDictionary();
   const roles = record('option.roles_structure', ORG_ROLES);
   const qc = useQueryClient();
@@ -172,6 +176,8 @@ function Team({ org, me }: { org: Org; me: string }) {
           )}
         </section>
       )}
+
+      {manages && <StructureIdentity org={org} me={account} />}
     </div>
   );
 }

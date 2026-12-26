@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { SellForm } from '@/components/transfer/sell-form';
 import { ProfileEditor } from '@/components/career/espace/profile-editor';
 import { JobForm } from '@/components/career/espace/job-form';
 import ProfilePage from '@/app/espace/profil/page';
@@ -14,13 +15,17 @@ import { Providers } from '@/components/providers';
 import { CartProvider } from '@/components/supply/cart-context';
 import { Checkout } from '@/components/supply/checkout';
 import { RequestPanel } from '@/components/transfer/request-panel';
+import { PublishWizard } from '@/components/publish/publish-wizard';
 import { fakeApi, ME, setupScreen } from '@/lib/__tests__/ecran';
 import { clientFetch } from '@/lib/api';
+import { forgetInput } from '@/lib/kept-input';
 import { logout } from '@/lib/session';
 
 const address = vi.hoisted(() => ({ search: '' }));
 vi.mock('nuqs/adapters/next/app', () => ({ NuqsAdapter: ({ children }: { children: React.ReactNode }) => children }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => {}, replace: () => {}, refresh: () => {} }), usePathname: () => '/', useSearchParams: () => new URLSearchParams(address.search), useParams: () => ({ id: 'x1' }) }));
+vi.mock('@/components/geo/location-picker', () => ({ LocationPicker: () => null }));
+vi.mock('next/image', () => ({ default: () => null }));
 vi.mock('@/components/auth/google-button', () => ({ GoogleButton: () => null }));
 
 const B = { ...ME, id: '99999999-9999-4999-8999-999999999999', firstName: 'Autre' };
@@ -76,6 +81,8 @@ const PARTIAL = /n’a pas pu revenir/;
 
 beforeEach(() => {
   setupScreen();
+  // Mémoire de l'onglet : un cas ne laisse rien au suivant
+  forgetInput();
   address.search = '';
 });
 
@@ -110,7 +117,7 @@ describe('Session expirée pendant la saisie', () => {
     expect((screen.getByRole('radio', { name: /Carte bancaire/ }) as HTMLInputElement).checked).toBe(true);
     // Un accord se donne : le site ne le redonne pas à la place de la personne, et le dit
     expect((screen.getByRole('checkbox', { name: /conditions générales/ }) as HTMLInputElement).checked).toBe(false);
-    expect(screen.getByText(NOTICE).textContent).toContain('Les cases d’accord sont à cocher de nouveau');
+    expect(screen.getByText(NOTICE).textContent).toContain('Vos accords sont à donner de nouveau');
     // Rendue une seule fois
     page.leave();
     page.back();
@@ -362,5 +369,219 @@ describe('Ce que la personne a fait depuis passe avant (K5, K7)', () => {
     await wait(300);
     expect(description().value).toBe('Version enregistrée, corrigée depuis par l’équipe.');
     expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+});
+
+describe('Suites du second contrôle A19 (L2, CVthèque) et annonce en ligne', () => {
+  const CAREER = (profile: object | null) => ({
+    'GET /api/career/meta': { body: { contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: {}, specialties: L, languages: L, benefits: {}, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } },
+    'GET /api/career/profile': { body: { profile, cv: null, tags: [] } },
+  });
+  const choice = (name: RegExp) => screen.getByRole<HTMLInputElement>('radio', { name });
+
+  it('remise lente : une teinte vidée par un autre choix de la personne ne revient pas (L2)', async () => {
+    const shades = (label: string) => ({ label, values: ['A1', 'A2'] });
+    const meta = { ...LAB['GET /api/lab/meta'].body, shadeSystems: { un: shades('Teintier Un'), deux: shades('Teintier Deux') } };
+    const page = show(<OrderForm />, { ...LAB, 'GET /api/lab/meta': { body: meta } });
+    await screen.findByLabelText(/^Référence patient/);
+    await choose(/Laboratoire destinataire/, /Labo Deux/);
+    await choose(/^(?!.*Teinte$).*Teintier/, /Teintier Un/);
+    await choose(/Teinte(?!r)(?!i)/, /A1/);
+    await expire();
+    page.leave();
+    await signIn(ME);
+    client.removeQueries({ queryKey: ['lab-picker'] });
+    const slow = fetch;
+    vi.stubGlobal('fetch', async (...a: Parameters<typeof fetch>) => { if (String(a[0]).includes('/api/lab/labs')) await new Promise((r) => setTimeout(r, 2500)); return slow(...a); });
+    page.back();
+    expect((await screen.findByText(PARTIAL)).textContent).toContain('Laboratoire destinataire');
+    expect(screen.getByRole('button', { name: /A1/ })).toBeTruthy();
+    await choose(/Teintier/, /Teintier Deux/);
+    expect(screen.queryByRole('button', { name: /A1/ })).toBeNull();
+    await waitFor(() => expect(screen.getByRole('button', { name: /Laboratoire destinataire/ }).textContent).toContain('Labo Deux'));
+    await wait(400);
+    expect(screen.queryByRole('button', { name: /A1/ })).toBeNull();
+  });
+
+  it('« Visible dans la CVthèque » est un accord : jamais remis, et dit ; « Masqué », plus discret, revient', async () => {
+    const page = show(<ProfileEditor />, CAREER(null));
+    await screen.findByLabelText(/^Titre du profil/);
+    type(/^Titre du profil/, 'Assistante dentaire');
+    fireEvent.click(choice(/Visible dans la CVthèque/));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(field(/^Titre du profil/).value).toBe('Assistante dentaire'));
+    expect(choice(/Visible dans la CVthèque/).checked).toBe(false);
+    expect(choice(/Candidatures seulement/).checked).toBe(true);
+    expect((await screen.findByText(NOTICE)).textContent).toMatch(/accord/);
+    fireEvent.click(choice(/Masqué/));
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    await waitFor(() => expect(choice(/Masqué/).checked).toBe(true));
+  });
+
+  it('profil déjà visible, autre champ modifié : pas de faux rappel d’accord', async () => {
+    const profile = { headline: 'Ancien titre', profession: 'x', specialties: [], experienceLevel: 'x', yearsExperience: 1, city: 'Rabat', mobilityCities: [], contractTypes: [], availableFrom: null, summary: '', skills: [], languages: [], experiences: [], education: [], isStudent: false, school: '', graduationYear: null, visibility: 'searchable' };
+    const page = show(<ProfileEditor />, CAREER(profile));
+    await waitFor(() => expect(field(/^Titre du profil/).value).toBe('Ancien titre'));
+    type(/^Titre du profil/, 'Nouveau titre');
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back();
+    expect((await screen.findByText(NOTICE)).textContent).not.toMatch(/accord/);
+    expect(choice(/Visible dans la CVthèque/).checked).toBe(true);
+  });
+
+  it('annonce Immobilier en ligne : modifications non envoyées retrouvées, sans écraser ce qui a changé depuis', async () => {
+    const DESC = 'Description fictive assez longue pour passer le contrôle de cinquante caractères.';
+    let title = 'Local fictif au centre';
+    const listing = () => ({ id: 'l1', slug: 'local', status: 'published', transaction: 'rent', category: 'office', city: 'Rabat', district: null, addressPrivate: null, lat: null, lng: null, price: 5000, priceUnit: 'month', title, description: DESC, surfaceM2: 80, details: {}, photos: [{ id: 'p', small: '/p.jpg', large: '/p.jpg' }] });
+    const page = show(<PublishWizard editSlug="local" />, { 'GET /api/immo/meta': { body: { transactions: { rent: 'Location' }, categories: { office: 'Local' }, priceUnits: {} } }, 'GET /api/immo/listings/local': () => ({ body: listing() }) });
+    const details = async () => { fireEvent.click(await screen.findByRole('button', { name: /Détails/ })); return screen.findByLabelText<HTMLInputElement>(/^Description/); };
+    fireEvent.change(await details(), { target: { value: `${DESC} Ajout non envoyé.` } });
+    await expire();
+    page.leave();
+    expect(page.api.calls.filter((c) => c.method === 'PATCH')).toEqual([]);
+    title = 'Titre corrigé par l’équipe';
+    await signIn(ME);
+    page.back();
+    expect(await screen.findByText(NOTICE)).toBeTruthy();
+    expect((await details()).value).toBe(`${DESC} Ajout non envoyé.`);
+    expect(field(/^Titre de l’annonce/).value).toBe(title);
+    page.leave();
+    page.back();
+    expect((await details()).value).toBe(DESC);
+    expect(screen.queryByText(NOTICE)).toBeNull();
+  });
+});
+
+describe('Contrôle de la PR #50 (V1 à V3)', () => {
+  const O1 = '11111111-aaaa-4111-8111-111111111111';
+  const O2 = '22222222-bbbb-4222-8222-222222222222';
+  const org = (id: string, type: string, city: string | null = 'Rabat') => ({ id, name: 'Atlas', type, city, role: 'owner' });
+  const withOrgs = (...organizations: object[]) => ({ ...ME, organizations }) as unknown as typeof ME;
+  const sell = <SellForm meta={{ transactions: {}, revenueRanges: {} } as never} />;
+  const chosen = () => screen.getAllByRole('radio').filter((r) => r.getAttribute('aria-checked') === 'true').map((r) => r.textContent);
+
+  it('deux structures du même nom : distinguées à l’écran par leur type et leur ville', async () => {
+    show(sell);
+    await screen.findByLabelText(/^Votre projet/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab', 'Fès')));
+    expect((await screen.findAllByRole('radio')).map((r) => r.textContent)).toEqual(['En mon nom', 'Atlas (Cabinet, Rabat)', 'Atlas (Laboratoire, Fès)']);
+  });
+
+  it.each([
+    ['liste rendue dans un autre ordre : la même structure', [org(O2, 'lab'), org(O1, 'cabinet')], ['Atlas (Cabinet, Rabat)'], O1],
+    ['structure quittée : question reposée, jamais l’autre du même nom', [org(O2, 'lab')], [], null],
+  ])('cession, session expirée, %s (V1)', async (_cas, after, expected, sent) => {
+    const page = show(sell, { 'POST /api/leads': { status: 201, body: { id: 'l', reference: 'C-1' } } });
+    await screen.findByLabelText(/^Votre projet/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab')));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Atlas (Cabinet, Rabat)' }));
+    type(/^Votre projet/, 'Cession fictive de deux fauteuils.');
+    await expire();
+    page.leave();
+    await signIn(withOrgs(...after));
+    page.back();
+    await waitFor(() => expect(field(/^Votre projet/).value).toBe('Cession fictive de deux fauteuils.'));
+    await wait(200);
+    expect(chosen()).toEqual(expected);
+    fireEvent.submit(document.querySelector('form')!);
+    await wait(100);
+    expect(page.api.of('POST', '/api/leads').map((c) => (c.body as { organizationId: string }).organizationId)).toEqual(sent ? [sent] : []);
+    if (!sent) {
+      expect(screen.getByText(PARTIAL).textContent).toContain('Au nom de qui');
+      // Le rappel reste affiché tant que la personne n'a pas répondu
+      await wait(600);
+      expect(screen.getByText('Choisissez au nom de qui vous cédez.')).toBeTruthy();
+    }
+  });
+
+  it('offre d’emploi, structure quittée : question reposée, sans proposer l’autre structure (V1)', async () => {
+    const page = show(<JobForm meta={{ contractTypes: L, professions: L, experienceLevels: L, schedules: L, salaryPeriods: L, specialties: L, languages: L, benefits: L, applicationStatuses: {}, campusEventKinds: {}, cvUnlockCost: 1 } as never} />);
+    await screen.findByLabelText(/^Intitulé/);
+    await signIn(withOrgs(org(O1, 'cabinet'), org(O2, 'lab')));
+    fireEvent.click(await screen.findByRole('radio', { name: 'Atlas (Cabinet, Rabat)' }));
+    await expire();
+    page.leave();
+    await signIn(withOrgs(org(O2, 'lab')));
+    page.back();
+    await screen.findByText(PARTIAL);
+    expect(chosen()).toEqual([]);
+  });
+
+  const DESC = 'Description fictive assez longue pour passer le contrôle de cinquante caractères.';
+  const base = { id: 'l1', slug: 'local', transaction: 'rent', category: 'office', city: 'Rabat', district: null, addressPrivate: null, lat: null, lng: null, price: 5000, priceUnit: 'month', title: 'Local fictif au centre', description: DESC, surfaceM2: 80, photos: [{ id: 'p', small: '/p.jpg', large: '/p.jpg' }] };
+  const wizard = (status: string) => {
+    let server: object = { ...base, status, details: { parking: true } };
+    const page = show(<PublishWizard editSlug="local" />, { 'GET /api/immo/meta': { body: { transactions: { rent: 'Location' }, categories: { office: 'Local' }, priceUnits: {} } }, 'GET /api/immo/listings/local': () => ({ body: server }), 'PATCH /api/immo/my-listings/l1': { body: {} } });
+    const details = async () => { fireEvent.click(await screen.findByRole('button', { name: /Détails/ })); await screen.findByLabelText(/^Description/); };
+    const comeBack = async (change: object) => {
+      await expire();
+      page.leave();
+      server = { ...server, ...change };
+      await signIn(ME);
+      page.back();
+      await screen.findByText('Modifier l’annonce');
+      await details();
+    };
+    return { page, details, comeBack, patches: () => page.api.of('PATCH', '/api/immo/my-listings/l1').map((c) => c.body as Record<string, unknown>) };
+  };
+  const pressed = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-pressed');
+
+  it('annonce : une caractéristique retirée par l’équipe n’est pas remise avec celle de la personne (V2)', async () => {
+    const w = wizard('published');
+    await w.details();
+    fireEvent.click(screen.getByRole('button', { name: 'Climatisation' }));
+    await w.comeBack({ details: { parking: false } });
+    expect([pressed('Climatisation'), pressed('Parking')].map((x) => x === 'true')).toEqual([true, false]);
+  });
+
+  it('annonce refusée, titre changé des deux côtés : version enregistrée gardée, l’autre montrée, rien d’enregistré sans un geste (V3)', async () => {
+    const w = wizard('rejected');
+    await w.details();
+    type(/^Titre de l’annonce/, 'Titre de la personne ici');
+    await w.comeBack({ title: 'Titre corrigé par l’équipe' });
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre corrigé par l’équipe');
+    const mine = screen.getByText(/Titre de la personne ici/);
+    expect(mine).toBeTruthy();
+    const before = w.patches().length;
+    await wait(1800);
+    expect(w.patches()).toHaveLength(before);
+    fireEvent.click(screen.getByRole('button', { name: 'Reprendre ma version : Titre de l’annonce' }));
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre de la personne ici');
+    await wait(1800);
+    expect(w.patches().at(-1)).toMatchObject({ title: 'Titre de la personne ici' });
+  });
+
+  it('annonce refusée, saisie retrouvée sans conflit : enregistrée seulement après un geste (V3)', async () => {
+    const w = wizard('rejected');
+    await w.details();
+    type(/^Titre de l’annonce/, 'Titre de la personne ici');
+    await w.comeBack({});
+    expect(field(/^Titre de l’annonce/).value).toBe('Titre de la personne ici');
+    const before = w.patches().length;
+    await wait(1800);
+    expect(w.patches()).toHaveLength(before);
+  });
+
+  it('fiche déjà enregistrée, même champ changé ailleurs : la version enregistrée reste, l’autre est proposée (V3)', async () => {
+    const resale = { id: 'r1', status: 'published', name: 'Fauteuil fictif', brand: null, model: null, description: 'Description fictive de plus de trente caractères.', condition: 'used', basePrice: 1000, yearOfPurchase: null, categoryId: 'c', photos: [] };
+    const page = show(<ResaleForm resale={resale as never} />, { 'GET /api/equip/meta': { body: { categories: [{ id: 'c', name: 'Fauteuils', children: [] }] } } });
+    const area = () => document.querySelector<HTMLTextAreaElement>('textarea[name="description"]')!;
+    fireEvent.change(area(), { target: { value: 'Texte de la personne, de plus de trente caractères.' } });
+    await expire();
+    page.leave();
+    await signIn(ME);
+    page.back(<ResaleForm resale={{ ...resale, description: 'Texte corrigé par l’équipe, plus de trente caractères.' } as never} />);
+    await screen.findByText(/Texte de la personne/);
+    expect(area().value).toBe('Texte corrigé par l’équipe, plus de trente caractères.');
+    fireEvent.click(screen.getByRole('button', { name: /^Reprendre ma version/ }));
+    await waitFor(() => expect(area().value).toBe('Texte de la personne, de plus de trente caractères.'));
   });
 });

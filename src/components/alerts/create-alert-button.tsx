@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { useSendKey } from '@/lib/send-key';
 import { loginHref, useMe } from '@/lib/session';
 
 type Props = { rubric: 'immo' | 'transfer' | 'career'; filters: Record<string, string>; name: string; className?: string };
@@ -23,13 +24,16 @@ export function CreateAlertButton({ rubric, filters, name, className }: Props) {
   const [state, setState] = useState<'idle' | 'pending' | 'done' | 'error'>('idle');
   const [message, setMessage] = useState<string | null>(null);
   const auto = useRef(false);
+  const sendKey = useSendKey();
 
   const create = async () => {
     setState('pending');
     setMessage(null);
     try {
       const clean = Object.fromEntries(Object.entries(filters).filter(([k, v]) => v && !['page', 'sort', 'alerte'].includes(k)));
-      await clientFetch('/api/alerts', { body: { rubric, name, filters: clean, frequency: 'daily' } });
+      const body = { rubric, name, filters: clean, frequency: 'daily' };
+      await clientFetch('/api/alerts', { body, key: sendKey.keyFor(body) });
+      sendKey.forget();
       setState('done');
     } catch (e) {
       setState('error');

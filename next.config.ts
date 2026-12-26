@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import { buildCsp } from './src/lib/csp';
+import { motifImages } from './src/lib/images-distantes';
 
 const mediaUrl = new URL(process.env.NEXT_PUBLIC_MEDIA_URL ?? 'http://localhost:4000/media');
 
@@ -32,7 +33,7 @@ const nextConfig: NextConfig = {
     maximumDiskCacheSize: 2_000_000_000,
     // Développement local uniquement : l'API sert les médias sur localhost
     dangerouslyAllowLocalIP: mediaUrl.hostname === 'localhost',
-    remotePatterns: [{ protocol: mediaUrl.protocol.replace(':', '') as 'http' | 'https', hostname: mediaUrl.hostname, port: mediaUrl.port, pathname: `${mediaUrl.pathname}/**` }],
+    remotePatterns: [motifImages(mediaUrl)],
   },
   /** Les emails et notifications de l'API pointent encore vers /mon-espace/… : renvoi vers l'espace connecté (/espace/…). */
   async redirects() {

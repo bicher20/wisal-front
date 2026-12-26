@@ -7,6 +7,7 @@ import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
 import { FieldError } from '@/components/forms/field-error';
+import { Unavailable } from '@/components/unavailable';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -57,12 +58,13 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
   const { t: tf } = useDictionary();
   const sp = useSearchParams();
   const pathname = usePathname();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const [created, setCreated] = useState<Created | null>(null);
   const [finished, setFinished] = useState(false);
 
   if (isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (!me) {
     const here = `${pathname}${sp.toString() ? `?${sp.toString()}` : ''}`;
     const amount = num(sp.get('montant'), 10_000, 100_000_000);

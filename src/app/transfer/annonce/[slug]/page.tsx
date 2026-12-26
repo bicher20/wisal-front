@@ -10,7 +10,7 @@ import { formatDate, formatPrice } from '@/lib/format';
 import type { BreadcrumbList, WithContext } from 'schema-dts';
 import { env } from '@/lib/env';
 import { getNda, getTransferListing, getTransferMeta } from '@/lib/transfer/data';
-import { PATIENTS, PREMISES, REASON, TIMELINE } from '@/lib/transfer/labels';
+import { PATIENTS, PREMISES, TIMELINE } from '@/lib/transfer/labels';
 import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
@@ -67,7 +67,6 @@ async function Teaser({ params }: Props) {
   ].filter((f) => f.value);
   const more = [
     [tf('site.cession.fait_locaux', 'Locaux'), d.premises ? PREMISES[d.premises] : null],
-    [tf('site.cession.fait_motif', 'Motif de la cession'), d.reason ? REASON[d.reason] : null],
     [tf('site.cession.fait_accompagnement', 'Accompagnement du cédant'), d.accompanimentMonths ? tf('site.cession.mois', '{n} mois', { n: d.accompanimentMonths }) : null],
     [tf('site.cession.fait_resultat', 'Résultat'), d.profitRange ? meta.revenueRanges[d.profitRange] : null],
     [tf('site.cession.fait_equipement', 'Équipement'), d.equipmentSummary ?? null],

@@ -1,4 +1,5 @@
 import { ct } from '@/lib/content/current';
+import { fuseauMaroc } from '@/lib/fuseau';
 const nf = new Intl.NumberFormat('fr-FR');
 
 /** 18 000 MAD / mois ; prix masqué → « Prix sur demande ». */
@@ -11,7 +12,7 @@ export function formatPrice(price: number | null, unit?: string | null): string 
 export const formatNumber = (n: number) => nf.format(n);
 
 export function formatDate(d: string | Date): string {
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Casablanca' }).format(new Date(d));
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 }
 
 export function citySlug(city: string): string {

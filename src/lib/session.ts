@@ -18,8 +18,10 @@ export type Me = {
   kind: string;
   accountType: string;
   mfaEnabled: boolean;
+  /** Praticien vérifié par l'équipe : changer son nom relance la vérification. */
+  professionalVerification?: 'pending' | 'approved' | 'rejected' | null;
   credits?: number;
-  organizations?: { id: string; name: string; type: string; role: string; verificationStatus?: 'pending' | 'approved' | 'rejected' }[];
+  organizations?: { id: string; name: string; type: string; role: string; city?: string | null; verificationStatus?: 'pending' | 'approved' | 'rejected' }[];
   /** #59 : conditions d'utilisation à (ré)accepter avant d'utiliser l'espace. */
   termsRequired?: boolean;
   termsAcceptedAt?: string | null;
@@ -66,11 +68,12 @@ export function useMe() {
       }
     },
   });
-  if (!hydrated) return { ...q, data: undefined, isPending: true as const };
-  // Relue après une panne (retour du réseau) : toujours « en erreur », pas « en cours de lecture ». Sinon les formulaires
-  // ouverts sans compte seraient remplacés par un squelette, et la saisie perdue.
-  if (q.isPending && q.isFetched) return { ...q, isPending: false as const, isError: true as const };
-  return q;
+  // Compte jamais lu : ni visiteur ni connecté. L'écran le dit et propose « Réessayer » (V7) ; un visiteur déjà reconnu garde le sien
+  const unreadable = hydrated && q.data === undefined && q.isFetched;
+  if (!hydrated) return { ...q, unreadable, data: undefined, isPending: true as const };
+  // Relue après une panne (retour du réseau) : toujours « en erreur », pas « en cours de lecture » : le message reste jusqu'à la réponse.
+  if (q.isPending && q.isFetched) return { ...q, unreadable, isPending: false as const, isError: true as const };
+  return { ...q, unreadable };
 }
 
 /** Session finie : l'écran repasse en visiteur, les données du compte sont effacées (watchAccount) ; l'espace renvoie alors vers la connexion, avec retour ici. */

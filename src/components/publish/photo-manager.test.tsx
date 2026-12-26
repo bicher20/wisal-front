@@ -31,7 +31,7 @@ describe('Photo ajoutée à une annonce en ligne (lot B1)', () => {
 });
 
 describe('Envoi sans réponse (K6)', () => {
-  it('deux minutes au plus : la photo est dite non envoyée, le formulaire est libéré ; arrivée après coup, elle est reprise', async () => {
+  it('deux minutes au plus : la photo est dite non envoyée, l’envoi est interrompu et le formulaire libéré (L3)', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
     try {
       let answer = () => {};
@@ -45,10 +45,16 @@ describe('Envoi sans réponse (K6)', () => {
       await act(() => vi.advanceTimersByTimeAsync(61_000));
       expect(onBusy).toHaveBeenLastCalledWith(false);
       expect(screen.getByText(/L’envoi prend trop de temps/)).toBeTruthy();
-      expect(onChanged).not.toHaveBeenCalled();
-      await act(async () => { answer(); await vi.advanceTimersByTimeAsync(50); });
+      // Interrompu : sans cela, l'envoi pourrait aboutir après que la personne a remis la photo, qui serait là deux fois
+      const sent = vi.mocked(fetch).mock.calls.find((c) => String(c[0]).endsWith('/photos'))!;
+      expect(sent[1]?.signal?.aborted).toBe(true);
+      // Arrivée malgré tout à l'API juste avant : la liste est relue, la personne la voit avant de recommencer
       expect(onChanged).toHaveBeenCalledTimes(1);
-      expect(screen.queryByText(/L’envoi prend trop de temps/)).toBeNull();
+      await act(async () => { answer(); await vi.advanceTimersByTimeAsync(50); });
+      expect(screen.getByText(/L’envoi prend trop de temps/)).toBeTruthy();
+      // L'API a pu finir après l'interruption : la liste est relue une seconde fois un peu plus tard
+      await act(() => vi.advanceTimersByTimeAsync(6_000));
+      expect(onChanged).toHaveBeenCalledTimes(2);
     } finally {
       vi.useRealTimers();
     }

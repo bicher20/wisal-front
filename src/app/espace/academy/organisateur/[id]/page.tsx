@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Description, Disclosure, Input, TextArea, TextField, toast } from '@heroui/react';
-import { Form } from '@/components/forms/form';
+import { enregistre, Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { ArrowLeft, CalendarPlus, DownloadSimple, Eye, MapPin, Users, Video } from '@phosphor-icons/react/dist/ssr';
@@ -413,7 +413,9 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
           {!cancelled && !started && (
             <div className="grid gap-4 sm:grid-cols-2">
               <Form
-                className="flex items-end gap-2"
+                saisie={{ nom: 'places', pour: s.id }}
+                enregistreA={enregistre(saveCapacity)}
+                className="flex flex-wrap items-end gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   saveCapacity.mutate();
@@ -428,6 +430,7 @@ function SessionCard({ session: s, onChange }: { session: ManagedSession; onChan
               </Form>
               {cancelling ? (
                 <Form
+                  saisie={{ nom: 'annulation-session', pour: s.id }}
                   className="flex flex-col gap-2"
                   onSubmit={(e) => {
                     e.preventDefault();

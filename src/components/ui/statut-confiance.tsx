@@ -1,4 +1,5 @@
 import { CheckCircle, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import type { ReactNode } from 'react';
 import { ct } from '@/lib/content/current';
 
 /**
@@ -73,6 +74,13 @@ const FOND = {
   photo: 'bg-card px-2.5 py-1 shadow-card',
 } as const;
 
+/** Texte lu seulement, retenu dans le badge : sans parent positionné, il sort des listes défilantes et élargit la page sur téléphone. */
+const Lu = ({ children }: { children: ReactNode }) => (
+  <span className="relative">
+    <span className="sr-only">{children}</span>
+  </span>
+);
+
 /**
  * Badge de confiance. `statut` absent, nul ou faux : rien n'est affiché.
  * `affichage="icone"` : icône seule (texte gardé pour les lecteurs d'écran et dans l'infobulle), pour les lignes serrées.
@@ -100,7 +108,7 @@ export function StatutConfiance({
     return (
       <span title={`${libelle}. ${explication}`} className={`inline-flex shrink-0 text-ok ${className}`} data-statut-confiance={statut}>
         <Icone size={16} weight="fill" aria-hidden />
-        <span className="sr-only">{libelle} ({explication})</span>
+        <Lu>{libelle} ({explication})</Lu>
       </span>
     );
   if (statut === 'exemple')
@@ -111,7 +119,7 @@ export function StatutConfiance({
         data-example-badge=""
         data-statut-confiance={statut}
       >
-        {libelle}{decrire && <span className="sr-only"> ({explication})</span>}
+        {libelle}{decrire && <Lu> ({explication})</Lu>}
       </span>
     );
   return (
@@ -121,7 +129,7 @@ export function StatutConfiance({
       data-statut-confiance={statut}
     >
       {Icone && <Icone size={14} weight={d.icone === 'sceau' ? 'fill' : 'bold'} aria-hidden />}
-      {libelle}{decrire && <span className="sr-only"> ({explication})</span>}
+      {libelle}{decrire && <Lu> ({explication})</Lu>}
     </span>
   );
 }

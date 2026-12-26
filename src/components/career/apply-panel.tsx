@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import type { CandidateProfile, CvMeta } from '@/lib/career/types';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, useMe } from '@/lib/session';
 import { restoreApplyAnchor } from '@/lib/career/apply-anchor';
 import { SKELETON_ATTR } from '@/lib/session-hint';
@@ -41,7 +42,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
   const tx = useTexts();
   const { t: tf } = useDictionary();
   const limits = useUploadLimits();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const qc = useQueryClient();
   const fileRef = useRef<HTMLInputElement>(null);
   const [coverLetter, setCoverLetter] = useState('');
@@ -99,6 +100,7 @@ export function ApplyPanel({ jobId, slug, statuses }: { jobId: string; slug: str
       </>
     );
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (!me)
     return (
       <div className="flex flex-col gap-3">

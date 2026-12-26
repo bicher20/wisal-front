@@ -13,6 +13,7 @@ import { ApiError } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
+import { Unavailable } from '@/components/unavailable';
 import { useHydrated, useMe } from '@/lib/session';
 import { recallOrderEmail, rememberOrderEmail, submitPaymentForm, supplyFetch } from '@/lib/supply/client';
 import { formatMad, isRefundDue, ORDER_STATUS_LABEL as ORDER_STATUS_LABEL_DEFAULT, PAYMENT_STATE_LABEL as PAYMENT_STATE_LABEL_DEFAULT } from '@/lib/supply/format';
@@ -117,7 +118,7 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
   const ORDER_STATUS_LABEL = dictionary.record('statut.commande', ORDER_STATUS_LABEL_DEFAULT);
   const hydrated = useHydrated();
-  const { data: me, isPending: mePending } = useMe();
+  const { data: me, isPending: mePending, refetch, unreadable } = useMe();
   const qc = useQueryClient();
   const [email, setEmail] = useState<string | null>(() => (typeof window === 'undefined' ? null : recallOrderEmail(code)));
   const ready = hydrated && !mePending;
@@ -145,6 +146,8 @@ export function OrderView({ code, justPlaced }: { code: string; justPlaced?: boo
   });
   const [confirmCancel, setConfirmCancel] = useState(false);
 
+  // Avec l'e-mail de la commande, elle se lit sans compte
+  if (unreadable && !email) return <Unavailable onRetry={() => void refetch()} />;
   if (!ready || (q.isPending && (me || email))) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!q.data) {
     const notMine = q.error instanceof ApiError && q.error.status === 404;

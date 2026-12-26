@@ -62,7 +62,7 @@ export type OrderDetail = {
   role: { isDentist: boolean; isLab: boolean; isStaff: boolean };
   allowedTransitions: OrderStatus[];
   canCancel: boolean;
-  files: { id: string; filename: string; mime: string; sizeBytes: number; createdAt: string }[];
+  files: { id: string; filename: string; mime: string; sizeBytes: number; createdAt: string; /** La personne peut retirer cette pièce ; absent : API antérieure. */ removable?: boolean }[];
 };
 export type MyLab = { id: string; name: string; city: string | null; verificationStatus: 'pending' | 'approved' | 'rejected'; role: string };
 export type LabMessage = { id: string; body: string; fromLab: boolean; createdAt: string; authorFirst: string | null; mine: boolean };

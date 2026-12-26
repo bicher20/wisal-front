@@ -8,6 +8,7 @@ import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { formatPriceMad, formatSessionDates, REG_STATUS as REG_STATUS_DEFAULT } from '@/lib/academy/format';
 import type { MyRegistration } from '@/lib/academy/types';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { useNow } from '@/lib/academy/use-now';
@@ -96,7 +97,7 @@ function Section({ title, items, onCancel, cancelling, onPay, paying }: { title:
                   <p className="mt-1 text-sm text-subtle">{tf('espace.formation.e_learning_a_votre_rythme', 'E-learning, à votre rythme')}</p>
                 )}
                 {r.status === 'pending_payment' && r.paymentDueAt && (
-                  <p className="mt-1 text-sm font-medium text-brand-ink">{tf('espace.formation.place_reservee_jusqu_au', 'Place réservée jusqu’au') + ' '}{new Date(r.paymentDueAt).toLocaleString('fr-MA', { dateStyle: 'long', timeStyle: 'short', timeZone: 'Africa/Casablanca' })}{' ' + tf('espace.formation.reglez_pour_confirmer', ': réglez pour confirmer.')}</p>
+                  <p className="mt-1 text-sm font-medium text-brand-ink">{tf('espace.formation.place_reservee_jusqu_au', 'Place réservée jusqu’au') + ' '}{new Date(r.paymentDueAt).toLocaleString('fr-MA', { dateStyle: 'long', timeStyle: 'short', timeZone: fuseauMaroc(new Date(r.paymentDueAt)) })}{' ' + tf('espace.formation.reglez_pour_confirmer', ': réglez pour confirmer.')}</p>
                 )}
                 {(r.session?.onlineUrl || r.elearningUrl) && (
                   <a href={(r.session?.onlineUrl ?? r.elearningUrl)!} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-ink hover:underline">

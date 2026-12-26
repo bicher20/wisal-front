@@ -4,8 +4,9 @@ import { Form as HeroForm } from '@heroui/react';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from 'react';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { focusFirstError } from '@/lib/first-error';
-import { inputId, restoreInput, settleInput, trackInput, type Restored, type Saisie } from '@/lib/kept-input';
+import { chooseVersion, inputId, restoreInput, settleInput, trackInput, type Restored, type Saisie } from '@/lib/kept-input';
 import { useMe } from '@/lib/session';
+import { ChoixVersions } from './choix-versions';
 
 /**
  * Formulaire du site : après un refus (API ou contrôle local), la personne est amenée au premier champ en erreur, qui est
@@ -49,7 +50,12 @@ function SaisieGardee({ form, nom, pour, savedAt }: { form: RefObject<HTMLFormEl
   }, [savedAt, form]);
   // Enregistrée depuis : le message n'a plus d'objet
   if (!back || (savedAt && savedAt >= back.at)) return null;
+  const choose = (key: string, mine: boolean) => {
+    if (form.current) chooseVersion(form.current, key, mine);
+    setBack((b) => b && { ...b, conflicts: b.conflicts.filter((c) => c.key !== key) });
+  };
   return (
+    <>
     <p role="status" className={`col-span-full w-full rounded-xl p-3 text-sm ${back.missing.length ? 'bg-danger/5 text-danger' : 'bg-brand-soft text-brand-ink'}`}>
       {back.missing.length
         ? tf('site.commun.saisie_incomplete', 'Votre session avait expiré. Une partie de votre saisie n’a pas pu revenir : {champs}. Complétez-la avant d’envoyer.', { champs: back.missing.map((m) => m || tf('site.commun.saisie_autre_champ', 'un autre champ')).join(', ') })
@@ -57,19 +63,22 @@ function SaisieGardee({ form, nom, pour, savedAt }: { form: RefObject<HTMLFormEl
           ? tf('site.commun.saisie_retrouvee', 'Votre session avait expiré : votre saisie est revenue. Vérifiez-la avant d’envoyer.')
           : tf('site.commun.session_avait_expire', 'Votre session avait expiré.')}
       {back.files && <> {tf('site.commun.saisie_retrouvee_fichiers', 'Les fichiers sont à choisir de nouveau.')}</>}
-      {back.consents && <> {tf('site.commun.saisie_retrouvee_accords', 'Les cases d’accord sont à cocher de nouveau : ce choix vous appartient.')}</>}
+      {back.consents && <> {tf('site.commun.saisie_retrouvee_accords', 'Vos accords sont à donner de nouveau : ce choix vous appartient.')}</>}
     </p>
+    <ChoixVersions items={back.conflicts} onChoose={choose} />
+    </>
   );
 }
 
 /**
  * État d'un formulaire que ses champs affichés ne disent pas en entier (dents de deux dentitions, lignes ajoutées, liste
- * choisie par recherche) : gardé et remis d'un bloc. `nom` : libellé dit à la personne s'il ne revient pas.
+ * choisie par recherche) : gardé et remis d'un bloc. `nom` : libellé dit à la personne s'il ne revient pas. `choix` : réponse à
+ * une question, pas une valeur déjà enregistrée ; il n'y a donc jamais deux versions à départager.
  */
-export function GroupeGarde<T>({ nom, value, onChange, children }: { nom: string; value: T; onChange: (v: T) => void; children: ReactNode }) {
+export function GroupeGarde<T>({ nom, value, onChange, choix, children }: { nom: string; value: T; onChange: (v: T) => void; choix?: boolean; children: ReactNode }) {
   return (
     <div data-garde-groupe="" className="contents">
-      <input data-garde="" aria-hidden aria-label={nom} tabIndex={-1} className="hidden" value={JSON.stringify(value)} onChange={(e) => onChange(JSON.parse(e.target.value) as T)} />
+      <input data-garde={choix ? 'choix' : ''} aria-hidden aria-label={nom} tabIndex={-1} className="hidden" value={JSON.stringify(value)} onChange={(e) => onChange(JSON.parse(e.target.value) as T)} />
       {children}
     </div>
   );

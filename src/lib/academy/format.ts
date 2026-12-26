@@ -1,6 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { dictLabels, dictRecord } from '@/lib/content/current';
-const TZ = 'Africa/Casablanca';
+import { fuseauMaroc } from '@/lib/fuseau';
 
 export function formatPriceMad(n: number | null | undefined): string {
   if (n === null || n === undefined) return ct('site.formation.prix_non_communique', 'Prix non communiqué');
@@ -9,18 +9,18 @@ export function formatPriceMad(n: number | null | undefined): string {
 }
 
 export function formatDay(d: string | Date): string {
-  return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }).format(new Date(d));
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 }
 
 export function formatTime(d: string | Date): string {
-  return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }).format(new Date(d));
+  return new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 }
 
 /** « mar. 12 mai 2026, 09:00 – 17:00 » ou sur plusieurs jours « 12 → 14 mai 2026 ». */
 export function formatSessionDates(start: string | Date, end: string | Date): string {
   const s = new Date(start);
   const e = new Date(end);
-  const sameDay = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: TZ }).format(s) === new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: TZ }).format(e);
+  const sameDay = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: fuseauMaroc(s) }).format(s) === new Intl.DateTimeFormat('fr-FR', { dateStyle: 'short', timeZone: fuseauMaroc(e) }).format(e);
   if (sameDay) return `${formatDay(s)}, ${formatTime(s)} – ${formatTime(e)}`;
   return `${formatDay(s)} → ${formatDay(e)}`;
 }
@@ -50,13 +50,13 @@ export const COURSE_STATUS: Record<string, { label: string; tone: string }> = di
 /** Valeur pour <input type="datetime-local"> à l'heure du Maroc. */
 export function toLocalInput(d: string | Date | null | undefined): string {
   if (!d) return '';
-  const parts = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: TZ }).format(new Date(d));
+  const parts = new Intl.DateTimeFormat('sv-SE', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
   return parts.replace(' ', 'T');
 }
 
 /**
  * Saisie <input type="datetime-local"> (heure du Maroc) → ISO UTC.
- * Le Maroc est à UTC+1 sauf pendant le Ramadan (UTC+0) : on calcule le décalage réel à cette date.
+ * Le décalage du Maroc a changé plusieurs fois (fuseau.ts) : on calcule celui de cette date.
  */
 export function fromLocalInput(v: string): string | null {
   if (!v) return null;

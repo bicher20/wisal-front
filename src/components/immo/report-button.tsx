@@ -8,6 +8,7 @@ import { useMutation } from '@tanstack/react-query';
 import { useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { useSendKey } from '@/lib/send-key';
 
 // @dictionnaire option.motif_signalement
 const REASONS_DEFAULT: [string, string][] = [
@@ -27,9 +28,16 @@ export function ReportButton({ listingId }: { listingId: string }) {
   const REASONS = list('option.motif_signalement', REASONS_DEFAULT.map(([value, label]) => ({ value, label }))).map((i) => [i.value, i.label] as [string, string]);
   const [reason, setReason] = useState(() => (REASONS.some(([v]) => v === 'wrong_info') ? 'wrong_info' : (REASONS[0]?.[0] ?? 'other')));
   const [details, setDetails] = useState('');
+  const sendKey = useSendKey();
   const send = useMutation({
-    mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/report`, { body: { reason, details: details || undefined } }),
-    onSuccess: () => toast.success(tf('site.immo.merci_l_equipe_wisal_va_verifier_cette', 'Merci, l’équipe Wisal va vérifier cette annonce.')),
+    mutationFn: () => {
+      const body = { reason, details: details || undefined };
+      return clientFetch(`/api/immo/listings/${listingId}/report`, { body, key: sendKey.keyFor(body) });
+    },
+    onSuccess: () => {
+      sendKey.forget();
+      toast.success(tf('site.immo.merci_l_equipe_wisal_va_verifier_cette', 'Merci, l’équipe Wisal va vérifier cette annonce.'));
+    },
     onError: (e) => toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
   return (

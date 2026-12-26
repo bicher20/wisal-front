@@ -8,6 +8,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, safeNext } from '@/lib/auth';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { Unavailable } from '@/components/unavailable';
 import { loginHref, requestLogout, useMe } from '@/lib/session';
 
 /** Adresse de l'écran d'acceptation, avec retour vers la page demandée. */
@@ -25,16 +26,17 @@ export function TermsAcceptance() {
   const params = useSearchParams();
   const next = safeNext(params.get('suite'));
   const qc = useQueryClient();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (isPending) return;
+    if (isPending || unreadable) return;
     if (!me) router.replace(loginHref(termsHref(next)));
     else if (!me.termsRequired) router.replace(next);
-  }, [isPending, me, next, router]);
+  }, [isPending, unreadable, me, next, router]);
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (isPending || !me || !me.termsRequired) return <div className="h-48 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
 
   const links: Record<string, React.ReactNode> = {

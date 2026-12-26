@@ -109,3 +109,12 @@ describe('Laboratoire sans compte actif (LAB_UNAVAILABLE)', () => {
     expect(api.of('POST', '/api/lab/orders')).toHaveLength(1);
   });
 });
+
+describe('Pièce d’un bon : le bouton suit l’API (removable)', () => {
+  it.each([[true, true], [false, false], [undefined, true]])('removable %s : bouton affiché, %s (absent : API antérieure)', async (removable, shown) => {
+    fakeApi({ ...OTHERS, 'GET /api/lab/orders/x1': { body: bon([{ ...doc, ...(removable === undefined ? {} : { removable }) }]) } });
+    renderScreen(<OrderDetailView />);
+    await screen.findAllByText(/piece\.pdf/);
+    expect(!!screen.queryByRole('button', { name: 'Retirer piece.pdf' })).toBe(shown);
+  });
+});

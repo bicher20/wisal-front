@@ -17,14 +17,16 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
 import { isRefusal, pollUnlessRefused } from '@/lib/query-client';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
+import { useMessageBox } from '@/lib/use-message-box';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
 
-const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(d));
+const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 
 // @dictionnaire option.actions_bon_labo
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = dictRecord('option.actions_bon_labo', {
@@ -215,7 +217,7 @@ export function OrderDetailView() {
                       <button type="button" onClick={() => void download(f.id)} aria-label={tf('espace.labo.telecharger_filename', 'Télécharger {filename}', { filename: f.filename })} className="flex size-9 items-center justify-center rounded-lg text-ink hover:bg-page">
                         <DownloadSimple size={18} />
                       </button>
-                      {(role.isDentist || role.isLab) && !closed && <RemovePiece path={`/api/lab/orders/${id}/files/${f.id}`} name={f.filename} onRemoved={() => qc.setQueryData<OrderDetail>(['lab-order', id], (x) => x && { ...x, files: x.files.filter((y) => y.id !== f.id) })} onChange={refresh} />}
+                      {(f.removable ?? ((role.isDentist || role.isLab) && !closed)) && <RemovePiece path={`/api/lab/orders/${id}/files/${f.id}`} name={f.filename} onRemoved={() => qc.setQueryData<OrderDetail>(['lab-order', id], (x) => x && { ...x, files: x.files.filter((y) => y.id !== f.id) })} onChange={refresh} />}
                     </span>
                   </li>
                 ))}
@@ -284,17 +286,9 @@ function Item({ k, v }: { k: string; v: string }) {
 export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId: string; canWrite: boolean; closed: boolean; otherName: string }) {
   const { t: tf } = useDictionary();
   const qc = useQueryClient();
-  const [body, setBody] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: pollUnlessRefused(15_000), queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
-  const send = useMutation({
-    mutationFn: () => clientFetch(`/api/lab/orders/${orderId}/messages`, { body: { body } }),
-    onSuccess: () => {
-      setBody('');
-      void qc.invalidateQueries({ queryKey: ['lab-messages', orderId] });
-    },
-    onError: (e) => toast.danger(errorMessage(e)),
-  });
+  const { body, setBody, send, isPending } = useMessageBox(`/api/lab/orders/${orderId}/messages`, () => void qc.invalidateQueries({ queryKey: ['lab-messages', orderId] }));
   const n = q.data?.items.length ?? 0;
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
@@ -329,7 +323,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
           className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (body.trim()) send.mutate();
+            send();
           }}
         >
           <TextArea
@@ -339,7 +333,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                if (body.trim()) send.mutate();
+                send();
               }
             }}
             rows={2}
@@ -347,7 +341,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
             placeholder={tf('espace.labo.ecrire_un_message', 'Écrire un message…')}
             className="flex-1"
           />
-          <Button type="submit" isIconOnly aria-label={tf('espace.labo.envoyer', 'Envoyer')} isPending={send.isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
+          <Button type="submit" isIconOnly aria-label={tf('espace.labo.envoyer', 'Envoyer')} isPending={isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
             <PaperPlaneRight size={20} />
           </Button>
         </Form>

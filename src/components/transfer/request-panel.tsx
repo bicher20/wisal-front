@@ -27,7 +27,7 @@ type Props = { listingId: string; slug: string; wanted: boolean; nda: Nda | null
  */
 export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
   const { t: tf } = useDictionary();
-  const { data: me, isPending } = useMe();
+  const { data: me, isPending, refetch, unreadable } = useMe();
   const here = `/transfer/annonce/${slug}`;
 
   // Repreneur déjà approuvé : le dossier répond (sinon 403, ce qui est normal)
@@ -58,6 +58,7 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
 
   if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
+  if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (wanted)
     return (
       <div className="flex flex-col gap-3">
