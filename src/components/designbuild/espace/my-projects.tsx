@@ -8,15 +8,15 @@ import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
-import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { LoadFailure } from '@/components/load-failure';
 import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
-import { mad, PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
+import { PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
 import { readInOrder, sameReading } from '@/lib/reading-order';
 import { formatDate } from '@/lib/format';
+import { DevisCompares } from './devis-compares';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
 import { AccordLigne, useGestes } from '@/components/consents/accords-donnes';
 import { useDictionary } from '@/lib/content/use-dictionary';
@@ -132,25 +132,9 @@ export function MyProjectDetail() {
       </header>
 
       <section aria-labelledby="devis" className="flex flex-col gap-3">
-        <h2 id="devis" className="text-lg font-bold text-brand-ink">{tf('espace.projets.propositions_recues', 'Propositions reçues')}</h2>
+        <h2 id="devis" className="text-xl font-bold text-brand-ink">{tf('espace.projets.propositions_recues', 'Propositions reçues')}</h2>
         {p.quotes.length ? (
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {p.quotes.map((qt) => (
-              <li key={qt.forwardId} className="flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 ">
-                <div className="flex items-start justify-between gap-2">
-                  <Link href={`/${p.rubric}/pro/${qt.profileSlug}`} className="font-semibold text-ink hover:underline">{qt.proName}</Link>
-                  <StatutConfiance statut={qt.verified && 'professionnel'} />
-                </div>
-                <p className="font-display text-xl font-bold text-ink">{qt.amountMad !== null ? mad(qt.amountMad) : tf('espace.projets.montant_dans_le_devis', 'Montant dans le devis')}</p>
-                <p className="text-sm text-subtle">
-                  {qt.delayWeeks ? (qt.delayWeeks > 1 ? tf('espace.projets.delai_semaines_n', 'Délai : {n} semaines', { n: qt.delayWeeks }) : tf('espace.projets.delai_semaines_1', 'Délai : {n} semaine', { n: qt.delayWeeks })) : tf('espace.projets.delai_a_preciser', 'Délai à préciser')}
-                  {qt.validUntil ? tf('espace.projets.valable_jusqu_au_formatdate', ' · valable jusqu’au {formatDate}', { formatDate: formatDate(qt.validUntil) }) : ''}
-                </p>
-                {qt.message && <p className="whitespace-pre-line text-sm text-ink">{qt.message}</p>}
-                {qt.documentId && <DocButton id={qt.documentId} label={tf('espace.projets.ouvrir_le_devis_pdf', 'Ouvrir le devis PDF')} open={openDoc} />}
-              </li>
-            ))}
-          </ul>
+          <DevisCompares project={p} open={open} openDoc={openDoc} onChosen={(next) => { qc.setQueryData<MyProject>(key, (x) => x && sameReading(x, { ...x, status: next.status, quotes: next.quotes })); refresh(); }} />
         ) : (
           <p className="rounded-xl bg-card p-4 text-sm text-subtle">
             {p.status === 'received' ? tf('espace.projets.l_equipe_wisal_etudie_votre_demande_et', 'L’équipe Wisal étudie votre demande et sélectionne les professionnels adaptés.') : p.status === 'cancelled' ? tf('espace.projets.demande_annulee', 'Demande annulée.') : tf('espace.projets.les_professionnels_selectionnes', 'Les professionnels sélectionnés préparent leur proposition. Vous êtes prévenu par email à chaque devis.')}
@@ -159,7 +143,7 @@ export function MyProjectDetail() {
       </section>
 
       {p.professionals && p.professionals.length > 0 && (
-        <section aria-labelledby="accords" className="rounded-[var(--radius)] shadow-card bg-card p-5">
+        <section aria-labelledby="accords" className="scroll-mt-24 rounded-[var(--radius)] shadow-card bg-card p-5">
           <h2 id="accords" className="text-lg font-bold text-brand-ink">{tf('espace.accords.professionnels', 'Professionnels sollicités')}</h2>
           <p className="mb-4 mt-1 text-sm text-subtle">{tf('espace.accords.professionnels_aide', 'Chacun a reçu votre projet sans vos coordonnées. Vos coordonnées, votre message et vos fichiers ne s’ouvrent qu’à ceux que vous acceptez.')}</p>
           <ul className="divide-y divide-line">
