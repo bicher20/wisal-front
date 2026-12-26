@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Button, Input, ListBox, Select, TextField } from '@heroui/react';
+import { Button, Description, Input, ListBox, Select, TextField } from '@heroui/react';
 import { Form } from '@/components/forms/form';
 import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
@@ -12,7 +12,7 @@ import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { leaveInvitation } from '@/lib/invitation';
 import { forgetSession } from '@/lib/session';
-import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, safeNext, visibleAccountTypes } from '@/lib/auth';
+import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, orgOptional, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
 import { EmailField } from './email-field';
@@ -45,6 +45,19 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
         </ListBox>
       </Select.Popover>
     </Select>
+  );
+}
+
+/** Nom de la structure. Facultatif pour un praticien : l'aide dit quoi faire quand il n'y a pas encore de cabinet. */
+export function OrganizationField({ label, optional, defaultValue }: { label: string; optional: boolean; defaultValue?: string | undefined }) {
+  const { t: tf } = useDictionary();
+  return (
+    <TextField name="organizationName" isRequired={!optional} defaultValue={defaultValue ?? ''}>
+      <Label optional={optional}>{label}</Label>
+      <Input autoComplete="organization" />
+      {optional && <Description>{tf('form.compte.pas_encore_de_cabinet', 'Pas encore de cabinet ? Laissez vide : vous l’ajouterez plus tard dans votre espace.')}</Description>}
+      <FieldError />
+    </TextField>
   );
 }
 
@@ -84,7 +97,6 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
   const [step, setStep] = useState<Step>({ kind: 'form' });
   const preset = sp.get('profil');
   const [type, setType] = useState(ACCOUNT_TYPES.some((t) => t.value === preset) ? preset! : 'practitioner');
-  const next = safeNext(suite ?? sp.get('suite'), landingFor(type));
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [info, setInfo] = useState<string | null>(null);
@@ -93,14 +105,16 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
   // Saisie conservée : « Modifier l’adresse » depuis l’écran du code ramène au formulaire déjà rempli
   const [values, setValues] = useState<Record<string, string>>({});
   const [email, setEmail] = useState('');
+  const [hasOrg, setHasOrg] = useState(true);
+  const next = safeNext(suite ?? sp.get('suite'), landingFor(type, hasOrg));
   const orgLabel = ACCOUNT_TYPES.find((t) => t.value === type)?.org;
 
-  const done = async () => {
+  const done = async (to = next) => {
     // Un autre compte était ouvert : oublié tout de suite, même si la lecture du nouveau échoue
     forgetSession(qc);
-    leaveInvitation(next);
+    leaveInvitation(to);
     await qc.invalidateQueries({ queryKey: ['me'] });
-    router.replace(next);
+    router.replace(to);
     router.refresh();
   };
   const run = async (fn: () => Promise<void>) => {
@@ -117,7 +131,7 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
     }
   };
 
-  if (step.kind === 'google') return <GoogleComplete data={step.data} onDone={done} />;
+  if (step.kind === 'google') return <GoogleComplete data={step.data} onDone={(withOrg, accountType) => done(safeNext(suite ?? sp.get('suite'), landingFor(accountType, withOrg)))} />;
 
   if (step.kind === 'verify') {
     const verify = (v = code) => run(async () => {
@@ -160,6 +174,7 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
           e.preventDefault();
           const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
           setValues(f);
+          setHasOrg(!!f.organizationName?.trim());
           void run(async () => {
             await clientFetch('/api/auth/register', {
               body: {
@@ -169,7 +184,7 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
                 lastName: f.lastName,
                 phone: f.phone,
                 accountType: type,
-                organizationName: f.organizationName || undefined,
+                organizationName: f.organizationName?.trim() || undefined,
                 city: f.city || undefined,
                 referralCode: (sp.get('parrain') ?? f.referralCode) || undefined,
               },
@@ -192,13 +207,7 @@ export function RegisterFlow({ suite }: { suite?: string } = {}) {
             <FieldError />
           </TextField>
         </div>
-        {orgLabel && (
-          <TextField name="organizationName" isRequired defaultValue={values.organizationName}>
-            <Label>{orgLabel}</Label>
-            <Input />
-            <FieldError />
-          </TextField>
-        )}
+        {orgLabel && <OrganizationField label={orgLabel} optional={orgOptional(type)} defaultValue={values.organizationName} />}
         <EmailField value={email} onChange={setEmail} />
         <TextField name="phone" type="tel" isRequired autoComplete="tel" defaultValue={values.phone}>
           <Label>{tf('form.compte.telephone', 'Téléphone')}</Label>
