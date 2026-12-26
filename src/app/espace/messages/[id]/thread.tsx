@@ -1,18 +1,18 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Button, TextArea, toast } from '@heroui/react';
+import { Button, TextArea } from '@heroui/react';
 import { ArrowLeft, PaperPlaneRight } from '@phosphor-icons/react/dist/ssr';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Form } from '@/components/forms/form';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import type { Conversation, Message } from '@/lib/account';
 import { LoadFailure } from '@/components/load-failure';
 import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
-import { errorMessage } from '@/lib/auth';
+import { useMessageBox } from '@/lib/use-message-box';
 
 const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(d));
 
@@ -20,21 +20,15 @@ export function Thread() {
   const { t: tf } = useDictionary();
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
-  const [body, setBody] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const q = useQuery({
     queryKey: ['conversation', id],
     refetchInterval: pollUnlessRefused(10_000),
     queryFn: () => clientFetch<{ conversation: Conversation; messages: Message[] }>(`/api/chat/${id}`),
   });
-  const send = useMutation({
-    mutationFn: () => clientFetch(`/api/chat/${id}/messages`, { body: { body } }),
-    onSuccess: () => {
-      setBody('');
-      void qc.invalidateQueries({ queryKey: ['conversation', id] });
-      void qc.invalidateQueries({ queryKey: ['conversations'] });
-    },
-    onError: (e) => toast.danger(errorMessage(e)),
+  const { body, setBody, send, isPending } = useMessageBox(`/api/chat/${id}/messages`, () => {
+    void qc.invalidateQueries({ queryKey: ['conversation', id] });
+    void qc.invalidateQueries({ queryKey: ['conversations'] });
   });
   const count = q.data?.messages.length ?? 0;
   useEffect(() => {
@@ -70,7 +64,7 @@ export function Thread() {
           className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (body.trim()) send.mutate();
+            send();
           }}
         >
           <TextArea
@@ -80,7 +74,7 @@ export function Thread() {
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                if (body.trim()) send.mutate();
+                send();
               }
             }}
             rows={2}
@@ -88,7 +82,7 @@ export function Thread() {
             placeholder={tf('espace.messages.ecrire_un_message', 'Écrire un message…')}
             className="flex-1"
           />
-          <Button type="submit" isIconOnly aria-label={tf('espace.messages.envoyer', 'Envoyer')} isPending={send.isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
+          <Button type="submit" isIconOnly aria-label={tf('espace.messages.envoyer', 'Envoyer')} isPending={isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
             <PaperPlaneRight size={20} />
           </Button>
         </Form>

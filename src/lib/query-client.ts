@@ -15,6 +15,8 @@ export const pollUnlessRefused = (ms: number) => (query: { state: { error: unkno
  * Client de requêtes du site. Une donnée refusée à la relecture est effacée de la mémoire dès le premier refus : une panne
  * à la relecture suivante ne peut donc pas la réafficher, sur aucun écran (contrôle F2, E1). Une simple panne garde la donnée.
  * Les données d'un compte sont effacées dès qu'il change (watchAccount).
+ * Hors ligne, une écriture échoue tout de suite, avec son message. Par défaut elle attendait en silence, bouton occupé, puis partait toute
+ * seule au retour du réseau, même si la personne avait renoncé ou recommencé ailleurs.
  */
 export function createQueryClient(defaultOptions: QueryClientConfig['defaultOptions'] = {}) {
   const client = new QueryClient({
@@ -23,7 +25,7 @@ export function createQueryClient(defaultOptions: QueryClientConfig['defaultOpti
         if (isRefusal(error)) query.setState({ data: undefined, dataUpdatedAt: 0 });
       },
     }),
-    defaultOptions,
+    defaultOptions: { ...defaultOptions, mutations: { networkMode: 'always', ...defaultOptions?.mutations } },
   });
   watchAccount(client);
   return client;

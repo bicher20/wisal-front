@@ -21,6 +21,7 @@ import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
 import { isRefusal, pollUnlessRefused } from '@/lib/query-client';
 import { checkLabFile, LAB_ACCEPT, uploadLabFile } from '@/lib/lab/upload';
+import { useMessageBox } from '@/lib/use-message-box';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
 
@@ -284,17 +285,9 @@ function Item({ k, v }: { k: string; v: string }) {
 export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId: string; canWrite: boolean; closed: boolean; otherName: string }) {
   const { t: tf } = useDictionary();
   const qc = useQueryClient();
-  const [body, setBody] = useState('');
   const end = useRef<HTMLDivElement>(null);
   const q = useQuery({ queryKey: ['lab-messages', orderId], refetchInterval: pollUnlessRefused(15_000), queryFn: () => clientFetch<{ items: LabMessage[] }>(`/api/lab/orders/${orderId}/messages`) });
-  const send = useMutation({
-    mutationFn: () => clientFetch(`/api/lab/orders/${orderId}/messages`, { body: { body } }),
-    onSuccess: () => {
-      setBody('');
-      void qc.invalidateQueries({ queryKey: ['lab-messages', orderId] });
-    },
-    onError: (e) => toast.danger(errorMessage(e)),
-  });
+  const { body, setBody, send, isPending } = useMessageBox(`/api/lab/orders/${orderId}/messages`, () => void qc.invalidateQueries({ queryKey: ['lab-messages', orderId] }));
   const n = q.data?.items.length ?? 0;
   useEffect(() => {
     end.current?.scrollIntoView({ block: 'nearest' });
@@ -329,7 +322,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
           className="flex flex-wrap items-end gap-2 border-t border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
-            if (body.trim()) send.mutate();
+            send();
           }}
         >
           <TextArea
@@ -339,7 +332,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
-                if (body.trim()) send.mutate();
+                send();
               }
             }}
             rows={2}
@@ -347,7 +340,7 @@ export function LabMessages({ orderId, canWrite, closed, otherName }: { orderId:
             placeholder={tf('espace.labo.ecrire_un_message', 'Écrire un message…')}
             className="flex-1"
           />
-          <Button type="submit" isIconOnly aria-label={tf('espace.labo.envoyer', 'Envoyer')} isPending={send.isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
+          <Button type="submit" isIconOnly aria-label={tf('espace.labo.envoyer', 'Envoyer')} isPending={isPending} isDisabled={!body.trim()} className="size-11 bg-brand text-white">
             <PaperPlaneRight size={20} />
           </Button>
         </Form>
