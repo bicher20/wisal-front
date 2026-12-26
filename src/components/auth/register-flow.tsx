@@ -11,7 +11,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { leaveInvitation } from '@/lib/invitation';
-import { forgetSession } from '@/lib/session';
+import { forgetSession, useHydrated } from '@/lib/session';
 import { ACCOUNT_TYPES, errorMessage, fieldErrors, landingFor, orgOptional, safeNext, visibleAccountTypes } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
@@ -24,6 +24,8 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 export function AccountTypePicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const { t: tf } = useDictionary();
   const current = ACCOUNT_TYPES.find((t) => t.value === value);
+  // Options masquées par l'équipe : connues du serveur, pas encore du navigateur. Avant l'hydratation, le seul choix en cours
+  const types = useHydrated() || !current ? visibleAccountTypes() : [current];
   return (
     <Select value={value} onChange={(v) => v && onChange(String(v))} name="accountType" isRequired className="w-full" placeholder={tf('form.compte.choisissez_votre_profil', 'Choisissez votre profil')}>
       <Label>{tf('form.compte.vous_etes', 'Vous êtes')}</Label>
@@ -33,7 +35,7 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
       </Select.Trigger>
       <Select.Popover>
         <ListBox>
-          {visibleAccountTypes().map((t) => (
+          {types.map((t) => (
             <ListBox.Item key={t.value} id={t.value} textValue={t.label}>
               <span className="flex flex-col py-0.5">
                 <span className="text-sm font-semibold text-ink">{t.label}</span>

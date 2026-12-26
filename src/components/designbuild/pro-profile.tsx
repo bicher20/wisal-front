@@ -1,5 +1,5 @@
 import { dict } from '@/lib/content/dictionary';
-import { ArrowRight, ArrowSquareOut, MapPin, SealCheck } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, ArrowSquareOut, MapPin, ShieldCheck } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -8,7 +8,7 @@ import { priceRange, RUBRIC_COPY } from '@/lib/designbuild/format';
 import { PRESTATIONS } from '@/lib/designbuild/prestations';
 import type { ProCard as Card, ProDetail, Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
-import { StatutConfiance, STATUTS_CONFIANCE } from '@/components/ui/statut-confiance';
+import { StatutConfiance, STATUTS_CONFIANCE, type StatutConfianceType } from '@/components/ui/statut-confiance';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 import { ProCard } from './pro-card';
@@ -19,6 +19,23 @@ function Section({ id, title, text, children }: { id: string; title: string; tex
       <h2 id={id} className="text-xl font-bold text-brand-ink sm:text-2xl">{title}</h2>
       {text && <p className="mt-1.5 text-subtle">{text}</p>}
       <div className="mt-4">{children}</div>
+    </section>
+  );
+}
+
+/** Ce que l'équipe a contrôlé avant d'afficher le badge, et ce qu'il ne dit pas. Sans badge, rien. */
+async function BadgeControle({ statut }: { statut: StatutConfianceType | false }) {
+  if (!statut) return null;
+  const { t: tf } = await dict();
+  return (
+    <section aria-labelledby="badge" className="flex gap-4 rounded-[var(--radius)] bg-page p-5 sm:p-6">
+      <ShieldCheck size={28} weight="duotone" className="shrink-0 text-brand" aria-hidden />
+      <div>
+        <h2 id="badge" className="text-lg font-bold text-brand-ink">{tf('site.projets.badge_controle', 'Ce que le badge a contrôlé')}</h2>
+        <p className="mt-1.5 text-[0.9375rem] text-ink">{STATUTS_CONFIANCE[statut].explication()}</p>
+        <p className="mt-1.5 text-[0.9375rem] text-subtle">{tf('site.projets.badge_limite', 'Il ne porte ni sur les tarifs ni sur la qualité des chantiers : comparez les devis avant de choisir.')}</p>
+        <Link href="/badges-de-confiance" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{tf('site.projets.badge_lien', 'Voir ce que signifie chaque badge')}</Link>
+      </div>
     </section>
   );
 }
@@ -141,17 +158,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
               ))}
             </ol>
           </Section>
-          {pro.verified && (
-            <section aria-labelledby="badge" className="flex gap-4 rounded-[var(--radius)] bg-page p-5 sm:p-6">
-              <SealCheck size={28} weight="duotone" className="shrink-0 text-brand" aria-hidden />
-              <div>
-                <h2 id="badge" className="text-lg font-bold text-brand-ink">{tf('site.projets.badge_controle', 'Ce que le badge a contrôlé')}</h2>
-                <p className="mt-1.5 text-[0.9375rem] text-ink">{STATUTS_CONFIANCE.professionnel.explication()}</p>
-                <p className="mt-1.5 text-[0.9375rem] text-subtle">{tf('site.projets.badge_limite', 'Il ne porte ni sur les tarifs ni sur la qualité des chantiers : comparez les devis avant de choisir.')}</p>
-                <Link href="/badges-de-confiance" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{tf('site.projets.badge_lien', 'Voir ce que signifie chaque badge')}</Link>
-              </div>
-            </section>
-          )}
+          <BadgeControle statut={pro.verified && 'professionnel'} />
         </div>
       </div>
 
