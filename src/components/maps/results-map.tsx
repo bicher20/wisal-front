@@ -40,7 +40,7 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
   const { t: tf } = useDictionary();
   const ref = useRef<HTMLDivElement>(null);
   const { adapter, status } = useMapAdapter(ref, { ...MOROCCO_VIEW, label: tf('site.commun.carte_des_annonces_positions', 'Carte des annonces (positions approximatives)') });
-  const { hoveredId, selectedId, setSelected, setViewport } = useMapSync();
+  const { hoveredId, selectedId, setSelected } = useMapSync();
   const clusterer = useMemo(() => createClusterer(points), [points]);
   const drawn = useRef(new Map<string, Drawn>());
   const popup = useRef<MarkerHandle | null>(null);
@@ -61,7 +61,6 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
     if (!adapter) return;
     const paint = () => {
       const view = adapter.getView();
-      setViewport(view);
       const items = clusterer.at(view.bounds, view.zoom);
       const next = new Set(items.map((i) => i.id));
       for (const [id, d] of drawn.current) {
@@ -108,7 +107,7 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
       for (const d of all.values()) d.handle.remove();
       all.clear();
     };
-  }, [adapter, clusterer, setSelected, setViewport]);
+  }, [adapter, clusterer, setSelected]);
 
   // Mise en avant (survol de la liste / sélection) sans redessiner
   useEffect(() => {

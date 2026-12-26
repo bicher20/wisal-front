@@ -32,16 +32,3 @@ export async function getRelated(target: PublicTarget, id: string, want: PublicT
     return {};
   }
 }
-
-export async function getTagSitemap(): Promise<{ slug: string; updatedAt: string | null }[]> {
-  'use cache';
-  cacheTag('tags', 'sitemap');
-  try {
-    const r = await serverGet<{ items: { slug: string; updatedAt: string | null }[] }>('/api/tags/sitemap');
-    cacheLife('hours');
-    return r.items;
-  } catch {
-    cacheLife('seconds');
-    return [];
-  }
-}
