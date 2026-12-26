@@ -4,17 +4,25 @@ import { useRef, useState } from 'react';
 import { clientFetch } from './api';
 import { errorMessage } from './auth';
 
+/** Clé d'envoi ; sans randomUUID (page en http hors localhost), assez d'aléa pour un message. */
+const newKey = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+
 /**
  * Champ de message d'une conversation (messagerie, bon de laboratoire), envoyé par le bouton ou la touche Entrée.
  * Un envoi à la fois : la touche Entrée ne passe pas par le bouton occupé, répétée elle partait deux fois. Ce qui est écrit pendant
- * l'envoi reste dans le champ : seul le texte parti en est retiré.
+ * l'envoi reste dans le champ : seul le texte parti en est retiré. Réponse perdue, puis même texte renvoyé : même clé, un seul message.
  */
 export function useMessageBox(path: string, onSent: () => void) {
   const [body, setBody] = useState('');
   const sending = useRef(false);
+  const lost = useRef<{ text: string; key: string } | null>(null);
   const mutation = useMutation({
-    mutationFn: (text: string) => clientFetch(path, { body: { body: text } }),
+    mutationFn: (text: string) => {
+      if (lost.current?.text !== text) lost.current = { text, key: newKey() };
+      return clientFetch(path, { body: { body: text }, key: lost.current.key });
+    },
     onSuccess: (_r, text) => {
+      lost.current = null;
       setBody((typed) => (typed.startsWith(text) ? typed.slice(text.length).trimStart() : typed));
       onSent();
     },

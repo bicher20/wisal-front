@@ -43,6 +43,37 @@ describe.each(ECRANS)('Message envoyé par la touche Entrée : %s', (_nom, chemi
   });
 });
 
+describe('Réponse perdue', () => {
+  it('même message renvoyé avec la même clé ; le suivant a la sienne', async () => {
+    const cles: (string | null)[] = [];
+    let perdue = true;
+    vi.stubGlobal('fetch', async (u: string, init: RequestInit = {}) => {
+      const path = new URL(u).pathname;
+      if (init.method === 'POST') {
+        cles.push(new Headers(init.headers).get('Idempotency-Key'));
+        if (perdue) throw new TypeError('Failed to fetch');
+      }
+      return Response.json(path === '/api/auth/csrf' ? { csrfToken: 'j', idempotency: true } : path === '/api/auth/me' ? ME : { items: [] }, { status: path.startsWith('/api/content/') ? 404 : 200 });
+    });
+    renderScreen(<LabMessages orderId="c1" canWrite closed={false} otherName="Labo fictif" />);
+    const champ = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Votre message' });
+    const envoyer = async (texte: string, n: number) => {
+      fireEvent.change(champ, { target: { value: texte } });
+      fireEvent.keyDown(champ, { key: 'Enter' });
+      await waitFor(() => expect(cles).toHaveLength(n));
+      await new Promise((ok) => setTimeout(ok, 50));
+    };
+    await envoyer('Bonjour', 1);
+    expect(champ.value).toBe('Bonjour');
+    perdue = false;
+    await envoyer('Bonjour', 2);
+    await envoyer('Bonjour', 3);
+    expect(cles[0]).toMatch(/^[\w-]{16,128}$/);
+    expect(cles[1]).toBe(cles[0]);
+    expect(cles[2]).not.toBe(cles[0]);
+  });
+});
+
 describe('Écriture hors ligne', () => {
   afterEach(() => void fireEvent(window, new Event('online')));
   it('échoue tout de suite, et ne part pas seule au retour du réseau', async () => {
