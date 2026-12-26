@@ -4,13 +4,13 @@ import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { hrefAction } from '@/lib/cabinet/etapes';
 import { actionDe, ETAPE } from '@/lib/cabinet/textes';
-import type { NextAction } from '@/lib/cabinet/types';
+import type { NextAction, StepSummary } from '@/lib/cabinet/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 
 /** La seule action mise en avant du projet, avec la donnée réelle qui la justifie. `onCompleter` : se fait ici, sans quitter la page. */
-export function ProchaineAction({ projet, action, onCompleter, titre: Titre = 'h2' }: { projet: string; action: NextAction; onCompleter?: () => void; titre?: 'h2' | 'h3' }) {
+export function ProchaineAction({ projet, action, steps, onCompleter, titre: Titre = 'h2' }: { projet: string; action: NextAction; steps: StepSummary[]; onCompleter?: () => void; titre?: 'h2' | 'h3' }) {
   const { t: tf, tm } = useDictionary();
-  const a = actionDe(action);
+  const a = actionDe(action, steps.find((s) => s.key === action.step)?.state);
   const vars = { ...action.vars, etape: tm(ETAPE[action.step].nom) };
   const style = 'inline-flex min-h-12 w-full shrink-0 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-brand-ink hover:bg-brand-soft focus-visible:outline-white sm:w-auto';
   const contenu = <>{tm(a.bouton, vars)} <ArrowRight size={18} weight="bold" aria-hidden /></>;

@@ -5,14 +5,14 @@ import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ApiError } from '@/lib/api';
 import { UUID } from '@/lib/cabinet/adresse';
 import { useCreation } from '@/lib/cabinet/api';
 import { BROUILLON_VIDE, garderBrouillon, lireBrouillon, type Brouillon } from '@/lib/cabinet/brouillon';
 import { etapesAChoisir, renseignes, reperesApi } from '@/lib/cabinet/etapes';
 import { TYPE } from '@/lib/cabinet/textes';
-import { KINDS, type ItemInput, type Kind, type RefKind } from '@/lib/cabinet/types';
-import { errorMessage } from '@/lib/auth';
+import { KINDS, SANS_REPERE, type ItemInput, type Kind, type RefKind } from '@/lib/cabinet/types';
+import { errorMessage, fieldErrors } from '@/lib/auth';
+import { Form } from '@/components/forms/form';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { useSendKey } from '@/lib/send-key';
 import { loginHref, useMe } from '@/lib/session';
@@ -47,18 +47,25 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
   const compte = me?.id ?? null;
   const [b, setB] = useState<Brouillon | null>(null);
   const creer = useCreation();
+  const [erreurs, setErreurs] = useState<Record<string, string>>({});
   const { keyFor, forget } = useSendKey();
   const titre = useRef<HTMLHeadingElement>(null);
   const bouge = useRef(false);
 
-  // Le brouillon et l'adresse n'existent que dans le navigateur, et le brouillon dépend du compte : lus une fois celui-ci connu
-  if (!b && !isPending && typeof window !== 'undefined') {
+  /** Ouvre la création sur ce brouillon, complété par l'adresse (`?type=`, `?ajouter=`). */
+  const ouvrir = (garde: Brouillon) => {
     const q = new URLSearchParams(window.location.search);
-    const garde = lireBrouillon(compte) ?? BROUILLON_VIDE;
     const type = KINDS.find((k) => k === q.get('type'));
     const items = elementDemande(q.get('ajouter'));
     const change = type && type !== garde.kind;
     setB({ ...garde, ...(change ? { kind: type, marques: {} } : {}), ...(type ? { ecran: change || garde.ecran === 1 ? 2 : garde.ecran } : {}), items: items.length ? items : garde.items });
+  };
+  // Le brouillon et l'adresse n'existent que dans le navigateur, et le brouillon dépend du compte : lus une fois celui-ci connu
+  const [sansCompte, setSansCompte] = useState<Brouillon | null>(null);
+  if (!b && !sansCompte && !isPending && typeof window !== 'undefined') {
+    const garde = lireBrouillon(compte);
+    if (compte && garde?.kind && !garde.compte) setSansCompte(garde);
+    else ouvrir(garde ?? BROUILLON_VIDE);
   }
   useEffect(() => {
     if (b) onBrouillon?.(b);
@@ -79,6 +86,20 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
     garderBrouillon(suivant);
   }, [b, compte]);
 
+  if (!b && sansCompte)
+    return (
+      <Reprise
+        type={tm(TYPE[sansCompte.kind!].nom)}
+        onReprendre={() => {
+          garderBrouillon({ ...sansCompte, compte });
+          ouvrir({ ...sansCompte, compte });
+        }}
+        onEffacer={() => {
+          garderBrouillon(null);
+          ouvrir(BROUILLON_VIDE);
+        }}
+      />
+    );
   if (!b) return <div className="h-96 animate-pulse rounded-2xl bg-page" aria-busy />;
 
   const envoyer = () => {
@@ -90,16 +111,20 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
         garderBrouillon(null);
         router.push(`/espace/projets/${d.id}`);
       },
-      // Repère refusé : retour à l'écran qui le porte, le message reste affiché
+      // Repère refusé : retour à l'écran qui le porte, chaque message sous son champ
       onError: (e) => {
-        if (e instanceof ApiError && e.code === 'VALIDATION_ERROR') changer({ ecran: 2 });
+        const refus = Object.fromEntries(Object.entries(fieldErrors(e)).filter(([k]) => k in SANS_REPERE));
+        setErreurs(refus);
+        if (Object.keys(refus).length) changer({ ecran: 2 });
       },
     });
   };
   const suivant = (e: FormEvent) => {
     e.preventDefault();
-    if (b.ecran === 2) changer({ ecran: 3 });
-    else envoyer();
+    if (b.ecran === 3) return envoyer();
+    setErreurs({});
+    creer.reset();
+    changer({ ecran: 3 });
   };
   const titres = [tf('projet.creation.titre_1', 'Quel est votre projet ?'), tf('projet.creation.titre_2', 'Vos premiers repères'), tf('projet.creation.titre_3', 'Où en êtes-vous ?')];
   const aides = [
@@ -119,9 +144,9 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
         {b.ecran === 1 || !b.kind ? (
           <ChoixType value={b.kind} onChoisir={(k) => changer({ kind: k, ecran: 2, ...(k !== b.kind ? { marques: {} } : {}) })} />
         ) : (
-          <form onSubmit={suivant} className="flex flex-col gap-6">
+          <Form onSubmit={suivant} validationErrors={erreurs} className="flex flex-col gap-6">
             {b.ecran === 2 ? <ChampsReperes value={b.reperes} onChange={(reperes) => changer({ reperes })} /> : <ChoixEtapes kind={b.kind} marques={b.marques} onChange={(marques) => changer({ marques })} />}
-            {creer.error && <p role="alert" className="text-sm text-danger">{errorMessage(creer.error)}</p>}
+            {creer.error && !Object.keys(erreurs).length && <p role="alert" className="text-sm text-danger">{errorMessage(creer.error)}</p>}
             {b.ecran === 3 && b.items.length > 0 && (
               <p className="text-sm text-subtle">
                 {tf('projet.creation.element', 'La fiche que vous consultiez sera ajoutée au projet.')}{' '}
@@ -135,7 +160,7 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
                 {b.ecran === 2 ? tf('projet.creation.continuer', 'Continuer') : publique ? tf('projet.creation.enregistrer', 'Enregistrer mon projet') : tf('projet.creation.creer', 'Créer mon projet')}
               </Button>
             )}
-          </form>
+          </Form>
         )}
       </div>
       {b.ecran > 1 && (
@@ -144,6 +169,21 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
         </button>
       )}
     </div>
+  );
+}
+
+/** Brouillon commencé sans compte dans cet onglet, peut-être par quelqu'un d'autre : son contenu n'est pas montré avant la réponse. */
+function Reprise({ type, onReprendre, onEffacer }: { type: string; onReprendre: () => void; onEffacer: () => void }) {
+  const { t: tf } = useDictionary();
+  return (
+    <section aria-labelledby="reprise-projet">
+      <h2 id="reprise-projet" className="text-2xl font-bold text-brand-ink">{tf('projet.reprise.titre', 'Reprendre le projet commencé ?')}</h2>
+      <p className="mt-1.5 text-subtle">{tf('projet.reprise.texte', 'Un projet a été commencé sans compte dans cet onglet : « {type} ». S’il n’est pas à vous, effacez-le.', { type })}</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <Button onPress={onReprendre} className="h-12 bg-brand px-7 font-semibold text-white">{tf('projet.reprise.reprendre', 'Reprendre')}</Button>
+        <Button variant="outline" onPress={onEffacer} className="h-12 px-6">{tf('projet.reprise.effacer', 'Effacer')}</Button>
+      </div>
+    </section>
   );
 }
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { etapesAChoisir, etapesUtiles, hrefAction, liensEtape } from './etapes';
-import { ACTION, actionDe } from './textes';
+import { ACTION, actionDe, ETAT } from './textes';
 import { STEPS } from './types';
 
 const PERMIS = ['city', 'ville', 'surface', 'fauteuils', 'budget', 'montant', 'objet', 'projet', 'depuis', 'recherche'];
@@ -28,6 +28,17 @@ describe('Étapes du projet de cabinet', () => {
     expect(action('comparer_devis', { total: 3 })).toBe(ACTION.comparer_devis);
     expect(action('chercher_local', {})).toBe(ACTION.chercher_local_sans_ville);
     expect(action('cle_future', {}).titre.key).toBe('projet.action.autre');
+  });
+
+  it('étape commencée puis close : jamais « aucune demande envoyée » ; en attente ou en chantier : « En cours »', () => {
+    const a = { key: 'demander_devis_travaux', vars: {}, href: '/build/devis' };
+    expect(actionDe(a, 'todo').raison.fallback).toContain('Aucune entreprise sollicitée');
+    expect(actionDe(a, 'active').raison.fallback).toBe('Cette étape est commencée, sans demande en cours.');
+    // Demandes closes : l'API le dit elle-même par ces deux clés
+    expect(actionDe({ ...a, key: 'relancer_demande' }, 'active').raison.fallback).toBe('La démarche précédente est close.');
+    expect(hrefAction('P', { key: 'marquer_etape_reglee', step: 'build', href: '/espace/projets/P' })).toBe('/espace/projets/P#etape-build');
+    for (const x of Object.values(ACTION)) expect(x.raison.fallback).not.toContain('sans demande envoyée');
+    expect(ETAT.waiting.nom.fallback).toBe('En cours');
   });
 
   it('prochaine action : le projet suit dans l’adresse, une seule fois ; un autre site n’est pas touché', () => {

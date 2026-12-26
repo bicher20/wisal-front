@@ -11,6 +11,7 @@ import { DEMANDE_SANS_TITRE } from '@/lib/cabinet/textes';
 import type { ProjectItem, ProjectLead } from '@/lib/cabinet/types';
 import { msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { JOB_STATUS } from '@/lib/career/format';
 import { formatDuration, formatMad } from '@/lib/finance/calc';
 import { formatDate } from '@/lib/format';
 
@@ -60,27 +61,31 @@ export function DemandesEtape({ leads, lecture, onRetirer, occupe }: { lecture: 
 
 /** Éléments gardés : ce qui a disparu du site reste dit, sans lien mort. */
 export function ElementsEtape({ items, projet, onRetirer, occupe }: { items: ProjectItem[]; projet: string; onRetirer: Retirer; occupe: boolean }) {
-  const { t: tf, tm } = useDictionary();
+  const { t: tf, tm, labels } = useDictionary();
+  const offres = labels('statut.offre_emploi', JOB_STATUS);
   return (
     <ul className="divide-y divide-line border-y border-line">
       {items.map((i) => {
         const g = GENRE[i.kind];
+        // Offre à soi en brouillon ou en vérification : pas en ligne, mais toujours là et à soi
+        const offre = i.kind === 'job_offer' && i.href ? offres[i.data?.status ?? ''] : undefined;
+        const la = i.available || !!offre;
         const s = i.kind === 'simulation' ? i.data : undefined;
         const calcul = s?.amountMad && s.months ? s : null;
         const titre = calcul
           ? tf('projet.simulation.titre', '{type} de {montant} sur {duree}', { type: calcul.mode === 'leasing' ? tf('projet.simulation.leasing', 'Leasing') : tf('projet.simulation.credit', 'Crédit'), montant: formatMad(calcul.amountMad!), duree: formatDuration(calcul.months!) })
-          : (i.title ?? tm(i.available ? g.nom : g.parti));
-        const detail = calcul ? (calcul.monthlyMad ? tf('projet.simulation.mensualite', 'Environ {montant} par mois, à titre indicatif', { montant: formatMad(calcul.monthlyMad) }) : null) : i.subtitle;
+          : (i.title ?? tm(la ? g.nom : g.parti));
+        const detail = calcul ? (calcul.monthlyMad ? tf('projet.simulation.mensualite', 'Environ {montant} par mois, à titre indicatif', { montant: formatMad(calcul.monthlyMad) }) : null) : [i.subtitle, offre?.label].filter(Boolean).join(' · ') || null;
         return (
           <li key={i.id} className="relative flex items-center gap-3 py-3 hover:bg-page/60">
-            {i.imageUrl && i.available ? (
+            {i.imageUrl && la ? (
               <Image src={i.imageUrl} alt="" width={96} height={96} className="size-12 shrink-0 rounded-xl object-cover" />
             ) : (
               <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-page text-subtle"><g.icone size={22} /></span>
             )}
             <div className="min-w-0 grow">
-              {i.href && i.available ? <Link href={avecProjet(i.href, projet)} className={`font-semibold text-ink ${VOILE}`}>{titre}</Link> : <p className={i.available ? 'font-semibold text-ink' : 'text-subtle'}>{titre}</p>}
-              <p className="text-sm text-subtle">{!i.available && i.title ? tm(g.parti) : (detail ?? tm(g.nom))}</p>
+              {i.href && la ? <Link href={avecProjet(i.href, projet)} className={`font-semibold text-ink ${VOILE}`}>{titre}</Link> : <p className={la ? 'font-semibold text-ink' : 'text-subtle'}>{titre}</p>}
+              <p className="text-sm text-subtle">{!la && i.title ? tm(g.parti) : (detail ?? tm(g.nom))}</p>
             </div>
             {onRetirer && <button type="button" disabled={occupe} aria-label={tf('projet.element.retirer_nom', 'Retirer du projet : {nom}', { nom: titre })} title={tf('projet.element.retirer', 'Retirer du projet')} onClick={() => onRetirer({ path: `/items/${i.id}`, method: 'DELETE' })} className={CROIX}><X size={18} aria-hidden /></button>}
           </li>

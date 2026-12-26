@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, CaretRight, ChatCircleText, CheckCircle, FileText, Tray } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, CaretRight, ChatCircleText, CheckCircle, FileText, Handshake, Tray } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -9,13 +9,12 @@ import { LeadRow } from '@/components/account/lead-row';
 import { ApercuProjet, projetEnCours } from '@/components/cabinet/apercu-projet';
 import { StaleNotice } from '@/components/stale-notice';
 import { RubricIcon } from '@/components/ui/rubric-icon';
-import type { MyLead } from '@/lib/account';
+import { LEAD_TYPE, type MyLead } from '@/lib/account';
 import { quickActionsFor } from '@/lib/account-actions';
 import { clientFetch } from '@/lib/api';
 import { concerne, useProjets } from '@/lib/cabinet/api';
-import { ETAPE } from '@/lib/cabinet/textes';
 import { useDictionary } from '@/lib/content/use-dictionary';
-import type { ProRequestItem } from '@/lib/designbuild/types';
+import type { MyProjectItem, ProRequestItem } from '@/lib/designbuild/types';
 import { useMe } from '@/lib/session';
 
 type Attente = { key: string; icon: Icon; texte: string; href: string };
@@ -29,24 +28,38 @@ export default function Overview() {
   const leads = useQuery({ queryKey: ['my-requests'], queryFn: () => clientFetch<{ items: MyLead[] }>('/api/leads/mine') });
   const unread = useQuery({ queryKey: ['chat-unread'], queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const recues = useQuery({ queryKey: ['pro-requests'], enabled: proDuCabinet, queryFn: () => clientFetch<{ items: ProRequestItem[] }>('/api/pros/me/requests') });
+  const requests = useQuery({ queryKey: ['my-projects'], queryFn: () => clientFetch<{ items: MyProjectItem[] }>('/api/projects/mine') });
   const miens = projets.data?.items ?? [];
+
+  const demandes = leads.data?.items ?? [];
+  const chantiers = new Map(requests.data?.items.map((r) => [r.reference, r]));
 
   const nouvelles = recues.data?.items.filter((r) => r.status === 'sent' || r.status === 'viewed').length ?? 0;
   const messages = unread.data?.unread ?? 0;
   // Déjà mise en avant au-dessus comme prochaine action : pas répétée ici
   const enTete = projetEnCours(miens);
-  const dite = enTete?.role === 'owner' && enTete.nextAction ? `${enTete.id}-${enTete.nextAction.step}` : null;
-  const reponseDite = !!enTete?.steps.some((s) => s.state === 'answered' && `${enTete.id}-${s.key}` === dite);
+  const dite = enTete?.nextAction && ['comparer_devis', 'repondre_accord'].includes(enTete.nextAction.key) ? enTete.nextAction.href.split('?')[0] : null;
+  /** Une demande attend sa réponse, qu'elle soit ou non dans un projet : devis sans choix, offre envoyée, accord demandé. */
+  const attendues = demandes.flatMap((l): Attente[] => {
+    if (l.status === 'closed') return [];
+    const chantier = chantiers.get(l.reference);
+    const href = chantier ? `/espace/projets/demandes/${chantier.id}` : `/espace/demandes/${l.id}`;
+    const titre = l.title || LEAD_TYPE[l.type] || l.reference;
+    if (href === dite) return [];
+    // Aménagement et travaux : leur propre état dit si une proposition est déjà retenue
+    if (chantier ? chantier.status === 'quoted' : l.status === 'answered') return [{ key: l.id, icon: FileText, texte: tf('projet.apercu.reponse_demande', '{titre} : une réponse vous attend', { titre }), href }];
+    return l.consentAsked ? [{ key: l.id, icon: Handshake, texte: tf('projet.apercu.accord_demande', '{titre} : votre accord est demandé', { titre }), href }] : [];
+  });
   const attente: Attente[] = [
-    ...miens.filter((p) => p.role === 'owner' && p.status === 'active').flatMap((p) =>
-      p.steps.filter((s) => s.state === 'answered' && `${p.id}-${s.key}` !== dite).map((s) => ({ key: `${p.id}-${s.key}`, icon: FileText, texte: tf('projet.apercu.reponse_etape', '{etape} : une réponse vous attend dans « {projet} »', { etape: tm(ETAPE[s.key].nom), projet: p.name }), href: `/espace/projets/${p.id}#etape-${s.key}` })),
-    ),
+    ...attendues,
     ...(nouvelles ? [{ key: 'pro', icon: Tray, texte: nouvelles > 1 ? tf('projet.apercu.demandes_pro_n', '{n} demandes de projet à traiter', { n: nouvelles }) : tf('projet.apercu.demandes_pro_1', '1 demande de projet à traiter'), href: '/espace/pro/demandes' }] : []),
     ...(messages ? [{ key: 'messages', icon: ChatCircleText, texte: messages > 1 ? tf('projet.apercu.messages_n', '{n} messages non lus', { n: messages }) : tf('projet.apercu.messages_1', '1 message non lu'), href: '/espace/messages' }] : []),
   ];
-  const lu = !projets.isPending && !unread.isPending && (!proDuCabinet || !recues.isPending);
+  const lu = !projets.isPending && !unread.isPending && !leads.isPending && !requests.isPending && (!proDuCabinet || !recues.isPending);
   // Une lecture en panne : ne jamais conclure que rien n'attend
-  const sur = !!unread.data && (!!projets.data || !concerne(me?.accountType)) && (!proDuCabinet || !!recues.data);
+  const sur = !!unread.data && !!leads.data && !!requests.data && (!!projets.data || !concerne(me?.accountType)) && (!proDuCabinet || !!recues.data);
+  // L'API ne dit pas si un accord est demandé : sans rien d'autre à montrer, on se tait
+  const muet = lu && sur && !attente.length && demandes.some((l) => l.status !== 'closed' && l.consentAsked === undefined);
 
   return (
     <>
@@ -54,7 +67,7 @@ export default function Overview() {
       <div className="flex flex-col gap-10">
         {me && <ApercuProjet accountType={me.accountType} query={projets} />}
 
-        <section aria-labelledby="attente">
+        {!muet && <section aria-labelledby="attente">
           <h2 id="attente" className="mb-3 text-lg font-bold text-brand-ink">{tf('projet.apercu.attente', 'Ce qui attend votre réponse')}</h2>
           {!lu ? (
             <div className="h-14 animate-pulse rounded-2xl bg-page" aria-busy />
@@ -71,14 +84,14 @@ export default function Overview() {
               ))}
             </ul>
           ) : sur ? (
-            <p className="flex items-center gap-2 text-subtle"><CheckCircle size={20} aria-hidden className="shrink-0 text-ok" /> {reponseDite ? tf('projet.apercu.rien_autre', 'Rien d’autre ne vous attend pour le moment.') : tf('projet.apercu.rien', 'Rien ne vous attend pour le moment.')}</p>
+            <p className="flex items-center gap-2 text-subtle"><CheckCircle size={20} aria-hidden className="shrink-0 text-ok" /> {dite ? tf('projet.apercu.rien_autre', 'Rien d’autre ne vous attend pour le moment.') : tf('projet.apercu.rien', 'Rien ne vous attend pour le moment.')}</p>
           ) : (
             <p role="alert" className="text-sm text-danger">
               {tf('projet.apercu.attente_erreur', 'Cette liste n’a pas pu être lue en entier.')}{' '}
-              <button type="button" onClick={() => { void projets.refetch(); void unread.refetch(); if (proDuCabinet) void recues.refetch(); }} className="min-h-11 font-semibold underline">{tf('site.commun.reessayer', 'Réessayer')}</button>
+              <button type="button" onClick={() => { void projets.refetch(); void unread.refetch(); void leads.refetch(); void requests.refetch(); if (proDuCabinet) void recues.refetch(); }} className="min-h-11 font-semibold underline">{tf('site.commun.reessayer', 'Réessayer')}</button>
             </p>
           )}
-        </section>
+        </section>}
 
         {me && (
           <section aria-labelledby="actions-rapides">

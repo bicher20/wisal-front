@@ -48,6 +48,7 @@ const NOT_KEPT: Record<string, [number, string]> = {
   'components/auth/google-complete.tsx': [1, 'inscription'],
   'components/auth/login-flow.tsx': [1, 'connexion'],
   'components/auth/register-flow.tsx': [1, 'inscription'],
+  'components/cabinet/creation-projet.tsx': [1, 'brouillon gardé dans l’onglet (lib/cabinet/brouillon.ts)'],
   'components/immo/contact-panel.tsx': [1, 'visiteur sans compte'],
   'components/supply/order-view.tsx': [1, 'recherche d’une commande sans compte'],
 };

@@ -3,7 +3,8 @@ import { KINDS, SANS_REPERE, STEPS, type ItemInput, type Kind, type Mark, type R
 /**
  * Projet en cours de création, gardé dans l'onglet seulement (sessionStorage) : il survit à l'inscription ou à la connexion,
  * puis disparaît à la création, à la déconnexion ou à la fermeture de l'onglet. Un brouillon commencé avec un compte ne
- * se rouvre pas dans un autre.
+ * se rouvre pas dans un autre ; commencé sans compte (`compte: null`), rien ne dit qu'il est à la personne connectée ensuite :
+ * l'écran lui demande de le reprendre ou de l'effacer.
  */
 export type Brouillon = { compte: string | null; ecran: 1 | 2 | 3; kind: Kind | null; reperes: Reperes; marques: Partial<Record<Step, Mark>>; items: ItemInput[] };
 export const BROUILLON_VIDE: Brouillon = { compte: null, ecran: 1, kind: null, reperes: SANS_REPERE, marques: {}, items: [] };

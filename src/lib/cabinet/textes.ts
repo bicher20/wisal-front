@@ -20,7 +20,7 @@ type Etat = { nom: Msg; icone: Icon; ton: string; poids: 'regular' | 'fill' };
 export const ETAT: Record<StepState | 'recue' | 'hidden', Etat> = {
   todo: { nom: msg('projet.etat.todo', 'À faire'), icone: Circle, ton: 'text-subtle-2', poids: 'regular' },
   active: { nom: msg('projet.etat.active', 'Commencé'), icone: CircleHalf, ton: 'text-brand-ink', poids: 'fill' },
-  waiting: { nom: msg('projet.etat.waiting', 'En attente de réponse'), icone: Hourglass, ton: 'text-brand-ink', poids: 'regular' },
+  waiting: { nom: msg('projet.etat.waiting', 'En cours'), icone: Hourglass, ton: 'text-brand-ink', poids: 'regular' },
   answered: { nom: msg('projet.etat.answered', 'À vous de répondre'), icone: ChatCircleDots, ton: 'text-tone-orange', poids: 'fill' },
   /** Vu par un membre : la réponse est pour le propriétaire. */
   recue: { nom: msg('projet.etat.recue', 'Réponse reçue'), icone: ChatCircleDots, ton: 'text-brand-ink', poids: 'fill' },
@@ -47,21 +47,33 @@ export const ACTION: Record<string, Action> = {
   chercher_local: { titre: msg('projet.action.chercher_local', 'Cherchez votre local à {ville}'), raison: msg('projet.action_raison.chercher_local', 'Aucun local gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.chercher_local', 'Voir les annonces') },
   chercher_local_reprise: { titre: msg('projet.action.chercher_local_reprise', 'Cherchez un cabinet à reprendre à {ville}'), raison: msg('projet.action_raison.chercher_local_reprise', 'Aucun cabinet gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.chercher_local_reprise', 'Voir les cessions') },
   chercher_local_sans_ville: { titre: msg('projet.action.chercher_local_sans_ville', 'Cherchez votre local'), raison: msg('projet.action_raison.chercher_local_sans_ville', 'Aucun local gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.chercher_local_sans_ville', 'Voir les annonces') },
-  comparer_locaux: { titre: msg('projet.action.comparer_locaux', 'Contactez l’un de vos {total} locaux gardés'), raison: msg('projet.action_raison.comparer_locaux', 'Vous avez gardé des annonces, sans demande envoyée.'), bouton: msg('projet.action_bouton.comparer_locaux', 'Voir mes locaux') },
-  comparer_locaux_un: { titre: msg('projet.action.comparer_locaux_un', 'Demandez à visiter le local gardé'), raison: msg('projet.action_raison.comparer_locaux_un', 'Vous avez gardé une annonce, sans demande envoyée.'), bouton: msg('projet.action_bouton.comparer_locaux_un', 'Voir le local') },
+  comparer_locaux: { titre: msg('projet.action.comparer_locaux', 'Contactez l’un de vos {total} locaux gardés'), raison: msg('projet.action_raison.comparer_locaux', 'Vous avez gardé des annonces, sans demande en cours.'), bouton: msg('projet.action_bouton.comparer_locaux', 'Voir mes locaux') },
+  comparer_locaux_un: { titre: msg('projet.action.comparer_locaux_un', 'Demandez à visiter le local gardé'), raison: msg('projet.action_raison.comparer_locaux_un', 'Vous avez gardé une annonce, sans demande en cours.'), bouton: msg('projet.action_bouton.comparer_locaux_un', 'Voir le local') },
   simuler_financement: { titre: msg('projet.action.simuler_financement', 'Estimez votre mensualité'), raison: msg('projet.action_raison.simuler_financement', 'Aucune simulation dans ce projet. Le calcul est immédiat et n’engage à rien.'), bouton: msg('projet.action_bouton.simuler_financement', 'Ouvrir le simulateur') },
   envoyer_dossier_financement: { titre: msg('projet.action.envoyer_dossier_financement', 'Déposez votre dossier de financement'), raison: msg('projet.action_raison.envoyer_dossier_financement', 'Votre simulation est faite. Un conseiller Wisal étudie ensuite votre dossier.'), bouton: msg('projet.action_bouton.envoyer_dossier_financement', 'Préparer le dossier') },
   decrire_amenagement: { titre: msg('projet.action.decrire_amenagement', 'Décrivez l’aménagement souhaité'), raison: msg('projet.action_raison.decrire_amenagement', 'Aucune demande d’aménagement envoyée. Vos repères sont déjà repris.'), bouton: msg('projet.action_bouton.decrire_amenagement', 'Décrire mon projet') },
   demander_devis_travaux: { titre: msg('projet.action.demander_devis_travaux', 'Demandez des devis de travaux'), raison: msg('projet.action_raison.demander_devis_travaux', 'Aucune entreprise sollicitée pour l’instant.'), bouton: msg('projet.action_bouton.demander_devis_travaux', 'Demander des devis') },
   choisir_equipement: { titre: msg('projet.action.choisir_equipement', 'Choisissez votre équipement'), raison: msg('projet.action_raison.choisir_equipement', 'Aucun matériel gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.choisir_equipement', 'Voir le catalogue') },
-  demander_devis_equipement: { titre: msg('projet.action.demander_devis_equipement', 'Demandez un devis pour votre équipement'), raison: msg('projet.action_raison.demander_devis_equipement', 'Du matériel est gardé, sans demande envoyée.'), bouton: msg('projet.action_bouton.demander_devis_equipement', 'Demander un devis') },
+  demander_devis_equipement: { titre: msg('projet.action.demander_devis_equipement', 'Demandez un devis pour votre équipement'), raison: msg('projet.action_raison.demander_devis_equipement', 'Du matériel est gardé, sans demande en cours.'), bouton: msg('projet.action_bouton.demander_devis_equipement', 'Demander un devis') },
   preparer_recrutement: { titre: msg('projet.action.preparer_recrutement', 'Préparez votre recrutement'), raison: msg('projet.action_raison.preparer_recrutement', 'Aucune offre d’emploi dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.preparer_recrutement', 'Publier une offre') },
+  /** Démarche close : menée à bien, ou sans suite. */
+  marquer_etape_reglee: { titre: msg('projet.action.marquer_etape_reglee', 'Marquez cette étape comme réglée'), raison: msg('projet.action_raison.marquer_etape_reglee', 'Votre démarche est terminée.'), bouton: msg('projet.action_bouton.marquer_etape_reglee', 'Voir l’étape') },
+  relancer_demande: { titre: msg('projet.action.relancer_demande', 'Faites une nouvelle demande'), raison: msg('projet.action_raison.relancer_demande', 'La démarche précédente est close.'), bouton: msg('projet.action_bouton.relancer_demande', 'Continuer') },
   preparer_ouverture: { titre: msg('projet.action.preparer_ouverture', 'Préparez l’ouverture'), raison: msg('projet.action_raison.preparer_ouverture', 'Toutes les autres étapes sont réglées ou ne vous concernent pas.'), bouton: msg('projet.action_bouton.preparer_ouverture', 'Voir l’étape') },
 };
 /** Clé inconnue du site (API plus récente) : le nom de l'étape suffit, rien d'inventé. */
 const ACTION_AUTRE: Action = { titre: msg('projet.action.autre', 'Continuez l’étape {etape}'), raison: msg('projet.action_raison.autre', 'C’est la prochaine étape de votre projet.'), bouton: msg('projet.action_bouton.autre', 'Continuer') };
 
-export function actionDe({ key, vars, href }: { key: string; vars: Vars; href: string }): Action {
+/** Raisons qui disent « rien pour l'instant » : fausses dès que l'étape est commencée (élément gardé, demande close). */
+const RIEN_ENCORE = ['chercher_local', 'decrire_amenagement', 'demander_devis_travaux', 'choisir_equipement'];
+const DEJA_COMMENCEE = msg('projet.action_raison.commencee', 'Cette étape est commencée, sans demande en cours.');
+
+/** `etat` : celui de l'étape concernée, pour ne donner que des raisons vraies. */
+export function actionDe(a: { key: string; vars: Vars; href: string }, etat?: StepState): Action {
+  const action = phrase(a);
+  return etat === 'active' && RIEN_ENCORE.includes(a.key) ? { ...action, raison: DEJA_COMMENCEE } : action;
+}
+function phrase({ key, vars, href }: { key: string; vars: Vars; href: string }): Action {
   if (vars.total !== undefined && Number(vars.total) === 1 && ACTION[`${key}_un`]) return ACTION[`${key}_un`]!;
   if (vars.ville && href.startsWith('/transfer') && ACTION[`${key}_reprise`]) return ACTION[`${key}_reprise`]!;
   if (!vars.ville && ACTION[`${key}_sans_ville`]) return ACTION[`${key}_sans_ville`]!;

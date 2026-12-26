@@ -43,7 +43,7 @@ export function ApercuProjet({ accountType, query: q }: { accountType: string; q
           <Link href={`/espace/projets/${p.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">{tf('projet.ouvrir', 'Ouvrir le projet')} <CaretRight size={14} aria-hidden /></Link>
         </span>
       </div>
-      {p.nextAction && <div className="mb-5"><ProchaineAction projet={p.id} action={p.nextAction} titre="h3" /></div>}
+      {p.nextAction && <div className="mb-5"><ProchaineAction projet={p.id} action={p.nextAction} steps={p.steps} titre="h3" /></div>}
       <Frise project={p} />
     </section>
   );

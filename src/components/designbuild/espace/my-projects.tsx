@@ -6,72 +6,18 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef } from 'react';
-import { StaleNotice } from '@/components/stale-notice';
-import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
 import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
-import type { MyProject, MyProjectItem } from '@/lib/designbuild/types';
+import type { MyProject } from '@/lib/designbuild/types';
 import { readInOrder, sameReading } from '@/lib/reading-order';
 import { formatDate } from '@/lib/format';
 import { DevisCompares } from './devis-compares';
 import { DocButton, Facts, projectFacts, useDesignBuildMeta, useOpenDocument } from './shared';
 import { AccordLigne, useGestes } from '@/components/consents/accords-donnes';
 import { useDictionary } from '@/lib/content/use-dictionary';
-
-/** Liste des projets Design / Build du dentiste. */
-export function MyProjects() {
-  const { t: tf } = useDictionary();
-  const dictionary = useDictionary();
-  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
-  const PROJECT_STATUS = dictionary.labels('statut.projet', PROJECT_STATUS_DEFAULT);
-  const q = useQuery({ queryKey: ['my-projects'], queryFn: () => clientFetch<{ items: MyProjectItem[] }>('/api/projects/mine') });
-  return (
-    <>
-      <PageTitle
-        title={tf('espace.projets.mes_projets_de_cabinet', 'Mes projets de cabinet')}
-        subtitle={tf('espace.projets.amenagement_conception_et_travaux_suivez', 'Aménagement (conception) et travaux : suivez chaque demande et comparez les devis.')}
-        action={<Link href="/espace/pro" className="text-sm font-semibold text-brand-ink hover:underline">{tf('espace.projets.vous_etes_un_professionnel', 'Vous êtes un professionnel ?')}</Link>}
-      />
-      <StaleNotice query={q} />
-      {q.isPending ? (
-        <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
-      ) : !q.data ? (
-        <p role="alert" className="text-sm text-danger">{tf('espace.projets.impossible_de_charger_vos_projets', 'Impossible de charger vos projets. Réessayez dans un instant.')}</p>
-      ) : q.data.items.length ? (
-        <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
-          {q.data.items.map((p) => {
-            const st = PROJECT_STATUS[p.status];
-            return (
-              <li key={p.id} className="relative flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-page">
-                <div className="min-w-0">
-                  <Link href={`/espace/projets/demandes/${p.id}`} className="font-semibold text-ink after:absolute after:inset-0 after:content-['']">
-                    {RUBRIC_COPY[p.rubric].name} · {p.city}
-                  </Link>
-                  <p className="text-sm text-subtle">{p.reference} · {formatDate(p.createdAt)}{p.quotesCount ? tf('espace.projets.quotescount_devis', ' · {quotesCount} devis', { quotesCount: p.quotesCount }) : ''}</p>
-                </div>
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <EmptyState
-          title={tf('espace.projets.aucun_projet_pour_l_instant', 'Aucun projet pour l’instant')}
-          text={tf('espace.projets.decrivez_votre_futur_cabinet_ou_demandez', 'Décrivez votre futur cabinet ou demandez des devis de travaux : l’équipe Wisal vous met en relation avec des professionnels vérifiés.')}
-          action={
-            <div className="flex flex-wrap gap-2">
-              <Link href="/design/projet" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.projets.projet_de_conception', 'Projet de conception')}</Link>
-              <Link href="/build/devis" className="rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-ink">{tf('espace.projets.devis_de_travaux', 'Devis de travaux')}</Link>
-            </div>
-          }
-        />
-      )}
-    </>
-  );
-}
 
 /** Détail d'un projet : étapes, devis reçus, fichiers joints, annulation. */
 export function MyProjectDetail() {

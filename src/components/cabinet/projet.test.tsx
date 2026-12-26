@@ -139,6 +139,17 @@ describe('Projet archivé, démarches à rattacher', () => {
   });
 });
 
+describe('Offre d’emploi à soi, pas encore en ligne', () => {
+  it('garde son titre, son état et son lien', async () => {
+    const offre = { id: 'o', kind: 'job_offer' as const, refId: AUTRE, step: 'team' as const, title: 'Assistante dentaire', subtitle: 'Fès', href: `/espace/career/offres/${AUTRE}`, imageUrl: null, available: false, data: { status: 'pending_review' }, createdAt: '2026-12-26T10:00:00Z' };
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET ${url}`]: { body: projet({}, { team: { state: 'active', items: [offre] } }) } });
+    renderScreen(<PageProjet />);
+    expect((await screen.findByRole('link', { name: 'Assistante dentaire' })).getAttribute('href')).toContain(`/espace/career/offres/${AUTRE}`);
+    expect(screen.getByText('Fès · En vérification')).toBeTruthy();
+    expect(screen.queryByText(/n’est plus en ligne/)).toBeNull();
+  });
+});
+
 describe('Liste des projets', () => {
   it('demandes d’aménagement : seulement celles qui ne sont dans aucun projet', async () => {
     const d = (id: string, reference: string, cabinetProjectId: string | null) => ({ id, reference, cabinetProjectId, rubric: 'design', city: 'Fès', status: 'received', createdAt: '2026-12-26T10:00:00Z', quotesCount: 0 });
@@ -163,10 +174,38 @@ describe('Création', () => {
 
     const api = fakeApi({ 'GET /api/auth/me': { body: ME }, 'POST /api/cabinet-projects': { status: 201, body: projet() } });
     renderScreen(<CreationProjet />);
+    // Poste partagé : rien ne dit que c'est la même personne, elle répond d'abord
+    fireEvent.click(await screen.findByRole('button', { name: 'Reprendre' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Créer mon projet' }));
     await waitFor(() => expect(nav.push).toHaveBeenCalledWith(`/espace/projets/${ID}`));
     expect(api.of('POST', '/api/cabinet-projects')[0]!.body).toEqual({ kind: 'creation', chairs: 2, steps: [{ step: 'local', mark: 'done' }], items: [] });
     expect(sessionStorage.length).toBe(0);
+  });
+
+  it('brouillon commencé sans compte : effacé, il ne reste rien', async () => {
+    sessionStorage.setItem('wisal-projet-brouillon', JSON.stringify({ compte: null, ecran: 2, kind: 'takeover', reperes: { chairs: '4' }, marques: {}, items: [] }));
+    fakeApi({ 'GET /api/auth/me': { body: ME } });
+    renderScreen(<CreationProjet />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Effacer' }));
+    expect(await screen.findByText('Quel est votre projet ?')).toBeTruthy();
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it('repère hors bornes : dit sous le champ avant l’envoi ; refus de l’API : sous son champ, sur son écran', async () => {
+    window.history.replaceState(null, '', '/?type=equipment');
+    const message = 'La date est passée.';
+    fakeApi({ 'GET /api/auth/me': { body: ME }, 'POST /api/cabinet-projects': { status: 400, body: { code: 'VALIDATION_ERROR', message: 'Données invalides.', details: [{ path: ['openingDate'], message }] } } });
+    renderScreen(<CreationProjet />);
+    const surface = await screen.findByLabelText(/^Surface/);
+    fireEvent.change(surface, { target: { value: '4' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    expect(await screen.findByText(/Indiquez un nombre entre 10 et 5/)).toBeTruthy();
+    fireEvent.change(surface, { target: { value: '40' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Créer mon projet' }));
+    expect(await screen.findByText(message)).toBeTruthy();
+    const date = screen.getByLabelText(/^Ouverture souhaitée/);
+    expect(document.getElementById(date.getAttribute('aria-describedby')!.split(' ').at(-1)!)?.textContent).toBe(message);
   });
 
   it('brouillon d’un autre compte : jamais rouvert', async () => {

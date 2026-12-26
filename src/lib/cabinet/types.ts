@@ -22,7 +22,8 @@ export type ProjectItem = {
   href: string | null;
   imageUrl: string | null;
   available: boolean;
-  data?: Partial<Simulation>;
+  /** Simulation : le calcul ; offre d'emploi : son état. */
+  data?: Partial<Simulation> & { status?: string };
   createdAt: string;
 };
 export type ProjectLead = {

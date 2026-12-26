@@ -28,3 +28,13 @@ export const STATUS_TONE: Record<string, string> = {
   withdrawn: 'bg-page text-subtle-2',
 };
 
+
+// @dictionnaire statut.offre_emploi
+export const JOB_STATUS: Record<string, { label: string; tone: string }> = {
+  draft: { label: 'Brouillon', tone: 'bg-page text-subtle' },
+  pending_review: { label: 'En vérification', tone: 'bg-brand-soft text-brand-ink' },
+  published: { label: 'En ligne', tone: 'bg-ok-soft text-ok' },
+  rejected: { label: 'Refusée', tone: 'bg-page text-danger' },
+  expired: { label: 'Expirée', tone: 'bg-page text-subtle-2' },
+  archived: { label: 'Archivée', tone: 'bg-page text-subtle-2' },
+};

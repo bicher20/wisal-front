@@ -85,9 +85,9 @@ export function reperesApi(r: Reperes) {
 /** Champs vides retirés : la création n'envoie que ce que la personne a écrit. */
 export const renseignes = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as { [K in keyof T]?: NonNullable<T[K]> };
 
-/** Où mène la prochaine action. Trois d'entre elles se font sur la page du projet elle-même. */
+/** Où mène la prochaine action. Certaines se font sur la page du projet elle-même. */
 export function hrefAction(projet: string, a: { key: string; step: Step; href: string }): string {
   if (a.key === 'completer_projet') return `/espace/projets/${projet}?modifier=1`;
-  if (a.key === 'comparer_locaux' || a.key === 'preparer_ouverture') return `/espace/projets/${projet}#etape-${a.step}`;
+  if (['comparer_locaux', 'preparer_ouverture', 'marquer_etape_reglee'].includes(a.key)) return `/espace/projets/${projet}#etape-${a.step}`;
   return avecProjet(a.key === 'simuler_financement' && !a.href.includes('#') ? `${a.href}#simulateur` : a.href, projet);
 }

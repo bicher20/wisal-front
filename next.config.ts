@@ -38,8 +38,6 @@ const nextConfig: NextConfig = {
   /** Les emails et notifications de l'API pointent encore vers /mon-espace/… : renvoi vers l'espace connecté (/espace/…). */
   async redirects() {
     return [
-      // Adresse de la page d'un projet dans l'API (projectPage) ; la page est à /espace/projets/<id>
-      { source: '/espace/cabinet/:path*', destination: '/espace/projets/:path*', permanent: false },
       { source: '/mon-espace', destination: '/espace', permanent: false },
       { source: '/mon-espace/:path*', destination: '/espace/:path*', permanent: false },
     ];

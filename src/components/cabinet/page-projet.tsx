@@ -84,7 +84,7 @@ function Projet({ project: p }: { project: ProjectDetail }) {
   return (
     <div className="flex flex-col gap-7">
       <EnteteProjet project={p} edition={edition} setEdition={setChoix} />
-      {suivante && !(edition && suivante.key === 'completer_projet') && <ProchaineAction projet={p.id} action={suivante} onCompleter={modifier} />}
+      {suivante && !(edition && suivante.key === 'completer_projet') && <ProchaineAction projet={p.id} action={suivante} steps={p.steps} onCompleter={modifier} />}
       <div className={`grid gap-8 ${proprietaire ? 'xl:grid-cols-[minmax(0,1fr)_272px]' : ''}`}>
         <section aria-labelledby="projet-etapes">
           <h2 id="projet-etapes" className="mb-5 text-xl font-bold text-brand-ink">{proprietaire ? tf('projet.etapes_titre', 'Vos étapes') : tf('projet.etapes_titre_membre', 'Étapes du projet')}</h2>

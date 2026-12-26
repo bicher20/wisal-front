@@ -3,7 +3,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import type { QueryClient } from '@tanstack/react-query';
 import type { ComponentType } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MyProjects } from '@/components/designbuild/espace/my-projects';
+import { DemandesLibres } from '@/components/cabinet/demandes-libres';
 import { LabMessages, OrderDetailView } from '@/components/lab/order-detail';
 import { fakeApi, ME, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
 import MyListings from './annonces/page';
@@ -56,7 +56,7 @@ describe('Listes : une panne garde la liste déjà lue, avec un avertissement di
     ['demandes', Requests, '/api/leads/mine', lead, /Demande fictive/],
     ['annonces', MyListings, '/api/immo/my-listings', ad, /Local fictif/],
     ['demandes d’accès au dossier', SellerAccessRequests, '/api/transfer/my-access-requests', request, /Cabinet fictif/],
-    ['projets', MyProjects, '/api/projects/mine', project, /Ville fictive/],
+    ['demandes d’aménagement et de travaux', () => <DemandesLibres avecProjets />, '/api/projects/mine', project, /Ville fictive/],
   ])('%s', async (_nom, Screen, path, item, text) => {
     let down = false;
     fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET ${path}`]: () => (down ? { status: 503, body: { code: 'X', message: 'x' } } : { body: { items: [item] } }) });

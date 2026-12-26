@@ -33,29 +33,35 @@ export function ListeFacultative({ label, value, onChange, options, vide, name, 
   );
 }
 
+/** Bornes de l'API, dites pendant la saisie plutôt qu'après l'envoi. */
+export const BORNES = { chairs: [1, 50], surfaceM2: [10, 5000], budgetMad: [0, 1_000_000_000] } as const;
 const chiffres = (v: string, max: number) => v.replace(/\D/g, '').slice(0, max);
 
 /** Repères du projet, tous facultatifs et vides au départ : à la création comme sur la page du projet. */
 export function ChampsReperes({ value, onChange, nomRequis = false }: { value: Reperes; onChange: (r: Reperes) => void; nomRequis?: boolean }) {
   const { t: tf } = useDictionary();
   const villes = useCities();
+  const borne = (k: keyof typeof BORNES) => (v: string) => {
+    const [min, max] = BORNES[k];
+    return !v || (Number(v) >= min && Number(v) <= max) ? null : tf('projet.repere.hors_bornes', 'Indiquez un nombre entre {min} et {max}.', { min: formatNumber(min), max: formatNumber(max) });
+  };
   const set = (k: keyof Reperes) => (v: string) => onChange({ ...value, [k]: v });
   // Ville retirée de la liste depuis : elle reste affichée, jamais remplacée en silence
   const options = value.city && !villes.includes(value.city) ? [value.city, ...villes] : villes;
   return (
     <div className="grid items-start gap-4 sm:grid-cols-2">
       <ListeFacultative name="city" label={tf('projet.repere.ville', 'Ville')} value={value.city} onChange={set('city')} options={options.map((c) => [c, c])} vide={tf('projet.repere.ville_vide', 'Pas encore choisie')} />
-      <TextField name="chairs" value={value.chairs} onChange={(v) => set('chairs')(chiffres(v, 2))}>
+      <TextField name="chairs" validate={borne('chairs')} value={value.chairs} onChange={(v) => set('chairs')(chiffres(v, 2))}>
         <Label optional>{tf('projet.repere.fauteuils', 'Fauteuils')}</Label>
         <Input inputMode="numeric" autoComplete="off" />
         <FieldError />
       </TextField>
-      <TextField name="surfaceM2" value={value.surfaceM2} onChange={(v) => set('surfaceM2')(chiffres(v, 4))}>
+      <TextField name="surfaceM2" validate={borne('surfaceM2')} value={value.surfaceM2} onChange={(v) => set('surfaceM2')(chiffres(v, 4))}>
         <Label optional>{tf('projet.repere.surface_m2', 'Surface (m²)')}</Label>
         <Input inputMode="numeric" autoComplete="off" />
         <FieldError />
       </TextField>
-      <TextField name="budgetMad" value={value.budgetMad} onChange={(v) => set('budgetMad')(chiffres(v, 10))}>
+      <TextField name="budgetMad" validate={borne('budgetMad')} value={value.budgetMad} onChange={(v) => set('budgetMad')(chiffres(v, 10))}>
         <Label optional>{tf('projet.repere.budget_mad', 'Budget total (MAD)')}</Label>
         <Input inputMode="numeric" autoComplete="off" />
         {value.budgetMad.length > 3 && <Description>{tf('projet.repere.budget_lu', 'Soit {montant} MAD', { montant: formatNumber(Number(value.budgetMad)) })}</Description>}
