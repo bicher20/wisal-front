@@ -58,6 +58,13 @@ export function isInvalidQuery(err: unknown): boolean {
  */
 export const OUTAGE_LIFE = { stale: 30, revalidate: 1, expire: 5 };
 
+/**
+ * Valeur de repli d'un élément commun à toutes les pages (coordonnées, menus, textes, compteurs) quand l'API ne répond pas. Elle peut être
+ * pré-rendue pendant la construction de l'image, où l'API est absente : relue dès la première visite, au lieu de rester quelques minutes
+ * sans bouton WhatsApp ni compteurs après chaque mise en ligne.
+ */
+export const FALLBACK_LIFE = { stale: 30, revalidate: 5, expire: 3600 };
+
 // ---------------------------------------------------------------- Navigateur (cookies httpOnly + jeton CSRF)
 
 /** Étapes de connexion et d'inscription : un 401 y dit « mauvais mot de passe » ou « code expiré », pas « session à renouveler ». */

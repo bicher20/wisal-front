@@ -82,7 +82,9 @@ async function Results({ searchParams }: Props) {
           {!result.unavailable && <StatsSearch rubrique="transfer" filtres={filters} resultats={result.total} />}
           <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })}</p>
         </div>
-        <TransferSort />
+        <div className="hidden shrink-0 lg:block">
+          <TransferSort />
+        </div>
       </div>
       <SearchBox rubric="transfer" placeholder={t('recherche.transfer.exemple', 'Ville, activité, mot-clé…')} />
       <TransferFilters meta={meta} />

@@ -104,9 +104,10 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
   return (
     <div aria-busy={pending}>
       <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">{body}</div>
-      <div className="lg:hidden">
+      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
-          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.immo.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
@@ -125,6 +126,7 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
             </Drawer.Content>
           </Drawer.Backdrop>
         </Drawer>
+        <SortSelect compact />
       </div>
       <div className="mt-3 empty:hidden">
         <ActiveFilters filters={chips} onRemove={(k) => set({ [k]: null })} onReset={() => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))} />
@@ -133,7 +135,8 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
   );
 }
 
-export function SortSelect() {
+/** `compact` : dans la barre du téléphone ; sinon à droite du titre, au bureau. */
+export function SortSelect({ compact = false }: { compact?: boolean }) {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   // Avec une recherche libre, l'API trie par pertinence par défaut : « Plus récentes » devient un choix explicite
@@ -141,7 +144,7 @@ export function SortSelect() {
   return (
     <FilterSelect
       label={tf('filtre.immo.trier_par', 'Trier par')}
-      className="sm:w-56"
+      compact={compact} className={compact ? '' : 'sm:w-56'}
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
       allLabel={q.q ? tf('filtre.immo.pertinence', 'Pertinence') : recent}

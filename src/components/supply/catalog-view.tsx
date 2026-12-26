@@ -101,7 +101,9 @@ async function CatalogResults({ searchParams }: { searchParams: SearchParams }) 
             </>
           )}
         </div>
-        <SupplySort />
+        <div className="hidden shrink-0 lg:block">
+          <SupplySort />
+        </div>
       </div>
       {result.unavailable ? (
         <Unavailable />

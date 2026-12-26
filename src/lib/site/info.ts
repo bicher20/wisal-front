@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { serverGet } from '../api';
+import { serverGet, FALLBACK_LIFE } from '../api';
 import type { SiteInfo } from './types';
 
 /** Étiquette de cache revalidée par l'API après un changement de Paramètres › Société et contact. */
@@ -18,7 +18,7 @@ export async function getSiteInfo(): Promise<SiteInfo | null> {
     cacheLife('hours');
     return info;
   } catch {
-    cacheLife('minutes');
+    cacheLife(FALLBACK_LIFE);
     return null;
   }
 }

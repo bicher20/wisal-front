@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { serverGet } from '../api';
+import { serverGet, FALLBACK_LIFE } from '../api';
 
 /** Nombre de contenus publiés par rubrique (annonces, offres, formations, produits…) ; rubrique absente = pas de compteur. */
 export type RubricCounts = Partial<Record<string, number>>;
@@ -16,7 +16,7 @@ export async function getRubricCounts(): Promise<RubricCounts> {
     cacheLife('minutes');
     return r.counts ?? {};
   } catch {
-    cacheLife('minutes');
+    cacheLife(FALLBACK_LIFE);
     return {};
   }
 }

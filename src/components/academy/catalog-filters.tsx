@@ -97,9 +97,10 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
             {tf('filtre.formation.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
-      <div className="lg:hidden">
+      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
-          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.formation.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
@@ -122,18 +123,20 @@ export function AcademyFilters({ meta }: { meta: AcademyMeta }) {
             </Drawer.Content>
           </Drawer.Backdrop>
         </Drawer>
+        <AcademySort compact />
       </div>
     </div>
   );
 }
 
-export function AcademySort() {
+/** `compact` : dans la barre du téléphone ; sinon à droite du titre, au bureau. */
+export function AcademySort({ compact = false }: { compact?: boolean }) {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
       label={tf('filtre.formation.trier_par', 'Trier par')}
-      className="sm:w-56"
+      compact={compact} className={compact ? '' : 'sm:w-56'}
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
       allLabel={tf('filtre.formation.prochaines_dates', 'Prochaines dates')}

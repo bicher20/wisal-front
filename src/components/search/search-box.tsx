@@ -153,7 +153,7 @@ export function SearchBox({ rubric, placeholder }: { rubric: SuggestRubric; plac
         setText(v);
         if (!v.trim()) setOpen(false);
       }} className="relative w-full">
-        <Label className="text-xs font-medium text-subtle-2">{tf('recherche.champ', 'Rechercher')}</Label>
+        <Label className="text-xs font-medium text-subtle-2 max-lg:sr-only">{tf('recherche.champ', 'Rechercher')}</Label>
         <Input
           type="search"
           role="combobox"

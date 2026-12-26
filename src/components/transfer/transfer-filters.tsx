@@ -67,9 +67,10 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
   return (
     <div aria-busy={pending}>
       <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">{body}</div>
-      <div className="lg:hidden">
+      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
-          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.cession.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
@@ -88,6 +89,7 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
             </Drawer.Content>
           </Drawer.Backdrop>
         </Drawer>
+        <TransferSort compact />
       </div>
       <div className="mt-3 empty:hidden">
         <ActiveFilters filters={chips} onRemove={(k) => set({ [k]: null })} onReset={() => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))} />
@@ -96,7 +98,8 @@ export function TransferFilters({ meta }: { meta: TransferMeta }) {
   );
 }
 
-export function TransferSort() {
+/** `compact` : dans la barre du téléphone ; sinon à droite du titre, au bureau. */
+export function TransferSort({ compact = false }: { compact?: boolean }) {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   // Avec une recherche libre, l'API trie par pertinence par défaut : « Plus récentes » devient un choix explicite
@@ -104,7 +107,7 @@ export function TransferSort() {
   return (
     <FilterSelect
       label={tf('filtre.cession.trier_par', 'Trier par')}
-      className="sm:w-56"
+      compact={compact} className={compact ? '' : 'sm:w-56'}
       value={q.sort}
       onChange={(v) => void setQ({ sort: v, page: null })}
       allLabel={q.q ? tf('filtre.cession.pertinence', 'Pertinence') : recent}

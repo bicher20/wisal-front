@@ -7,6 +7,7 @@ import { PriceTag } from './price-tag';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { CardImage } from '@/components/ui/card-image';
+import { SansPhoto } from '@/components/ui/sans-photo';
 
 /** Carte produit en grille (catalogue, occasion, produits similaires). */
 export async function ProductCard({ product, priority = false }: { product: Card; priority?: boolean }) {
@@ -16,9 +17,9 @@ export async function ProductCard({ product, priority = false }: { product: Card
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
       <div className="relative aspect-[4/3] bg-page">
         {p.photo ? (
-          <CardImage src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.equipement.photo_a_venir', 'Photo à venir')}</div>} />
+          <CardImage src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} fallback={<SansPhoto famille={p.category?.slug} label={tf('site.equipement.photo_a_venir', 'Photo à venir')} />} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.equipement.photo_a_venir', 'Photo à venir')}</div>
+          <SansPhoto famille={p.category?.slug} label={tf('site.equipement.photo_a_venir', 'Photo à venir')} />
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           {p.condition !== 'new' && <span className="rounded-full bg-card/95 px-2 py-0.5 text-xs font-semibold text-ink">{p.conditionLabel ?? CONDITION_LABEL[p.condition]}</span>}

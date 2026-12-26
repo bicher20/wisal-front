@@ -1,11 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Photo à venir">
-  <rect width="400" height="300" fill="#EFE6DA"/>
-  <rect x="0" y="220" width="400" height="80" fill="#E4D6C5"/>
-  <rect x="110" y="70" width="180" height="150" fill="#F8F3EC"/>
-  <path d="M96 76 L 200 30 L 304 76 Z" fill="#02315F"/>
-  <rect x="136" y="100" width="44" height="44" rx="6" fill="#DCEFED"/>
-  <rect x="220" y="100" width="44" height="44" rx="6" fill="#DCEFED"/>
-  <rect x="180" y="160" width="40" height="60" rx="4" fill="#06A8A2"/>
-  <circle cx="330" cy="200" r="22" fill="#06A8A2" opacity=".5"/>
-  <rect x="326" y="200" width="8" height="24" fill="#C9B7A1"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 450"><rect width="600" height="450" fill="#EDF2F4"/><rect y="352" width="600" height="98" fill="#E0E8EC"/><rect x="150" y="40" width="300" height="312" rx="10" fill="#FFFFFF"/><rect x="150" y="40" width="300" height="24" rx="10" fill="#02315F"/><rect x="172" y="82" width="50" height="42" rx="5" fill="#FFF3D6"/><rect x="240" y="82" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="308" y="82" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="376" y="82" width="50" height="42" rx="5" fill="#FFF3D6"/><rect x="172" y="142" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="240" y="142" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="308" y="142" width="50" height="42" rx="5" fill="#FFF3D6"/><rect x="376" y="142" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="172" y="202" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="240" y="202" width="50" height="42" rx="5" fill="#FFF3D6"/><rect x="308" y="202" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="376" y="202" width="50" height="42" rx="5" fill="#BFE3E0"/><rect x="150" y="262" width="300" height="14" rx="0" fill="#067C77"/><rect x="172" y="284" width="84" height="68" rx="5" fill="#BFE3E0"/><rect x="344" y="284" width="84" height="68" rx="5" fill="#BFE3E0"/><rect x="270" y="284" width="60" height="68" rx="5" fill="#02315F"/><circle cx="320" cy="320" r="4" fill="#FFFFFF"/><rect x="60" y="230" width="12" height="122" rx="0" fill="#C2581B"/><circle cx="66" cy="206" r="44" fill="#06A8A2"/><rect x="520" y="250" width="12" height="102" rx="0" fill="#C2581B"/><circle cx="526" cy="226" r="36" fill="#067C77"/></svg>

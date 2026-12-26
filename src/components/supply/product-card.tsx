@@ -5,6 +5,7 @@ import { formatMad } from '@/lib/supply/format';
 import type { SupplyCard } from '@/lib/supply/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { CardImage } from '@/components/ui/card-image';
+import { SansPhoto } from '@/components/ui/sans-photo';
 
 /** Carte produit du catalogue Supply. */
 export async function SupplyProductCard({ product: p, priority = false }: { product: SupplyCard; priority?: boolean }) {
@@ -13,9 +14,9 @@ export async function SupplyProductCard({ product: p, priority = false }: { prod
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
       <div className="relative aspect-square bg-page">
         {p.image ? (
-          <CardImage src={p.image.large} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-contain p-2" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.fournitures.photo_a_venir', 'Photo à venir')}</div>} />
+          <CardImage src={p.image.large} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-contain p-2" priority={priority} fallback={<SansPhoto famille="fourniture" label={tf('site.fournitures.photo_a_venir', 'Photo à venir')} />} />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.fournitures.photo_a_venir', 'Photo à venir')}</div>
+          <SansPhoto famille="fourniture" label={tf('site.fournitures.photo_a_venir', 'Photo à venir')} />
         )}
         <div className="absolute left-2 top-2 flex flex-wrap gap-1">
           {p.flash && <span className="rounded-full bg-navy px-2 py-0.5 text-xs font-semibold text-white">−{p.flash.percent} %</span>}
