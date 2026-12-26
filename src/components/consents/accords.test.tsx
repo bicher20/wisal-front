@@ -163,8 +163,12 @@ describe('Formulaires de demande : un accord par partenaire nommé (A06-1)', () 
     }
     expect([box(pro.name).checked, box(A.name).checked]).toEqual([false, false]);
     fireEvent.click(box(pro.name));
+    for (const n of [2, 3, 4]) {
+      submit();
+      await screen.findByText(`Étape ${n} sur 4`);
+    }
     submit();
-    await screen.findByText(/L’équipe Wisal étudie votre projet/);
+    await screen.findByText(/P-1/);
     expect(api.of('POST', '/api/projects')[0]!.body).toMatchObject({ wishedProfileIds: ['p1'], professionalConsents: [{ profileId: 'p1', consentVersion: pro.version }], partnerConsents: [] });
   });
 });

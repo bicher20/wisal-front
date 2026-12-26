@@ -93,10 +93,19 @@ describe('Refus de l’API : la personne est amenée au premier champ en erreur'
       await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
     };
     await choose(/^(Choisir… )?Ville|Ville$/, /./);
-    await choose(/Démarrage souhaité/, /Tout de suite/);
     await choose(/Votre local/, /Trouvé/);
+    // Quatre étapes (27/12/2026) : rien ne part avant la dernière, et le refus ramène à l'étape du champ
+    submit();
+    await screen.findByText('Étape 2 sur 4');
+    submit();
+    await screen.findByText('Étape 3 sur 4');
+    await choose(/Démarrage souhaité/, /Tout de suite/);
+    submit();
+    await screen.findByText('Étape 4 sur 4');
+    expect(api.of('POST', '/api/projects')).toHaveLength(0);
     submit();
     await waitFor(() => expect(api.of('POST', '/api/projects')).toHaveLength(1));
     await waitFor(() => expect(focused()).toBe('surfaceM2'));
+    expect(screen.getByText('Étape 1 sur 4')).toBeTruthy();
   });
 });
