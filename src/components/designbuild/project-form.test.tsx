@@ -13,7 +13,11 @@ const choose = async (list: RegExp, option: string) => {
   fireEvent.click(await screen.findByRole('option', { name: option }));
   await waitFor(() => expect(screen.queryByRole('listbox')).toBeNull());
 };
-beforeEach(setupScreen);
+beforeEach(() => {
+  setupScreen();
+  window.history.replaceState(null, '', '/');
+});
+const back = (etapeProjet: number) => act(() => void window.dispatchEvent(new PopStateEvent('popstate', { state: { etapeProjet } })));
 
 describe('Formulaire d’aménagement en étapes (27/12/2026)', () => {
   it('visiteur : étapes, retour sans perte, récapitulatif, envoi, et ce qui se passe ensuite', async () => {
@@ -55,5 +59,39 @@ describe('Formulaire d’aménagement en étapes (27/12/2026)', () => {
     next('Envoyer mon projet');
     await screen.findByText('Et maintenant ?');
     expect(api.of('POST', '/api/projects').map((c) => c.body)).toMatchObject([{ rubric: 'design', city: 'Rabat', message: 'Deux salles de soins', name: 'Essai Wisal', details: { surfaceM2: 140, chairs: 3, timeline: 'now', premises: 'found', services: ['plan'] } }]);
+  });
+});
+
+describe('Page rechargée en cours de route (relecture du 27/12/2026)', () => {
+  it('repart de l’étape 1 ; « Retour » ne mène pas à une étape dont les précédentes sont vides', async () => {
+    // Rechargée à l'étape 3 : le navigateur rend l'entrée d'historique, pas la saisie
+    window.history.replaceState({ etapeProjet: 2 }, '');
+    fakeApi({ 'GET /api/auth/me': { status: 401, body: {} } });
+    renderScreen(<ProjectForm rubric="design" meta={meta} prefill={{ ville: 'Rabat' }} />);
+    await screen.findByText('Étape 1 sur 4');
+    expect(window.history.state).toMatchObject({ etapeProjet: 0 });
+    back(1);
+    expect(screen.getByText('Étape 1 sur 4')).toBeTruthy();
+    // Rien n'est bloqué : on remplit et on avance
+    await choose(/Votre local/, 'Local trouvé');
+    type(/^Surface/, '120');
+    type(/^Nombre de fauteuils/, '3');
+    back(1);
+    await screen.findByText('Étape 2 sur 4');
+  });
+
+  it('un champ vidé d’une étape cachée ramène à son étape', async () => {
+    fakeApi({ 'GET /api/auth/me': { status: 401, body: {} } });
+    renderScreen(<ProjectForm rubric="design" meta={meta} prefill={{ ville: 'Rabat' }} />);
+    await screen.findByText('Étape 1 sur 4');
+    await choose(/Votre local/, 'Local trouvé');
+    type(/^Surface/, '120');
+    type(/^Nombre de fauteuils/, '3');
+    next();
+    await screen.findByText('Étape 2 sur 4');
+    type(/^Surface/, '');
+    next();
+    await screen.findByText('Étape 1 sur 4');
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/^Surface/)));
   });
 });

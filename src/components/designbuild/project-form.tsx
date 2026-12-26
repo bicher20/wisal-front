@@ -17,6 +17,7 @@ import { useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
+import { focusFirstError } from '@/lib/first-error';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { Unavailable } from '@/components/unavailable';
@@ -86,6 +87,19 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const [typed, setTyped] = useState<Record<string, string>>({});
   const box = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  /** Première étape qui a un champ obligatoire vide ou refusé (récapitulatif si tout est rempli). */
+  const incomplete = () => {
+    const form = box.current?.closest('form');
+    if (!form) return 0;
+    const wrong = (n: number) => (n === 1 && rubric === 'build' && !items.length) || (n === 2 && !timeline) || [...form.querySelectorAll<HTMLInputElement>(`[data-etape="${n}"] :is(input, select, textarea)`)].some((el) => !el.validity.valid);
+    return [0, 1, 2].find(wrong) ?? LAST;
+  };
+  const reachable = useRef(incomplete);
+  useEffect(() => {
+    reachable.current = incomplete;
+  });
+  /** Étape inscrite dans l'entrée d'historique affichée, sans en ajouter une. */
+  const mark = (n: number) => window.history.replaceState({ ...(window.history.state as object | null), etapeProjet: n }, '');
   const copy = RUBRIC_COPY[rubric];
   const options = rubric === 'design' ? meta.designServices : meta.buildTrades;
   // Retour après connexion sur la même adresse, paramètres compris (?ville=, ?surface=, ?annonce=, ?pro=) : rien n'est à ressaisir
@@ -110,11 +124,16 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
     },
   });
 
-  // Chaque étape est une entrée de l'historique : « Retour » du navigateur ramène à l'étape d'avant, pas hors du formulaire
+  // Chaque étape est une entrée de l'historique : « Retour » du navigateur ramène à l'étape d'avant, pas hors du formulaire.
+  // Page rechargée : la saisie est perdue, l'étape inscrite ne vaut plus rien ; jamais au-delà de la première étape incomplète
   useEffect(() => {
+    if ((window.history.state as { etapeProjet?: number } | null)?.etapeProjet) mark(0);
     const onPop = (e: PopStateEvent) => {
+      const asked = Number((e.state as { etapeProjet?: number } | null)?.etapeProjet ?? 0);
+      const n = Math.min(asked, reachable.current());
+      if (n !== asked) mark(n);
       moved.current = true;
-      setStep(Number((e.state as { etapeProjet?: number } | null)?.etapeProjet ?? 0));
+      setStep(n);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -124,6 +143,26 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
     box.current?.scrollIntoView({ block: 'start' });
     box.current?.querySelector<HTMLElement>('#etape-projet')?.focus({ preventScroll: true });
   }, [step]);
+  /** Envoi arrêté par un champ d'une étape cachée : son étape s'ouvre, puis le focus y va. */
+  const bringTo = (n: number) => {
+    moved.current = false;
+    mark(n);
+    setStep(n);
+    requestAnimationFrame(() => {
+      const form = box.current?.closest('form');
+      if (form) focusFirstError(form);
+    });
+  };
+  useEffect(() => {
+    const form = box.current?.closest('form');
+    // Un champ caché ne peut pas recevoir le focus : le navigateur arrêterait l'envoi sans rien dire
+    const onInvalid = () => {
+      const n = incomplete();
+      if (n < step) bringTo(n);
+    };
+    form?.addEventListener('invalid', onInvalid, true);
+    return () => form?.removeEventListener('invalid', onInvalid, true);
+  });
   const go = (n: number) => {
     moved.current = true;
     window.history.pushState({ ...(window.history.state as object | null), etapeProjet: n }, '');
@@ -256,7 +295,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           {tf('form.projet.repris_de_l_annonce', 'Informations reprises de l’annonce : vous pouvez les modifier.')}</p>
       )}
 
-      <div className={only(0)}>
+      <div data-etape={0} className={only(0)}>
         <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville', 'ville'), surface.repris && tf('projet.repris.surface', 'surface'), fauteuils.repris && tf('projet.repris.fauteuils', 'fauteuils'), budget.repris && tf('projet.repris.budget', 'budget')]} />
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
@@ -280,7 +319,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </div>
       </div>
 
-      <div className={only(1)}>
+      <div data-etape={1} className={only(1)}>
         <CheckboxGroup value={items} onChange={setItems} name={rubric === 'design' ? 'services' : 'trades'}>
           <Label className="text-base font-semibold text-ink">{rubric === 'design' ? tf('form.projet.ce_dont_vous_avez_besoin_facultatif', 'Ce dont vous avez besoin (facultatif)') : tf('form.projet.corps_de_metier', 'Corps de métier')}</Label>
           <div className="mt-2 grid gap-x-4 sm:grid-cols-2 [&_[data-slot=checkbox]]:mt-0">
@@ -312,7 +351,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </TextField>
       </div>
 
-      <div className={only(2)}>
+      <div data-etape={2} className={only(2)}>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <FieldSelect label={tf('form.projet.demarrage_souhaite', 'Démarrage souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} isRequired={step >= 2} />
