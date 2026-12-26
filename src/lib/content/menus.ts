@@ -1,19 +1,34 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { serverGet, FALLBACK_LIFE } from '../api';
-import type { Rubric } from '../rubrics';
+import { PROJECT_PATH, type Rubric } from '../rubrics';
 
 /** Menus du site modifiables dans l'admin (Contenus > Menus). Un lien peut pointer vers une rubrique : nom et adresse la suivent. */
 export type MenuKey = 'header' | 'header_more' | 'header_actions' | 'footer';
 export type MenuLinkRaw = { rubric?: string; label?: string; href?: string; title?: string; description?: string; children?: MenuLinkRaw[] };
-export type MenuLink = { key: string; label: string; href: string; title?: string; description?: string; children: MenuLink[] };
+/** `rubric` : clé de la rubrique liée (icône) ; absente pour un lien libre. */
+export type MenuLink = { key: string; rubric?: string; label: string; href: string; title?: string; description?: string; children: MenuLink[] };
 
 const R = (rubric: string): MenuLinkRaw => ({ rubric });
 const ALL = ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'];
 
-/** Menus par défaut (identiques au site avant l'admin) : servis si l'API ne répond pas ou si le menu n'a jamais été enregistré. */
+/**
+ * Menus par défaut : servis si l'API ne répond pas ou si le menu n'a jamais été enregistré.
+ * En-tête par besoin (27/12/2026) : un élément sans liens est un lien direct ; un élément avec des liens (`children`) est un
+ * besoin, rangé dans le panneau « Par besoin ». Les 12 rubriques y figurent toutes. Un menu enregistré par l'équipe
+ * (liste simple de rubriques) garde sa forme.
+ */
 export const DEFAULT_MENUS: Record<MenuKey, MenuLinkRaw[]> = {
-  header: [R('immo'), { rubric: 'transfer', label: 'Cession', title: 'Cession de cabinets' }, R('finance'), R('equip'), R('career'), R('academy')],
-  header_more: ALL.slice(6).map(R),
+  header: [
+    { label: 'Mon projet de cabinet', href: PROJECT_PATH, description: 'Les étapes de votre installation, au même endroit' },
+    { label: 'M’installer', children: [R('immo'), { label: 'Annonces par ville', href: '/villes' }] },
+    { label: 'Reprendre ou céder', children: [R('transfer'), { label: 'Estimer mon cabinet', href: '/transfer/estimation' }] },
+    { label: 'Financer', children: [R('finance'), { label: 'Déposer un dossier', href: '/finance/demande' }] },
+    { label: 'Aménager', children: [R('design'), R('build')] },
+    { label: 'Équiper', children: [R('equip'), R('supply'), R('lab')] },
+    { label: 'Recruter', children: [R('career'), { label: 'Espace candidats', href: '/candidats' }] },
+    { label: 'Me former', children: [R('academy'), R('campus'), R('media')] },
+  ],
+  header_more: ALL.map(R),
   header_actions: [
     { label: 'Espace candidats', href: '/candidats' },
     { label: 'Publier une annonce', href: '/immo/publier' },
@@ -23,6 +38,7 @@ export const DEFAULT_MENUS: Record<MenuKey, MenuLinkRaw[]> = {
     {
       label: 'Ressources',
       children: [
+        { label: 'Mon projet de cabinet', href: PROJECT_PATH },
         { label: 'Guides', href: '/media/guides' },
         { label: 'Actualités Wisal', href: '/media' },
         { label: 'Annonces par ville', href: '/villes' },
@@ -69,9 +85,26 @@ export function resolveMenu(items: MenuLinkRaw[], rubrics: readonly Rubric[]): M
     if (!label) return;
     const title = i.title || (r && i.label && i.label !== r.label ? r.label : undefined);
     const description = i.description || r?.description;
-    out.push({ key: `${n}-${i.rubric ?? href}`, label, href, ...(title ? { title } : {}), ...(description ? { description } : {}), children: resolveMenu(i.children ?? [], rubrics) });
+    out.push({ key: `${n}-${i.rubric ?? (href || label)}`, ...(r ? { rubric: r.key } : {}), label, href, ...(title ? { title } : {}), ...(description ? { description } : {}), children: resolveMenu(i.children ?? [], rubrics) });
   });
   return out;
+}
+
+/** Tous les liens d'un menu : les liens directs, puis ceux rangés par besoin. */
+const linksOf = (menu: MenuLink[]) => menu.flatMap((l) => (l.children.length ? l.children : [l]));
+
+/**
+ * En-tête prêt à afficher : liens directs, besoins (éléments avec des liens) et liste des rubriques. Un lien déjà direct
+ * dans la barre n'est pas répété dans la liste ; sans besoin (menu simple de l'équipe), la liste reste le bouton « Plus ».
+ */
+export function headerLayout(header: MenuLink[], more: MenuLink[]) {
+  const direct = header.filter((l) => !l.children.length);
+  const needs = header.filter((l) => l.children.length);
+  const shown = new Set(direct.map((l) => l.href));
+  const rest = more.filter((l) => !shown.has(l.href));
+  const inNeeds = new Set(linksOf(needs).map((l) => l.href));
+  /** `extra` : rubriques qu'aucun besoin ne contient (menu mobile, où les besoins sont déjà dépliés). */
+  return { direct, needs, more: rest, extra: needs.length ? rest.filter((l) => !inNeeds.has(l.href)) : rest };
 }
 
 export async function getMenus() {

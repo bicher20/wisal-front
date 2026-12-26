@@ -65,6 +65,8 @@ export type ProjectQuote = {
   validUntil: string | null;
   documentId: string | null;
   quotedAt: string | null;
+  /** Proposition retenue par le praticien ; absent : API antérieure, le choix n'est pas proposé. */
+  chosen?: boolean;
 };
 
 export type MyProject = {

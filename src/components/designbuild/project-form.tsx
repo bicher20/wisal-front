@@ -10,19 +10,20 @@ import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
 import { useChampRepris, useRattachement } from '@/lib/cabinet/rattachement';
 import { useProjetAdresse } from '@/lib/cabinet/adresse';
 import { FieldError } from '@/components/forms/field-error';
-import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
+import { ArrowLeft, CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
-import { RUBRIC_COPY } from '@/lib/designbuild/format';
+import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { Unavailable } from '@/components/unavailable';
 import { pathWithSearch, useMe } from '@/lib/session';
 import { useCities } from '@/lib/content/use-dictionary';
 import { villeConnue, type lirePrefillProjet } from '@/lib/projet/prefill';
+import { msg } from '@/lib/content/shared';
 
 type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null; prefill?: ReturnType<typeof lirePrefillProjet> };
 
@@ -37,16 +38,29 @@ function errorsByField(e: unknown): Record<string, string> {
   return out;
 }
 
+/** Étapes du formulaire : un titre et la raison des questions posées. La dernière montre tout avant l'envoi. */
+const STEPS = [
+  { title: msg('form.projet.etape_local', 'Votre local'), why: msg('form.projet.etape_local_raison', 'La ville et la surface servent à choisir des professionnels proches et à la bonne échelle.') },
+  { title: msg('form.projet.etape_besoins', 'Vos besoins'), why: msg('form.projet.etape_besoins_raison', 'Plus la demande est précise, plus les propositions sont comparables.') },
+  { title: msg('form.projet.etape_budget', 'Budget et calendrier'), why: msg('form.projet.etape_budget_raison', 'Un ordre de grandeur suffit : il évite les propositions hors de portée.') },
+  { title: msg('form.projet.etape_envoi', 'Vérifier et envoyer'), why: msg('form.projet.etape_envoi_raison', 'Relisez votre demande. Vous pouvez encore tout modifier.') },
+] as const;
+const LAST = STEPS.length - 1;
+/** Étape d'un champ refusé par l'API, pour y ramener la personne. */
+const STEP_OF: Record<string, number> = { city: 0, premises: 0, surfaceM2: 0, chairs: 0, services: 1, trades: 1, needsRadiology: 1, hasPlans: 1, message: 1, timeline: 2, budgetMad: 2 };
+
 const int = (v: FormDataEntryValue | undefined) => (v === undefined || v === '' ? undefined : Math.round(Number(v)));
 
 /**
  * Brief de conception (Design) ou demande de devis travaux (Build).
  * Sans compte : coordonnées demandées, pas de fichiers (comme Habitissimo / Travaux.com).
  * Avec compte : la demande apparaît dans l'espace, où l'on peut joindre plans et photos.
+ * Quatre étapes courtes dans UN formulaire : les champs des autres étapes sont cachés, jamais retirés (rien n'est perdu en
+ * revenant en arrière, y compris avec le bouton Retour du navigateur). Rien de plus n'est obligatoire qu'avant.
  * La demande arrive à l'équipe Wisal, qui choisit les professionnels : rien n'est envoyé automatiquement.
  */
 export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Props) {
-  const { t: tf } = useDictionary();
+  const { t: tf, tm } = useDictionary();
   // Villes : liste unique modifiable dans l'admin (Libellés et listes > Villes proposées)
   const CITIES = useCities();
   const { data: me, isPending, refetch, unreadable } = useMe();
@@ -67,6 +81,11 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const [flag, setFlag] = useState(false);
   const accords = useAccords(rubric, wishedPro ? [wishedPro.id] : []);
   const [done, setDone] = useState<{ id: string; reference: string; email?: string } | null>(null);
+  const [step, setStep] = useState(0);
+  /** Valeurs lues dans le formulaire en arrivant au récapitulatif. */
+  const [typed, setTyped] = useState<Record<string, string>>({});
+  const box = useRef<HTMLDivElement>(null);
+  const moved = useRef(false);
   const copy = RUBRIC_COPY[rubric];
   const options = rubric === 'design' ? meta.designServices : meta.buildTrades;
   // Retour après connexion sur la même adresse, paramètres compris (?ville=, ?surface=, ?annonce=, ?pro=) : rien n'est à ressaisir
@@ -79,52 +98,127 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
     onError: (e) => {
       lien.refuse(e);
       if (accords.refused(e)) return;
-      setErrors(errorsByField(e));
+      const refused = errorsByField(e);
+      setErrors(refused);
+      const first = Math.min(...Object.keys(refused).map((k) => STEP_OF[k] ?? LAST));
+      if (first < LAST) {
+        // Le formulaire amène déjà au champ refusé : le titre de l'étape ne reprend pas le focus
+        moved.current = false;
+        setStep(first);
+      }
       toast.danger(e instanceof ApiError ? e.message : tf('form.projet.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
     },
   });
+
+  // Chaque étape est une entrée de l'historique : « Retour » du navigateur ramène à l'étape d'avant, pas hors du formulaire
+  useEffect(() => {
+    const onPop = (e: PopStateEvent) => {
+      moved.current = true;
+      setStep(Number((e.state as { etapeProjet?: number } | null)?.etapeProjet ?? 0));
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
+  useEffect(() => {
+    if (!moved.current) return;
+    box.current?.scrollIntoView({ block: 'start' });
+    box.current?.querySelector<HTMLElement>('#etape-projet')?.focus({ preventScroll: true });
+  }, [step]);
+  const go = (n: number) => {
+    moved.current = true;
+    window.history.pushState({ ...(window.history.state as object | null), etapeProjet: n }, '');
+    setStep(n);
+  };
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (isPending || lien.attente) return <div className="h-[640px] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
 
   if (done)
     return (
-      <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6 " role="status">
-        <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-xl font-bold text-brand-ink">{tf('form.projet.demande', 'Demande')}{' '}{done.reference} {' '}{tf('form.projet.envoyee', 'envoyée')}</h2>
-        <p className="text-sm text-subtle">
-          {tf('form.projet.l_equipe_wisal_etudie_votre_projet_et_le', 'L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés')}{tf('form.projet.vous_recevez_leurs_propositions', '. Vous recevez leurs propositions')}{' '}{me ? tf('form.projet.dans_votre_espace', 'dans votre espace') : tf('form.projet.par_email', 'par email')}.
-        </p>
+      <div className="flex flex-col items-start gap-5 rounded-[var(--radius)] bg-card p-6 shadow-card sm:p-8">
+        <div role="status" className="flex flex-col items-start gap-3">
+          <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
+          <h2 className="text-xl font-bold text-brand-ink sm:text-2xl">{tf('form.projet.demande', 'Demande')}{' '}{done.reference} {' '}{tf('form.projet.envoyee', 'envoyée')}</h2>
+          {done.email && <p className="text-subtle">{tf('form.projet.une_confirmation_part_a', 'Une confirmation part à')}{' '}{done.email}.</p>}
+        </div>
+        <div>
+          <h3 className="font-semibold text-brand-ink">{tf('form.projet.la_suite', 'Et maintenant ?')}</h3>
+          <ol className="mt-3 flex flex-col gap-3">
+            {[
+              tf('form.projet.suite_1', 'L’équipe Wisal lit votre demande et choisit les professionnels adaptés.'),
+              tf('form.projet.suite_2', 'Ils reçoivent votre projet sans vos coordonnées, sauf ceux que vous avez acceptés.'),
+              me ? tf('form.projet.suite_3_espace', 'Vous êtes prévenu à chaque proposition et vous les comparez dans votre espace.') : tf('form.projet.suite_3_email', 'Leurs propositions vous arrivent par e-mail. Avec un compte, vous les comparez au même endroit.'),
+            ].map((t, i) => (
+              <li key={i} className="flex gap-3 text-[0.9375rem] text-ink">
+                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">{i + 1}</span>
+                <span className="pt-0.5">{t}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         {me ? (
-          <Link href={`/espace/projets/demandes/${done.id}`} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
-            {rubric === 'build' ? tf('form.projet.ajouter_des_plans_ou_photos', 'Ajouter des plans ou photos') : tf('form.projet.suivre_mon_projet', 'Suivre mon projet')}
+          <Link href={`/espace/projets/demandes/${done.id}`} className="inline-flex h-12 items-center rounded-full bg-brand px-6 font-semibold text-white">
+            {tf('form.projet.suivre_et_joindre', 'Suivre ma demande et joindre des plans')}
           </Link>
         ) : (
-          <>
-            {done.email && <p className="text-sm text-subtle">{tf('form.projet.une_confirmation_part_a', 'Une confirmation part à')}{' '}{done.email}.</p>}
-            <Link href={`/inscription?suite=${encodeURIComponent('/espace/projets')}`} className="inline-flex h-11 items-center rounded-xl border border-line px-4 text-sm font-semibold text-ink hover:bg-page">
-              {tf('form.projet.creer_un_compte_pour_suivre_la_demande', 'Créer un compte pour suivre la demande et joindre des fichiers')}</Link>
-          </>
+          <Link href={`/inscription?suite=${encodeURIComponent('/espace/projets')}`} className="inline-flex min-h-12 items-center rounded-full bg-brand px-6 py-2 font-semibold text-white">
+            {tf('form.projet.creer_un_compte_pour_suivre_la_demande', 'Créer un compte pour suivre la demande et joindre des fichiers')}</Link>
         )}
       </div>
     );
+
+  const name = (table: Record<string, string>, v: string | null) => (v ? (table[v] ?? v) : null);
+  const recap: { step: number; rows: [string, string | null][] }[] = [
+    {
+      step: 0,
+      rows: [
+        [tf('form.projet.ville', 'Ville'), city],
+        [tf('form.projet.votre_local', 'Votre local'), name(meta.premises, premises)],
+        [tf('form.projet.surface_m', 'Surface (m²)'), typed.surfaceM2 || null],
+        [tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils'), typed.chairs || null],
+      ],
+    },
+    {
+      step: 1,
+      rows: [
+        [rubric === 'design' ? tf('form.projet.recap_prestations', 'Prestations') : tf('form.projet.corps_de_metier', 'Corps de métier'), items.map((i) => options[i] ?? i).join(', ') || null],
+        [rubric === 'design' ? tf('form.projet.recap_radiologie', 'Salle de radiologie') : tf('form.projet.recap_plans', 'Plans d’aménagement'), flag ? tf('form.projet.recap_oui', 'Oui') : null],
+        [tf('form.projet.recap_precisions', 'Précisions'), typed.message?.trim() || null],
+      ],
+    },
+    {
+      step: 2,
+      rows: [
+        [tf('form.projet.demarrage_souhaite', 'Démarrage souhaité'), name(meta.timelines, timeline)],
+        [tf('form.projet.recap_budget', 'Budget indicatif'), typed.budgetMad ? mad(Number(typed.budgetMad)) : null],
+      ],
+    },
+  ];
+  /** Contenu d'une étape : caché hors de son tour, toujours présent dans le formulaire. */
+  const only = (n: number) => (step === n ? 'flex flex-col gap-5' : 'hidden');
 
   return (
     <Form
       protege={!send.isPending && !send.isSuccess}
       saisie={{ nom: 'projet', pour: [rubric, wishedPro?.id, listingId].join() }}
+      data-stats-form={rubric === 'design' ? 'amenagement' : 'travaux'}
+      data-stats-etape={step + 1}
       validationErrors={errors}
-      className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5  sm:p-6"
+      className="flex flex-col gap-6 rounded-[var(--radius)] bg-card p-5 shadow-card sm:p-8"
       onSubmit={(e) => {
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget));
         const local: Record<string, string> = {};
-        if (!city) local.city = tf('form.projet.erreur_ville', 'Choisissez la ville du cabinet.');
-        if (!timeline) local.timeline = tf('form.projet.erreur_delai', 'Indiquez quand vous souhaitez démarrer.');
-        if (!premises) local.premises = tf('form.projet.erreur_local', 'Indiquez où en est votre local.');
-        if (rubric === 'build' && !items.length) local.trades = tf('form.projet.erreur_metiers', 'Choisissez au moins un corps de métier.');
+        if (step === 0 && !city) local.city = tf('form.projet.erreur_ville', 'Choisissez la ville du cabinet.');
+        if (step === 2 && !timeline) local.timeline = tf('form.projet.erreur_delai', 'Indiquez quand vous souhaitez démarrer.');
+        if (step === 0 && !premises) local.premises = tf('form.projet.erreur_local', 'Indiquez où en est votre local.');
+        if (step === 1 && rubric === 'build' && !items.length) local.trades = tf('form.projet.erreur_metiers', 'Choisissez au moins un corps de métier.');
         setErrors(local);
         if (Object.keys(local).length) return;
+        if (step < LAST) {
+          setTyped(Object.fromEntries(Object.entries(f).map(([k, v]) => [k, String(v)])));
+          return go(step + 1);
+        }
         const details =
           rubric === 'design'
             ? { surfaceM2: int(f.surfaceM2), chairs: int(f.chairs), budgetMad: int(f.budgetMad), timeline, premises, services: items, needsRadiology: flag }
@@ -144,100 +238,134 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         send.mutate(body, { onSuccess: (r) => setDone({ ...r, email: me ? undefined : String(f.email) }) });
       }}
     >
-      {wishedPro && (
-        <p className="rounded-xl bg-brand-soft px-3 py-2 text-sm text-brand-ink">
+      <div ref={box} className="scroll-mt-24">
+        <p className="text-sm font-semibold text-brand">{tf('form.projet.etape_n', 'Étape {n} sur {total}', { n: step + 1, total: STEPS.length })}</p>
+        <div aria-hidden className="mt-2 grid grid-cols-4 gap-1.5">
+          {STEPS.map((_, i) => <span key={i} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-surface-tertiary'}`} />)}
+        </div>
+        <h2 id="etape-projet" tabIndex={-1} className="mt-5 text-xl font-bold text-brand-ink !outline-none sm:text-2xl">{tm(STEPS[step]!.title)}</h2>
+        <p className="mt-1.5 text-[0.9375rem] text-subtle">{tm(STEPS[step]!.why)}</p>
+      </div>
+
+      {wishedPro && step === 0 && (
+        <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink">
           {tf('form.projet.vous_avez_choisi', 'Vous avez choisi')}{' '}<strong>{wishedPro.name}</strong>{tf('form.projet.l_equipe_wisal_lui_transmet_votre', '. L’équipe Wisal lui transmet votre demande en priorité.')}</p>
       )}
-
-      {repris && (
-        <p className="rounded-xl bg-page px-3 py-2 text-sm text-subtle" data-testid="projet-prerempli">
+      {repris && step === 0 && (
+        <p className="rounded-xl bg-page px-4 py-3 text-sm text-subtle" data-testid="projet-prerempli">
           {tf('form.projet.repris_de_l_annonce', 'Informations reprises de l’annonce : vous pouvez les modifier.')}</p>
       )}
 
-      <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville', 'ville'), surface.repris && tf('projet.repris.surface', 'surface'), fauteuils.repris && tf('projet.repris.fauteuils', 'fauteuils'), budget.repris && tf('projet.repris.budget', 'budget')]} />
+      <div className={only(0)}>
+        <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville', 'ville'), surface.repris && tf('projet.repris.surface', 'surface'), fauteuils.repris && tf('projet.repris.fauteuils', 'fauteuils'), budget.repris && tf('projet.repris.budget', 'budget')]} />
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={ville.set} options={CITIES.map((c) => [c, c])} />
+            <ErreurChamp>{errors.city}</ErreurChamp>
+          </div>
+          <div>
+            <FieldSelect label={tf('form.projet.votre_local', 'Votre local')} value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
+            <ErreurChamp>{errors.premises}</ErreurChamp>
+          </div>
+          <TextField name="surfaceM2" type="number" isRequired value={surface.value} onChange={surface.set}>
+            <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
+            <Input min={10} max={5000} inputMode="numeric" placeholder={tf('form.projet.ex_120', 'Ex. : 120')} />
+            <FieldError />
+          </TextField>
+          <TextField name="chairs" type="number" isRequired={rubric === 'design'} value={fauteuils.value} onChange={fauteuils.set}>
+            <Label>{tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils')}{rubric === 'build' ? tf('form.projet.facultatif', ' (facultatif)') : ''}</Label>
+            <Input min={1} max={50} inputMode="numeric" placeholder={tf('form.projet.ex_2', 'Ex. : 2')} />
+            <FieldError />
+          </TextField>
+        </div>
+      </div>
 
-      <fieldset className="grid gap-4 sm:grid-cols-2">
-        <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.votre_cabinet', 'Votre cabinet')}</legend>
-        <div>
-          <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={ville.set} options={CITIES.map((c) => [c, c])} />
-          <ErreurChamp>{errors.city}</ErreurChamp>
-        </div>
-        <TextField name="surfaceM2" type="number" isRequired value={surface.value} onChange={surface.set}>
-          <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
-          <Input min={10} max={5000} inputMode="numeric" placeholder={tf('form.projet.ex_120', 'Ex. : 120')} />
+      <div className={only(1)}>
+        <CheckboxGroup value={items} onChange={setItems} name={rubric === 'design' ? 'services' : 'trades'}>
+          <Label className="text-base font-semibold text-ink">{rubric === 'design' ? tf('form.projet.ce_dont_vous_avez_besoin_facultatif', 'Ce dont vous avez besoin (facultatif)') : tf('form.projet.corps_de_metier', 'Corps de métier')}</Label>
+          <div className="mt-2 grid gap-x-4 sm:grid-cols-2 [&_[data-slot=checkbox]]:mt-0">
+            {Object.entries(options).map(([v, l]) => (
+              <Checkbox key={v} value={v} className="min-h-11">
+                <Checkbox.Content className="text-[0.9375rem] text-ink">
+                  <Checkbox.Control>
+                    <Checkbox.Indicator />
+                  </Checkbox.Control>
+                  {l}
+                </Checkbox.Content>
+              </Checkbox>
+            ))}
+          </div>
+          <ErreurChamp>{errors.trades}</ErreurChamp>
+        </CheckboxGroup>
+        <Checkbox isSelected={flag} onChange={setFlag} className="min-h-11 border-t border-line pt-4">
+          <Checkbox.Content className="text-[0.9375rem] text-ink">
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            {rubric === 'design' ? tf('form.projet.le_cabinet_aura_une_salle_de_radiologie', 'Le cabinet aura une salle de radiologie (panoramique, cone beam)') : tf('form.projet.j_ai_deja_des_plans_d_amenagement', 'J’ai déjà des plans d’aménagement')}
+          </Checkbox.Content>
+        </Checkbox>
+        <TextField name="message" maxLength={3000}>
+          <Label>{tf('form.projet.precisions_facultatif', 'Précisions (facultatif)')}</Label>
+          <TextArea rows={4} placeholder={rubric === 'design' ? tf('form.projet.style_souhaite_nombre_de_salles', 'Style souhaité, nombre de salles, contraintes du local…') : tf('form.projet.travaux_a_prevoir_etat_du_local_acces', 'Travaux à prévoir, état du local, accès, horaires possibles…')} />
           <FieldError />
         </TextField>
-        <TextField name="chairs" type="number" isRequired={rubric === 'design'} value={fauteuils.value} onChange={fauteuils.set}>
-          <Label>{tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils')}{rubric === 'build' ? tf('form.projet.facultatif', ' (facultatif)') : ''}</Label>
-          <Input min={1} max={50} inputMode="numeric" placeholder={tf('form.projet.ex_2', 'Ex. : 2')} />
-          <FieldError />
-        </TextField>
-        <TextField name="budgetMad" type="number" value={budget.value} onChange={budget.set}>
-          <Label>{tf('form.projet.budget_indicatif_en_mad_facultatif', 'Budget indicatif en MAD (facultatif)')}</Label>
-          <Input min={0} inputMode="numeric" placeholder={tf('form.projet.ex_400_000', 'Ex. : 400 000')} />
-          <FieldError />
-        </TextField>
-        <div>
-          <FieldSelect label={tf('form.projet.demarrage_souhaite', 'Démarrage souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} />
-          <ErreurChamp>{errors.timeline}</ErreurChamp>
-        </div>
-        <div>
-          <FieldSelect label={tf('form.projet.votre_local', 'Votre local')} value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
-          <ErreurChamp>{errors.premises}</ErreurChamp>
-        </div>
-      </fieldset>
+      </div>
 
-      <CheckboxGroup value={items} onChange={setItems} name={rubric === 'design' ? 'services' : 'trades'}>
-        <Label className="text-base font-semibold text-ink">{rubric === 'design' ? tf('form.projet.ce_dont_vous_avez_besoin_facultatif', 'Ce dont vous avez besoin (facultatif)') : tf('form.projet.corps_de_metier', 'Corps de métier')}</Label>
-        <div className="mt-2 grid gap-2 sm:grid-cols-2">
-          {Object.entries(options).map(([v, l]) => (
-            <Checkbox key={v} value={v}>
-              <Checkbox.Content className="text-sm text-ink">
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                {l}
-              </Checkbox.Content>
-            </Checkbox>
+      <div className={only(2)}>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <div>
+            <FieldSelect label={tf('form.projet.demarrage_souhaite', 'Démarrage souhaité')} value={timeline} onChange={setTimeline} options={Object.entries(meta.timelines)} isRequired={step >= 2} />
+            <ErreurChamp>{errors.timeline}</ErreurChamp>
+          </div>
+          <TextField name="budgetMad" type="number" value={budget.value} onChange={budget.set}>
+            <Label>{tf('form.projet.budget_indicatif_en_mad_facultatif', 'Budget indicatif en MAD (facultatif)')}</Label>
+            <Input min={0} inputMode="numeric" placeholder={tf('form.projet.ex_400_000', 'Ex. : 400 000')} />
+            <FieldError />
+          </TextField>
+        </div>
+      </div>
+
+      {step === LAST && (
+        <div className="flex flex-col divide-y divide-line rounded-[1.25rem] bg-page px-5" data-testid="projet-recap">
+          {recap.map((g) => (
+            <section key={g.step} className="py-4">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="font-semibold text-brand-ink">{tm(STEPS[g.step]!.title)}</h3>
+                <button type="button" onClick={() => go(g.step)} aria-label={tf('form.projet.modifier_etape', 'Modifier : {etape}', { etape: tm(STEPS[g.step]!.title) })} className="min-h-11 text-sm font-semibold text-brand hover:underline">{tf('form.projet.modifier', 'Modifier')}</button>
+              </div>
+              <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {g.rows.map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="text-sm text-subtle">{k}</dt>
+                    <dd className={`whitespace-pre-line break-words ${v ? 'font-medium text-ink' : 'text-subtle-2'}`}>{v ?? tf('form.projet.non_precise', 'Non précisé')}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
           ))}
         </div>
-        <ErreurChamp>{errors.trades}</ErreurChamp>
-      </CheckboxGroup>
-
-      <Checkbox isSelected={flag} onChange={setFlag}>
-        <Checkbox.Content className="text-sm text-ink">
-          <Checkbox.Control>
-            <Checkbox.Indicator />
-          </Checkbox.Control>
-          {rubric === 'design' ? tf('form.projet.le_cabinet_aura_une_salle_de_radiologie', 'Le cabinet aura une salle de radiologie (panoramique, cone beam)') : tf('form.projet.j_ai_deja_des_plans_d_amenagement', 'J’ai déjà des plans d’aménagement')}
-        </Checkbox.Content>
-      </Checkbox>
-
-      <TextField name="message" maxLength={3000}>
-        <Label>{tf('form.projet.precisions_facultatif', 'Précisions (facultatif)')}</Label>
-        <TextArea rows={4} placeholder={rubric === 'design' ? tf('form.projet.style_souhaite_nombre_de_salles', 'Style souhaité, nombre de salles, contraintes du local…') : tf('form.projet.travaux_a_prevoir_etat_du_local_acces', 'Travaux à prévoir, état du local, accès, horaires possibles…')} />
-        <FieldError />
-      </TextField>
+      )}
 
       {!me && (
-        <fieldset className="grid gap-4 sm:grid-cols-3">
+        <fieldset className={step === LAST ? 'grid gap-4 sm:grid-cols-3' : 'hidden'}>
           <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.vos_coordonnees', 'Vos coordonnées')}</legend>
-          <TextField name="name" isRequired minLength={2} maxLength={120} autoComplete="name">
+          <TextField name="name" isRequired={step === LAST} minLength={2} maxLength={120} autoComplete="name">
             <Label>{tf('form.projet.nom_complet', 'Nom complet')}</Label>
             <Input />
             <FieldError />
           </TextField>
-          <TextField name="phone" type="tel" isRequired autoComplete="tel">
+          <TextField name="phone" type="tel" isRequired={step === LAST} autoComplete="tel">
             <Label>{tf('form.projet.telephone', 'Téléphone')}</Label>
             <Input placeholder={tf('form.projet.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
             <FieldError />
           </TextField>
-          <TextField name="email" type="email" isRequired autoComplete="email">
+          <TextField name="email" type="email" isRequired={step === LAST} autoComplete="email">
             <Label>{tf('form.projet.email', 'Email')}</Label>
             <Input placeholder={tf('form.projet.vous_exemple_ma', 'vous@exemple.ma')} />
             <FieldError />
           </TextField>
-          <p className="text-xs text-subtle-2 sm:col-span-3">
+          <p className="text-sm text-subtle sm:col-span-3">
             {tf('form.projet.pour_joindre_plans_et_photos', 'Pour joindre plans et photos,')}{' '}<Link href={`/connexion?suite=${encodeURIComponent(suite)}`} className="font-semibold text-brand-ink hover:underline">{tf('form.projet.connectez_vous', 'connectez-vous')}</Link> {' '}{tf('form.projet.les_fichiers_sont_analyses_puis_reserves', ': les fichiers sont analysés puis réservés aux professionnels choisis par Wisal.')}</p>
         </fieldset>
       )}
@@ -248,13 +376,21 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </label>
       </div>
 
-      <AccordsFormulaire accords={accords} />
-      <p className="text-sm text-subtle">{tf('form.projet.professionnels_sans_coordonnees', 'Les autres professionnels choisis par Wisal reçoivent votre projet sans vos coordonnées ni vos fichiers, et vous répondent par Wisal. Vous pourrez ensuite accepter ceux que vous voulez, un par un.')}</p>
+      <div className={step === LAST ? 'flex flex-col gap-4' : 'hidden'}>
+        <AccordsFormulaire accords={accords} />
+        <p className="text-sm text-subtle">{tf('form.projet.professionnels_sans_coordonnees', 'Les autres professionnels choisis par Wisal reçoivent votre projet sans vos coordonnées ni vos fichiers, et vous répondent par Wisal. Vous pourrez ensuite accepter ceux que vous voulez, un par un.')}</p>
+      </div>
 
-      <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:self-start sm:px-8">
-        {rubric === 'design' ? tf('form.projet.envoyer_mon_projet', 'Envoyer mon projet') : tf('form.projet.envoyer_ma_demande_de_devis', 'Envoyer ma demande de devis')}
-      </Button>
-      <p className="text-xs text-subtle-2">{tf('form.projet.service_gratuit_pour_les_dentistes_vos', 'Service gratuit pour les dentistes. Vos informations sont lues par l’équipe Wisal avant toute transmission.')}</p>
+      <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
+        {step > 0 ? (
+          <Button variant="ghost" onPress={() => go(step - 1)} className="h-12 text-brand-ink"><ArrowLeft size={18} aria-hidden /> {tf('form.projet.retour', 'Retour')}</Button>
+        ) : (
+          <p className="text-sm text-subtle">{tf('form.projet.gratuit', 'Gratuit et sans engagement pour les dentistes.')}</p>
+        )}
+        <Button type="submit" isPending={send.isPending} className="h-13 w-full bg-brand px-8 font-semibold text-white shadow-cta sm:w-auto">
+          {step < LAST ? tf('form.projet.continuer', 'Continuer') : rubric === 'design' ? tf('form.projet.envoyer_mon_projet', 'Envoyer mon projet') : tf('form.projet.envoyer_ma_demande_de_devis', 'Envoyer ma demande de devis')}
+        </Button>
+      </div>
     </Form>
   );
 }

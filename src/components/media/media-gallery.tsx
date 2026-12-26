@@ -13,7 +13,7 @@ export type { GalleryPhoto } from '@/lib/media/gallery';
  * Mises en page (apparence des fiches conservée) :
  *  - `mosaic` : une grande + deux petites sur ordinateur, défilement sur mobile, pastille « +N photos » cliquable (Immobilier) ;
  *  - `product` : grande photo + vignettes sur ordinateur, défilement sur mobile (Équipement, Fournitures) ;
- *  - `grid` : grille, première photo en grand (profils pros Design et Build) ;
+ *  - `grid` : photos en grand avec leur légende (profils pros Design et Build) ;
  *  - `strip` : bande horizontale (Laboratoires) ;
  *  - `hero` : une photo en tête, pastille « N photos » (Cession).
  * L'état vide reste à la charge de la fiche (texte propre à chaque rubrique) : rien n'est rendu sans photo.

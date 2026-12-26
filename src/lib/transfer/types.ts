@@ -8,7 +8,7 @@ export type TransferCard = ListingCard & {
 };
 
 /** Demande d'accès au dossier du repreneur connecté (espace personnel). */
-export type MyAccessRequest = { id: string; listingId: string; listingSlug: string; listingTitle: string; status: 'requested' | 'prequalified' | 'approved' | 'declined'; ndaVersion: string; createdAt: string; /** Accès accordé, dossier fermé tant que la cession n'est pas en ligne. Absent : API précédente. */ suspended?: boolean };
+export type MyAccessRequest = { id: string; listingId: string; listingSlug: string; listingTitle: string; status: 'requested' | 'prequalified' | 'approved' | 'declined'; ndaVersion: string; createdAt: string; /** Accès accordé, dossier fermé tant que la cession n'est pas en ligne. Absent : API précédente. */ suspended?: boolean; /** Accord en vigueur pour que le cédant lise nom et message ; null : demande anonyme ; absent : API précédente. */ shareConsentAt?: string | null };
 
 export type TransferDetails = {
   revenueRange?: string;

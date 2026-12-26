@@ -99,6 +99,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   return (
     <Form
       protege={!send.isPending && !send.isSuccess}
+      data-stats-form="ceder-cabinet"
       saisie={{ nom: 'ceder', pour: null }}
       validationErrors={errors}
       className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"

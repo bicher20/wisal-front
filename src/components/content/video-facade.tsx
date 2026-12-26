@@ -3,6 +3,7 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Play } from '@phosphor-icons/react/dist/ssr';
 import { useEffect, useRef, useState } from 'react';
+import { trackVideo } from '@/lib/stats/auto';
 
 /**
  * Vidéo YouTube (youtube-nocookie.com) ou Vimeo (dnt=1) chargée seulement au clic : la page ne télécharge ni lecteur
@@ -23,7 +24,7 @@ export function VideoFacade({ source, id, title, poster }: { source: 'youtube' |
       {play ? (
         <iframe ref={player} src={src} title={title} className="absolute inset-0 size-full" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" />
       ) : (
-        <button type="button" onClick={() => setPlay(true)} className="group absolute inset-0 flex size-full items-center justify-center" aria-label={tf('site.commun.lire_la_video_title', 'Lire la vidéo : {title}', { title })}>
+        <button type="button" onClick={() => { setPlay(true); trackVideo(source); }} className="group absolute inset-0 flex size-full items-center justify-center" aria-label={tf('site.commun.lire_la_video_title', 'Lire la vidéo : {title}', { title })}>
           {/* eslint-disable-next-line @next/next/no-img-element -- vignette externe légère, sans optimisation */}
           {thumb && <img src={thumb} alt="" loading="lazy" className="absolute inset-0 size-full object-cover opacity-90" />}
           <span className="relative flex size-16 items-center justify-center rounded-full bg-brand text-white transition-colors group-hover:bg-brand-hover">

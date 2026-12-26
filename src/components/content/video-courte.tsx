@@ -3,6 +3,7 @@
 import { Pause, Play, SpeakerHigh } from '@phosphor-icons/react/dist/ssr';
 import { useEffect, useRef, useState } from 'react';
 import { startMutedLoop, videoFrame, type MutedLoop } from '@/lib/content/video-courte';
+import { trackVideo } from '@/lib/stats/auto';
 
 /** Libellés du lecteur, lus dans le dictionnaire par le rendu serveur des blocs (modifiables dans l'admin). */
 export type VideoCourteLabels = { play: string; playWithSound: string; pause: string; resume: string; subtitles: string; error: string };
@@ -59,6 +60,7 @@ export function VideoCourte({ src, poster, captions, title, width, height, autop
   const playWithSound = () => {
     const v = ref.current;
     if (!v) return;
+    trackVideo('fichier');
     loop.current?.stop();
     loop.current = null;
     const fromLoop = looping || held;

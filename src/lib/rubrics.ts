@@ -23,3 +23,6 @@ export const RUBRICS: readonly Rubric[] = [
 
 /** Libellé d'une rubrique par sa clé (« immo » → « Immobilier »). */
 export const rubricLabel = (key: string) => RUBRICS.find((r) => r.key === key)?.label ?? key;
+
+/** Page publique « Mon projet de cabinet » : son lien est mis en avant dans la barre, en tête du menu mobile et à l'accueil. */
+export const PROJECT_PATH = '/mon-projet';

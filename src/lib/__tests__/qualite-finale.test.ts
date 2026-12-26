@@ -27,6 +27,10 @@ describe('QUALITE-FINALE (site)', () => {
     expect(landingFor('designbuild_pro')).toBe('/espace/pro');
     expect(landingFor('candidate')).toBe('/espace/career/profil');
     expect(landingFor('practitioner')).toBe('/espace');
+    // Sans cabinet, ou repreneur : le projet d'abord (27/12/2026)
+    expect(landingFor('practitioner', false)).toBe('/mon-projet');
+    expect(landingFor('buyer')).toBe('/mon-projet');
+    expect(landingFor('owner')).toBe('/immo/publier');
     expect(quickActionsFor('designbuild_pro')[0]!.href).toBe('/espace/pro');
   });
 
@@ -34,7 +38,7 @@ describe('QUALITE-FINALE (site)', () => {
     const src = read('components/finance/request-flow.tsx');
     expect(src).toContain('<RegisterFlow suite={here} />');
     expect(src).not.toContain('/inscription?suite=');
-    expect(read('components/auth/register-flow.tsx')).toContain('safeNext(suite ?? sp.get(\'suite\'), landingFor(type))');
+    expect(read('components/auth/register-flow.tsx')).toContain('safeNext(suite ?? sp.get(\'suite\'), landingFor(type, hasOrg))');
   });
 
   it('parcours-18 : la bibliothèque de carte attend que la carte approche de l’écran', () => {

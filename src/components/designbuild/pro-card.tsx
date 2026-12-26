@@ -21,18 +21,19 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
         ) : (
           <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.projets.realisations_a_venir', 'Réalisations à venir')}</div>
         )}
+        {/* Badges sur la photo, comme les annonces : à côté du nom, ils débordaient de la carte */}
+        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          <StatutConfiance statut={pro.verified && 'professionnel'} surface="photo" />
+          <ExampleBadge show={pro.isExample} />
+        </div>
         {pro.photosCount > 1 && <span className="absolute bottom-2 right-2 rounded-full bg-white/90 px-2 py-0.5 text-xs font-semibold text-ink">{pro.photosCount}{' ' + tf('site.projets.photos', 'photos')}</span>}
       </div>
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <div className="flex items-start justify-between gap-2">
-          <ExampleBadge show={pro.isExample} className="self-start" />
-          <h3 className="text-base font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
-            <Link href={`/${rubric}/pro/${pro.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
-              {pro.name}
-            </Link>
-          </h3>
-          <StatutConfiance statut={pro.verified && 'professionnel'} />
-        </div>
+        <h3 className="text-lg font-semibold leading-snug text-brand-ink">
+          <Link href={`/${rubric}/pro/${pro.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">
+            {pro.name}
+          </Link>
+        </h3>
         <p className="line-clamp-2 text-sm text-subtle">{pro.headline}</p>
         <p className="flex items-center gap-1 text-sm text-subtle">
           <MapPin size={16} aria-hidden className="shrink-0" />

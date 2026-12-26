@@ -12,7 +12,7 @@ const cartes = DEFAULT_HOME.filter((b) => b.type === 'cards');
 describe('bloc « Cartes »', () => {
   it('accueil : quatre projets avec lien et icône de rubrique, puis quatre engagements sans lien', async () => {
     const [projets, engagements] = [await rendre(cartes[0]!), await rendre(cartes[1]!)];
-    expect([...projets.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/immo', '/transfer', '/career', '/equip']);
+    expect([...projets.matchAll(/href="([^"]+)"/g)].map((m) => m[1])).toEqual(['/mon-projet', '/transfer', '/career', '/equip']);
     expect(projets).toContain('var(--tone-transfer-soft)');
     expect(engagements).not.toContain('href=');
     expect(engagements.match(/<svg/g)).toHaveLength(4);

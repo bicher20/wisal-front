@@ -8,7 +8,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
  * bouton), un clic à l'extérieur, un lien choisi ou un retour arrière (A05-12). Pas de usePathname ici, comme dans
  * mobile-nav : l'en-tête est préchargé sans lecture de l'URL (pages « instant »).
  */
-export function MoreMenu({ summary, summaryClassName, children }: { summary: string; summaryClassName: string; children: ReactNode }) {
+export function MoreMenu({ summary, summaryClassName, wide = false, children }: { summary: string; summaryClassName: string; /** Panneau large : placé par rapport à la barre, pas au bouton (il ne sort jamais de l'écran). */ wide?: boolean; children: ReactNode }) {
   const ref = useRef<HTMLDetailsElement>(null);
   const close = () => {
     if (ref.current) ref.current.open = false;
@@ -27,7 +27,7 @@ export function MoreMenu({ summary, summaryClassName, children }: { summary: str
   return (
     <details
       ref={ref}
-      className="group relative"
+      className={wide ? 'group' : 'group relative'}
       onKeyDown={(e) => {
         if (e.key !== 'Escape' || !ref.current?.open) return;
         close();
