@@ -131,6 +131,22 @@ describe('Réponse perdue (E11)', () => {
     expect(api.of('POST', PLACE)).toHaveLength(2);
   });
 
+  it('réponse perdue, puis refus venu du panier : la première commande n’existe pas, le doute disparaît', async () => {
+    let first = true;
+    const api = open(() => {
+      if (!first) return { status: 409, body: { code: 'OUT_OF_STOCK', message: 'Stock insuffisant.' } };
+      first = false;
+      return lost();
+    });
+    const form = await fill();
+    fireEvent.submit(form);
+    await screen.findByText(/peut-être déjà enregistrée/);
+    fireEvent.submit(form);
+    await waitFor(() => expect(api.of('POST', PLACE)).toHaveLength(2));
+    await new Promise((ok) => setTimeout(ok, 100)); // envoi fini : pendant l'envoi, l'avertissement est masqué de toute façon
+    expect(screen.queryByText(/peut-être déjà enregistrée/)).toBeNull();
+  });
+
   it('refus de l’API : rien n’est enregistré, aucun doute affiché', async () => {
     const api = open({ status: 409, body: { code: 'OUT_OF_STOCK', message: 'Stock insuffisant.' } });
     fireEvent.submit(await fill());

@@ -41,6 +41,9 @@ const OTHER = '__autre__';
 /** Pas de réponse, ou panne en répondant : la commande a pu être enregistrée. Un refus, lui, est sûr : rien n'est écrit. */
 const maybePlaced = (e: unknown) => !(e instanceof ApiError) || e.status === 408 || (e.status >= 500 && e.code !== 'CARD_PAYMENT_UNAVAILABLE');
 
+/** L'API lit le panier, puis refuse : aucune commande n'a été enregistrée pour lui (elle le vide dans la même transaction). */
+const REFUS_DU_PANIER = new Set(['ITEM_UNAVAILABLE', 'OUT_OF_STOCK', 'PROMO_EXHAUSTED', 'PROMO_ALREADY_USED']);
+
 /** Panier vidé après une réponse perdue : l'API le vide en enregistrant la commande. Le formulaire a disparu, le focus vient ici. */
 function ProbablyPlaced({ title, children }: { title: string; children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -118,6 +121,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       if (maybePlaced(e)) return setUnanswered(body.paymentMethod as 'cod' | 'cmi');
       // Panier trouvé vide au nouvel essai : la première commande était bien passée, la relecture du panier l'affiche
       if (unanswered && e instanceof ApiError && e.code === 'CART_EMPTY') return;
+      // Refus venu du contenu du panier : il est encore plein, donc la première commande n'existe pas
+      if (e instanceof ApiError && REFUS_DU_PANIER.has(e.code)) setUnanswered(null);
       const { city: refusedCity, ...others } = fieldErrors(e);
       setErrors(refusedCity ? { ...others, [cityField]: refusedCity } : others);
       toast.danger(errorMessage(e));
