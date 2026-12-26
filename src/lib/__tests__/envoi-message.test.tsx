@@ -72,6 +72,27 @@ describe('Réponse perdue', () => {
     expect(cles[1]).toBe(cles[0]);
     expect(cles[2]).not.toBe(cles[0]);
   });
+
+  it('message abandonné (champ vidé), puis même texte écrit plus tard : un nouveau message, pas l’ancien rejoué', async () => {
+    const cles: (string | null)[] = [];
+    vi.stubGlobal('fetch', async (u: string, init: RequestInit = {}) => {
+      const path = new URL(u).pathname;
+      if (init.method === 'POST' && cles.push(new Headers(init.headers).get('Idempotency-Key')) === 1) throw new TypeError('Failed to fetch');
+      return Response.json(path === '/api/auth/csrf' ? { csrfToken: 'j', idempotency: true } : path === '/api/auth/me' ? ME : { items: [] }, { status: path.startsWith('/api/content/') ? 404 : 200 });
+    });
+    renderScreen(<LabMessages orderId="c1" canWrite closed={false} otherName="Labo fictif" />);
+    const champ = await screen.findByRole<HTMLTextAreaElement>('textbox', { name: 'Votre message' });
+    fireEvent.change(champ, { target: { value: 'Merci' } });
+    fireEvent.keyDown(champ, { key: 'Enter' });
+    await waitFor(() => expect(cles).toHaveLength(1));
+    await new Promise((ok) => setTimeout(ok, 50));
+    // La relecture montre le message, en fait reçu : la personne vide le champ, et répond « Merci » de nouveau plus tard
+    fireEvent.change(champ, { target: { value: '' } });
+    fireEvent.change(champ, { target: { value: 'Merci' } });
+    fireEvent.keyDown(champ, { key: 'Enter' });
+    await waitFor(() => expect(cles).toHaveLength(2));
+    expect(cles[1]).not.toBe(cles[0]);
+  });
 });
 
 describe('Écriture hors ligne', () => {

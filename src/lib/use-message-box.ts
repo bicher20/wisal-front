@@ -11,11 +11,16 @@ const newKey = () => crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toS
  * Champ de message d'une conversation (messagerie, bon de laboratoire), envoyé par le bouton ou la touche Entrée.
  * Un envoi à la fois : la touche Entrée ne passe pas par le bouton occupé, répétée elle partait deux fois. Ce qui est écrit pendant
  * l'envoi reste dans le champ : seul le texte parti en est retiré. Réponse perdue, puis même texte renvoyé : même clé, un seul message.
+ * Champ vidé entre-temps : la personne a renoncé (ou a vu son message arrivé), le même texte écrit plus tard est un nouveau message.
  */
 export function useMessageBox(path: string, onSent: () => void) {
-  const [body, setBody] = useState('');
+  const [body, setText] = useState('');
   const sending = useRef(false);
   const lost = useRef<{ text: string; key: string } | null>(null);
+  const setBody = (text: string) => {
+    if (!text.trim() && !sending.current) lost.current = null;
+    setText(text);
+  };
   const mutation = useMutation({
     mutationFn: (text: string) => {
       if (lost.current?.text !== text) lost.current = { text, key: newKey() };
@@ -23,7 +28,7 @@ export function useMessageBox(path: string, onSent: () => void) {
     },
     onSuccess: (_r, text) => {
       lost.current = null;
-      setBody((typed) => (typed.startsWith(text) ? typed.slice(text.length).trimStart() : typed));
+      setText((typed) => (typed.startsWith(text) ? typed.slice(text.length).trimStart() : typed));
       onSent();
     },
     onError: (e) => toast.danger(errorMessage(e)),
