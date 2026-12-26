@@ -1,5 +1,5 @@
 import { cacheLife, cacheTag } from 'next/cache';
-import { ApiError, serverGet } from '../api';
+import { ApiError, serverGet, FALLBACK_LIFE } from '../api';
 import type { Block, MediaMap } from './blocks';
 
 /**
@@ -16,7 +16,7 @@ export async function getBlockPage(slug: string): Promise<{ title: string; block
   } catch (err) {
     if (err instanceof ApiError && err.status === 404) cacheLife('minutes');
     // API injoignable : contenu par défaut une minute (« seconds » serait dynamique au pré-rendu, voir dictionary.ts)
-    else cacheLife('minutes');
+    else cacheLife(FALLBACK_LIFE);
     return null;
   }
 }
