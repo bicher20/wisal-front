@@ -13,10 +13,11 @@ const item = { variantId: 'v1', productId: 'p1', productSlug: 'gants', slug: 'ga
 const totals = { subtotalCents: 1000, discountCents: 0, shippingCents: 0, totalCents: 1000, promoCode: null, blockingItems: [] };
 const PLACE = '/api/supply/checkout';
 
-function open(reply: Parameters<typeof fakeApi>[0][string]) {
+const FULL = { items: [item], count: 1, subtotalCents: 1000, freeShippingThresholdCents: 0, remainingForFreeShippingCents: 0 };
+function open(reply: Parameters<typeof fakeApi>[0][string], cart: () => object = () => FULL) {
   const api = fakeApi({
     'GET /api/auth/me': { body: ME },
-    'GET /api/supply/cart': { body: { items: [item], count: 1, subtotalCents: 1000, freeShippingThresholdCents: 0, remainingForFreeShippingCents: 0 } },
+    'GET /api/supply/cart': () => ({ body: cart() }),
     'POST /api/supply/checkout/totals': { body: totals },
     [`POST ${PLACE}`]: reply,
   });
@@ -96,5 +97,44 @@ describe('Commander (double clic)', () => {
       expect(api.of('POST', PLACE)).toHaveLength(2);
     });
     await waitFor(() => expect(push).toHaveBeenCalledTimes(1));
+  });
+});
+
+describe('Réponse perdue (E11)', () => {
+  const lost = () => Promise.reject(new TypeError('Failed to fetch'));
+
+  it('commande enregistrée, panier vidé : dit que la commande existe sans doute, pas « Votre panier est vide »', async () => {
+    let cart: object = FULL;
+    open(() => {
+      cart = { ...FULL, items: [], count: 0, subtotalCents: 0 };
+      return lost();
+    }, () => cart);
+    fireEvent.submit(await fill());
+    const message = (await screen.findByText('Votre commande est probablement enregistrée')).closest('[role="alert"]')!;
+    expect(document.activeElement).toBe(message);
+    expect(screen.getByRole('link', { name: 'Voir mes commandes' }).getAttribute('href')).toBe('/espace/commandes');
+    expect(screen.queryByText('Votre panier est vide.')).toBeNull();
+  });
+
+  it('panier toujours plein : prévenue que la commande existe peut-être, la personne réessaie et arrive sur sa commande', async () => {
+    let first = true;
+    const api = open(() => {
+      if (!first) return { status: 201, body: { order: { code: 'S-ABCDEFGHJK' }, payment: null } };
+      first = false;
+      return lost();
+    });
+    const form = await fill();
+    fireEvent.submit(form);
+    expect((await screen.findByText(/votre commande est peut-être déjà enregistrée/)).getAttribute('role')).toBe('alert');
+    fireEvent.submit(form);
+    await waitFor(() => expect(push).toHaveBeenCalledWith('/supply/commande/S-ABCDEFGHJK?confirmee=1'));
+    expect(api.of('POST', PLACE)).toHaveLength(2);
+  });
+
+  it('refus de l’API : rien n’est enregistré, aucun doute affiché', async () => {
+    const api = open({ status: 409, body: { code: 'OUT_OF_STOCK', message: 'Stock insuffisant.' } });
+    fireEvent.submit(await fill());
+    await waitFor(() => expect(api.of('GET', '/api/supply/cart').length).toBeGreaterThan(1));
+    expect(screen.queryByText(/peut-être déjà enregistrée/)).toBeNull();
   });
 });

@@ -10,7 +10,8 @@ import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { ApiError } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { Unavailable } from '@/components/unavailable';
 import { useMe } from '@/lib/session';
@@ -36,6 +37,21 @@ function QuoteButton({ days }: { days: number }) {
 }
 
 const OTHER = '__autre__';
+
+/** Pas de réponse, ou panne en répondant : la commande a pu être enregistrée. Un refus, lui, est sûr : rien n'est écrit. */
+const maybePlaced = (e: unknown) => !(e instanceof ApiError) || e.status === 408 || (e.status >= 500 && e.code !== 'CARD_PAYMENT_UNAVAILABLE');
+
+/** Panier vidé après une réponse perdue : l'API le vide en enregistrant la commande. Le formulaire a disparu, le focus vient ici. */
+function ProbablyPlaced({ title, children }: { title: string; children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => ref.current?.focus(), []);
+  return (
+    <div ref={ref} role="alert" tabIndex={-1} className="rounded-[var(--radius)] shadow-card bg-card p-10 text-center">
+      <p className="font-semibold text-ink">{title}</p>
+      {children}
+    </div>
+  );
+}
 
 function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -80,6 +96,8 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   const totalsError = totalsQ.isError ? errorMessage(totalsQ.error) : null;
 
   const placing = useRef(false);
+  /** Commande partie sans réponse reçue : son mode de paiement, pour dire quoi faire. */
+  const [unanswered, setUnanswered] = useState<'cod' | 'cmi' | null>(null);
   const place = useMutation({
     mutationFn: (body: Record<string, unknown>) => supplyFetch<PlacedOrder>('/api/supply/checkout', { body }),
     onSuccess: (r, body) => {
@@ -94,22 +112,45 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
       }
       router.push(`/supply/commande/${r.order.code}?confirmee=1`);
     },
-    onError: (e) => {
+    onError: (e, body) => {
       placing.current = false;
+      void qc.invalidateQueries({ queryKey: CART_KEY });
+      if (maybePlaced(e)) return setUnanswered(body.paymentMethod as 'cod' | 'cmi');
+      // Panier trouvé vide au nouvel essai : la première commande était bien passée, la relecture du panier l'affiche
+      if (unanswered && e instanceof ApiError && e.code === 'CART_EMPTY') return;
       const { city: refusedCity, ...others } = fieldErrors(e);
       setErrors(refusedCity ? { ...others, [cityField]: refusedCity } : others);
       toast.danger(errorMessage(e));
-      void qc.invalidateQueries({ queryKey: CART_KEY });
     },
   });
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (loading) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  const linkStyle = 'mt-4 inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white';
+  if (!cart?.items.length && unanswered)
+    return (
+      <ProbablyPlaced title={tf('site.fournitures.commande_probable_titre', 'Votre commande est probablement enregistrée')}>
+        <p className="mx-auto mt-1 max-w-xl text-sm text-subtle">
+          {me
+            ? tf('site.fournitures.commande_probable_compte', 'La réponse du serveur s’est perdue, mais votre panier a été vidé, comme après une commande. Vérifiez dans vos commandes avant d’en passer une autre.')
+            : unanswered === 'cod'
+              ? tf('site.fournitures.commande_probable_livraison', 'La réponse du serveur s’est perdue, mais votre panier a été vidé, comme après une commande. Attendez l’email de confirmation, avec votre numéro de commande, avant d’en passer une autre.')
+              : tf('site.fournitures.commande_probable_carte', 'La réponse du serveur s’est perdue avant l’ouverture de la page de paiement : votre carte n’a pas été débitée. Sans paiement, cette commande s’annule d’elle-même ; vous pouvez en passer une autre.')}
+        </p>
+        {me ? (
+          <Link href="/espace/commandes" className={linkStyle}>{tf('site.fournitures.voir_mes_commandes', 'Voir mes commandes')}</Link>
+        ) : unanswered === 'cod' ? (
+          <Link href="/supply/suivi" className={linkStyle}>{tf('site.fournitures.suivre_une_commande', 'Suivre une commande')}</Link>
+        ) : (
+          <Link href="/supply" className={linkStyle}>{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
+        )}
+      </ProbablyPlaced>
+    );
   if (!cart?.items.length)
     return (
       <div className="rounded-[var(--radius)] border border-dashed border-line-strong bg-card p-10 text-center">
         <p className="font-semibold text-ink">{tf('site.fournitures.votre_panier_est_vide', 'Votre panier est vide.')}</p>
-        <Link href="/supply" className="mt-4 inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
+        <Link href="/supply" className={linkStyle}>{tf('site.fournitures.voir_le_catalogue', 'Voir le catalogue')}</Link>
       </div>
     );
 
@@ -292,6 +333,9 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
             </span>
         </CaseAccord>
         <ErreurChamp>{errors.acceptTerms}</ErreurChamp>
+        {unanswered && !place.isPending && (
+          <p role="alert" className="text-sm text-danger">{tf('site.fournitures.commande_incertaine', 'Nous n’avons pas reçu la réponse du serveur : votre commande est peut-être déjà enregistrée. Vérifiez votre réseau, puis validez de nouveau : ce panier ne donnera jamais deux commandes.')}</p>
+        )}
         <Button type="submit" isDisabled={blocking || !terms} isPending={place.isPending || redirecting} className="h-12 w-full bg-brand font-semibold text-white">
           {method === 'cmi' ? tf('site.fournitures.payer_par_carte', 'Payer par carte') : tf('site.fournitures.valider_la_commande', 'Valider la commande')}
         </Button>
