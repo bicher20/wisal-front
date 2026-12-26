@@ -1,11 +1,12 @@
 import { dict } from '@/lib/content/dictionary';
-import { LockKey, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { Handshake, LockKey, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { formatPrice } from '@/lib/format';
 import { SHORT_TX } from '@/lib/transfer/labels';
 import type { TransferCard as Card } from '@/lib/transfer/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { CardImage } from '@/components/ui/card-image';
+import { rubricTone } from '@/components/ui/rubric-icon';
 
 /** Carte de cession anonyme : ni nom de cabinet ni adresse, seulement la ville et le quartier. */
 export async function TransferCard({ listing, practiceTypes, revenueRanges = {}, priority = false }: { listing: Card; practiceTypes: Record<string, string>; revenueRanges?: Record<string, string>; priority?: boolean }) {
@@ -18,14 +19,17 @@ export async function TransferCard({ listing, practiceTypes, revenueRanges = {},
   ].filter((x): x is { label: string; value: string } => x !== null);
   return (
     <article className="group relative flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-3  transition-colors hover:shadow-raised sm:flex-row">
-      <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
-        {listing.photo ? (
+      {listing.photo ? (
+        <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-52">
           <CardImage src={listing.photo} variants={listing.photoVariants} alt="" fill sizes="(min-width: 640px) 208px, 100vw" className="object-cover" priority={priority} fallback={<div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>} />
-        ) : (
-          <div className="flex h-full items-center justify-center text-sm text-subtle-2">{tf('site.cession.photo_non_communiquee', 'Photo non communiquée')}</div>
-        )}
-      </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-2 py-1 sm:pr-2">
+        </div>
+      ) : (
+        // Cession anonyme, donc presque toujours sans photo : pas de grand cadre vide. Repère de couleur au bureau, rien au téléphone
+        <div aria-hidden className="hidden w-36 shrink-0 items-center justify-center rounded-[calc(var(--radius)-4px)] sm:flex" style={rubricTone('transfer')}>
+          <Handshake size={44} weight="duotone" />
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-2 px-1 py-1 sm:px-0 sm:pr-2">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{SHORT_TX[listing.transaction] ?? listing.transaction}</span>
           <span className="text-xs text-subtle-2">·</span>

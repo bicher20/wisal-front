@@ -1,4 +1,4 @@
-import { ArrowRight, Plus, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, LockKey, PhoneCall, Plus, SealCheck, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import { Unavailable } from '@/components/unavailable';
 import { VariantImage } from '@/components/ui/variant-image';
@@ -12,7 +12,7 @@ import { HeroVideo } from './hero-video';
 import { VideoCourte } from './video-courte';
 import { VideoFacade } from './video-facade';
 import { HeroSearch } from './hero-search';
-import { RubricIcon, rubricInk } from '@/components/ui/rubric-icon';
+import { RUBRIC_ICONS, RubricIcon, rubricInk } from '@/components/ui/rubric-icon';
 import { getRubricCounts } from '@/lib/content/counts';
 import { msg, type Msg } from '@/lib/content/shared';
 import { dict } from '@/lib/content/dictionary';
@@ -230,27 +230,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
         </Band>
       );
     case 'cards':
-      return (
-        <Band ctx={ctx}>
-          <SectionHead title={b.title} />
-          <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {b.items.map((c, i) => (
-              <li key={i} className="relative rounded-[var(--radius)] bg-card p-6 shadow-card transition-shadow hover:shadow-raised">
-                <p className="font-display text-lg font-semibold text-brand-ink">
-                  {c.href ? (
-                    <SmartLink href={c.href} className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">
-                      {c.title}
-                    </SmartLink>
-                  ) : (
-                    c.title
-                  )}
-                </p>
-                {c.text && <p className="mt-1.5 text-[0.9375rem] text-subtle">{c.text}</p>}
-              </li>
-            ))}
-          </ul>
-        </Band>
-      );
+      return <Cards b={b} ctx={ctx} />;
     case 'testimonials':
       return (
         <Band ctx={ctx}>
@@ -331,6 +311,81 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
     default:
       return null;
   }
+}
+
+/** Icônes des cartes d'engagement (sans lien) ; une clé de rubrique donne l'icône et la couleur de la rubrique. */
+const TRUST_ICONS: Record<string, typeof ShieldCheck> = { verifie: SealCheck, confidentiel: LockKey, coordonnees: ShieldCheck, rappel: PhoneCall };
+
+/**
+ * Cartes. Toutes avec une rubrique en icône et un lien : entrées par projet, sur le ton de la rubrique. Toutes avec une icône
+ * d'engagement et sans lien : bande « pourquoi Wisal ». Sinon : cartes simples, comme avant.
+ */
+function Cards({ b, ctx }: { b: Extract<Block, { type: 'cards' }>; ctx: Ctx }) {
+  if (b.items.every((c) => c.href && c.icon && c.icon in RUBRIC_ICONS))
+    return (
+      <Band ctx={ctx}>
+        <SectionHead title={b.title} />
+        <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+          {b.items.map((c) => (
+            <li key={c.title} className="group relative flex items-center gap-4 rounded-[1.75rem] p-4 transition-shadow hover:shadow-raised sm:flex-col sm:items-start sm:p-6 lg:min-h-64" style={{ backgroundColor: `var(--tone-${c.icon}-soft)` }}>
+              <RubricIcon rubric={c.icon!} size="lg" className="!bg-card" />
+              <div className="min-w-0 flex-1 sm:mt-auto sm:flex-none">
+                <p className="font-display text-lg font-semibold leading-snug text-brand-ink sm:text-[1.375rem]">
+                  <SmartLink href={c.href!} className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">
+                    {c.title}
+                  </SmartLink>
+                </p>
+                {c.text && <p className="mt-1 text-[0.9375rem] leading-normal text-ink sm:mt-2">{c.text}</p>}
+              </div>
+              <ArrowRight size={20} aria-hidden className="shrink-0 text-brand-ink transition-transform group-hover:translate-x-0.5 sm:absolute sm:end-6 sm:top-8" />
+            </li>
+          ))}
+        </ul>
+      </Band>
+    );
+  if (b.items.every((c) => !c.href && c.icon && c.icon in TRUST_ICONS))
+    return (
+      <Band ctx={ctx} tone="alt">
+        <SectionHead title={b.title} />
+        <ul className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
+          {b.items.map((c) => {
+            const Icon = TRUST_ICONS[c.icon!]!;
+            return (
+              <li key={c.title} className="flex gap-4 lg:flex-col">
+                <span aria-hidden className="flex size-12 shrink-0 items-center justify-center rounded-[0.875rem] bg-brand-soft text-brand">
+                  <Icon size={24} weight="duotone" />
+                </span>
+                <div>
+                  <p className="font-display text-lg font-semibold text-brand-ink">{c.title}</p>
+                  {c.text && <p className="mt-1 text-[0.9375rem] leading-normal text-subtle">{c.text}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </Band>
+    );
+  return (
+    <Band ctx={ctx}>
+      <SectionHead title={b.title} />
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {b.items.map((c, i) => (
+          <li key={i} className="relative rounded-[var(--radius)] bg-card p-6 shadow-card transition-shadow hover:shadow-raised">
+            <p className="font-display text-lg font-semibold text-brand-ink">
+              {c.href ? (
+                <SmartLink href={c.href} className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">
+                  {c.title}
+                </SmartLink>
+              ) : (
+                c.title
+              )}
+            </p>
+            {c.text && <p className="mt-1.5 text-[0.9375rem] text-subtle">{c.text}</p>}
+          </li>
+        ))}
+      </ul>
+    </Band>
+  );
 }
 
 /** Titre du bandeau : la partie après la dernière virgule passe à la ligne, en sarcelle (« Tout le dentaire, / connecté. »). */
@@ -503,21 +558,21 @@ async function RubricGrid({ b, ctx }: { b: Extract<Block, { type: 'rubric_grid' 
   return (
     <>
       <SectionHead title={b.title} text={b.text} />
-      <ul className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:gap-4 lg:grid-cols-4">
+      <ul className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
         {items.map(({ r, badge }) => {
           const n = counts[r.key] ?? 0;
           return (
             <li key={r.key}>
-              <Link href={r.href} className="group flex h-full flex-row items-start gap-4 rounded-[1.625rem] bg-card p-5 shadow-card transition-shadow hover:shadow-raised min-[420px]:flex-col sm:p-6">
-                <RubricIcon rubric={r.key} size="lg" />
+              <Link href={r.href} className="group flex h-full flex-col items-start gap-3 rounded-[1.375rem] bg-card p-4 shadow-card transition-shadow hover:shadow-raised sm:flex-row sm:gap-4 sm:p-5">
+                <RubricIcon rubric={r.key} />
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-display text-lg font-semibold text-brand-ink sm:text-[1.1875rem]">{r.label}</span>
+                    <span className="font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{r.label}</span>
                     {badge && <span className="rounded-full bg-page px-2 py-0.5 text-[11px] font-medium text-subtle-2">{badge}</span>}
                   </span>
-                  <span className="text-[0.9375rem] leading-normal text-subtle">{r.description}</span>
+                  <span className="hidden text-sm leading-normal text-subtle sm:block">{r.description}</span>
                   {n > 0 && COUNTERS[r.key] && (
-                    <span className="mt-1 text-sm font-semibold" style={rubricInk(r.key)}>
+                    <span className="text-sm font-semibold" style={rubricInk(r.key)}>
                       {tm(COUNTERS[r.key]![n > 1 ? 1 : 0], { n: n.toLocaleString('fr-FR') })}
                     </span>
                   )}

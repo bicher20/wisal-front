@@ -51,7 +51,8 @@ export function JobFilters({ meta, ctaLabel: ctaLabelProp }: { meta: CareerMeta;
   return (
     <div aria-busy={pending}>
       <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">{body}</div>
-      <div className="lg:hidden">
+      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.emploi.filtres', 'Filtres')}{active ? ` (${active})` : ''}
@@ -73,15 +74,17 @@ export function JobFilters({ meta, ctaLabel: ctaLabelProp }: { meta: CareerMeta;
             </Drawer.Content>
           </Drawer.Backdrop>
         </Drawer>
+        <JobSort compact />
       </div>
     </div>
   );
 }
 
-export function JobSort() {
+/** `compact` : dans la barre du téléphone ; sinon à droite du titre, au bureau. */
+export function JobSort({ compact = false }: { compact?: boolean }) {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
-    <FilterSelect label={tf('filtre.emploi.trier_par', 'Trier par')} className="sm:w-56" value={q.sort} onChange={(v) => void setQ({ sort: v, page: null })} allLabel={tf('filtre.emploi.plus_recentes', 'Plus récentes')} options={[['salary_desc', tf('filtre.emploi.salaire_le_plus_eleve', 'Salaire le plus élevé')]]} />
+    <FilterSelect label={tf('filtre.emploi.trier_par', 'Trier par')} compact={compact} className={compact ? '' : 'sm:w-56'} value={q.sort} onChange={(v) => void setQ({ sort: v, page: null })} allLabel={tf('filtre.emploi.plus_recentes', 'Plus récentes')} options={[['salary_desc', tf('filtre.emploi.salaire_le_plus_eleve', 'Salaire le plus élevé')]]} />
   );
 }

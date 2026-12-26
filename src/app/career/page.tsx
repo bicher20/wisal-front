@@ -76,7 +76,9 @@ async function Results({ searchParams }: Props) {
           {!result.unavailable && <StatsSearch rubrique="career" filtres={filters} resultats={result.total} />}
           <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('career.total_n', '{n} offres', { n }) : t('career.total_1', '{n} offre', { n })}</p>
         </div>
-        <JobSort />
+        <div className="hidden shrink-0 lg:block">
+          <JobSort />
+        </div>
       </div>
       <JobFilters meta={meta} />
       {filters.tag ? (

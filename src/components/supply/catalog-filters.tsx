@@ -99,7 +99,8 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
             {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
         )}
       </div>
-      <div className="lg:hidden">
+      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
+      <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
           <Button variant="outline" className="h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.fournitures.filtres', 'Filtres')}{active ? ` (${active})` : ''}
@@ -126,18 +127,20 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
             </Drawer.Content>
           </Drawer.Backdrop>
         </Drawer>
+        <SupplySort compact />
       </div>
     </div>
   );
 }
 
-export function SupplySort() {
+/** `compact` : dans la barre du téléphone ; sinon à droite du titre, au bureau. */
+export function SupplySort({ compact = false }: { compact?: boolean }) {
   const { t: tf } = useDictionary();
   const [q, setQ] = useQueryStates(parsers, { shallow: false, scroll: false });
   return (
     <FilterSelect
       label={tf('filtre.fournitures.trier_par', 'Trier par')}
-      className="sm:w-56"
+      compact={compact} className={compact ? '' : 'sm:w-56'}
       value={q.tri}
       onChange={(v) => void setQ({ tri: v, page: null })}
       allLabel={tf('filtre.fournitures.recommandes', 'Recommandés')}

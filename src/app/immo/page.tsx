@@ -81,7 +81,9 @@ async function Results({ searchParams }: Props) {
           {!result.unavailable && <StatsSearch rubrique="immo" filtres={filters} resultats={result.total} />}
           <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
         </div>
-        <SortSelect />
+        <div className="hidden shrink-0 lg:block">
+          <SortSelect />
+        </div>
       </div>
       <SearchBox rubric="immo" placeholder={t('recherche.immo.exemple', 'Quartier, type de local, mot-clé…')} />
       <ImmoFilters meta={meta} />

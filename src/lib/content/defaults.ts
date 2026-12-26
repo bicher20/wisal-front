@@ -26,19 +26,15 @@ export const DEFAULT_HOME: Block[] = [
     ],
   },
   {
-    type: 'stats',
+    // Entrées par projet (26/12/2026) : ce que la personne veut faire, avant le nom de nos rubriques
+    type: 'cards',
+    title: 'Quel est votre projet ?',
     items: [
-      { value: '12', label: 'rubriques pour tout le parcours du cabinet' },
-      { value: '2 h', label: 'pour être rappelé, en heures ouvrées' },
-      { value: '0 MAD', label: 'pour chercher et contacter, côté praticien' },
+      { icon: 'immo', title: 'Je m’installe', text: 'Trouver un local, le financer et l’aménager.', href: '/immo' },
+      { icon: 'transfer', title: 'Je reprends ou je cède', text: 'Cabinets à reprendre et estimation, en toute confidentialité.', href: '/transfer' },
+      { icon: 'career', title: 'Je recrute ou je cherche un poste', text: 'Emplois, remplacements et stages partout au Maroc.', href: '/career' },
+      { icon: 'equip', title: 'J’équipe mon cabinet', text: 'Matériel neuf ou d’occasion, livraison et installation organisées.', href: '/equip' },
     ],
-  },
-  {
-    type: 'rubric_grid',
-    title: 'Par où commencer ?',
-    text: '12 rubriques pour chaque étape de votre vie professionnelle.',
-    // Toutes les rubriques sont lancées (19/12/2026) : plus de badge « Bientôt » (l'équipe peut en remettre dans l'admin)
-    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => ({ rubric })),
   },
   {
     type: 'listings',
@@ -49,6 +45,24 @@ export const DEFAULT_HOME: Block[] = [
     moreLabel: 'Voir toutes les annonces',
     moreHref: '/immo',
     emptyText: 'Les premières annonces arrivent bientôt.',
+  },
+  {
+    type: 'rubric_grid',
+    title: 'Toutes les rubriques',
+    text: '12 rubriques pour chaque étape de votre vie professionnelle.',
+    // Toutes les rubriques sont lancées (19/12/2026) : plus de badge « Bientôt » (l'équipe peut en remettre dans l'admin)
+    items: ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'design', 'build', 'supply', 'campus', 'lab', 'media'].map((rubric) => ({ rubric })),
+  },
+  {
+    // Engagements réellement tenus par l'API et l'équipe : aucun chiffre ni témoignage
+    type: 'cards',
+    title: 'Pourquoi passer par Wisal ?',
+    items: [
+      { icon: 'verifie', title: 'Des structures vérifiées', text: 'L’équipe Wisal examine chaque structure avant d’afficher son badge.' },
+      { icon: 'confidentiel', title: 'Des cessions anonymes', text: 'Ni nom ni adresse dans l’annonce. Le dossier s’ouvre avec l’accord du cédant.' },
+      { icon: 'coordonnees', title: 'Vos coordonnées protégées', text: 'Elles ne vont à aucun partenaire sans votre accord.' },
+      { icon: 'rappel', title: 'Un conseiller vous rappelle', text: 'Sous 2 heures ouvrées. C’est gratuit pour les praticiens.' },
+    ],
   },
   {
     type: 'listings',

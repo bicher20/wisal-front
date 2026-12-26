@@ -90,7 +90,9 @@ async function Results({ searchParams }: { searchParams: SearchParams }) {
               : t('academy.total_1', '{n} formation pour chirurgiens-dentistes, assistant(e)s et prothésistes. Inscription gratuite sur Wisal, règlement auprès de l’organisateur.', { n })}
           </p>
         </div>
-        <AcademySort />
+        <div className="hidden shrink-0 lg:block">
+          <AcademySort />
+        </div>
       </div>
       <AcademyFilters meta={meta} />
       {result.unavailable ? (
