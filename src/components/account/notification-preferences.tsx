@@ -55,7 +55,8 @@ export function NotificationPreferences() {
         <p className="mt-1 text-sm text-subtle">{tf('espace.notifications.choisissez_ce_que_wisal_vous_envoie_par', 'Choisissez ce que Wisal vous envoie, par e-mail ou dans la cloche du site.')}</p>
       </div>
       {q.isPending ? (
-        <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />
+        // `key` : le squelette est retiré, pas transformé en tableau ; sinon le navigateur compte tout le bloc comme déplacé (CLS)
+        <div key="attente" className="h-80 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />
       ) : !q.data ? (
         <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.notifications.impossible_de_charger_vos_preferences', 'Impossible de charger vos préférences. Réessayez dans un instant.')}</LoadFailure>
       ) : (
@@ -102,9 +103,10 @@ export function NotificationPreferences() {
                           <Toggle label={tf('espace.notifications.label_sur_le_site', '{label} sur le site', { label: c.label })} checked={c.inApp} onChange={(v) => set(c.key, 'inApp', v)} disabled={save.isPending} />
                         </div>
                       ) : (
-                        <span className="text-subtle-2" aria-label={tf('espace.notifications.non_concerne', 'Non concerné')}>
-                          —
-                        </span>
+                        <>
+                          <span className="text-subtle-2" aria-hidden>—</span>
+                          <span className="sr-only">{tf('espace.notifications.non_concerne', 'Non concerné')}</span>
+                        </>
                       )}
                     </td>
                   </tr>

@@ -26,7 +26,8 @@ export function ProSpace() {
   const meta = useDesignBuildMeta();
   const q = useQuery({ queryKey: ['my-pro-profiles'], queryFn: () => clientFetch<{ items: MyProfile[] }>('/api/pros/me/profiles') });
   const refresh = () => void qc.invalidateQueries({ queryKey: ['my-pro-profiles'] });
-  if (q.isPending || meta.isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
+  // `key` : le squelette est retiré, pas transformé en page ; sinon le navigateur compte tout le bloc comme déplacé (CLS)
+  if (q.isPending || meta.isPending) return <div key="attente" className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   if (!q.data) return <LoadFailure error={q.error} onRetry={() => void q.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
   if (!meta.data) return <LoadFailure error={meta.error} onRetry={() => void meta.refetch()}>{tf('espace.projets.chargement_impossible_reessayez_dans_un', 'Chargement impossible. Réessayez dans un instant.')}</LoadFailure>;
   const profile = q.data.items[0];
