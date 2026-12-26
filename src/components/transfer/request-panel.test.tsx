@@ -28,6 +28,45 @@ describe('Financement d’une reprise : consentement partenaires (A01-13)', () =
   });
 });
 
+describe('Accord facultatif pour que le cédant voie le nom et le message (27/12/2026)', () => {
+  const SEND = `/api/transfer/listings/${ID}/access`;
+  const texte = { version: 'v-cedant', text: 'J’accepte que mon nom et mon message soient transmis au cédant de cette annonce.' };
+  const ouvrir = async (routes: Record<string, object>) => {
+    const api = fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }, 'GET /api/transfer/my-requests': { body: { items: [] } }, [`POST ${SEND}`]: { status: 201, body: { id: 'r1', status: 'requested' } }, ...routes });
+    renderScreen(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={{ version: 'n1', text: 'Engagement fictif' } as never} />);
+    fireEvent.change(await screen.findByLabelText(/^Votre projet/), { target: { value: 'Projet fictif de reprise à Rabat' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Continuer' }));
+    fireEvent.click(await screen.findByRole('checkbox', { name: /engagement de confidentialité/ }));
+    return api;
+  };
+  const envoyer = async () => {
+    fireEvent.click(screen.getByRole('button', { name: 'Accepter et envoyer' }));
+    await screen.findByText('Demande envoyée');
+  };
+
+  it.each([[false], [true]])('case décochée au départ ; cochée : %s', async (coche) => {
+    const api = await ouvrir({ 'GET /api/transfer/share-consent': { body: texte } });
+    const box = (await screen.findByRole('checkbox', { name: /transmis au cédant/ })) as HTMLInputElement;
+    expect(box.checked).toBe(false);
+    if (coche) fireEvent.click(box);
+    await envoyer();
+    expect(api.of('POST', SEND)[0]!.body).toEqual({ message: 'Projet fictif de reprise à Rabat', acceptNda: true, ndaVersion: 'n1', ...(coche ? { shareConsentVersion: 'v-cedant' } : {}) });
+  });
+
+  it('API antérieure (route absente) : aucune case, la demande part sans le champ', async () => {
+    const api = await ouvrir({});
+    await envoyer();
+    expect(api.of('POST', SEND)[0]!.body).not.toHaveProperty('shareConsentVersion');
+  });
+
+  it('accord donné : visible sur l’annonce, et à retirer', async () => {
+    fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }, 'GET /api/transfer/my-requests': { body: { items: [{ id: 'r1', listingId: ID, status: 'requested', shareConsentAt: '2026-12-27T10:00:00Z' }] } } });
+    renderScreen(<RequestPanel listingId={ID} slug="cabinet" wanted={false} nda={null} />);
+    expect(await screen.findByText(/Le cédant peut lire votre nom et votre message/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Retirer mon accord pour ce cédant' })).toBeTruthy();
+  });
+});
+
 describe('Annonce de cession : demande déjà faite', () => {
   const show = (requests: { status?: number; body?: unknown }) => {
     fakeApi({ 'GET /api/auth/me': { body: ME }, [`GET /api/transfer/listings/${ID}/documents`]: { status: 403, body: { code: 'FORBIDDEN', message: 'x' } }, 'GET /api/transfer/my-requests': requests });

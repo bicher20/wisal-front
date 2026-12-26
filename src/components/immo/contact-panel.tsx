@@ -88,7 +88,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
           <Button variant="outline" isPending={revealPhone.isPending} onPress={() => revealPhone.mutate()} className="h-12 w-full">
             <Phone size={18} aria-hidden />{' ' + tf('site.immo.afficher_le_numero', 'Afficher le numéro')}</Button>
         ))}
-      <p className="text-xs text-subtle-2">{tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal et à l’annonceur de ce bien. Personne d’autre ne les reçoit sans votre accord.')}</p>
+      <p className="text-xs text-subtle-2">{tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal. Personne d’autre ne les reçoit sans votre accord.')}</p>
     </Form>
   );
 }
@@ -215,7 +215,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
       <AccordsFormulaire accords={accords} />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">{tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>
       <p className="text-xs text-subtle-2">
-        {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>. {tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal et à l’annonceur de ce bien. Personne d’autre ne les reçoit sans votre accord.')}</p>
+        {tf('site.immo.deja_inscrit', 'Déjà inscrit ?') + ' '}<Link href={loginHref(`/immo/annonce/${slug}`)} className="font-semibold text-brand-ink hover:underline">{tf('site.immo.se_connecter', 'Se connecter')}</Link>. {tf('site.immo.coordonnees_destinataires', 'Vos coordonnées vont à l’équipe Wisal. Personne d’autre ne les reçoit sans votre accord.')}</p>
     </Form>
   );
 }
