@@ -18,6 +18,7 @@ import { breadcrumbLd, JsonLd } from '@/lib/seo/jsonld';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
+import { AjouterAuProjet } from '@/components/cabinet/ajouter-au-projet';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { EtapesSuivantes } from '@/components/projet/etapes-suivantes';
 import { withExampleRobots } from '@/lib/seo/example';
@@ -107,7 +108,10 @@ async function Listing({ params }: Props) {
               <p className="font-display text-3xl font-bold text-ink">{formatPrice(l.price, l.priceUnit)}</p>
               {l.surfaceM2 && <p className="flex items-center gap-1 text-subtle"><Ruler size={18} aria-hidden /> {l.surfaceM2} m²</p>}
             </div>
-            <FavoriteButton listingId={l.id} slug={l.slug} />
+            <div className="flex flex-wrap gap-2">
+              <FavoriteButton listingId={l.id} slug={l.slug} />
+              <AjouterAuProjet kind="listing" refId={l.id} />
+            </div>
           </div>
 
           <section className="mt-6" aria-labelledby="desc">

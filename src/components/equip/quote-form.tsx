@@ -8,6 +8,8 @@ import { FieldError } from '@/components/forms/field-error';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useChampRepris, useRattachement } from '@/lib/cabinet/rattachement';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -38,7 +40,8 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
   const pathname = usePathname();
   const [action, setAction] = useState<Action>(defaultAction);
   const [message, setMessage] = useState('');
-  const [city, setCity] = useState('');
+  const lien = useRattachement();
+  const ville = useChampRepris<string>(undefined, lien.projet?.city, '');
   const [financing, setFinancing] = useState(false);
   const accords = useAccords('equip');
   const send = useMutation({
@@ -50,16 +53,17 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         if (v) source[key] = v.slice(0, 200);
       }
       return clientFetch<{ reference: string }>('/api/equip/requests', {
-        body: { ...guest, productIds, action, message: message.trim() || undefined, city: city.trim() || undefined, wantsFinancing: financing, ...accords.body(), source },
+        body: { ...guest, productIds, action, message: message.trim() || undefined, city: ville.value.trim() || undefined, wantsFinancing: financing, ...accords.body(), ...lien.corps(), source },
       });
     },
-    onError: (e) => accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.equipement.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
+    onSuccess: () => lien.envoye(),
+    onError: (e) => lien.refuse(e) || accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.equipement.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   const errors = useMemo(() => fieldErrors(send.error), [send.error]);
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
-  if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
+  if (isPending || lien.attente) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
   if (send.isSuccess)
     return (
@@ -94,7 +98,8 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
         ))}
       </div>
       {!me && <GuestContactFields />}
-      <TextField name="city" value={city} onChange={setCity} maxLength={80} autoComplete="address-level2">
+      <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville', 'ville')]} />
+      <TextField name="city" value={ville.value} onChange={ville.set} maxLength={80} autoComplete="address-level2">
         <Label optional>{tf('site.equipement.ville_du_cabinet', 'Ville du cabinet')}</Label>
         <Input placeholder={tf('site.equipement.casablanca', 'Casablanca')} />
         <FieldError />

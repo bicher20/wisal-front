@@ -4,6 +4,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { ArrowRight, Briefcase, FileText, MagnifyingGlass, PaperPlaneTilt, Plus, UserCircle } from '@phosphor-icons/react/dist/ssr';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { AccompagnementRecrutement } from '@/components/career/accompagnement';
 import { PageTitle } from '@/components/account/account-shell';
 import { clientFetch } from '@/lib/api';
 import type { CandidateProfile, CvMeta, ManagedJob, MyApplication } from '@/lib/career/types';
@@ -49,6 +50,7 @@ export function CareerHub() {
             {tile('/espace/career/offres', <Briefcase size={28} aria-hidden />, tf('espace.emploi.tuile_offres', 'Mes offres et candidatures'), jobs.data ? `${(jobs.data.items.length > 1 ? tf('espace.emploi.nombre_offres_n', '{n} offres', { n: jobs.data.items.length }) : tf('espace.emploi.nombre_offres_1', '{n} offre', { n: jobs.data.items.length }))}${fresh ? (fresh > 1 ? tf('espace.emploi.nouvelles_candidatures_n', ' · {n} nouvelles candidatures', { n: fresh }) : tf('espace.emploi.nouvelles_candidatures_1', ' · {n} nouvelle candidature', { n: fresh })) : ''}` : tf('espace.emploi.tuile_offres_texte', 'Suivez vos offres et traitez les candidatures.'), fresh)}
             {tile('/espace/career/cvtheque', <MagnifyingGlass size={28} aria-hidden />, tf('espace.emploi.tuile_cvtheque', 'CVthèque'), tf('espace.emploi.tuile_cvtheque_texte', 'Trouvez des profils disponibles et débloquez leurs coordonnées avec vos crédits.'))}
           </div>
+          <div className="mt-3"><AccompagnementRecrutement /></div>
         </section>
       )}
       <section>

@@ -7,6 +7,8 @@ import { CaseAccord } from '@/components/consents/case-accord';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -148,15 +150,18 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
   const [message, setMessage] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const lien = useRattachement();
   const send = useMutation({
-    mutationFn: () => clientFetch<{ id: string; status: string }>(`/api/transfer/listings/${listingId}/access`, { body: { message, acceptNda: true, ndaVersion: nda?.version ?? '' } }),
+    mutationFn: () => clientFetch<{ id: string; status: string }>(`/api/transfer/listings/${listingId}/access`, { body: { message, acceptNda: true, ndaVersion: nda?.version ?? '', ...lien.corps() } }),
     onSuccess: () => {
+      lien.envoye();
       setStep('sent');
       void qc.invalidateQueries({ queryKey: ['my-requests'] });
       // Relue à la prochaine ouverture seulement : la confirmation reste affichée ici
       void qc.invalidateQueries({ queryKey: ['my-transfer-requests'], refetchType: 'none' });
     },
     onError: (e) => {
+      lien.refuse(e);
       if (e instanceof ApiError && e.code === 'ALREADY_REQUESTED') return setStep('already');
       if (e instanceof ApiError && e.code === 'NDA_OUTDATED') {
         toast.danger(e.message);
@@ -222,6 +227,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
         <TextArea rows={5} placeholder={tf('site.cession.votre_parcours_votre_calendrier_votre', 'Votre parcours, votre calendrier, votre financement (apport, banque)…')} />
         <FieldError />
       </TextField>
+      <RattacherProjet lien={lien} />
       <Button type="submit" className="h-12 w-full bg-brand font-semibold text-white">{tf('site.cession.continuer', 'Continuer')}</Button>
       <FinanceLink listingId={listingId} />
     </Form>
@@ -244,9 +250,11 @@ function FinanceForm({ listingId }: { listingId: string }) {
   const { t: tf } = useDictionary();
   const [contribution, setContribution] = useState('');
   const accords = useAccords('finance');
+  const lien = useRattachement();
   const send = useMutation({
-    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, ...accords.body() } }),
-    onError: (e) => accords.refused(e) || toast.danger(errorMessage(e)),
+    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, ...accords.body(), ...lien.corps() } }),
+    onSuccess: () => lien.envoye(),
+    onError: (e) => lien.refuse(e) || accords.refused(e) || toast.danger(errorMessage(e)),
   });
   if (send.data) return <p className="text-sm text-ok" role="status">{tf('site.cession.demande_de_financement', 'Demande de financement') + ' '}{send.data.reference}{' ' + tf('site.cession.envoyee_l_equipe_wisal_vous_rappelle', 'envoyée : l’équipe Wisal vous rappelle.')}</p>;
   return (
@@ -255,6 +263,7 @@ function FinanceForm({ listingId }: { listingId: string }) {
         <Label>{tf('site.cession.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
         <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
+      <RattacherProjet lien={lien} />
       <AccordsFormulaire accords={accords} />
       <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>

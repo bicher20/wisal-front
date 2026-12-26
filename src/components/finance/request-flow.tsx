@@ -6,6 +6,8 @@ import { Form } from '@/components/forms/form';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useChampRepris, useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { Unavailable } from '@/components/unavailable';
 import { CheckCircle, FilePlus, FileText, ShieldCheck, WarningCircle } from '@phosphor-icons/react/dist/ssr';
@@ -131,7 +133,10 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
   const [object, setObject] = useState<string | null>(sp.get('objet') && meta.objects[sp.get('objet')!] ? sp.get('objet') : null);
   const [type, setType] = useState<string>(initialType === 'credit' || initialType === 'leasing' ? initialType : 'unknown');
   const [situation, setSituation] = useState<Situation | null>(null);
-  const [amount, setAmount] = useState<number>(num(sp.get('montant'), 10_000, 100_000_000) ?? 500_000);
+  const lien = useRattachement();
+  const montant = useChampRepris<number>(num(sp.get('montant'), 10_000, 100_000_000), num(String(lien.projet?.budgetMad ?? ''), 10_000, 100_000_000), 500_000);
+  const amount = montant.value;
+  const ville = useChampRepris<string>(undefined, lien.projet?.city, '');
   const [months, setMonths] = useState<number | undefined>(num(sp.get('duree'), 6, 300));
   const [contribution, setContribution] = useState<number | undefined>(num(sp.get('apport'), 0, 100_000_000));
   const accords = useAccords('finance');
@@ -140,19 +145,24 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
   const create = useMutation({
     mutationFn: (b: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/finance/requests', { body: b }),
     onSuccess: (r) => {
+      lien.envoye();
       void qc.invalidateQueries({ queryKey: ['my-requests'] });
       onCreated({ ...r, situation: situation! });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     onError: (e) => {
+      lien.refuse(e);
       if (accords.refused(e)) return;
       setErrors(fieldErrors(e));
       toast.danger(errorMessage(e));
     },
   });
 
+  if (lien.attente) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
+
   return (
     <Form
+      protege={!create.isPending && !create.isSuccess}
       saisie={{ nom: 'financement', pour: null }}
       validationErrors={errors}
       className="grid gap-5 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2 sm:p-6"
@@ -171,10 +181,12 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
           city: f.city?.trim() || undefined,
           message: f.message?.trim() || undefined,
           ...accords.body(),
+          ...lien.corps(),
           source: Object.fromEntries(Object.entries({ utmSource: p.get('utm_source'), utmMedium: p.get('utm_medium'), utmCampaign: p.get('utm_campaign'), landingPage: '/finance/demande' }).filter((x): x is [string, string] => !!x[1])),
         });
       }}
     >
+      <RattacherProjet className="sm:col-span-2" lien={lien} repris={[montant.repris && tf('projet.repris.montant', 'montant, d’après votre budget'), ville.repris && tf('projet.repris.ville', 'ville')]} />
       <div className="sm:col-span-2">
         <SimpleSelect label={tf('site.financement.que_voulez_vous_financer', 'Que voulez-vous financer ?')} name="object" value={object} onChange={setObject} options={Object.entries(meta.objects)} isRequired />
       </div>
@@ -188,7 +200,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
           ))}
         </div>
       </fieldset>
-      <NumberField value={amount} onChange={setAmount} minValue={10_000} maxValue={100_000_000} step={10_000} isRequired name="amount" formatOptions={{ maximumFractionDigits: 0 }}>
+      <NumberField value={amount} onChange={montant.set} minValue={10_000} maxValue={100_000_000} step={10_000} isRequired name="amount" formatOptions={{ maximumFractionDigits: 0 }}>
         <Label>{tf('site.financement.montant_a_financer_mad', 'Montant à financer (MAD)')}</Label>
         <NumberField.Group className="h-12">
           <NumberField.Input />
@@ -211,7 +223,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         <FieldError />
       </NumberField>
       <SimpleSelect label={tf('site.financement.votre_situation', 'Votre situation')} name="situation" value={situation} onChange={(v) => setSituation(v as Situation)} options={Object.entries(meta.situations)} isRequired />
-      <TextField name="city" maxLength={80} autoComplete="address-level2">
+      <TextField name="city" value={ville.value} onChange={ville.set} maxLength={80} autoComplete="address-level2">
         <Label>{tf('site.financement.ville_du_projet_facultatif', 'Ville du projet (facultatif)')}</Label>
         <Input placeholder={tf('site.financement.casablanca', 'Casablanca')} />
         <FieldError />

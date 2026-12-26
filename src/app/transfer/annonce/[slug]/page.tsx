@@ -14,6 +14,7 @@ import { PATIENTS, PREMISES, TIMELINE } from '@/lib/transfer/labels';
 import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { AjouterAuProjet } from '@/components/cabinet/ajouter-au-projet';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 import { EtapesSuivantes } from '@/components/projet/etapes-suivantes';
@@ -118,7 +119,10 @@ async function Teaser({ params }: Props) {
             {l.district ? `${l.district}, ` : ''}
             {l.city} <span className="text-subtle-2">{tf('site.cession.adresse_communiquee_dans_le_dossier', '— adresse communiquée dans le dossier')}</span>
           </p>
-          <p className="mt-4 border-y border-line py-4 font-display text-3xl font-bold text-ink">{price}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+            <p className="font-display text-3xl font-bold text-ink">{price}</p>
+            {!wanted && <AjouterAuProjet kind="listing" refId={l.id} />}
+          </div>
 
           {figures.length > 0 && (
             <section aria-labelledby="chiffres" className="mt-6">

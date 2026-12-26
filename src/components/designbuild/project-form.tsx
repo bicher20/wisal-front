@@ -6,6 +6,9 @@ import { ErreurChamp, Form } from '@/components/forms/form';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useChampRepris, useRattachement } from '@/lib/cabinet/rattachement';
+import { useProjetAdresse } from '@/lib/cabinet/adresse';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -19,9 +22,9 @@ import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { Unavailable } from '@/components/unavailable';
 import { pathWithSearch, useMe } from '@/lib/session';
 import { useCities } from '@/lib/content/use-dictionary';
-import { villeConnue } from '@/lib/projet/prefill';
+import { villeConnue, type lirePrefillProjet } from '@/lib/projet/prefill';
 
-type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null; prefill?: { ville?: string; surface?: number } };
+type Props = { rubric: Rubric; meta: DesignBuildMeta; wishedPro?: { id: string; name: string } | null; listingId?: string | null; prefill?: ReturnType<typeof lirePrefillProjet> };
 
 /** Erreurs de validation de l'API ramenées au dernier segment du chemin (details.surfaceM2 → surfaceM2). */
 function errorsByField(e: unknown): Record<string, string> {
@@ -49,8 +52,15 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const { data: me, isPending, refetch, unreadable } = useMe();
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Ville reprise d'une annonce seulement si elle figure dans la liste proposée ; le visiteur la change à son gré
-  const [city, setCity] = useState<string | null>(() => villeConnue(prefill?.ville, CITIES));
-  const repris = !!(villeConnue(prefill?.ville, CITIES) || prefill?.surface);
+  const lien = useRattachement();
+  const adresse = useProjetAdresse();
+  const ville = useChampRepris<string | null>(villeConnue(prefill?.ville, CITIES) ?? undefined, villeConnue(lien.projet?.city ?? undefined, CITIES), null);
+  const city = ville.value;
+  const texte = (n: number | null | undefined) => n?.toString();
+  const surface = useChampRepris<string>(texte(prefill?.surface), texte(lien.projet?.surfaceM2), '');
+  const fauteuils = useChampRepris<string>(texte(prefill?.fauteuils), texte(lien.projet?.chairs), '');
+  const budget = useChampRepris<string>(texte(prefill?.budget), texte(lien.projet?.budgetMad), '');
+  const repris = !!(villeConnue(prefill?.ville, CITIES) || prefill?.surface) && (!!listingId || !(adresse || prefill?.depuisProjet));
   const [timeline, setTimeline] = useState<string | null>(null);
   const [premises, setPremises] = useState<string | null>(listingId ? 'found_on_wisal' : null);
   const [items, setItems] = useState<string[]>([]);
@@ -65,7 +75,9 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
 
   const send = useMutation({
     mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/projects', { body }),
+    onSuccess: () => lien.envoye(),
     onError: (e) => {
+      lien.refuse(e);
       if (accords.refused(e)) return;
       setErrors(errorsByField(e));
       toast.danger(e instanceof ApiError ? e.message : tf('form.projet.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.'));
@@ -73,7 +85,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   });
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
-  if (isPending) return <div className="h-[640px] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  if (isPending || lien.attente) return <div className="h-[640px] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
 
   if (done)
     return (
@@ -84,7 +96,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           {tf('form.projet.l_equipe_wisal_etudie_votre_projet_et_le', 'L’équipe Wisal étudie votre projet et le transmet aux professionnels les plus adaptés')}{tf('form.projet.vous_recevez_leurs_propositions', '. Vous recevez leurs propositions')}{' '}{me ? tf('form.projet.dans_votre_espace', 'dans votre espace') : tf('form.projet.par_email', 'par email')}.
         </p>
         {me ? (
-          <Link href={`/espace/projets/${done.id}`} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
+          <Link href={`/espace/projets/demandes/${done.id}`} className="inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white">
             {rubric === 'build' ? tf('form.projet.ajouter_des_plans_ou_photos', 'Ajouter des plans ou photos') : tf('form.projet.suivre_mon_projet', 'Suivre mon projet')}
           </Link>
         ) : (
@@ -99,6 +111,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
 
   return (
     <Form
+      protege={!send.isPending && !send.isSuccess}
       saisie={{ nom: 'projet', pour: [rubric, wishedPro?.id, listingId].join() }}
       validationErrors={errors}
       className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5  sm:p-6"
@@ -124,6 +137,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           listingId: listingId ?? undefined,
           wishedProfileIds: wishedPro ? [wishedPro.id] : [],
           ...accords.body(),
+          ...lien.corps(),
           source: { landingPage: window.location.pathname, utmSource: new URLSearchParams(window.location.search).get('utm_source') ?? undefined },
         };
         if (!me) Object.assign(body, { name: f.name, email: f.email, phone: f.phone, website: f.website || undefined });
@@ -140,23 +154,25 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           {tf('form.projet.repris_de_l_annonce', 'Informations reprises de l’annonce : vous pouvez les modifier.')}</p>
       )}
 
+      <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville', 'ville'), surface.repris && tf('projet.repris.surface', 'surface'), fauteuils.repris && tf('projet.repris.fauteuils', 'fauteuils'), budget.repris && tf('projet.repris.budget', 'budget')]} />
+
       <fieldset className="grid gap-4 sm:grid-cols-2">
         <legend className="mb-3 text-base font-semibold text-ink">{tf('form.projet.votre_cabinet', 'Votre cabinet')}</legend>
         <div>
-          <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={setCity} options={CITIES.map((c) => [c, c])} />
+          <FieldSelect label={tf('form.projet.ville', 'Ville')} value={city} onChange={ville.set} options={CITIES.map((c) => [c, c])} />
           <ErreurChamp>{errors.city}</ErreurChamp>
         </div>
-        <TextField name="surfaceM2" type="number" isRequired defaultValue={prefill?.surface?.toString()}>
+        <TextField name="surfaceM2" type="number" isRequired value={surface.value} onChange={surface.set}>
           <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
           <Input min={10} max={5000} inputMode="numeric" placeholder={tf('form.projet.ex_120', 'Ex. : 120')} />
           <FieldError />
         </TextField>
-        <TextField name="chairs" type="number" isRequired={rubric === 'design'}>
+        <TextField name="chairs" type="number" isRequired={rubric === 'design'} value={fauteuils.value} onChange={fauteuils.set}>
           <Label>{tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils')}{rubric === 'build' ? tf('form.projet.facultatif', ' (facultatif)') : ''}</Label>
           <Input min={1} max={50} inputMode="numeric" placeholder={tf('form.projet.ex_2', 'Ex. : 2')} />
           <FieldError />
         </TextField>
-        <TextField name="budgetMad" type="number">
+        <TextField name="budgetMad" type="number" value={budget.value} onChange={budget.set}>
           <Label>{tf('form.projet.budget_indicatif_en_mad_facultatif', 'Budget indicatif en MAD (facultatif)')}</Label>
           <Input min={0} inputMode="numeric" placeholder={tf('form.projet.ex_400_000', 'Ex. : 400 000')} />
           <FieldError />

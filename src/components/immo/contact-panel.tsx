@@ -6,6 +6,8 @@ import { Form } from '@/components/forms/form';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, Heart, Phone } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -28,13 +30,17 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
   const { data: me, isPending, refetch, unreadable } = useMe();
   const [message, setMessage] = useState(() => tf('site.immo.message_defaut', 'Bonjour, je suis intéressé(e) par « {titre} ». Pouvez-vous me recontacter pour organiser une visite ?', { titre: title }));
   const accords = useAccords('immo');
+  const lien = useRattachement();
   const [phone, setPhone] = useState<string | null>(null);
   const qc = useQueryClient();
 
   const send = useMutation({
-    mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/contact`, { body: { message, ...accords.body(), source: utm() } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['my-requests'] }),
-    onError: (e) => accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
+    mutationFn: () => clientFetch(`/api/immo/listings/${listingId}/contact`, { body: { message, ...accords.body(), ...lien.corps(), source: utm() } }),
+    onSuccess: () => {
+      lien.envoye();
+      return qc.invalidateQueries({ queryKey: ['my-requests'] });
+    },
+    onError: (e) => lien.refuse(e) || accords.refused(e) || toast.danger(e instanceof ApiError ? e.message : tf('site.immo.envoi_impossible_reessayez', 'Envoi impossible. Réessayez.')),
   });
 
   const revealPhone = useMutation({
@@ -45,7 +51,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
 
   const errors = useMemo(() => fieldErrors(send.error), [send.error]);
 
-  if (isPending) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
+  if (isPending || lien.attente) return <div className="h-72 animate-pulse rounded-[var(--radius)] bg-page" />;
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
   if (!me) return <GuestContact listingId={listingId} slug={slug} title={title} contactMode={contactMode} />;
@@ -76,6 +82,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
         <TextArea rows={5} className="w-full" />
         <FieldError />
       </TextField>
+      <RattacherProjet lien={lien} />
       <AccordsFormulaire accords={accords} />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white">
         {tf('site.immo.envoyer_ma_demande', 'Envoyer ma demande')}</Button>

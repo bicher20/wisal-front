@@ -7,6 +7,7 @@ import { priceRange, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
+import { AjouterAuProjet } from '@/components/cabinet/ajouter-au-projet';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 
@@ -59,6 +60,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             {pro.dentalProjectsCount !== null && <div><dt className="text-subtle-2">{tf('site.projets.cabinets_realises_2', 'Cabinets réalisés')}</dt><dd className="font-semibold text-ink">{pro.dentalProjectsCount}</dd></div>}
           </dl>
           <Link href={`${copy.requestPath}?pro=${pro.slug}`} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">{copy.request}</Link>
+          <AjouterAuProjet kind="professional" refId={pro.id} />
           <p className="text-xs text-subtle-2">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la transmet à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
           {pro.website && (
             <a href={pro.website} target="_blank" rel="noopener nofollow" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">

@@ -39,6 +39,7 @@ const NOBODY: Record<string, string> = {
   'profil-candidat': 'un seul profil par compte',
   profil: 'le compte lui-même',
   credits: 'demande à l’équipe Wisal',
+  recrutement: 'demande à l’équipe Wisal',
 };
 /** Formulaires sans `saisie`, par fichier : combien, et pourquoi. */
 const NOT_KEPT: Record<string, [number, string]> = {

@@ -6,6 +6,8 @@ import { Form } from '@/components/forms/form';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
 import { useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
@@ -41,6 +43,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   const [revenue, setRevenue] = useState<string | null>(null);
   const [timeline, setTimeline] = useState<string | null>(null);
   const accords = useAccords('transfer');
+  const lien = useRattachement({ doffice: false });
   // Au nom de qui : jamais de réponse proposée d'avance, une cession révélée à une structure ne se rattrape pas (R3)
   const orgs = publishingOrgs(me);
   const [chosen, setChosen] = useState('');
@@ -50,7 +53,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   const send = useMutation({
     mutationFn: async ({ message, guest }: { message: string; guest?: ReturnType<typeof guestContactFrom> }) => {
       const data = { transaction: tx, revenueRange: revenue, timeline };
-      const body = { ...guest, rubric: 'transfer', type: 'cession_cabinet', city: city ?? undefined, message, data, source: { landingPage: '/transfer/ceder' }, ...accords.body() };
+      const body = { ...guest, rubric: 'transfer', type: 'cession_cabinet', city: city ?? undefined, message, data, source: { landingPage: '/transfer/ceder' }, ...accords.body(), ...lien.corps() };
       const post = (b: object) => clientFetch<{ reference: string }>('/api/leads', { body: b });
       if (!orgs.length) return post(body);
       const onBehalf = publishAsBody(orgs, seller);
@@ -62,7 +65,9 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         return post({ ...body, data: { ...data, onBehalfOf: onBehalf.organizationId ? 'organization' : 'self', ...(onBehalf.organizationId ? { organizationId: onBehalf.organizationId, organizationName: orgs.find((o) => o.id === onBehalf.organizationId)?.name } : {}) } });
       }
     },
+    onSuccess: () => lien.envoye(),
     onError: (e) => {
+      lien.refuse(e);
       if (accords.refused(e)) return;
       // Structure quittée entre-temps : le compte est relu et la question reposée
       if (orgs.length && e instanceof ApiError && e.status === 403) {
@@ -75,7 +80,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
     },
   });
 
-  if (isPending) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
+  if (isPending || lien.attente) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" />;
   if (send.isSuccess)
     return (
       <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6" role="status">
@@ -93,6 +98,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   if (unreadable) return <Unavailable onRetry={() => void rereadMe()} />;
   return (
     <Form
+      protege={!send.isPending && !send.isSuccess}
       saisie={{ nom: 'ceder', pour: null }}
       validationErrors={errors}
       className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"
@@ -121,6 +127,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
         <Description>{tf('form.cession.motif_confidentiel', 'Le motif de la cession n’est jamais publié. Un repreneur le lit seulement dans votre dossier, après son engagement de confidentialité et votre accord.')}</Description>
         <FieldError />
       </TextField>
+      <RattacherProjet className="sm:col-span-2" lien={lien} />
       <AccordsFormulaire accords={accords} className="sm:col-span-2" />
       <Button type="submit" isPending={send.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:col-span-2">{tf('form.cession.envoyer_ma_demande_confidentielle', 'Envoyer ma demande confidentielle')}</Button>
     </Form>

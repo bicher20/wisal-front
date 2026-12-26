@@ -10,6 +10,8 @@ import { track } from '@/lib/stats/tracker';
 import { formatDuration, formatMad, simulate, yearlySummary } from '@/lib/finance/calc';
 import type { FinanceMeta } from '@/lib/finance/types';
 import { lirePrefillFinance, MONTANT_SIMULATEUR } from '@/lib/projet/prefill';
+import { GarderSimulation } from '@/components/cabinet/garder-simulation';
+import { avecProjet } from '@/lib/cabinet/etapes';
 import { RangeField } from './range-field';
 
 type Kind = 'credit' | 'leasing';
@@ -26,10 +28,10 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
   const { t: tf } = useDictionary();
   const sp = useSearchParams();
   const [prefill] = useState(() => lirePrefillFinance(sp));
-  const [kind, setKind] = useState<Kind>('credit');
+  const [kind, setKind] = useState<Kind>(prefill.type ?? 'credit');
   const [amount, setAmount] = useState(prefill.montant ?? 500_000);
-  const [down, setDown] = useState(0);
-  const [months, setMonths] = useState(84);
+  const [down, setDown] = useState(prefill.apport ?? 0);
+  const [months, setMonths] = useState(Math.min(prefill.duree ?? 84, MAX_MONTHS[prefill.type ?? 'credit']));
   const mid = (k: Kind) => Math.round(((meta.indicativeRates[k].min + meta.indicativeRates[k].max) / 2) * 100) / 100;
   const [rates, setRates] = useState<Record<Kind, number>>({ credit: mid('credit'), leasing: mid('leasing') });
   const [residual, setResidual] = useState(2);
@@ -56,13 +58,14 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
     }, 1500);
     return () => clearTimeout(id);
   }, [kind, amount, months, rate, safeDown, residual]);
-  const requestHref = `/finance/demande?type=${kind}&montant=${amount}&duree=${months}&apport=${Math.max(0, safeDown)}${prefill.objet ? `&objet=${prefill.objet}` : ''}`;
+  const reglages = `type=${kind}&montant=${amount}&duree=${months}&apport=${Math.max(0, safeDown)}${prefill.objet ? `&objet=${prefill.objet}` : ''}`;
+  const requestHref = avecProjet(`/finance/demande?${reglages}`, sp.get('projet'));
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
       <section id="simulateur" aria-labelledby="sim-title" className="scroll-mt-24 rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
         <h2 id="sim-title" className="text-xl font-bold text-brand-ink">{tf('site.financement.simulez_votre_financement', 'Simulez votre financement')}</h2>
-        {prefill.montant !== undefined && (
+        {prefill.montant !== undefined && prefill.depuisAnnonce !== false && (
           <p className="mt-1 text-sm text-subtle" data-testid="montant-repris">{tf('site.financement.montant_repris_de_l_annonce', 'Montant repris de l’annonce : vous pouvez le modifier.')}</p>
         )}
         <Tabs selectedKey={kind} onSelectionChange={(k) => {
@@ -139,6 +142,12 @@ export function Simulator({ meta }: { meta: FinanceMeta }) {
           </Link>
           <p className="mt-2 text-center text-xs text-navy-soft">{tf('site.financement.gratuit_et_sans_engagement_un_conseiller_2', 'Gratuit et sans engagement : un conseiller Wisal étudie votre dossier.')}</p>
         </div>
+
+        <GarderSimulation
+          simulation={{ amountMad: Math.round(result.financed), months, mode: kind, monthlyMad: Math.round(result.monthlyPayment) }}
+          objet={prefill.objet}
+          retour={`/finance?${reglages}&depuis=simulateur#simulateur`}
+        />
 
         <Disclosure className="rounded-[var(--radius)] shadow-card bg-card">
           <Disclosure.Heading>

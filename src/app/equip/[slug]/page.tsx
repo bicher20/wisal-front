@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Product, WithContext } from 'schema-dts';
+import { AjouterAuProjet } from '@/components/cabinet/ajouter-au-projet';
 import { CompareButton } from '@/components/equip/compare-button';
 import { ProductGallery } from '@/components/equip/gallery';
 import { ProductCard } from '@/components/equip/product-card';
@@ -103,6 +104,7 @@ async function ProductView({ params }: Props) {
           {p.priceMode !== 'quote' && p.sellerType === 'wisal' && <p className="-mt-2 text-xs text-subtle">{tf('site.equipement.prix_indicatif_hors_installation_le', 'Prix indicatif hors installation ; le devis précise livraison et options.')}</p>}
           <div className="flex flex-wrap gap-2">
             {leaf && <CompareButton item={{ id: p.id, slug: p.slug, name: p.name, photo: p.photo, category: leaf }} />}
+            <AjouterAuProjet kind="product" refId={p.id} />
           </div>
           {(p.services.length > 0 || p.warrantyMonths) && (
             <ul className="grid gap-2 sm:grid-cols-2">
