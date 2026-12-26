@@ -15,8 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
  * JavaScript du navigateur, et le texte affiché le plus grand est peint tout de suite.
  */
 async function LoginForm({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  await searchParams;
-  return <LoginFlow />;
+  const { suite } = await searchParams;
+  const { t: tf } = await dict();
+  return (
+    <>
+      {/* Arrivée depuis « Publier une annonce » : dire pourquoi un compte est demandé, au lieu d'un simple écran de connexion */}
+      {typeof suite === 'string' && /\/(publier|ceder)/.test(suite) && (
+        <p className="mb-4 rounded-[var(--radius)] bg-ok-soft p-3 text-sm text-ink">{tf('site.compte.pour_publier', 'Pour publier, il faut un compte : il est gratuit. Vous revenez à votre annonce juste après.')}</p>
+      )}
+      <LoginFlow />
+    </>
+  );
 }
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
