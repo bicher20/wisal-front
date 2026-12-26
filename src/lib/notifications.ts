@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { pollUnlessRefused } from '@/lib/query-client';
 import { accountOf } from './account-data';
 import { clientFetch } from './api';
+import { fuseauMaroc } from './fuseau';
 
 /** Notification de la cloche (API GET /api/notifications : 30 dernières + nombre de non lues). */
 export type AppNotification = { id: string; type: string; title: string; body: string | null; link: string | null; readAt: string | null; createdAt: string };
@@ -57,5 +58,5 @@ export function relativeTime(iso: string, now = Date.now()): string {
   if (abs < 3600) return rtf.format(Math.round(s / 60), 'minute');
   if (abs < 86400) return rtf.format(Math.round(s / 3600), 'hour');
   if (abs < 7 * 86400) return rtf.format(Math.round(s / 86400), 'day');
-  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(iso));
+  return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', timeZone: fuseauMaroc(new Date(iso)) }).format(new Date(iso));
 }

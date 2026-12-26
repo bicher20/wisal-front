@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { ApiError, clientFetch } from '@/lib/api';
 import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
@@ -35,7 +36,7 @@ const SHORT_TX_DEFAULT: Record<string, string> = { rent: 'Location', sale: 'Vent
 const OTHER_CITY = '__autre__';
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 
-const timeFmt = new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Casablanca' });
+const timeOf = (d: Date) => new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: fuseauMaroc(d) }).format(d);
 
 /**
  * Dépôt d'annonce Immo en 6 étapes (comme Leboncoin, Avito, Mubawab) :
@@ -472,7 +473,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
           <h1 className="mt-1 text-2xl font-bold text-brand-ink sm:text-3xl">{editSlug ? tf('form.immo.modifier_l_annonce', 'Modifier l’annonce') : tf('form.immo.publier_une_annonce_immobiliere', 'Publier une annonce immobilière')}</h1>
         </div>
         <p className="text-xs text-subtle-2" aria-live="polite">
-          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeFmt.format(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_jusqu_a_deconnexion', 'Brouillon gardé sur cet appareil jusqu’à votre déconnexion')}
+          {saving ? tf('form.immo.enregistrement', 'Enregistrement…') : savedAt ? tf('form.immo.brouillon_enregistre_a', 'Brouillon enregistré à {heure}', { heure: timeOf(savedAt) }) : listing ? '' : tf('form.immo.brouillon_garde_jusqu_a_deconnexion', 'Brouillon gardé sur cet appareil jusqu’à votre déconnexion')}
         </p>
       </div>
 

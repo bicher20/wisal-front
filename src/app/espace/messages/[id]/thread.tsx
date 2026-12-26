@@ -10,11 +10,12 @@ import { useParams } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 import type { Conversation, Message } from '@/lib/account';
 import { LoadFailure } from '@/components/load-failure';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { useMessageBox } from '@/lib/use-message-box';
 
-const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(d));
+const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 
 export function Thread() {
   const { t: tf } = useDictionary();

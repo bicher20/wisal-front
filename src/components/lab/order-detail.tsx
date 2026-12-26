@@ -17,6 +17,7 @@ import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { env } from '@/lib/env';
 import { formatDate, formatPhone } from '@/lib/format';
+import { fuseauMaroc } from '@/lib/fuseau';
 import { formatBytes, formatTeeth } from '@/lib/lab/teeth';
 import type { LabMessage, OrderDetail, OrderStatus } from '@/lib/lab/types';
 import { isRefusal, pollUnlessRefused } from '@/lib/query-client';
@@ -25,7 +26,7 @@ import { useMessageBox } from '@/lib/use-message-box';
 import { StatusBadge, STEPS } from './status-badge';
 import { ToothChart } from './tooth-chart';
 
-const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca' }).format(new Date(d));
+const time = (d: string) => new Intl.DateTimeFormat('fr-MA', { dateStyle: 'short', timeStyle: 'short', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 
 // @dictionnaire option.actions_bon_labo
 const ACTION_LABEL: Partial<Record<OrderStatus, string>> = dictRecord('option.actions_bon_labo', {
