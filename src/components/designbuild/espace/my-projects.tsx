@@ -47,7 +47,7 @@ export function MyProjects() {
             return (
               <li key={p.id} className="relative flex flex-wrap items-center justify-between gap-3 p-4 hover:bg-page">
                 <div className="min-w-0">
-                  <Link href={`/espace/projets/${p.id}`} className="font-semibold text-ink after:absolute after:inset-0 after:content-['']">
+                  <Link href={`/espace/projets/demandes/${p.id}`} className="font-semibold text-ink after:absolute after:inset-0 after:content-['']">
                     {RUBRIC_COPY[p.rubric].name} · {p.city}
                   </Link>
                   <p className="text-sm text-subtle">{p.reference} · {formatDate(p.createdAt)}{p.quotesCount ? tf('espace.projets.quotescount_devis', ' · {quotesCount} devis', { quotesCount: p.quotesCount }) : ''}</p>
