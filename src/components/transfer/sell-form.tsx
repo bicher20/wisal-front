@@ -93,6 +93,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
   if (unreadable) return <Unavailable onRetry={() => void rereadMe()} />;
   return (
     <Form
+      data-stats-form="ceder-cabinet"
       saisie={{ nom: 'ceder', pour: null }}
       validationErrors={errors}
       className="relative grid gap-4 rounded-[var(--radius)] shadow-card bg-card p-5 sm:grid-cols-2"

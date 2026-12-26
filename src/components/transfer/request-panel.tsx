@@ -215,6 +215,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
       )}
       {/* Caché pendant l'engagement, jamais retiré : la saisie reste à garder si la session finit à cette étape */}
     <Form
+      data-stats-form="acces-cession"
       saisie={{ nom: 'dossier', pour: listingId }}
       validationErrors={errors}
       className={step === 'nda' ? 'hidden' : 'flex flex-col gap-4'}

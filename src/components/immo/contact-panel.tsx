@@ -62,6 +62,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
 
   return (
     <Form
+      data-stats-form="contact-immo"
       saisie={{ nom: 'contact', pour: listingId }}
       validationErrors={errors}
       className="flex flex-col gap-4"
@@ -174,6 +175,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
 
   return (
     <Form
+      data-stats-form="contact-immo"
       validationErrors={errors}
       className="flex flex-col gap-4"
       onSubmit={(e) => {
