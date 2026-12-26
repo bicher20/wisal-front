@@ -513,11 +513,11 @@ const PROJECT_STEPS: [string, Msg, Msg][] = [
   ['career', msg('site.accueil.projet_team', 'L’équipe'), msg('site.accueil.projet_team_texte', 'Assistantes, secrétariat, confrères')],
 ];
 
-/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Visible aussi au téléphone. */
+/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, les cartes de projet suivent aussitôt le bandeau. */
 async function ProjectSteps({ ctx }: { ctx: Ctx }) {
   const { tm } = await dict();
   return (
-    <div className="rounded-[2rem] bg-page p-5 sm:p-7">
+    <div className="hidden rounded-[2rem] bg-page p-7 sm:block">
       <h2 className="font-display text-lg font-semibold text-brand-ink">{ctx.t('site.accueil.projet_titre', 'Les étapes d’un projet de cabinet')}</h2>
       <p className="mt-1 text-[0.9375rem] text-subtle">{ctx.t('site.accueil.projet_texte', 'Commencez par celle que vous voulez.')}</p>
       <ol className="mt-4 divide-y divide-line">

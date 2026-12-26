@@ -65,7 +65,7 @@ async function Listing({ params }: Props) {
   const [l, meta] = await Promise.all([getImmoListing(slug), getImmoMeta()]);
   if (!l) notFound();
   const facts = Object.entries(DETAIL_LABELS)
-    .map(([k, label]) => [label, fmt(l.details[k])] as const)
+    .map(([k, label]) => [label, k === 'floor' && l.details[k] === 0 ? tf('site.immo.rez_de_chaussee', 'Rez-de-chaussée') : fmt(l.details[k])] as const)
     .filter((x): x is readonly [string, string] => x[1] !== null);
   const url = `${env.NEXT_PUBLIC_SITE_URL}/immo/annonce/${l.slug}`;
   const jsonLd: WithContext<RealEstateListing> = {
@@ -95,17 +95,17 @@ async function Listing({ params }: Props) {
             <span className="text-xs text-subtle-2">·</span>
             <span className="text-xs font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
             <StatutConfiance statut={l.verified && 'annonceur'} />
+            <ExampleBadge show={l.isExample} />
           </div>
-          <ExampleBadge show={l.isExample} className="self-start" />
           <StatsFiche rubrique="immo" categorie={l.category} ville={l.city} type={l.transaction} aLaUne={l.featured} exemple={l.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
             <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">{tf('site.immo.position_approximative', '— position approximative')}</span>
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
-            <div className="flex items-baseline gap-4">
-              <p className="font-display text-3xl font-bold text-ink">{formatPrice(l.price, l.priceUnit)}</p>
-              {l.surfaceM2 && <p className="flex items-center gap-1 text-subtle"><Ruler size={18} aria-hidden /> {l.surfaceM2} m²</p>}
+            <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+              <p className="whitespace-nowrap font-display text-[1.625rem] font-bold text-ink sm:text-3xl">{formatPrice(l.price, l.priceUnit)}</p>
+              {l.surfaceM2 && <p className="flex items-center gap-1 whitespace-nowrap text-subtle"><Ruler size={18} aria-hidden /> {l.surfaceM2} m²</p>}
             </div>
             <FavoriteButton listingId={l.id} slug={l.slug} />
           </div>
@@ -114,16 +114,6 @@ async function Listing({ params }: Props) {
             <h2 id="desc" className="text-xl font-bold text-brand-ink">{tf('site.immo.description', 'Description')}</h2>
             <p className="mt-3 whitespace-pre-line leading-relaxed text-ink/90">{l.description}</p>
           </section>
-
-          {l.lat !== null && l.lng !== null && (
-            <section className="mt-8" aria-labelledby="situation">
-              <h2 id="situation" className="text-xl font-bold text-brand-ink">{tf('site.immo.situation', 'Situation')}</h2>
-              <p className="mt-1 text-sm text-subtle">{tf('site.immo.zone_approximative_environ_600_m_l', 'Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.')}</p>
-              <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
-                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={tf('site.immo.zone_approximative_du_bien_a_city', 'Zone approximative du bien à {city}', { city: l.city })} />
-              </div>
-            </section>
-          )}
 
           {facts.length > 0 && (
             <section className="mt-8" aria-labelledby="carac">
@@ -139,6 +129,16 @@ async function Listing({ params }: Props) {
                   </div>
                 ))}
               </dl>
+            </section>
+          )}
+
+          {l.lat !== null && l.lng !== null && (
+            <section className="mt-8" aria-labelledby="situation">
+              <h2 id="situation" className="text-xl font-bold text-brand-ink">{tf('site.immo.situation', 'Situation')}</h2>
+              <p className="mt-1 text-sm text-subtle">{tf('site.immo.zone_approximative_environ_600_m_l', 'Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.')}</p>
+              <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
+                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={tf('site.immo.zone_approximative_du_bien_a_city', 'Zone approximative du bien à {city}', { city: l.city })} />
+              </div>
             </section>
           )}
 

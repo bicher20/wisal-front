@@ -17,7 +17,7 @@ export function EtapesSuivantesVue({ etapes, t }: { etapes: Etape[]; t: Traduire
       <p className="mt-1 text-sm text-subtle">{t('site.etapes.intro', 'Les informations connues de l’annonce sont reprises sur la page suivante ; vous pouvez les modifier.')}</p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {etapes.map((e) => (
-          <li key={e.cle}>
+          <li key={e.cle} className="sm:last:odd:col-span-2">
             <Link
               href={e.href}
               data-etape={e.cle}

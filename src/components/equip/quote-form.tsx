@@ -12,7 +12,7 @@ import { CheckCircle } from '@phosphor-icons/react/dist/ssr';
 import { useMutation } from '@tanstack/react-query';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { GuestContactFields, guestContactFrom } from '@/components/forms/guest-contact-fields';
 import { ApiError, clientFetch } from '@/lib/api';
 import { fieldErrors } from '@/lib/auth';
@@ -28,11 +28,42 @@ const ACTIONS: [Action, string][] = dictArray<[Action, string]>([
   ['callback', 'Être rappelé'],
 ], ([v, l]) => [v, clabel('option.actions_devis_equipement', v, l)]);
 
+type Props = { productIds: string[]; productName: string };
+
+/**
+ * Demande depuis une fiche : d'abord les actions, puis le formulaire à leur place quand on en choisit une. La fiche reste
+ * lisible (prix, caractéristiques) tant que la personne n'a rien demandé.
+ */
+export function QuoteStart(props: Props) {
+  const { t: tf } = useDictionary();
+  const [action, setAction] = useState<Action | null>(null);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (action) box.current?.focus();
+  }, [action]);
+  if (action)
+    return (
+      <div ref={box} tabIndex={-1} className="!outline-none">
+        <QuoteForm {...props} defaultAction={action} />
+      </div>
+    );
+  return (
+    <div className="flex flex-col gap-3">
+      <Button onPress={() => setAction('quote')} className="h-13 w-full bg-brand font-semibold text-white shadow-cta">{tf('site.equipement.demander_un_devis', 'Demander un devis')}</Button>
+      <div className="flex flex-wrap gap-x-5">
+        <button type="button" onClick={() => setAction('demo')} className="min-h-11 text-sm font-semibold text-brand-ink hover:underline">{tf('site.equipement.demander_une_demonstration', 'Demander une démonstration')}</button>
+        <button type="button" onClick={() => setAction('callback')} className="min-h-11 text-sm font-semibold text-brand-ink hover:underline">{tf('site.equipement.etre_rappele', 'Être rappelé')}</button>
+      </div>
+      <p className="text-sm text-subtle">{tf('site.equipement.demande_gratuite', 'Demande gratuite et sans engagement. Vos coordonnées vont à l’équipe Wisal.')}</p>
+    </div>
+  );
+}
+
 /**
  * Demande de devis, de démonstration ou de rappel pour un ou plusieurs produits : lead traité par l'équipe Wisal.
  * Sans compte : nom, téléphone et email (piège à robots inclus).
  */
-export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: { productIds: string[]; productName: string; defaultAction?: Action }) {
+export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: Props & { defaultAction?: Action }) {
   const { t: tf } = useDictionary();
   const { data: me, isPending, refetch, unreadable } = useMe();
   const pathname = usePathname();
@@ -88,7 +119,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
       <h2 className="text-lg font-bold text-brand-ink">{tf('site.equipement.demander_a_wisal', 'Demander à Wisal')}</h2>
       <div role="radiogroup" onKeyDown={onRadioKeys} aria-required aria-label={tf('site.equipement.type_de_demande', 'Type de demande')} className="grid grid-cols-3 gap-1 rounded-2xl bg-page p-1">
         {ACTIONS.map(([v, l]) => (
-          <button key={v} type="button" role="radio" aria-checked={action === v} tabIndex={action === v ? 0 : -1} onClick={() => setAction(v)} className={`h-10 rounded-xl px-2 text-sm font-medium transition-colors ${action === v ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
+          <button key={v} type="button" role="radio" aria-checked={action === v} tabIndex={action === v ? 0 : -1} onClick={() => setAction(v)} className={`min-h-11 rounded-xl px-1 text-[0.8125rem] leading-tight sm:px-2 sm:text-sm font-medium transition-colors ${action === v ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
             {l}
           </button>
         ))}

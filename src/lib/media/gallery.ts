@@ -12,6 +12,8 @@ export type GalleryPhoto = {
   large: string;
   small: string;
   alt: string;
+  /** Légende écrite par le professionnel, affichée sous la photo (mise en page `grid`). */
+  caption?: string | undefined;
   width?: number | undefined;
   height?: number | undefined;
   /** Variantes de largeur de l'API (22/12/2026) : srcset des vignettes, plus grande variante en plein écran. */
