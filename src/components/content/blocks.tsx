@@ -408,6 +408,8 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   const action = b.ctaHref ?? '/immo';
   const floating = (b.bullets ?? []).slice(0, 2);
   const rest = (b.bullets ?? []).slice(2);
+  // Dessin par défaut : décoratif, masqué au téléphone pour que les projets arrivent plus tôt ; ses deux arguments passent alors dans la liste
+  const decorative = !b.image && !b.video;
   return (
     <section className="mx-auto grid max-w-[1280px] gap-10 px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12 lg:px-8 lg:pb-16">
       <div className="min-w-0">
@@ -451,10 +453,10 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
             ))}
           </ul>
         )}
-        {!!rest.length && (
+        {!!(b.bullets ?? []).length && (
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-subtle">
-            {rest.map((t) => (
-              <li key={t} className="flex items-center gap-2">
+            {[...(decorative ? floating : []), ...rest].map((t) => (
+              <li key={t} className={`flex items-center gap-2 ${floating.includes(t) ? 'lg:hidden' : ''}`}>
                 <ShieldCheck size={18} className="text-brand" aria-hidden />
                 {t}
               </li>
@@ -478,7 +480,7 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
           ))}
         </div>
       ) : (
-        <div className="relative mx-2 sm:mx-6 lg:mx-0">
+        <div className={`relative mx-2 sm:mx-6 lg:mx-0 ${decorative ? 'hidden lg:block' : ''}`}>
           <HeroMedia b={b} ctx={ctx} />
           {floating[0] && (
             <p className="absolute -bottom-5 start-2 flex items-center gap-3 rounded-[1.375rem] bg-card px-4 py-3 shadow-float sm:bottom-14 sm:-start-7">

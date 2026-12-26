@@ -88,7 +88,7 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
       {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
       <div className="grid grid-cols-2 gap-2 lg:hidden">
         <Drawer>
-          <Button variant="outline" className="h-11 w-full bg-card font-semibold">
+          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
             <Funnel size={18} aria-hidden /> {' '}{tf('filtre.equipement.filtres', 'Filtres')}{active ? ` (${active})` : ''}
           </Button>
           <Drawer.Backdrop>
