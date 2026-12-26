@@ -1,17 +1,17 @@
 'use client';
 
 import { useDictionary } from '@/lib/content/use-dictionary';
-import { Bell, Gauge, List, SignOut, X } from '@phosphor-icons/react/dist/ssr';
+import { ArrowRight, Bell, Compass, Gauge, List, SignOut, X } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { RubricIcon } from './ui/rubric-icon';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { UnreadBadge } from '@/components/notification-bell';
+import type { MenuLink } from '@/lib/content/menus';
 import { useNotifications } from '@/lib/notifications';
+import { PROJECT_PATH } from '@/lib/rubrics';
 import { loginHrefFrom, requestLogout, useMe } from '@/lib/session';
-
-type NavLink = { key: string; href: string; label: string; description?: string | undefined };
 
 // rien-en-dur: sélecteur CSS des éléments focusables (non affiché)
 const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -20,9 +20,10 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [ta
  * Menu mobile : panneau plein écran rendu dans un portail (hors de l'en-tête, dont le backdrop-filter rognait un
  * panneau `fixed` à 48 px — parcours-01). Dialogue modal : focus piégé, Échap ferme et rend le focus au bouton,
  * défilement de la page bloqué. Connecté : Mon espace, Notifications (non lues), Se déconnecter.
- * Liens et boutons : menus de l'admin (voir SiteHeader).
+ * Liens et boutons : menus de l'admin (voir SiteHeader). Le projet de cabinet d'abord, puis les liens rangés par besoin ;
+ * un menu simple de l'équipe (sans besoin) reste une grille de rubriques.
  */
-export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; actions: NavLink[]; loginLabel: string }) {
+export function MobileNav({ direct, needs, links: rest, actions, loginLabel }: { direct: MenuLink[]; needs: MenuLink[]; links: MenuLink[]; actions: MenuLink[]; loginLabel: string }) {
   const { t: tf } = useDictionary();
   const { data: me } = useMe();
   const notifications = useNotifications(!!me);
@@ -30,6 +31,8 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
   // Boutons : le dernier (bouton principal) en premier, comme sur ordinateur à droite
   const primary = actions.at(-1);
   const secondary = actions.slice(0, -1);
+  const project = direct.find((l) => l.href === PROJECT_PATH);
+  const links = [...direct.filter((l) => l !== project), ...rest];
   const [open, setOpen] = useState(false);
   const router = useRouter();
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -103,19 +106,45 @@ export function MobileNav({ links, actions, loginLabel }: { links: NavLink[]; ac
             </Link>
           </div>
         )}
-        <ul className="grid grid-cols-2 gap-2">
+        {project && (
+          <Link href={project.href} className="flex items-center gap-4 rounded-[1.25rem] bg-brand-soft p-4">
+            <span aria-hidden className="flex size-11 shrink-0 items-center justify-center rounded-[0.875rem] bg-card text-brand"><Compass size={24} weight="duotone" /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-display text-lg font-semibold leading-snug text-brand-ink">{project.label}</span>
+              {project.description && <span className="block text-sm text-ink">{project.description}</span>}
+            </span>
+            <ArrowRight size={20} className="shrink-0 text-brand" aria-hidden />
+          </Link>
+        )}
+        {needs.length > 0 && (
+          <ul className="mt-2 divide-y divide-line">
+            {needs.map((n) => (
+              <li key={n.key} className="py-3.5">
+                <p className="font-display text-[0.9375rem] font-semibold text-brand-ink">{n.label}</p>
+                <ul className="mt-2 flex flex-wrap gap-2">
+                  {n.children.map((l) => (
+                    <li key={l.key}>
+                      <Link href={l.href} className="inline-flex min-h-11 items-center rounded-full bg-page px-4 text-[0.9375rem] font-medium text-ink">{l.title ?? l.label}</Link>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ul className={links.length ? 'mt-3 grid grid-cols-2 gap-2' : 'hidden'}>
           {links.map((r) => (
             <li key={r.key}>
               <Link href={r.href} className="grid min-h-14 grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 rounded-[1.125rem] bg-page px-3 py-3">
-                <span className="col-start-2 font-semibold text-brand-ink">{r.label}</span>
+                <span className="col-start-2 font-semibold text-brand-ink">{r.title ?? r.label}</span>
                 {r.description && <span className="col-start-2 text-sm text-subtle">{r.description}</span>}
-                <RubricIcon rubric={r.key} size="sm" className="col-start-1 row-span-2 row-start-1" />
+                {r.rubric && <RubricIcon rubric={r.rubric} size="sm" className="col-start-1 row-span-2 row-start-1" />}
               </Link>
             </li>
           ))}
         </ul>
         <div className="mt-6 grid gap-2">
-          {primary && <Link href={primary.href} className="flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white">{primary.label}</Link>}
+          {primary && <Link href={primary.href} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-brand-ink">{primary.label}</Link>}
           {secondary.map((a) => (
             <Link key={a.key} href={a.href} className="flex h-12 items-center justify-center rounded-full border-[1.5px] border-line-strong font-semibold text-brand-ink">{a.label}</Link>
           ))}

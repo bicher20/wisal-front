@@ -6,31 +6,25 @@ import type { Block } from './blocks';
  */
 export const DEFAULT_HOME: Block[] = [
   {
+    // La promesse et l'entrée « Mon projet de cabinet » (27/12/2026) : un seul bouton principal
     type: 'hero',
     eyebrow: 'La plateforme des dentistes au Maroc',
-    title: 'Tout le dentaire, connecté.',
-    subtitle: 'Trouver un local, reprendre un cabinet, financer son installation, s’équiper : un seul endroit, des annonces vérifiées et une équipe qui vous rappelle.',
-    withSearch: true,
-    searchLabel: 'Ville',
-    searchPlaceholder: 'Casablanca, Rabat, Tanger…',
-    ctaLabel: 'Chercher un local',
-    ctaHref: '/immo',
-    bullets: ['Annonceurs vérifiés', 'Réponse sous 2 h ouvrées', 'Gratuit pour les praticiens'],
-    // Refonte du 20/12/2026 : les tuiles deviennent les choix de « Je cherche » dans la recherche du bandeau
-    tiles: ['immo', 'transfer', 'career', 'academy'],
-    links: [
-      { label: 'Cabinets à reprendre', href: '/transfer' },
-      { label: 'Offres d’emploi', href: '/career' },
-      { label: 'Équipement d’occasion', href: '/equip' },
-      { label: 'Formations', href: '/academy' },
-    ],
+    title: 'Un projet de cabinet, un seul endroit pour avancer.',
+    subtitle: 'Local, financement, aménagement, travaux, équipement, équipe : voyez les étapes de votre projet et retrouvez vos demandes au même endroit.',
+    ctaLabel: 'Commencer mon projet',
+    ctaHref: '/mon-projet',
+    secondaryLabel: 'Chercher un local',
+    secondaryHref: '/immo',
+    withSearch: false,
+    bullets: ['Gratuit pour les praticiens', 'Vos coordonnées protégées', 'Un conseiller vous rappelle'],
+    tiles: [],
   },
   {
     // Entrées par projet (26/12/2026) : ce que la personne veut faire, avant le nom de nos rubriques
     type: 'cards',
     title: 'Quel est votre projet ?',
     items: [
-      { icon: 'immo', title: 'Je m’installe', text: 'Trouver un local, le financer et l’aménager.', href: '/immo' },
+      { icon: 'immo', title: 'Je m’installe', text: 'Local, financement, aménagement : les étapes dans l’ordre.', href: '/mon-projet' },
       { icon: 'transfer', title: 'Je reprends ou je cède', text: 'Cabinets à reprendre et estimation, en toute confidentialité.', href: '/transfer' },
       { icon: 'career', title: 'Je recrute ou je cherche un poste', text: 'Emplois, remplacements et stages partout au Maroc.', href: '/career' },
       { icon: 'equip', title: 'J’équipe mon cabinet', text: 'Matériel neuf ou d’occasion, livraison et installation organisées.', href: '/equip' },
