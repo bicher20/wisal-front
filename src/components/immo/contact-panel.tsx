@@ -136,11 +136,11 @@ export function FavoriteButton({ listingId, slug, round = false }: { listingId: 
   }
   if (!me)
     return (
-      <Link href={loginHref(`/immo/annonce/${slug}`)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
+      <Link href={loginHref(`/immo/annonce/${slug}`)} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
         <Heart size={18} aria-hidden />{' ' + tf('site.immo.sauvegarder', 'Sauvegarder')}</Link>
     );
   return (
-    <Button variant="outline" size="sm" aria-pressed={on} isPending={toggle.isPending} onPress={() => toggle.mutate()} className="h-10">
+    <Button variant="outline" size="sm" aria-pressed={on} isPending={toggle.isPending} onPress={() => toggle.mutate()} className="h-11">
       <Heart size={18} weight={on ? 'fill' : 'regular'} className={on ? 'text-brand' : ''} aria-hidden /> {on ? tf('site.immo.sauvegarde', 'Sauvegardé') : tf('site.immo.sauvegarder', 'Sauvegarder')}
     </Button>
   );

@@ -12,6 +12,7 @@ import { useMemo, useRef, useState } from 'react';
 import { FieldSelect } from '@/components/academy/field-select';
 import { PageTitle } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
+import { EtiquetteImage } from '@/components/ui/etiquette-image';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import type { DesignBuildMeta, MyProfile, Rubric } from '@/lib/designbuild/types';
@@ -143,6 +144,7 @@ function Photos({ profile: p, onChange }: { profile: MyProfile; onChange: () => 
           {p.photos.map((ph) => (
             <li key={ph.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-page">
               <Image src={ph.small} alt="" fill sizes="200px" className="object-cover" />
+              <EtiquetteImage origine={ph.origine} />
               <button type="button" onClick={() => del.mutate(ph.id)} aria-label={tf('espace.projets.supprimer_la_photo', 'Supprimer la photo')} className="absolute right-1.5 top-1.5 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-danger">
                 <Trash size={16} aria-hidden />
               </button>

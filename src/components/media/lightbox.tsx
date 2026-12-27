@@ -7,6 +7,7 @@ import Zoom from 'yet-another-react-lightbox/plugins/zoom';
 import 'yet-another-react-lightbox/styles.css';
 import 'yet-another-react-lightbox/plugins/counter.css';
 import 'yet-another-react-lightbox/plugins/thumbnails.css';
+import { PHOTO_ABSENTE } from '@/components/ui/photo-absente';
 import type { GallerySlide } from '@/lib/media/gallery';
 import type { GalleryLabels } from './labels';
 
@@ -21,8 +22,8 @@ export type GalleryLightboxProps = {
 };
 
 const NOTHING = () => null;
-/** Photo absente du stockage : même illustration neutre que dans la galerie (A05-9), diapositive et miniature. */
-const missing = () => <span aria-hidden data-photo-absente="" className="block aspect-[4/3] w-[min(80vw,40rem)] rounded-[var(--radius)] bg-[url('/illustrations/local.svg')] bg-cover bg-center" />;
+/** Photo absente du stockage : même repère neutre que dans la galerie (A05-9), diapositive et miniature. */
+const missing = () => <span className="relative block aspect-[4/3] w-[min(80vw,40rem)] overflow-hidden rounded-[var(--radius)]">{PHOTO_ABSENTE}</span>;
 
 /**
  * Plein écran (yet-another-react-lightbox, MIT) : flèches, Échap, balayage, zoom, compteur et miniatures.

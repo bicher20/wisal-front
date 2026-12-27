@@ -29,7 +29,7 @@ async function Content({ params }: Props) {
   const { slug } = await params;
   const { category, all } = await findCategory('immo', slug);
   if (!category) notFound();
-  const result = await searchImmo({ category: category.code });
+  const result = await searchImmo({ category: category.code, featured: 'false' });
   return (
     <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((l) => ({ name: l.title, path: `/immo/annonce/${l.slug}` }))}>
       {result.items.length > 0 && (

@@ -6,9 +6,11 @@ import { ArrowLeft, ArrowRight, ImageSquare, Trash, UploadSimple, WarningCircle 
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
+import { EtiquetteImage } from '@/components/ui/etiquette-image';
+import { estVraiePhoto, type Origine } from '@/lib/media/origine';
 import { checkPhoto, PHOTO_MAX_COUNT, PHOTO_TYPES } from '@/lib/publish/form';
 
-export type ServerPhoto = { id: string; small: string; large: string };
+export type ServerPhoto = { id: string; small: string; large: string; /** Fixée par l'équipe : une image qui n'est pas une vraie photo n'est pas montrée sur le site. */ origine?: Origine };
 type Pending = { key: string; name: string; preview: string; state: 'queued' | 'uploading' | 'error'; error?: string };
 
 /** Délai par photo : sans réponse, l'envoi est interrompu (sinon la photo remise serait là deux fois) et le formulaire libéré. */
@@ -85,6 +87,9 @@ export function PhotoManager({
     );
 
   const done = order.length;
+  /** Vraies photos : seules montrées sur le site, donc seules comptées ici ; la première d'entre elles est la photo principale. */
+  const vraies = order.filter(estVraiePhoto).length;
+  const premiere = order.findIndex(estVraiePhoto);
   const total = pending.length;
   const sent = pending.filter((p) => p.state !== 'queued' && p.state !== 'uploading').length;
 
@@ -221,7 +226,7 @@ export function PhotoManager({
       {(order.length > 0 || pending.length > 0) && (
         <>
           <p className="text-sm text-subtle">
-            {done}{' '}{done > 1 ? tf('site.commun.photo_pluriel', 'photos') : tf('site.commun.photo', 'photo')}{' ' + tf('site.commun.la_premiere_est_la_photo_principale', '· la première est la photo principale. Glissez une photo ou utilisez les flèches pour changer l’ordre.')}</p>
+            {vraies}{' '}{vraies > 1 ? tf('site.commun.photo_pluriel', 'photos') : tf('site.commun.photo', 'photo')}{' ' + tf('site.commun.la_premiere_est_la_photo_principale', '· la première est la photo principale. Glissez une photo ou utilisez les flèches pour changer l’ordre.')}</p>
           <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-label={tf('site.commun.photos_de_l_annonce', 'Photos de l’annonce')}>
             {order.map((p, i) => (
               <li
@@ -241,12 +246,13 @@ export function PhotoManager({
                   setDragIndex(null);
                 }}
                 onDragEnd={() => setDragIndex(null)}
-                className={`group relative overflow-hidden rounded-xl border bg-page ${dragIndex === i ? 'opacity-50' : ''} ${i === 0 ? 'border-brand' : 'border-line'}`}
+                className={`group relative overflow-hidden rounded-xl border bg-page ${dragIndex === i ? 'opacity-50' : ''} ${i === premiere ? 'border-brand' : 'border-line'}`}
               >
                 <div className="relative aspect-[4/3]">
                   <Image src={p.small} alt={tf('site.commun.photo_v', 'Photo {numero}', { numero: i + 1 })} fill sizes="(min-width: 1024px) 220px, 45vw" className="object-cover" />
+                  <EtiquetteImage origine={p.origine} />
                 </div>
-                {i === 0 && <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">{tf('site.commun.photo_principale', 'Photo principale')}</span>}
+                {i === premiere && <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">{tf('site.commun.photo_principale', 'Photo principale')}</span>}
                 <div className="flex items-center justify-between gap-1 border-t border-line bg-card p-1">
                   <div className="flex">
                     <button type="button" aria-label={tf('site.commun.deplacer_la_photo_v_vers_la_gauche', 'Déplacer la photo {numero} vers la gauche', { numero: i + 1 })} disabled={i === 0} onClick={() => move(i, i - 1)} className="flex size-9 items-center justify-center rounded-lg text-subtle hover:bg-page disabled:opacity-30">

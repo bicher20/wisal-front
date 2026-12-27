@@ -38,7 +38,7 @@ const MOSAIC_SIZES: Record<MosaicTile, string> = {
   bas: '(min-width: 1200px) 380px, (min-width: 640px) 33vw, 88vw',
   masquee: '88vw',
 };
-const PILL = 'absolute bottom-3 right-3 items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-ink shadow-card hover:bg-white';
+const PILL = 'absolute bottom-3 right-3 items-center gap-1.5 rounded-full bg-white/90 px-3 py-1 text-sm font-semibold text-ink shadow-card hover:bg-white';
 
 /**
  * Partie navigateur de MediaGallery : vignettes (next/image, rendues par le serveur ; srcset des variantes de largeur

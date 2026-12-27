@@ -3,6 +3,7 @@
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { Scales, X } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
+import { PHOTO_ABSENTE } from '@/components/ui/photo-absente';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useSyncExternalStore } from 'react';
@@ -24,7 +25,7 @@ export function CompareTray() {
         <ul className="hidden min-w-0 flex-1 gap-2 sm:flex">
           {state.items.map((i) => (
             <li key={i.id} className="flex min-w-0 max-w-56 items-center gap-2 rounded-xl border border-line bg-card py-1 pl-1 pr-2">
-              <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-page">{i.photo && <Image src={i.photo} alt="" fill sizes="40px" className="object-cover" />}</span>
+              <span className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-page">{i.photo ? <Image src={i.photo} alt="" fill sizes="40px" className="object-cover" /> : PHOTO_ABSENTE}</span>
               <span className="min-w-0 truncate text-sm text-ink">{i.name}</span>
               <button type="button" aria-label={tf('site.equipement.retirer_name_du_comparateur', 'Retirer {name} du comparateur', { name: i.name })} onClick={() => setCompare(removeItem(state, i.id))} className="flex size-7 shrink-0 items-center justify-center rounded-lg text-subtle hover:bg-page hover:text-ink">
                 <X size={14} />

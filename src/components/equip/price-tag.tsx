@@ -11,7 +11,7 @@ export async function PriceTag({ priceMode, price, size = 'md' }: { priceMode: P
   if (priceMode === 'quote' || price === null) return <p className={`font-display font-bold text-brand-ink ${size === 'lg' ? 'text-3xl' : 'text-base'}`}>{equipPrice(priceMode, price)}</p>;
   return (
     <p className="flex flex-col leading-tight">
-      {priceMode === 'from' && <span className="font-sans text-xs font-medium text-subtle">{tf('site.equipement.a_partir_de', 'À partir de')}</span>}
+      {priceMode === 'from' && <span className="font-sans text-sm font-medium text-subtle">{tf('site.equipement.a_partir_de', 'À partir de')}</span>}
       <span className={`font-display font-bold text-ink ${big}`}>{nf.format(price)}{' ' + tf('site.equipement.mad', 'MAD')}</span>
     </p>
   );

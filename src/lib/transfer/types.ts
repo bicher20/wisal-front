@@ -32,7 +32,8 @@ export type TransferDetail = TransferCard & {
   photos: { id: string; large: string; small: string; width: number; height: number; variants?: ImageVariant[] }[];
 };
 
-export type TransferSearch = { items: TransferCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
+export type FeaturedTransferCard = TransferCard & { featuredKind: 'sponsored' | 'editorial'; promotionId: string };
+export type TransferSearch = { items: TransferCard[]; featured?: FeaturedTransferCard[]; /** Voir SearchResult (lib/immo/types.ts). */ featuredTotal?: number; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type TransferMeta = {
   transactions: Record<string, string>;

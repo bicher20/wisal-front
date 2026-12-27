@@ -104,7 +104,7 @@ function seeAll(total: number, shown: number, many: string, all: string) {
 }
 
 async function Jobs() {
-  const [meta, internships, junior, { t }] = await Promise.all([getCareerMeta(), searchJobs({ transaction: 'internship' }, 4), searchJobs({ experienceLevel: 'junior' }, 4), dict()]);
+  const [meta, internships, junior, { t }] = await Promise.all([getCareerMeta(), searchJobs({ transaction: 'internship', featured: 'false' }, 4), searchJobs({ experienceLevel: 'junior', featured: 'false' }, 4), dict()]);
   const stagesCta = seeAll(internships.total, internships.items.length, t('campus.stages_voir_n', 'Voir les {n} stages', { n: internships.total }), t('campus.stages_tous', 'Tous les stages'));
   const juniorCta = seeAll(junior.total, junior.items.length, t('campus.premiers_voir_n', 'Voir les {n} premiers emplois', { n: junior.total }), t('campus.premiers_tous', 'Tous les premiers emplois'));
   const offers = t('vide.lien_offres_emploi', 'Voir toutes les offres d’emploi');

@@ -27,7 +27,7 @@ export type ProductDetail = ProductCard & {
   specs: Record<string, string>;
   warrantyMonths: number | null;
   services: string[];
-  photos: { id: string; large: string; small: string }[];
+  photos: { id: string; large: string; small: string; width?: number; height?: number }[];
   breadcrumb: { slug: string; name: string }[];
   related: ProductCard[];
 };

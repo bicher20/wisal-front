@@ -6,6 +6,9 @@ import { reportGoogleMapLoad, resolveMapKind, tilesBase, useProviderConfig } fro
 import type { MapAdapter, MapKind, ProviderConfig } from '@/lib/maps/types';
 import { env } from '@/lib/env';
 
+/** Au-delà, une carte qui ne répond pas est traitée comme en échec : jamais un cadre qui charge sans fin (UX-004). */
+export const DELAI_CARTE_MS = 12_000;
+
 export type MapStatus = 'loading' | 'ready' | 'unavailable';
 
 async function create(kind: MapKind, el: HTMLElement, cfg: ProviderConfig, init: { center: LatLng; zoom: number; label: string }): Promise<MapAdapter> {
@@ -53,23 +56,33 @@ export function useMapAdapter(ref: RefObject<HTMLDivElement | null>, init: { cen
     if (!cfg || !el || !visible) return;
     let cancelled = false;
     let made: MapAdapter | null = null;
+    let tard: ReturnType<typeof setTimeout> | undefined;
     const kind: MapKind = forceSelfHosted ? 'selfhosted' : resolveMapKind(cfg);
     const w = window as unknown as { gm_authFailure?: () => void };
     if (kind === 'google') w.gm_authFailure = () => setForceSelfHosted(true);
-    create(kind, el, cfg, initRef.current)
+    const attente = new Promise<never>((_, refuser) => (tard = setTimeout(() => refuser(new Error('La carte ne répond pas.')), DELAI_CARTE_MS)));
+    let abandon = false;
+    const carte = create(kind, el, cfg, initRef.current);
+    // Carte arrivée après l'abandon ou le départ de la page : fermée, elle ne s'affiche plus
+    carte.then((a) => (cancelled || abandon) && a.destroy(), () => undefined);
+    Promise.race([carte, attente])
       .then((a) => {
-        if (cancelled) return a.destroy();
+        clearTimeout(tard);
+        if (cancelled) return;
         made = a;
         setAdapter(a);
         setStatus('ready');
       })
       .catch(() => {
+        clearTimeout(tard);
+        abandon = true;
         if (cancelled) return;
         if (kind === 'google') setForceSelfHosted(true);
         else setStatus('unavailable');
       });
     return () => {
       cancelled = true;
+      clearTimeout(tard);
       made?.destroy();
       setAdapter(null);
       setStatus('loading');

@@ -128,7 +128,7 @@ export function SearchBox({ rubric, placeholder }: { rubric: SuggestRubric; plac
             <MagnifyingGlass size={16} className="mt-0.5 shrink-0 text-subtle-2" aria-hidden />
             <span className="min-w-0">
               <span className="block truncate">{o.title}</span>
-              <span className="block text-xs text-subtle">{o.city}</span>
+              <span className="block text-sm text-subtle">{o.city}</span>
             </span>
           </>
         ) : (
@@ -136,7 +136,7 @@ export function SearchBox({ rubric, placeholder }: { rubric: SuggestRubric; plac
             <MapPin size={16} className="mt-0.5 shrink-0 text-subtle-2" aria-hidden />
             <span className="min-w-0">
               <span className="block">{o.name}</span>
-              <span className="block text-xs text-subtle">
+              <span className="block text-sm text-subtle">
                 {o.count > 1 ? tf('recherche.ville_compte_n', '{n} annonces', { n: formatNumber(o.count) }) : tf('recherche.ville_compte_1', '{n} annonce', { n: formatNumber(o.count) })}
               </span>
             </span>
@@ -153,7 +153,7 @@ export function SearchBox({ rubric, placeholder }: { rubric: SuggestRubric; plac
         setText(v);
         if (!v.trim()) setOpen(false);
       }} className="relative w-full">
-        <Label className="text-xs font-medium text-subtle-2 max-lg:sr-only">{tf('recherche.champ', 'Rechercher')}</Label>
+        <Label className="text-sm font-medium text-subtle max-lg:sr-only">{tf('recherche.champ', 'Rechercher')}</Label>
         <Input
           type="search"
           role="combobox"

@@ -37,7 +37,7 @@ export function OrderForm() {
   const [search, setSearch] = useState('');
   const labs = useQuery({
     queryKey: ['lab-picker', search],
-    queryFn: () => clientFetch<Directory>(`/api/lab/labs?verified=true${search ? `&q=${encodeURIComponent(search)}` : ''}`),
+    queryFn: () => clientFetch<Directory>(`/api/lab/labs?acceptsOrders=true${search ? `&q=${encodeURIComponent(search)}` : ''}`),
   });
   const [labId, setLabId] = useState<string | null>(sp.get('lab'));
   // Recherche au fil de la frappe (plus de bouton « Rechercher »)
@@ -81,7 +81,7 @@ export function OrderForm() {
   if (!meta.data) return <p role="alert" className="text-sm text-danger">{tf('form.lab.impossible_de_charger_le_formulaire', 'Impossible de charger le formulaire. Réessayez.')}</p>;
   const m = meta.data;
   const wt = workType ? m.workTypes[workType] : null;
-  const labOptions: [string, string][] = (labs.data?.items ?? []).map((l) => [l.id, `${l.name}${l.city ? ` (${l.city})` : ''}${l.id === lastLab?.id ? tf('form.lab.votre_dernier_laboratoire_suffixe', ' · votre dernier laboratoire') : ''}`]);
+  const labOptions: [string, string][] = (labs.data?.items ?? []).map((l) => [l.id, `${l.name}${l.city ? ` (${l.city})` : ''}${l.isExample ? ` · ${tf('site.commun.exemple', 'Exemple')}` : ''}${l.id === lastLab?.id ? tf('form.lab.votre_dernier_laboratoire_suffixe', ' · votre dernier laboratoire') : ''}`]);
   const preselected = labId && !labOptions.some(([id]) => id === labId);
 
   const addFiles = (list: FileList | File[]) => {

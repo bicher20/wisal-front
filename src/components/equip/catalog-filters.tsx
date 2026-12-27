@@ -53,7 +53,7 @@ export function CatalogFilters({ categories, brands, showCondition = true }: { c
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.equipement.rechercher', 'Rechercher')}</Label>
+          <Label className="text-sm font-medium text-subtle">{tf('filtre.equipement.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
             <Input type="search" placeholder={tf('filtre.equipement.autoclave_scanner_marque', 'Autoclave, scanner, marque…')} className="h-11 w-full pl-9" />

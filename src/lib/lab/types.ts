@@ -21,6 +21,8 @@ export type LabCard = {
   name: string;
   city: string | null;
   verified: boolean;
+  /** Un bon de travail peut lui être envoyé. Absent : API précédente (`verified`). */
+  acceptsOrders?: boolean;
   description: string;
   workTypes: string[];
   materials: string[];

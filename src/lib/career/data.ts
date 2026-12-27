@@ -2,7 +2,8 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { CampusEvent, CareerMeta, CmsCard, JobDetail, JobSearch } from './types';
 
-export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
+/** `featured: 'false'` : voir ImmoFilters. */
+export type JobFilters = { featured?: 'false'; city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
 
 /*
  * Même stratégie que les autres rubriques : si l'API est injoignable (build en CI), résultat vide

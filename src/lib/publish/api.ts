@@ -1,5 +1,13 @@
 import { ApiError } from '../api';
+import { estVraiePhoto, type Origine } from '../media/origine';
 import type { Errors } from './form';
+
+type MonImage = { id: string; large: string; small: string; width: number; height: number; origine?: Origine };
+
+/** Fiche du titulaire : ses images au complet, pour les ranger ou les retirer. */
+export const avecToutesLesImages = <T extends { photos: MonImage[]; photoItems?: MonImage[] }>(l: T): T => ({ ...l, photos: l.photoItems ?? l.photos });
+/** Nombre de vraies photos : il en faut une pour publier. */
+export const vraies = (l: { photos: MonImage[] } | null | undefined): number => l?.photos.filter(estVraiePhoto).length ?? 0;
 
 export type OwnListing = {
   /** Annonce au nom d'une structure vérifiée par l'équipe : publiée sans attendre. */
@@ -22,7 +30,9 @@ export type OwnListing = {
   surfaceM2: number | null;
   details: Record<string, unknown>;
   contactMode: 'wisal' | 'direct';
-  photos: { id: string; large: string; small: string; width: number; height: number }[];
+  photos: MonImage[];
+  /** Toutes mes images avec leur origine ; `photos` ne contient que les vraies photos. Absent : API précédente. */
+  photoItems?: MonImage[];
   expiresAt?: string | null;
 };
 

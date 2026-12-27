@@ -49,7 +49,7 @@ describe('préremplissage de l’offre d’emploi', () => {
 describe('aller-retour : les liens du bloc sont lus par les pages cibles', () => {
   it('fiche Immo → simulateur et formulaire de projet', () => {
     const e = etapesSuivantes(
-      { source: 'immo', id: '0b7f6c1e-2d1a-4c3b-9a8e-111111111111', transaction: 'sale', category: 'equipped_cabinet', categoryLabel: 'Cabinet déjà équipé', city: 'Fès', price: 1_500_000, priceUnit: 'total', surfaceM2: 95 },
+      { source: 'immo', id: '0b7f6c1e-2d1a-4c3b-9a8e-111111111111', transaction: 'sale', category: 'equipped_cabinet', city: 'Fès', price: 1_500_000, priceUnit: 'total', surfaceM2: 95 },
       t,
     );
     const url = (cle: string) => new URL(e.find((x) => x.cle === cle)!.href, 'http://site.test');

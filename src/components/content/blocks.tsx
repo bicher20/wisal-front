@@ -6,6 +6,7 @@ import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import type { FAQPage, WithContext } from 'schema-dts';
+import { aDesEtiquettes, EtiquetteUne } from '@/components/annonces/a-la-une';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
@@ -664,6 +665,10 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
   );
 }
 
+/** Annonces de l'accueil : bande à faire défiler jusqu'à 1 024 px, puis trois colonnes. Jamais une troisième carte seule (UX-021). */
+const GRILLE = 'bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-5';
+const CASE = 'w-[82%] shrink-0 sm:w-[46%] lg:w-auto';
+
 async function LatestListings({ rubric, city, limit, emptyText, featured, head }: { rubric: 'immo' | 'transfer'; city?: string | undefined; limit: number; emptyText?: string | undefined; featured: boolean; head: ReactNode }) {
   const filters = city ? { city } : {};
   if (rubric === 'transfer') {
@@ -688,11 +693,14 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
     return (
       <>
         {head}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={GRILLE}>
           {spotlight.slice(0, limit).map((l) => (
-            <ListingCard key={l.promotionId} listing={{ ...l, featured: false }} variant="spotlight" tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+            <li key={l.promotionId} className={CASE}>
+              {aDesEtiquettes(spotlight.slice(0, limit)) && <div className="mb-2"><EtiquetteUne annonce={l} court /></div>}
+              <ListingCard listing={{ ...l, featured: false }} variant="spotlight" tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 82vw" />
+            </li>
           ))}
-        </div>
+        </ul>
       </>
     );
   }
@@ -701,11 +709,14 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
   return (
     <>
       {head}
-      <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Téléphone : cartes compactes l'une sous l'autre ; tablette : bande, sans carte seule sur sa ligne (UX-021) ; ordinateur : trois colonnes */}
+      <ul className="grid gap-6 sm:bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-9">
         {items.slice(0, limit).map((l) => (
-          <ListingCard key={l.id} listing={l} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+          <li key={l.id} className="min-w-0 sm:w-[46%] sm:shrink-0 lg:w-auto">
+            <ListingCard listing={l} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 112px" />
+          </li>
         ))}
-      </div>
+      </ul>
     </>
   );
 }
