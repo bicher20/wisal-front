@@ -45,7 +45,7 @@ export function EntreePublique() {
           </>
         ) : (
           <>
-            <div className="relative mb-6 hidden aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-surface-tertiary lg:block"><Ambiance scene="projet" sizes="400px" /></div>
+            <div className="relative mb-6 hidden aspect-[16/9] overflow-hidden rounded-[1.75rem] bg-surface-tertiary lg:block"><Ambiance scene="projet" priority sizes="(min-width: 1024px) 400px, 1px" /></div>
             <div className="mb-3 flex items-center gap-2.5">
               <h2 id="apercu-projet" className="text-lg font-bold text-brand-ink">{tf('projet.public.apercu', 'Ce que vous obtenez')}</h2>
               <ExampleBadge show />
