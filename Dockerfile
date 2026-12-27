@@ -14,7 +14,10 @@ ARG NEXT_PUBLIC_API_URL=https://api.example.ma
 ARG NEXT_PUBLIC_SITE_URL=https://www.example.ma
 ARG NEXT_PUBLIC_MEDIA_URL=https://media.example.ma
 ARG NEXT_PUBLIC_GOOGLE_CLIENT_ID=
+# Carte Wisal (secours de Google Maps) : sans cette adresse ici, la politique de sécurité du site refuse les fonds de carte
+ARG NEXT_PUBLIC_TILES_URL=
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
+    NEXT_PUBLIC_TILES_URL=$NEXT_PUBLIC_TILES_URL \
     NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
     NEXT_PUBLIC_MEDIA_URL=$NEXT_PUBLIC_MEDIA_URL \
     NEXT_PUBLIC_GOOGLE_CLIENT_ID=$NEXT_PUBLIC_GOOGLE_CLIENT_ID \
