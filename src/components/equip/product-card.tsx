@@ -15,7 +15,7 @@ export async function ProductCard({ product, priority = false }: { product: Card
   const p = product;
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
-      <div className="relative aspect-[4/3] bg-page">
+      <div data-cadre="" className="relative aspect-[4/3] bg-page">
         {p.photo ? (
           <CardImage src={p.photo} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-cover" priority={priority} fallback={<SansPhoto label={tf('site.equipement.photo_a_venir', 'Photo à venir')} />} />
         ) : (

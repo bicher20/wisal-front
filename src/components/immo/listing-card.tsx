@@ -69,7 +69,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
   // à partir de 640 px : grande photo au-dessus du texte. Favori en bas à droite de la photo (le coin haut droit reste libre).
   return (
     <article className={`group relative flex gap-3.5 focus-within:ring-2 focus-within:ring-brand ${ligne ? 'rounded-[1.5rem] bg-card p-2.5 shadow-card sm:gap-5' : 'rounded-[1.25rem] focus-within:ring-offset-4 focus-within:ring-offset-card sm:flex-col sm:rounded-[1.5rem]'}`} data-ligne={ligne || undefined}>
-      <div className={`relative size-28 shrink-0 overflow-hidden rounded-[1.125rem] bg-page ${ligne ? 'sm:h-36 sm:w-48' : 'sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-[1.5rem]'}`}>
+      <div data-cadre={ligne ? undefined : 'large'} className={`relative size-28 shrink-0 overflow-hidden rounded-[1.125rem] bg-page ${ligne ? 'sm:h-36 sm:w-48' : 'sm:aspect-[4/3] sm:size-auto sm:w-full sm:rounded-[1.5rem]'}`}>
         {photo}
         {!ligne && <div className="hidden sm:block">{badges}</div>}
         <div className={`absolute bottom-1.5 end-1.5 ${ligne ? '' : 'sm:bottom-3 sm:end-3'}`}><FavoriteButton listingId={listing.id} slug={listing.slug} round /></div>

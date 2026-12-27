@@ -16,7 +16,7 @@ export async function ProCard({ pro, rubric, meta, priority = false }: { pro: Ca
   const services = pro.services.filter((s) => labels[s]).slice(0, 3);
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
-      <div className="relative aspect-[4/3] w-full bg-page">
+      <div data-cadre="large" className="relative aspect-[4/3] w-full bg-page">
         {pro.cover ? (
           <CardImage src={pro.cover} alt="" fill sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw" className="object-cover" priority={priority} fallback={<SansPhoto label={tf('site.projets.realisations_a_venir', 'Réalisations à venir')} />} />
         ) : (

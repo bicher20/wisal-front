@@ -16,7 +16,7 @@ export function Resultats({ carte, listings, children }: { carte: boolean; listi
   const visible = carte && !enEchec && listings.some((l) => l.lat !== null && l.lng !== null);
   return (
     <div className={visible ? 'grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}>
-      <section aria-label={tf('site.immo.resultats', 'Résultats')} data-carte={visible ? 'oui' : 'non'} className={`grid min-w-0 content-start gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-8 ${visible ? '' : 'lg:grid-cols-3'}`}>
+      <section data-liste-cartes="" aria-label={tf('site.immo.resultats', 'Résultats')} data-carte={visible ? 'oui' : 'non'} className={`grid min-w-0 content-start gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-8 ${visible ? '' : 'lg:grid-cols-3'}`}>
         {children}
       </section>
       {visible && (

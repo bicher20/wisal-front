@@ -12,7 +12,7 @@ export async function SupplyProductCard({ product: p, priority = false }: { prod
   const { t: tf } = await dict();
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-[var(--radius)] shadow-card bg-card  transition-colors hover:shadow-raised">
-      <div className="relative aspect-square bg-page">
+      <div data-cadre="" className="relative aspect-square bg-page">
         {p.image ? (
           <CardImage src={p.image.large} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 640px) 33vw, 50vw" className="object-contain p-2" priority={priority} fallback={<SansPhoto label={tf('site.fournitures.photo_a_venir', 'Photo à venir')} />} />
         ) : (

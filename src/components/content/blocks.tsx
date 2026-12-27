@@ -692,6 +692,8 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
   // « À la une » (emprunt piste B) : annonces mises en avant seulement ; aucune → bloc masqué (pas de doublon des dernières)
   if (featured) {
     if (!spotlight.length) return null;
+    // La photo pleine n'a de sens qu'avec une photo : sinon, la carte ordinaire
+    const avecPhoto = spotlight.slice(0, limit).some((l) => l.photo);
     return (
       <>
         {head}
@@ -699,7 +701,7 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
           {spotlight.slice(0, limit).map((l) => (
             <li key={l.promotionId} className={CASE}>
               {aDesEtiquettes(spotlight.slice(0, limit)) && <div className="mb-2"><EtiquetteUne annonce={l} court /></div>}
-              <ListingCard listing={{ ...l, featured: false }} variant="spotlight" tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 82vw" />
+              <ListingCard listing={{ ...l, featured: false }} variant={avecPhoto ? 'spotlight' : 'photo'} tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 82vw" />
             </li>
           ))}
         </ul>

@@ -558,3 +558,16 @@ body:has([data-bottom-bar='always']) .wa-fab {
     display: none;
   }
 }
+
+/* Liste où aucune annonce n'a de vraie photo : cadre bas, le texte d'abord. Une seule photo suffit pour rendre leur hauteur à tous les cadres.
+   Cartes étroites (matériel, fournitures) : sur ordinateur seulement, pour que l'étiquette ne touche pas le repère. */
+@media (min-width: 40rem) {
+  :is(ul, ol, [data-liste-cartes]):not(:has([data-cadre] img)) [data-cadre='large'] {
+    aspect-ratio: 5 / 2;
+  }
+}
+@media (min-width: 64rem) {
+  ul:not(:has([data-cadre] img)) [data-cadre=''] {
+    aspect-ratio: 2 / 1;
+  }
+}
