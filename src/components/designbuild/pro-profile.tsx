@@ -71,7 +71,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
   ].filter((f): f is [string, string] => !!f[1]);
   const steps = [
     [tf('site.projets.deroulement_1', 'Vous décrivez votre projet'), tf('site.projets.deroulement_1_texte', 'Ville, surface, délai. Votre demande arrive à l’équipe Wisal, qui la lit.')],
-    [tf('site.projets.deroulement_2', 'Wisal la transmet à {nom}', { nom: pro.name }), tf('site.projets.deroulement_2_texte', 'Sans vos coordonnées, tant que vous n’avez pas donné votre accord.')],
+    [tf('site.projets.deroulement_2', 'Wisal la présente à {nom}', { nom: pro.name }), tf('site.projets.deroulement_2_texte', 'Sans vos coordonnées, tant que vous n’avez pas donné votre accord.')],
     [tf('site.projets.deroulement_3', 'Vous recevez sa réponse'), tf('site.projets.deroulement_3_texte', 'Montant, délai et devis arrivent au même endroit. Vous restez libre de choisir.')],
   ];
   return (
@@ -103,7 +103,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             </dl>
             <Link href={`${copy.requestPath}?pro=${pro.slug}`} className="flex h-13 items-center justify-center gap-2 rounded-full bg-brand font-semibold text-white shadow-cta hover:bg-brand-hover">{copy.request} <ArrowRight size={18} aria-hidden /></Link>
             <AjouterAuProjet kind="professional" refId={pro.id} />
-            <p className="text-sm text-subtle">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la transmet à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
+            <p className="text-sm text-subtle">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la présente à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
             {price && <p className="text-xs text-subtle-2">{tf('site.projets.fourchettes_donnees_par_le_professionnel', 'Fourchettes données par le professionnel, à titre indicatif. Seul un devis engage.')}</p>}
             {pro.website && (
               <a href={pro.website} target="_blank" rel="noopener nofollow" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-brand-ink hover:underline">

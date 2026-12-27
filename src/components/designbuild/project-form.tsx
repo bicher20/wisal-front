@@ -19,6 +19,8 @@ import { FieldSelect } from '@/components/academy/field-select';
 import { ApiError, clientFetch } from '@/lib/api';
 import { focusFirstError } from '@/lib/first-error';
 import { mad, RUBRIC_COPY } from '@/lib/designbuild/format';
+import { sizeState } from '@/lib/designbuild/mesures';
+import { formatDeadline } from '@/lib/format';
 import type { DesignBuildMeta, Rubric } from '@/lib/designbuild/types';
 import { Unavailable } from '@/components/unavailable';
 import { pathWithSearch, useMe } from '@/lib/session';
@@ -41,12 +43,33 @@ function errorsByField(e: unknown): Record<string, string> {
 
 /** Étapes du formulaire : un titre et la raison des questions posées. La dernière montre tout avant l'envoi. */
 const STEPS = [
-  { title: msg('form.projet.etape_local', 'Votre local'), why: msg('form.projet.etape_local_raison', 'La ville et la surface servent à choisir des professionnels proches et à la bonne échelle.') },
+  { title: msg('form.projet.etape_local', 'Votre local'), why: msg('form.projet.etape_local_raison', 'La ville sert à choisir des professionnels proches. Local pas encore trouvé ? Vous pouvez quand même envoyer votre demande.') },
   { title: msg('form.projet.etape_besoins', 'Vos besoins'), why: msg('form.projet.etape_besoins_raison', 'Plus la demande est précise, plus les propositions sont comparables.') },
   { title: msg('form.projet.etape_budget', 'Budget et calendrier'), why: msg('form.projet.etape_budget_raison', 'Un ordre de grandeur suffit : il évite les propositions hors de portée.') },
   { title: msg('form.projet.etape_envoi', 'Vérifier et envoyer'), why: msg('form.projet.etape_envoi_raison', 'Relisez votre demande. Vous pouvez encore tout modifier.') },
 ] as const;
 const LAST = STEPS.length - 1;
+
+/** Ce qui se passe après l'envoi : les mêmes phrases avant et après, et rien qui parte sans accord nommé. `avant` : date limite du rappel. */
+function Ensuite({ avant, fin }: { avant?: string | null; fin?: string }) {
+  const { t: tf } = useDictionary();
+  const lignes = [
+    avant ? tf('suivi.rappel_avant', 'Un conseiller vous rappelle avant le {date}.', { date: formatDeadline(avant) }) : tf('form.projet.ensuite_rappel', 'Un conseiller Wisal lit votre demande et vous rappelle {rappel}.'),
+    tf('form.projet.ensuite_sans_coordonnees', 'Wisal présente votre projet à des professionnels : ils lisent la ville et votre besoin, pas vos coordonnées.'),
+    tf('form.projet.ensuite_accord', 'Vous acceptez ceux que vous voulez, un par un. Sans votre accord, vos coordonnées, votre message et vos fichiers ne partent pas.'),
+    ...(fin ? [fin] : []),
+  ];
+  return (
+    <ol className="mt-3 flex flex-col gap-3">
+      {lignes.map((t, i) => (
+        <li key={i} className="flex gap-3 text-base text-ink">
+          <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand-ink">{i + 1}</span>
+          <span className="pt-0.5">{t}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
 /** Étape d'un champ refusé par l'API, pour y ramener la personne. */
 const STEP_OF: Record<string, number> = { city: 0, premises: 0, surfaceM2: 0, chairs: 0, services: 1, trades: 1, needsRadiology: 1, hasPlans: 1, message: 1, timeline: 2, budgetMad: 2 };
 
@@ -78,10 +101,11 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const repris = !!(villeConnue(prefill?.ville, CITIES) || prefill?.surface) && (!!listingId || !(adresse || prefill?.depuisProjet));
   const [timeline, setTimeline] = useState<string | null>(null);
   const [premises, setPremises] = useState<string | null>(listingId ? 'found_on_wisal' : null);
+  const mesures = sizeState(meta, rubric, premises);
   const [items, setItems] = useState<string[]>([]);
   const [flag, setFlag] = useState(false);
   const accords = useAccords(rubric, wishedPro ? [wishedPro.id] : []);
-  const [done, setDone] = useState<{ id: string; reference: string; email?: string } | null>(null);
+  const [done, setDone] = useState<{ id: string; reference: string; callbackBy?: string | null; email?: string } | null>(null);
   const [step, setStep] = useState(0);
   /** Valeurs lues dans le formulaire en arrivant au récapitulatif. */
   const [typed, setTyped] = useState<Record<string, string>>({});
@@ -107,7 +131,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
   const suite = pathWithSearch(copy.requestPath, search);
 
   const send = useMutation({
-    mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/projects', { body }),
+    mutationFn: (body: Record<string, unknown>) => clientFetch<{ id: string; reference: string; callbackBy?: string | null }>('/api/projects', { body }),
     onSuccess: () => lien.envoye(),
     onError: (e) => {
       lien.refuse(e);
@@ -182,18 +206,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
         </div>
         <div>
           <h3 className="font-semibold text-brand-ink">{tf('form.projet.la_suite', 'Et maintenant ?')}</h3>
-          <ol className="mt-3 flex flex-col gap-3">
-            {[
-              tf('form.projet.suite_1', 'L’équipe Wisal lit votre demande et choisit les professionnels adaptés.'),
-              tf('form.projet.suite_2', 'Ils reçoivent votre projet sans vos coordonnées, sauf ceux que vous avez acceptés.'),
-              me ? tf('form.projet.suite_3_espace', 'Vous êtes prévenu à chaque proposition et vous les comparez dans votre espace.') : tf('form.projet.suite_3_email', 'Leurs propositions vous arrivent par e-mail. Avec un compte, vous les comparez au même endroit.'),
-            ].map((t, i) => (
-              <li key={i} className="flex gap-3 text-[0.9375rem] text-ink">
-                <span aria-hidden className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-sm font-bold text-brand">{i + 1}</span>
-                <span className="pt-0.5">{t}</span>
-              </li>
-            ))}
-          </ol>
+          <Ensuite avant={done.callbackBy} fin={me ? tf('form.projet.suite_3_espace', 'Vous êtes prévenu à chaque proposition et vous les comparez dans votre espace.') : tf('form.projet.suite_3_email', 'Leurs propositions vous arrivent par e-mail. Avec un compte, vous les comparez au même endroit.')} />
         </div>
         {me ? (
           <Link href={`/espace/projets/demandes/${done.id}`} className="inline-flex h-12 items-center rounded-full bg-brand px-6 font-semibold text-white">
@@ -206,6 +219,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
       </div>
     );
 
+  const pasEncore = tf('form.projet.pas_encore', 'Je ne sais pas encore');
   const name = (table: Record<string, string>, v: string | null) => (v ? (table[v] ?? v) : null);
   const recap: { step: number; rows: [string, string | null][] }[] = [
     {
@@ -213,8 +227,8 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
       rows: [
         [tf('form.projet.ville', 'Ville'), city],
         [tf('form.projet.votre_local', 'Votre local'), name(meta.premises, premises)],
-        [tf('form.projet.surface_m', 'Surface (m²)'), typed.surfaceM2 || null],
-        [tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils'), typed.chairs || null],
+        [tf('form.projet.surface_m', 'Surface (m²)'), typed.surfaceM2 || (mesures.searching ? pasEncore : null)],
+        [tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils'), typed.chairs || (mesures.searching ? pasEncore : null)],
       ],
     },
     {
@@ -283,15 +297,15 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           {STEPS.map((_, i) => <span key={i} className={`h-1.5 rounded-full ${i <= step ? 'bg-brand' : 'bg-surface-tertiary'}`} />)}
         </div>
         <h2 id="etape-projet" tabIndex={-1} className="mt-5 text-xl font-bold text-brand-ink !outline-none sm:text-2xl">{tm(STEPS[step]!.title)}</h2>
-        <p className="mt-1.5 text-[0.9375rem] text-subtle">{tm(STEPS[step]!.why)}</p>
+        <p className="mt-1.5 text-base text-subtle">{tm(STEPS[step]!.why)}</p>
       </div>
 
       {wishedPro && step === 0 && (
-        <p className="rounded-xl bg-brand-soft px-4 py-3 text-sm text-brand-ink">
-          {tf('form.projet.vous_avez_choisi', 'Vous avez choisi')}{' '}<strong>{wishedPro.name}</strong>{tf('form.projet.l_equipe_wisal_lui_transmet_votre', '. L’équipe Wisal lui transmet votre demande en priorité.')}</p>
+        <p className="rounded-xl bg-brand-soft px-4 py-3 text-base text-brand-ink">
+          {tf('form.projet.vous_avez_choisi', 'Vous avez choisi')}{' '}<strong>{wishedPro.name}</strong>{tf('form.projet.l_equipe_wisal_lui_transmet_votre', '. L’équipe Wisal lui présente votre projet en priorité. Il n’a vos coordonnées que si vous l’acceptez.')}</p>
       )}
       {repris && step === 0 && (
-        <p className="rounded-xl bg-page px-4 py-3 text-sm text-subtle" data-testid="projet-prerempli">
+        <p className="rounded-xl bg-page px-4 py-3 text-base text-subtle" data-testid="projet-prerempli">
           {tf('form.projet.repris_de_l_annonce', 'Informations reprises de l’annonce : vous pouvez les modifier.')}</p>
       )}
 
@@ -306,17 +320,20 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
             <FieldSelect label={tf('form.projet.votre_local', 'Votre local')} value={premises} onChange={setPremises} options={Object.entries(meta.premises)} />
             <ErreurChamp>{errors.premises}</ErreurChamp>
           </div>
-          <TextField name="surfaceM2" type="number" isRequired value={surface.value} onChange={surface.set}>
-            <Label>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
+          <TextField name="surfaceM2" type="number" isRequired={mesures.required('surfaceM2')} value={surface.value} onChange={surface.set}>
+            <Label optional={mesures.searching}>{tf('form.projet.surface_m', 'Surface (m²)')}</Label>
             <Input min={10} max={5000} inputMode="numeric" placeholder={tf('form.projet.ex_120', 'Ex. : 120')} />
             <FieldError />
           </TextField>
-          <TextField name="chairs" type="number" isRequired={rubric === 'design'} value={fauteuils.value} onChange={fauteuils.set}>
-            <Label>{tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils')}{rubric === 'build' ? tf('form.projet.facultatif', ' (facultatif)') : ''}</Label>
+          <TextField name="chairs" type="number" isRequired={mesures.required('chairs')} value={fauteuils.value} onChange={fauteuils.set}>
+            <Label optional={mesures.searching || rubric === 'build'}>{tf('form.projet.nombre_de_fauteuils', 'Nombre de fauteuils')}</Label>
             <Input min={1} max={50} inputMode="numeric" placeholder={tf('form.projet.ex_2', 'Ex. : 2')} />
             <FieldError />
           </TextField>
         </div>
+        <p role="status" className="text-base text-subtle empty:hidden" data-testid="projet-mesures">
+          {mesures.searching ? tf('form.projet.local_cherche', 'Local pas encore trouvé : laissez vide ce que vous ne savez pas encore.') : mesures.chosen ? tf('form.projet.local_choisi', 'Votre local est choisi : ces chiffres permettent aux professionnels de vous faire une proposition juste.') : ''}
+        </p>
       </div>
 
       <div data-etape={1} className={only(1)}>
@@ -325,7 +342,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           <div className="mt-2 grid gap-x-4 sm:grid-cols-2 [&_[data-slot=checkbox]]:mt-0">
             {Object.entries(options).map(([v, l]) => (
               <Checkbox key={v} value={v} className="min-h-11">
-                <Checkbox.Content className="text-[0.9375rem] text-ink">
+                <Checkbox.Content className="text-base text-ink">
                   <Checkbox.Control>
                     <Checkbox.Indicator />
                   </Checkbox.Control>
@@ -337,7 +354,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
           <ErreurChamp>{errors.trades}</ErreurChamp>
         </CheckboxGroup>
         <Checkbox isSelected={flag} onChange={setFlag} className="min-h-11 border-t border-line pt-4">
-          <Checkbox.Content className="text-[0.9375rem] text-ink">
+          <Checkbox.Content className="text-base text-ink">
             <Checkbox.Control>
               <Checkbox.Indicator />
             </Checkbox.Control>
@@ -371,7 +388,7 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
             <section key={g.step} className="py-4">
               <div className="flex items-center justify-between gap-3">
                 <h3 className="font-semibold text-brand-ink">{tm(STEPS[g.step]!.title)}</h3>
-                <button type="button" onClick={() => go(g.step)} aria-label={tf('form.projet.modifier_etape', 'Modifier : {etape}', { etape: tm(STEPS[g.step]!.title) })} className="min-h-11 text-sm font-semibold text-brand hover:underline">{tf('form.projet.modifier', 'Modifier')}</button>
+                <button type="button" onClick={() => go(g.step)} aria-label={tf('form.projet.modifier_etape', 'Modifier : {etape}', { etape: tm(STEPS[g.step]!.title) })} className="min-h-11 text-base font-semibold text-brand hover:underline">{tf('form.projet.modifier', 'Modifier')}</button>
               </div>
               <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {g.rows.map(([k, v]) => (
@@ -417,7 +434,10 @@ export function ProjectForm({ rubric, meta, wishedPro, listingId, prefill }: Pro
 
       <div className={step === LAST ? 'flex flex-col gap-4' : 'hidden'}>
         <AccordsFormulaire accords={accords} />
-        <p className="text-sm text-subtle">{tf('form.projet.professionnels_sans_coordonnees', 'Les autres professionnels choisis par Wisal reçoivent votre projet sans vos coordonnées ni vos fichiers, et vous répondent par Wisal. Vous pourrez ensuite accepter ceux que vous voulez, un par un.')}</p>
+        <section aria-labelledby="ensuite-projet" className="rounded-2xl bg-page p-5">
+          <h3 id="ensuite-projet" className="text-base font-semibold text-brand-ink">{tf('form.projet.ensuite', 'Ce qui va se passer')}</h3>
+          <Ensuite />
+        </section>
       </div>
 
       <div className="flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">

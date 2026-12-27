@@ -48,6 +48,14 @@ export function lirePrefillFinance(sp: Lecteur): { montant?: number; objet?: Obj
   };
 }
 
+/** Réglages faits par la personne dans le simulateur ; ce qu'elle n'a pas touché n'y est pas. */
+export type Reglages = { type?: 'credit' | 'leasing' | undefined; montant?: number | undefined; duree?: number | undefined; apport?: number | undefined; objet?: string | undefined };
+export function reglagesQuery(r: Reglages): string {
+  return new URLSearchParams(Object.entries(r).flatMap(([k, v]) => (v === undefined ? [] : [[k, String(v)]]))).toString();
+}
+/** Demande de financement avec ces réglages, et eux seuls. */
+export const demandeHref = (r: Reglages): string => [`/finance/demande`, reglagesQuery(r)].filter(Boolean).join('?');
+
 /** Ville passée en paramètre : texte court, sans caractère de contrôle (la page cible la confronte à sa liste de villes). */
 function ville(v: string | null): string | undefined {
   const s = v?.trim();

@@ -54,6 +54,9 @@ export function yearlySummary(schedule: Row[]) {
   return years.map((y) => ({ ...y, interest: round2(y.interest), principal: round2(y.principal) }));
 }
 
+/** Années saisies (par demi-année) en mois entiers, unité de l'API et des calculs. */
+export const toMonths = (years: number) => Math.round(years * 2) * 6;
+
 const mad = new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 });
 export const formatMad = (v: number) => `${mad.format(Math.round(v))} MAD`;
 export const formatDuration = (months: number) => {

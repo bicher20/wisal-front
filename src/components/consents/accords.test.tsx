@@ -47,6 +47,10 @@ const FORMS: [string, string, React.ReactElement, string, (() => Promise<void>)?
       fireEvent.click(await screen.findByRole('option', { name: 'Choix X' }));
       await wait(20);
     }
+    // Aucun montant par défaut : la personne donne le sien
+    const montant = screen.getByLabelText(/^Montant à financer/);
+    fireEvent.change(montant, { target: { value: '250000' } });
+    fireEvent.blur(montant);
   }],
 ];
 const submit = () => fireEvent.submit(document.querySelector('form')!);

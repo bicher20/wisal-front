@@ -10,6 +10,7 @@ import { LoadFailure } from '@/components/load-failure';
 import { RemovePiece } from '@/components/remove-piece';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
+import { PastilleEtape, SuiviDemande } from '@/components/account/suivi-demande';
 import { PROJECT_STATUS as PROJECT_STATUS_DEFAULT, RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { MyProject } from '@/lib/designbuild/types';
 import { readInOrder, sameReading } from '@/lib/reading-order';
@@ -65,33 +66,45 @@ export function MyProjectDetail() {
   const st = PROJECT_STATUS[p.status];
   const open = p.status !== 'cancelled' && p.status !== 'completed';
 
+  // Des propositions sont là : elles passent avant le suivi, c'est ce que la personne vient lire
+  const suite = p.journey && (
+    <section aria-labelledby="suivi" className="rounded-[var(--radius)] bg-card p-5 shadow-card">
+      <h2 id="suivi" className="mb-4 text-xl font-bold text-brand-ink">{tf('espace.projets.suivi', 'Suivi')}</h2>
+      <SuiviDemande journey={p.journey} />
+    </section>
+  );
+
   return (
     <div className="flex flex-col gap-6">
-      <Link href="/espace/projets" className="inline-flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
+      <Link href="/espace/projets" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-subtle hover:text-ink">
         <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.projets.mes_projets', 'Mes projets')}</Link>
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{RUBRIC_COPY[p.rubric].name} · {p.city}</h1>
           <p className="mt-1 text-sm text-subtle">{tf('espace.projets.demande', 'Demande') + ' '}{p.reference}{' ' + tf('espace.projets.du', 'du') + ' '}{formatDate(p.createdAt)}</p>
         </div>
-        <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+        {p.journey ? <PastilleEtape step={p.journey.step} label={p.journey.stepLabel} /> : <span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>}
       </header>
+
+      {!p.quotes.length && suite}
 
       <section aria-labelledby="devis" className="flex flex-col gap-3">
         <h2 id="devis" className="text-xl font-bold text-brand-ink">{tf('espace.projets.propositions_recues', 'Propositions reçues')}</h2>
         {p.quotes.length ? (
           <DevisCompares project={p} open={open} openDoc={openDoc} onChosen={(next) => { qc.setQueryData<MyProject>(key, (x) => x && sameReading(x, { ...x, status: next.status, quotes: next.quotes })); refresh(); }} />
         ) : (
-          <p className="rounded-xl bg-card p-4 text-sm text-subtle">
+          <p className="rounded-xl bg-card p-4 text-base text-subtle">
             {p.status === 'received' ? tf('espace.projets.l_equipe_wisal_etudie_votre_demande_et', 'L’équipe Wisal étudie votre demande et sélectionne les professionnels adaptés.') : p.status === 'cancelled' ? tf('espace.projets.demande_annulee', 'Demande annulée.') : tf('espace.projets.les_professionnels_selectionnes', 'Les professionnels sélectionnés préparent leur proposition. Vous êtes prévenu par email à chaque devis.')}
           </p>
         )}
       </section>
 
+      {p.quotes.length > 0 && suite}
+
       {p.professionals && p.professionals.length > 0 && (
         <section aria-labelledby="accords" className="scroll-mt-24 rounded-[var(--radius)] shadow-card bg-card p-5">
           <h2 id="accords" className="text-lg font-bold text-brand-ink">{tf('espace.accords.professionnels', 'Professionnels sollicités')}</h2>
-          <p className="mb-4 mt-1 text-sm text-subtle">{tf('espace.accords.professionnels_aide', 'Chacun a reçu votre projet sans vos coordonnées. Vos coordonnées, votre message et vos fichiers ne s’ouvrent qu’à ceux que vous acceptez.')}</p>
+          <p className="mb-4 mt-1 text-base text-subtle">{tf('espace.accords.professionnels_aide', 'Chacun a reçu votre projet sans vos coordonnées. Vos coordonnées, votre message et vos fichiers ne s’ouvrent qu’à ceux que vous acceptez.')}</p>
           <ul className="divide-y divide-line">
             {p.professionals.map((x) => (
               <AccordLigne
@@ -114,8 +127,8 @@ export function MyProjectDetail() {
         <section className="flex flex-col gap-4 rounded-[var(--radius)] shadow-card bg-card p-5">
           <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.votre_demande', 'Votre demande')}</h2>
           <Facts items={projectFacts(p.details, meta.data)} />
-          {p.message && <p className="whitespace-pre-line border-t border-line pt-3 text-sm text-ink">{p.message}</p>}
-          {!p.professionals && <p className="text-xs text-subtle-2">{p.partnerConsent ? tf('espace.projets.vous_avez_accepte_que_vos_coordonnees', 'Vous avez accepté que vos coordonnées soient transmises aux professionnels sélectionnés.') : tf('espace.projets.vos_coordonnees_ne_sont_pas_transmises', 'Vos coordonnées ne sont pas transmises : les professionnels répondent via Wisal.')}</p>}
+          {p.message && <p className="whitespace-pre-line border-t border-line pt-3 text-base text-ink">{p.message}</p>}
+          {!p.professionals && <p className="text-sm text-subtle">{p.partnerConsent ? tf('espace.projets.vous_avez_accepte_que_vos_coordonnees', 'Vous avez accepté que vos coordonnées soient transmises aux professionnels sélectionnés.') : tf('espace.projets.vos_coordonnees_ne_sont_pas_transmises', 'Vos coordonnées ne sont pas transmises : les professionnels répondent via Wisal.')}</p>}
           <div className="flex flex-col gap-2 border-t border-line pt-3">
             <h3 className="text-sm font-semibold text-brand-ink">{tf('espace.projets.plans_et_photos', 'Plans et photos')}</h3>
             {p.documents.length ? (
@@ -144,20 +157,20 @@ export function MyProjectDetail() {
                     e.target.value = '';
                   }}
                 />
-                <Button variant="outline" isPending={upload.isPending} onPress={() => fileRef.current?.click()} className="h-10 self-start bg-card">
+                <Button variant="outline" isPending={upload.isPending} onPress={() => fileRef.current?.click()} className="h-11 self-start bg-card">
                   <UploadSimple size={18} aria-hidden />{' ' + tf('espace.projets.ajouter_un_fichier_pdf_jpeg_png', 'Ajouter un fichier (PDF, JPEG, PNG)')}</Button>
               </>
             )}
           </div>
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-bold text-brand-ink">{tf('espace.projets.suivi', 'Suivi')}</h2>
+          <h2 className="text-lg font-bold text-brand-ink">{p.journey ? tf('suivi.historique', 'Historique') : tf('espace.projets.suivi', 'Suivi')}</h2>
           <ol className="relative flex flex-col gap-4 border-l border-line pl-5">
             {p.timeline.map((ev, i) => (
               <li key={i} className="relative">
                 <span className="absolute -left-[25px] top-1.5 h-2.5 w-2.5 rounded-full bg-brand" aria-hidden />
-                <p className="text-sm text-ink">{ev.note ?? PROJECT_STATUS[ev.type as keyof typeof PROJECT_STATUS]?.label ?? ev.type}</p>
-                <p className="text-xs text-subtle-2">{formatDate(ev.createdAt)}</p>
+                <p className="text-base text-ink">{ev.note ?? PROJECT_STATUS[ev.type as keyof typeof PROJECT_STATUS]?.label ?? ev.type}</p>
+                <p className="text-sm text-subtle">{formatDate(ev.createdAt)}</p>
               </li>
             ))}
           </ol>

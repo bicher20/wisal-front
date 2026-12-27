@@ -1,4 +1,4 @@
-import { EMPTY_DICTIONARY, fill, keepSpaces, type Dictionary, type Msg } from './shared';
+import { EMPTY_DICTIONARY, fill, fillRappel, keepSpaces, type Dictionary, type Msg } from './shared';
 
 /**
  * Dictionnaire courant pour le code hors composant (fonctions de mise en forme, messages des envois de fichiers,
@@ -14,7 +14,7 @@ export function setCurrentDictionary(d: Dictionary) {
 
 /** Texte du dictionnaire courant (clé déclarée dans le registre de l'API, texte du code en repli). */
 export function ct(key: string, fallback: string, vars?: Record<string, string | number>): string {
-  return fill(current.texts[key] ? keepSpaces(current.texts[key], fallback) : fallback, vars);
+  return fillRappel(fill(current.texts[key] ? keepSpaces(current.texts[key], fallback) : fallback, vars), current);
 }
 
 /** Texte déclaré par msg(), lu dans le dictionnaire courant. */

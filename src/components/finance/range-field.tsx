@@ -28,12 +28,17 @@ export function RangeField({
   inputFormat?: Intl.NumberFormatOptions;
   hint?: string;
 }) {
+  // Le champ et le curseur redonnent parfois leur valeur sans que la personne ait rien changé : ce n'est pas un réglage
+  const change = (v: number) => {
+    const next = Math.min(max, Math.max(min, v));
+    if (Number.isFinite(next) && next !== value) onChange(next);
+  };
   return (
     <div className="flex flex-col gap-2">
       <div className="flex items-end justify-between gap-3">
         <NumberField
           value={value}
-          onChange={(v) => Number.isFinite(v) && onChange(Math.min(max, Math.max(min, v)))}
+          onChange={change}
           minValue={min}
           maxValue={max}
           step={step}
@@ -48,16 +53,16 @@ export function RangeField({
           </NumberField.Group>
         </NumberField>
       </div>
-      <Slider value={value} onChange={(v) => onChange(Array.isArray(v) ? v[0]! : v)} minValue={min} maxValue={max} step={step} aria-label={label} className="w-full">
+      <Slider value={value} onChange={(v) => change(Array.isArray(v) ? v[0]! : v)} minValue={min} maxValue={max} step={step} aria-label={label} className="w-full">
         <Slider.Track>
           <Slider.Fill />
           <Slider.Thumb />
         </Slider.Track>
       </Slider>
-      <div className="flex justify-between text-xs text-subtle-2">
+      <div className="flex justify-between gap-2 text-sm text-subtle">
         <span>{format(min)}</span>
-        {hint && <span className="text-subtle">{hint}</span>}
-        <span>{format(max)}</span>
+        {hint && <span className="text-center font-medium text-ink">{hint}</span>}
+        <span className="text-right">{format(max)}</span>
       </div>
     </div>
   );

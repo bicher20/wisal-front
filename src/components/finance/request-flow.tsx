@@ -17,14 +17,15 @@ import { usePathname, useSearchParams } from 'next/navigation';
 import { useCallback, useRef, useState } from 'react';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
-import { formatDuration, formatMad } from '@/lib/finance/calc';
+import { formatDuration, formatMad, toMonths } from '@/lib/finance/calc';
+import { formatDeadline } from '@/lib/format';
 import type { FinanceMeta } from '@/lib/finance/types';
 import { ACCEPTED_TYPES, checkFile, uploadFinanceDocument } from '@/lib/finance/upload';
 import { useMe } from '@/lib/session';
 import { RegisterFlow } from '@/components/auth/register-flow';
 
 type Situation = 'installed' | 'installing' | 'student';
-type Created = { id: string; reference: string; situation: Situation };
+type Created = { id: string; reference: string; callbackBy?: string | null; situation: Situation };
 
 function num(v: string | null, min: number, max: number): number | undefined {
   const n = Number(v);
@@ -74,10 +75,10 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
     return (
       <div className="rounded-[var(--radius)] shadow-card bg-card p-6">
         <h2 className="text-xl font-bold text-brand-ink">{tf('site.financement.creez_votre_compte_pour_deposer_votre', 'Créez votre compte pour déposer votre dossier')}</h2>
-        <p className="mt-2 text-sm text-subtle">
+        <p className="mt-2 text-base text-subtle">
           {tf('site.financement.un_compte_protege_vos_pieces', 'Un compte protège vos pièces justificatives (diplôme, relevés, bilans) : elles ne sont visibles que par vous et par le conseiller Wisal qui suit votre dossier. Deux minutes suffisent.')}</p>
         {amount && (
-          <p className="mt-4 rounded-xl bg-brand-soft p-3 text-sm text-brand-ink">
+          <p className="mt-4 rounded-xl bg-brand-soft p-3 text-base text-brand-ink">
             {tf('site.financement.votre_simulation_est_conservee', 'Votre simulation est conservée :') + ' '}{formatMad(amount)}
             {months ? ` sur ${formatDuration(months)}` : ''}.
           </p>
@@ -96,9 +97,11 @@ export function FinanceRequestFlow({ meta }: { meta: FinanceMeta }) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6" role="status">
         <CheckCircle size={40} weight="fill" className="text-ok" aria-hidden />
-        <h2 className="text-xl font-bold text-brand-ink">{tf('site.financement.dossier_transmis', 'Dossier transmis')}</h2>
-        <p className="text-sm text-subtle">
-          {tf('site.financement.reference', 'Référence') + ' '}<strong className="text-ink">{created.reference}</strong>{tf('site.financement.un_conseiller_wisal_vous_rappelle_sous_2', '. Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour faire le point et vous indiquer les pièces éventuellement manquantes.')}</p>
+        <h2 className="text-xl font-bold text-brand-ink">{tf('site.financement.dossier_transmis', 'Dossier bien reçu')}</h2>
+        <p className="text-base text-subtle">
+          {tf('site.financement.reference', 'Référence') + ' '}<strong className="text-ink">{created.reference}</strong>{tf('site.financement.un_conseiller_wisal_vous_rappelle_sous_2', '. Un conseiller Wisal vous rappelle {rappel} pour faire le point et vous indiquer les pièces éventuellement manquantes.')}</p>
+        {created.callbackBy && <p className="font-semibold text-ink">{tf('suivi.rappel_avant', 'Un conseiller vous rappelle avant le {date}.', { date: formatDeadline(created.callbackBy) })}</p>}
+        <p className="text-base text-subtle">{tf('site.financement.ensuite', 'Rien n’est envoyé à une banque sans votre accord, donné partenaire par partenaire.')}</p>
         <div className="flex flex-wrap gap-2">
           <Link href="/espace/demandes" className="inline-flex h-11 items-center rounded-full bg-brand px-5 font-semibold text-white">{tf('site.financement.suivre_ma_demande', 'Suivre ma demande')}</Link>
           <Link href="/finance" className="inline-flex h-11 items-center rounded-xl border border-line px-5 font-semibold text-ink">{tf('site.financement.retour_au_simulateur', 'Retour au simulateur')}</Link>
@@ -134,16 +137,18 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
   const [type, setType] = useState<string>(initialType === 'credit' || initialType === 'leasing' ? initialType : 'unknown');
   const [situation, setSituation] = useState<Situation | null>(null);
   const lien = useRattachement();
-  const montant = useChampRepris<number>(num(sp.get('montant'), 10_000, 100_000_000), num(String(lien.projet?.budgetMad ?? ''), 10_000, 100_000_000), 500_000);
+  // Valeurs réglées dans le simulateur (l'adresse ne porte que celles-là). Sinon le budget du projet rattaché, sinon rien : jamais une valeur par défaut
+  const [simulation] = useState(() => ({ montant: num(sp.get('montant'), 10_000, 100_000_000), duree: num(sp.get('duree'), 6, 300), apport: num(sp.get('apport'), 0, 100_000_000) }));
+  const montant = useChampRepris<number>(simulation.montant, num(String(lien.projet?.budgetMad ?? ''), 10_000, 100_000_000), NaN);
   const amount = montant.value;
   const ville = useChampRepris<string>(undefined, lien.projet?.city, '');
-  const [months, setMonths] = useState<number | undefined>(num(sp.get('duree'), 6, 300));
-  const [contribution, setContribution] = useState<number | undefined>(num(sp.get('apport'), 0, 100_000_000));
+  const [months, setMonths] = useState<number | undefined>(simulation.duree);
+  const [contribution, setContribution] = useState<number | undefined>(simulation.apport);
   const accords = useAccords('finance');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const create = useMutation({
-    mutationFn: (b: Record<string, unknown>) => clientFetch<{ id: string; reference: string }>('/api/finance/requests', { body: b }),
+    mutationFn: (b: Record<string, unknown>) => clientFetch<{ id: string; reference: string; callbackBy?: string | null }>('/api/finance/requests', { body: b }),
     onSuccess: (r) => {
       lien.envoye();
       void qc.invalidateQueries({ queryKey: ['my-requests'] });
@@ -158,6 +163,12 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
     },
   });
 
+  const repris = [
+    simulation.montant !== undefined && amount === simulation.montant && !montant.repris && tf('site.financement.repris_montant', 'montant'),
+    simulation.duree !== undefined && months === simulation.duree && tf('site.financement.repris_duree', 'durée'),
+    !!simulation.apport && contribution === simulation.apport && tf('site.financement.repris_apport', 'apport'),
+  ].filter(Boolean).join(', ');
+
   if (lien.attente) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-page" aria-busy />;
 
   return (
@@ -171,6 +182,9 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         e.preventDefault();
         const f = Object.fromEntries(new FormData(e.currentTarget)) as Record<string, string>;
         if (!object || !situation) return;
+        // Le navigateur arrête déjà un champ vide ; rien ne part sans un montant donné par la personne
+        if (!Number.isFinite(amount)) return setErrors({ amount: tf('site.financement.montant_manquant', 'Indiquez le montant à financer.') });
+        setErrors({});
         const p = new URLSearchParams(window.location.search);
         create.mutate({
           object,
@@ -188,14 +202,15 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
       }}
     >
       <RattacherProjet className="sm:col-span-2" lien={lien} repris={[montant.repris && tf('projet.repris.montant', 'montant, d’après votre budget'), ville.repris && tf('projet.repris.ville', 'ville')]} />
+      {repris && <p role="status" data-testid="simulation-reprise" className="rounded-xl bg-brand-soft px-4 py-3 text-base text-brand-ink sm:col-span-2">{tf('site.financement.repris_simulation', 'Repris de votre simulation, à vérifier : {champs}.', { champs: repris })}</p>}
       <div className="sm:col-span-2">
         <SimpleSelect label={tf('site.financement.que_voulez_vous_financer', 'Que voulez-vous financer ?')} name="object" value={object} onChange={setObject} options={Object.entries(meta.objects)} isRequired />
       </div>
       <fieldset className="sm:col-span-2">
-        <legend className="mb-2 text-sm font-medium text-ink">{tf('site.financement.type_de_financement', 'Type de financement')}</legend>
+        <legend className="mb-2 text-base font-medium text-ink">{tf('site.financement.type_de_financement', 'Type de financement')}</legend>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           {([['credit', tf('site.financement.type_credit', 'Crédit bancaire')], ['leasing', tf('site.financement.type_leasing', 'Leasing')], ['unknown', tf('site.financement.type_inconnu', 'Je ne sais pas encore')]] as const).map(([v, l]) => (
-            <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)} className={`h-12 rounded-xl border px-3 text-sm font-medium transition-colors ${type === v ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line text-subtle hover:border-line-strong'}`}>
+            <button key={v} type="button" aria-pressed={type === v} onClick={() => setType(v)} className={`h-12 rounded-xl border px-3 text-base font-medium transition-colors ${type === v ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line text-subtle hover:border-line-strong'}`}>
               {l}
             </button>
           ))}
@@ -204,7 +219,7 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
       <NumberField value={amount} onChange={montant.set} minValue={10_000} maxValue={100_000_000} step={10_000} isRequired name="amount" formatOptions={{ maximumFractionDigits: 0 }}>
         <Label>{tf('site.financement.montant_a_financer_mad', 'Montant à financer (MAD)')}</Label>
         <NumberField.Group className="h-12">
-          <NumberField.Input />
+          <NumberField.Input placeholder={tf('site.financement.montant_exemple', 'Ex. : 300 000')} />
         </NumberField.Group>
         <FieldError />
       </NumberField>
@@ -215,12 +230,12 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         </NumberField.Group>
         <FieldError />
       </NumberField>
-      <NumberField value={months ?? NaN} onChange={(v) => setMonths(Number.isFinite(v) ? v : undefined)} minValue={6} maxValue={300} step={6} name="durationMonths">
-        <Label>{tf('site.financement.duree_souhaitee_mois_facultatif', 'Durée souhaitée (mois, facultatif)')}</Label>
+      <NumberField value={months === undefined ? NaN : months / 12} onChange={(v) => setMonths(Number.isFinite(v) ? toMonths(v) : undefined)} minValue={0.5} maxValue={25} step={0.5} name="durationMonths" formatOptions={{ maximumFractionDigits: 2 }}>
+        <Label>{tf('site.financement.duree_souhaitee_annees_facultatif', 'Durée souhaitée (années, facultatif)')}</Label>
         <NumberField.Group className="h-12">
           <NumberField.Input />
         </NumberField.Group>
-        <Description>{months ? formatDuration(months) : tf('site.financement.le_conseiller_vous_proposera_la_duree', 'Le conseiller vous proposera la durée adaptée.')}</Description>
+        <Description className="text-sm">{months ? tf('site.financement.soit_mois', 'soit {n} mois', { n: months }) : tf('site.financement.le_conseiller_vous_proposera_la_duree', 'Le conseiller vous proposera la durée adaptée.')}</Description>
         <FieldError />
       </NumberField>
       <SimpleSelect label={tf('site.financement.votre_situation', 'Votre situation')} name="situation" value={situation} onChange={(v) => setSituation(v as Situation)} options={Object.entries(meta.situations)} isRequired />
@@ -235,6 +250,10 @@ function ProjectStep({ meta, onCreated }: { meta: FinanceMeta; onCreated: (c: Cr
         <FieldError />
       </TextField>
       <AccordsFormulaire accords={accords} className="sm:col-span-2" />
+      <p className="flex items-start gap-3 text-base text-subtle sm:col-span-2">
+        <ShieldCheck size={22} className="mt-0.5 shrink-0 text-ok" aria-hidden />
+        {tf('site.financement.ensuite', 'Rien n’est envoyé à une banque sans votre accord, donné partenaire par partenaire.')}
+      </p>
       <div className="sm:col-span-2">
         <Button type="submit" isPending={create.isPending} className="h-12 w-full bg-brand font-semibold text-white sm:w-auto sm:px-8">
           {tf('site.financement.continuer_vers_les_pieces', 'Continuer vers les pièces')}</Button>
@@ -277,7 +296,7 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
       <section className="rounded-[var(--radius)] shadow-card bg-card p-5 sm:p-6">
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.financement.ajoutez_vos_pieces_justificatives', 'Ajoutez vos pièces justificatives')}</h2>
-        <p className="mt-1 text-sm text-subtle">{tf('site.financement.demande', 'Demande') + ' '}{request.reference}{' ' + tf('site.financement.creee_les_pieces_accelerent_l_etude_si', 'créée. Les pièces accélèrent l’étude ; si vous ne les avez pas toutes, le conseiller vous dira lesquelles manquent.')}</p>
+        <p className="mt-1 text-base text-subtle">{tf('site.financement.demande', 'Demande') + ' '}{request.reference}{' ' + tf('site.financement.creee_les_pieces_accelerent_l_etude_si', 'créée. Les pièces accélèrent l’étude ; si vous ne les avez pas toutes, le conseiller vous dira lesquelles manquent.')}</p>
         <div
           onDragOver={(e) => {
             e.preventDefault();
@@ -296,7 +315,7 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
             <span className="hidden sm:inline">{tf('site.financement.glissez_vos_fichiers_ici', 'Glissez vos fichiers ici')}</span>
             <span className="sm:hidden">{tf('site.financement.ajoutez_vos_pieces_depuis_votre', 'Ajoutez vos pièces depuis votre téléphone')}</span>
           </p>
-          <p className="text-xs text-subtle">{tf('site.financement.pdf_image_jpg_png_webp_word_ou_excel_25', 'PDF, image (JPG, PNG, WebP), Word ou Excel — 25 Mo maximum par fichier. Chaque fichier est analysé par un antivirus.')}</p>
+          <p className="text-sm text-subtle">{tf('site.financement.pdf_image_jpg_png_webp_word_ou_excel_25', 'PDF, image (JPG, PNG, WebP), Word ou Excel — 25 Mo maximum par fichier. Chaque fichier est analysé par un antivirus.')}</p>
           <Button variant="outline" onPress={() => input.current?.click()} className="mt-2">
             {tf('site.financement.choisir_des_fichiers', 'Choisir des fichiers')}</Button>
           <input
@@ -324,9 +343,9 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
                       <span className="block h-full bg-brand transition-[width]" style={{ width: `${i.progress}%` }} />
                     </span>
                   )}
-                  {i.status === 'error' && <span className="block text-xs text-danger">{i.error}</span>}
+                  {i.status === 'error' && <span className="block text-sm text-danger">{i.error}</span>}
                 </span>
-                <span className="shrink-0 text-xs text-subtle">{i.status === 'done' ? tf('site.financement.envoye', 'Envoyé') : i.status === 'uploading' ? `${i.progress} %` : ''}</span>
+                <span className="shrink-0 text-sm text-subtle">{i.status === 'done' ? tf('site.financement.envoye', 'Envoyé') : i.status === 'uploading' ? `${i.progress} %` : ''}</span>
               </li>
             ))}
           </ul>
@@ -343,7 +362,7 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
         {checklist.isPending ? (
           <div className="mt-3 h-32 animate-pulse rounded-xl bg-page" />
         ) : (
-          <ul className="mt-3 grid gap-2 text-sm text-subtle">
+          <ul className="mt-3 grid gap-2 text-base text-subtle">
             {(checklist.data?.documents ?? []).map((d) => (
               <li key={d} className="flex gap-2">
                 <FileText size={16} className="mt-0.5 shrink-0 text-brand" aria-hidden />
@@ -352,7 +371,7 @@ function DocumentsStep({ request, onDone }: { request: Created; onDone: () => vo
             ))}
           </ul>
         )}
-        <p className="mt-4 flex gap-2 text-xs text-subtle">
+        <p className="mt-4 flex gap-2 text-sm text-subtle">
           <ShieldCheck size={16} className="shrink-0 text-ok" aria-hidden />
           {tf('site.financement.vos_pieces_ne_sont_visibles_que_par_vous', 'Vos pièces ne sont visibles que par vous et par le conseiller qui suit votre dossier ; chaque consultation est enregistrée.')}</p>
       </aside>

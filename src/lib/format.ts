@@ -15,6 +15,11 @@ export function formatDate(d: string | Date): string {
   return new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
 }
 
+/** Heure limite : « lundi 28 décembre à 11:00 », heure du Maroc. */
+export function formatDeadline(d: string | Date): string {
+  return new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: fuseauMaroc(new Date(d)) }).format(new Date(d));
+}
+
 export function citySlug(city: string): string {
   return city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 }

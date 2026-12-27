@@ -86,7 +86,7 @@ export function SellForm({ meta }: { meta: TransferMeta }) {
       <div className="flex flex-col items-start gap-3 rounded-[var(--radius)] shadow-card bg-card p-6" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('form.cession.demande', 'Demande')}{' '}{send.data.reference} {' '}{tf('form.cession.recue', 'reçue')}</h2>
-        <p className="text-sm text-subtle">{tf('form.cession.un_conseiller_wisal_vous_rappelle_sous_2', 'Un conseiller Wisal vous rappelle sous 2 heures ouvrées pour préparer votre annonce anonyme et votre dossier. Rien n’est publié sans votre accord.')}</p>
+        <p className="text-sm text-subtle">{tf('form.cession.un_conseiller_wisal_vous_rappelle_sous_2', 'Un conseiller Wisal vous rappelle {rappel} pour préparer votre annonce anonyme et votre dossier. Rien n’est publié sans votre accord.')}</p>
         {me ? (
           <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('form.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
         ) : (
