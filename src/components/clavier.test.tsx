@@ -16,9 +16,11 @@ beforeEach(() => {
 });
 
 describe('Clavier (A05-12)', () => {
-  it('filtre Immo : boutons à bascule, plus de faux boutons radio', () => {
+  it('filtre Immo : boutons à bascule, plus de faux boutons radio', async () => {
     renderScreen(<NuqsTestingAdapter searchParams="?transaction=rent"><ImmoFilters meta={{ transactions: { rent: 'Location', sale: 'Vente' }, categories: {}, priceUnits: {} }} /></NuqsTestingAdapter>);
-    const group = screen.getByRole('group', { name: 'Type de transaction' });
+    // Dans le panneau (UX-014) : la ligne de l'ordinateur propose la même chose en liste
+    fireEvent.click(screen.getByRole('button', { name: /Plus de filtres/ }));
+    const group = await screen.findByRole('group', { name: 'Type de transaction' });
     expect(within(group).getByRole('button', { name: 'Location' }).getAttribute('aria-pressed')).toBe('true');
     expect(within(group).getByRole('button', { name: 'Vente' }).getAttribute('aria-pressed')).toBe('false');
     expect(screen.queryAllByRole('radio')).toHaveLength(0);
