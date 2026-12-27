@@ -36,7 +36,7 @@ export function ListingCard({ listing, priority = false, headingLevel = 3, varia
     <VariantImage src={listing.photo} variants={listing.photoVariants} alt="" fill sizes={sizes ?? (ligne ? '(min-width: 640px) 192px, 112px' : variant === 'spotlight' ? '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw' : CARD_SIZES)} className="object-cover transition-transform duration-300 group-hover:scale-[1.02]" priority={priority} onError={() => setBroken(true)} />
   ) : (
     // Photo pleine : le repère reste au-dessus du texte posé dessus
-    <div className={variant === 'spotlight' ? 'absolute inset-x-0 top-0 h-[45%] sm:h-[60%]' : 'h-full'}><SansPhoto label={tf('site.immo.photo_a_venir', 'Photo à venir')} /></div>
+    <div className={variant === 'spotlight' ? 'absolute inset-x-0 top-0 h-[45%] sm:h-[60%]' : 'h-full'}><SansPhoto label={tf('site.immo.photo_a_venir', 'Photo à venir')} coinPris /></div>
   );
   const badges = (
     <div className="absolute left-3 top-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
