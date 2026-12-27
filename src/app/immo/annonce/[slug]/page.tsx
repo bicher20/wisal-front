@@ -46,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ListingPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1280px] animate-pulse px-4 py-6" />}>
       <Listing params={params} />
     </Suspense>
   );
@@ -83,7 +83,7 @@ async function Listing({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+    <div className="mx-auto max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Immobilier', path: '/immo' }, { name: l.city, path: `/immo/ville/${citySlug(l.city)}` }, { name: l.title, path: `/immo/annonce/${l.slug}` }])} />
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'immo', href: '/immo' }, { label: l.city, href: `/immo/ville/${citySlug(l.city)}` }]} />

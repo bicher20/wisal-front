@@ -42,13 +42,13 @@ export function MyApplications() {
             <li key={a.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
               <div className="min-w-0">
                 <Link href={`/career/${a.job.slug}`} className="block truncate font-semibold text-ink hover:underline">{a.job.title}</Link>
-                <p className="text-xs text-subtle">
+                <p className="text-sm text-subtle">
                   {a.organization ? `${a.organization} · ` : ''}
                   {a.job.city} · {label(meta.data?.contractTypes ?? {}, a.job.transaction)}{' ' + tf('espace.emploi.envoyee_le', '· envoyée le') + ' '}{formatDate(a.createdAt)}
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[a.status] ?? 'bg-page text-subtle'}`}>{statuses[a.status] ?? a.status}</span>
+                <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[a.status] ?? 'bg-page text-subtle'}`}>{statuses[a.status] ?? a.status}</span>
                 {!['hired', 'rejected', 'withdrawn'].includes(a.status) && (
                   <Button size="sm" variant="ghost" isPending={withdraw.isPending && withdraw.variables === a.id} onPress={() => withdraw.mutate(a.id)}>
                     {tf('espace.emploi.retirer', 'Retirer')}</Button>

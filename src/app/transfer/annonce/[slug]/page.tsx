@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1280px] animate-pulse px-4 py-6" />}>
       <Teaser params={params} />
     </Suspense>
   );
@@ -87,7 +87,7 @@ async function Teaser({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
+    <div className="mx-auto max-w-[1280px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(crumbs).replace(/</g, '\\u003c') }} />
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'transfer', href: '/transfer' }, { label: l.city, href: `/transfer/ville/${citySlug(l.city)}` }]} />
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">

@@ -149,7 +149,7 @@ export async function DesignBuildBlocks({ rubric, blocks, media, searchParams }:
     }
   };
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <Breadcrumb items={[{ rubric }]} />
       <Blocks blocks={blocks} rubrics={rubrics} layout="rubric" media={media} render={render} />
     </div>

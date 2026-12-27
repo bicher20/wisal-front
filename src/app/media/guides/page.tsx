@@ -24,7 +24,7 @@ type Props = { searchParams: Promise<Record<string, string | string[] | undefine
 
 export default function GuidesPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric: 'media', href: '/media' }, { t: ['ariane.guides', 'Guides'] }]} />
       <Suspense fallback={<div className="mt-6 h-[60vh] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />}>
         <Content searchParams={searchParams} />

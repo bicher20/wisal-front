@@ -75,7 +75,7 @@ export default function CreditsPage() {
                 <button key={p.key} type="button" aria-pressed={on} onClick={() => setPack(on ? null : p.key)} className={`rounded-xl border p-4 text-left transition-colors ${on ? 'border-brand bg-brand-soft' : 'border-line hover:border-line-strong'}`}>
                   <span className="block font-semibold text-ink">{p.label}</span>
                   <span className="block font-display text-2xl font-bold text-ink">{p.credits}</span>
-                  <span className="text-xs text-subtle">{tf('espace.credits.credits_2', 'crédits')}{p.priceMad ? ` · ${mad(p.priceMad)}` : ''}</span>
+                  <span className="text-sm text-subtle">{tf('espace.credits.credits_2', 'crédits')}{p.priceMad ? ` · ${mad(p.priceMad)}` : ''}</span>
                 </button>
               );
             })}
@@ -114,7 +114,7 @@ export default function CreditsPage() {
               <li key={t.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
                 <span>
                   <span className="block text-ink">{REASON[t.reason] ?? t.reason}</span>
-                  <span className="text-xs text-subtle">{formatDate(t.createdAt)}{t.note ? ` · ${t.note}` : ''}</span>
+                  <span className="text-sm text-subtle">{formatDate(t.createdAt)}{t.note ? ` · ${t.note}` : ''}</span>
                 </span>
                 <span className={`font-semibold ${t.amount > 0 ? 'text-ok' : 'text-ink'}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</span>
               </li>

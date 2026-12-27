@@ -20,9 +20,9 @@ export function LogoutQuestion() {
   const failed = issue.reason === 'failed';
   const confirm = async () => {
     setLeaving(true);
-    const reason = await logout(issue.all);
+    const reason = await logout(issue.all, issue.to);
     setLeaving(false);
-    setIssue(reason === 'done' ? null : { all: issue.all, reason });
+    setIssue(reason === 'done' ? null : { ...issue, reason });
   };
   if (issue.reason === 'others')
     return (

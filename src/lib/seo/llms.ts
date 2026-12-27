@@ -42,6 +42,8 @@ export function llmsTxt() {
     `- [Annonces par ville](${siteUrl('/villes')}) : locaux, cabinets à céder et emplois dentaires ville par ville.`,
     `- [Guides pratiques](${siteUrl('/media/guides')}) : réponses détaillées aux questions des dentistes au Maroc.`,
     `- [Espace candidats](${siteUrl('/candidats')}) : emploi et stages dans le dentaire.`,
+    `- [Tarifs et fonctionnement](${siteUrl('/tarifs')}) : ce qui est gratuit, ce qui est payant et comment régler.`,
+    `- [Qui sommes-nous](${siteUrl('/qui-sommes-nous')}) : rôle de Wisal, mise en relation, vérifications et éditeur.`,
     `- [Mentions légales](${siteUrl('/mentions-legales')}) : éditeur, hébergeur et contact.`,
     '',
     '## Optional',
@@ -72,7 +74,7 @@ export async function llmsFullTxt() {
     '',
     ENTITY,
     'Wisal.ma réunit en un seul endroit les services dont un chirurgien-dentiste a besoin au Maroc, de l’installation à la cession du cabinet : trouver un local, financer et équiper le cabinet, recruter, se former, travailler avec un laboratoire de prothèse, aménager le cabinet, puis le céder.',
-    'Les annonces sont relues par l’équipe Wisal avant publication. L’adresse exacte d’un local n’est jamais publiée : la carte montre une position approximative.',
+    'Les annonces sont relues par l’équipe Wisal avant publication, sauf celles des structures déjà vérifiées. L’adresse exacte d’un local n’est jamais publiée : la carte montre une position approximative.',
     '',
     ...(articles.length
       ? ['## Derniers guides et articles', '', ...articles.map((a) => `- [${a.title}](${siteUrl(a.path)})${a.excerpt ? ` : ${a.excerpt.replace(/\s+/g, ' ').trim()}` : ''}`), '']

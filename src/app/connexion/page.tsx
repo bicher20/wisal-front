@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { AuthShell } from '@/components/auth/auth-shell';
 import { LoginFlow } from '@/components/auth/login-flow';
+import { SessionOuverte } from '@/components/auth/session-ouverte';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await dict();
@@ -18,13 +19,13 @@ async function LoginForm({ searchParams }: { searchParams: Promise<Record<string
   const { suite } = await searchParams;
   const { t: tf } = await dict();
   return (
-    <>
+    <SessionOuverte>
       {/* Arrivée depuis « Publier une annonce » : dire pourquoi un compte est demandé, au lieu d'un simple écran de connexion */}
-      {typeof suite === 'string' && /\/(publier|ceder)/.test(suite) && (
+      {typeof suite === 'string' && /^\/(immo\/publier|publier|transfer\/ceder|espace\/(career\/offres|reventes|academy\/organisateur)\/nouvelle)/.test(suite) && (
         <p className="mb-4 rounded-[var(--radius)] bg-ok-soft p-3 text-sm text-ink">{tf('site.compte.pour_publier', 'Pour publier, il faut un compte : il est gratuit. Vous revenez à votre annonce juste après.')}</p>
       )}
       <LoginFlow />
-    </>
+    </SessionOuverte>
   );
 }
 

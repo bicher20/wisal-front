@@ -18,7 +18,7 @@ export async function SiteFooter() {
           {info && (
             // Contact de l'équipe (Paramètres › Société et contact) : téléphone, WhatsApp, e-mail, horaires
             <address className="mt-2 flex flex-col gap-1 text-[0.9375rem] not-italic text-brand-ink" data-e2e="contact-pied">
-              <span className="text-xs font-semibold uppercase tracking-[0.08em] text-brand">{t('footer.contact_titre', 'Nous contacter')}</span>
+              <span className="text-sm font-semibold text-brand">{t('footer.contact_titre', 'Nous contacter')}</span>
               <a href={info.contact.phoneHref} className="inline-flex min-h-11 items-center hover:text-brand sm:min-h-0" dir="ltr">
                 {info.contact.phone}
               </a>
@@ -40,8 +40,8 @@ export async function SiteFooter() {
             const wide = i === 0 && col.children.length > 6;
             return (
               <div key={col.key} className={wide ? 'col-span-2 sm:col-span-1 lg:col-span-2' : undefined}>
-                <h2 className="mb-3 text-xs font-semibold uppercase tracking-[0.08em] text-brand">{col.label}</h2>
-                <ul className={wide ? 'grid grid-cols-3 text-[0.9375rem] text-brand-ink sm:grid-cols-1 sm:gap-2 lg:grid-cols-2 lg:gap-x-8' : 'grid text-[0.9375rem] text-brand-ink sm:gap-2'}>
+                <h2 className="mb-3 text-sm font-semibold text-brand">{col.label}</h2>
+                <ul className={wide ? 'grid grid-cols-2 gap-x-4 text-[0.9375rem] text-brand-ink sm:grid-cols-1 sm:gap-2 lg:grid-cols-2 lg:gap-x-8' : 'grid text-[0.9375rem] text-brand-ink sm:gap-2'}>
                   {(col.children.length ? col.children : [col]).map((l) => (
                     <li key={l.key}>
                       <Link href={l.href} className="inline-flex min-h-11 items-center hover:text-brand sm:min-h-0">
@@ -56,7 +56,7 @@ export async function SiteFooter() {
         </div>
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-[1280px] px-4 py-5 text-xs text-subtle-2 sm:px-6 lg:px-8">{t('footer.copyright', '© Wisal.ma — édité par ALL MEDICAL SARL AU, Meknès — Tous droits réservés')}</p>
+        <p className="mx-auto max-w-[1280px] px-4 py-5 text-sm text-subtle-2 sm:px-6 lg:px-8">{t('footer.copyright', '© Wisal.ma — édité par ALL MEDICAL SARL AU, Meknès — Tous droits réservés')}</p>
       </div>
     </footer>
   );

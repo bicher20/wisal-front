@@ -156,7 +156,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
             {b.items.map((s, i) => (
               <li key={i} className="rounded-[var(--radius)] bg-card p-6 shadow-card">
                 {b.numbering === 'label' ? (
-                  <p className="text-xs font-semibold uppercase tracking-[0.06em] text-brand">{ctx.t('commun.etape', 'Étape {n}', { n: i + 1 })}</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.06em] text-brand">{ctx.t('commun.etape', 'Étape {n}', { n: i + 1 })}</p>
                 ) : (
                   <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft font-display text-base font-bold text-brand" aria-hidden>
                     {i + 1}
@@ -222,7 +222,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
               <div key={i} className={`flex flex-row-reverse items-center justify-end gap-4 sm:flex-col-reverse sm:items-start sm:gap-1 ${i > 0 ? 'sm:border-s sm:border-line sm:ps-6' : ''}`}>
                 <dt className="text-[0.9375rem] text-subtle">{s.label}</dt>
                 <dd className="min-w-[5.5rem] font-display text-[2rem] font-bold leading-none text-brand-ink">{s.value}</dd>
-                {s.source && <dd className="order-first text-xs text-subtle-2">{ctx.t('blocs.source', 'Source : {source}', { source: s.source })}</dd>}
+                {s.source && <dd className="order-first text-sm text-subtle-2">{ctx.t('blocs.source', 'Source : {source}', { source: s.source })}</dd>}
               </div>
             ))}
           </dl>
@@ -613,7 +613,7 @@ async function RubricGrid({ b, ctx }: { b: Extract<Block, { type: 'rubric_grid' 
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{r.label}</span>
-                    {badge && <span className="rounded-full bg-page px-2 py-0.5 text-[11px] font-medium text-subtle-2">{badge}</span>}
+                    {badge && <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle-2">{badge}</span>}
                   </span>
                   <span className="hidden text-sm leading-normal text-subtle sm:block">{r.description}</span>
                   {n > 0 && COUNTERS[r.key] && (

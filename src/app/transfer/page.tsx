@@ -49,7 +49,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default function TransferPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric: 'transfer' }]} />
       <Suspense fallback={<Skeleton />}>
         <Results searchParams={searchParams} />

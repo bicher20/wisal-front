@@ -148,11 +148,11 @@ function erase(account: string | null) {
     if (e.persisted) window.location.reload();
   });
 }
-/** Efface, puis recharge l'accueil (évite la redirection de garde vers la connexion). */
-function leave(account: string | null) {
+/** Efface, puis recharge l'accueil (évite la redirection de garde vers la connexion), ou `to` : la page de connexion pour changer de compte. */
+function leave(account: string | null, to = '/') {
   erase(account);
   quitterSansQuestion();
-  window.location.assign('/');
+  window.location.assign(to);
 }
 
 /**
@@ -167,7 +167,7 @@ export type LogoutResult = 'done' | 'failed' | 'others';
  * cookies sont encore là ; la personne se croirait déconnectée alors que le suivant ouvrirait son compte.
  * Un bouton passe par requestLogout.
  */
-export async function logout(all = false): Promise<LogoutResult> {
+export async function logout(all = false, to = '/'): Promise<LogoutResult> {
   const account = currentAccount();
   let timer: ReturnType<typeof setTimeout> | undefined;
   const silence = new Promise<never>((_, reject) => {
@@ -185,7 +185,7 @@ export async function logout(all = false): Promise<LogoutResult> {
   } finally {
     clearTimeout(timer);
   }
-  leave(account);
+  leave(account, to);
   return 'done';
 }
 
@@ -193,7 +193,7 @@ export async function logout(all = false): Promise<LogoutResult> {
 export const leaveDeletedAccount = () => leave(currentAccount());
 
 /** Fenêtre de déconnexion (LogoutQuestion, dans Providers) : brouillon qui serait effacé, déconnexion qui n'a pas abouti, autres appareils pas fermés. */
-export type LogoutIssue = { all: boolean; reason: 'draft' | 'failed' | 'others' };
+export type LogoutIssue = { all: boolean; reason: 'draft' | 'failed' | 'others'; /** Page ouverte une fois déconnecté (accueil sinon). */ to?: string };
 let show: ((issue: LogoutIssue) => void) | null = null;
 export function onLogoutIssue(fn: (issue: LogoutIssue) => void): () => void {
   show = fn;
@@ -203,9 +203,19 @@ export function onLogoutIssue(fn: (issue: LogoutIssue) => void): () => void {
 }
 
 /** « Se déconnecter » : confirmation si un brouillon d'annonce commencé serait effacé ; échec annoncé, avec un nouvel essai. */
-export async function requestLogout(all = false) {
+export async function requestLogout(all = false, to?: string) {
   const account = currentAccount();
-  if (show && account && hasLocalDraft(account)) return show({ all, reason: 'draft' });
-  const reason = await logout(all);
-  if (reason !== 'done') show?.({ all, reason });
+  const next = to ? { to } : {};
+  if (show && account && hasLocalDraft(account)) return show({ all, reason: 'draft', ...next });
+  const reason = await logout(all, to);
+  if (reason !== 'done') show?.({ all, reason, ...next });
+}
+
+/** Une session est-elle probablement ouverte dans ce navigateur ? Simple indice, avant la réponse de l'API. */
+export function sessionHinted(): boolean {
+  try {
+    return localStorage.getItem(SESSION_HINT_KEY) === '1';
+  } catch {
+    return false;
+  }
 }

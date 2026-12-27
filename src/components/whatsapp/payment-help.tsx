@@ -42,7 +42,7 @@ export function PaymentHelp({ subject, reference, transfer = true, className = '
           {contact.email}
         </a>
       </div>
-      <p className="mt-2 text-xs text-subtle">{tf('site.paiement.horaires_equipe', 'Équipe disponible {horaires}.', { horaires: contact.hours.fr })}</p>
+      <p className="mt-2 text-sm text-subtle">{tf('site.paiement.horaires_equipe', 'Équipe disponible {horaires}.', { horaires: contact.hours.fr })}</p>
     </div>
   );
 }

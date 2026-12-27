@@ -57,7 +57,7 @@ export default function MyTransferListings() {
         <Link href="/espace/cessions/demandes" className="mb-4 flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-3 py-2 text-sm font-semibold text-ink hover:bg-page">
           <UsersThree size={20} className="text-brand" aria-hidden />
           <span className="flex-1">{tx('espace.demandes.lien')}</span>
-          {todo() > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{tx('espace.demandes.a_traiter', { n: todo() })}</span>}
+          {todo() > 0 && <span className="rounded-full bg-brand px-2 py-0.5 text-sm font-bold text-white">{tx('espace.demandes.a_traiter', { n: todo() })}</span>}
         </Link>
       )}
       <StaleNotice query={q} />
@@ -74,7 +74,7 @@ export default function MyTransferListings() {
               key={l.id}
               ad={l}
               highlight={focus === l.id}
-              badges={l.status === 'published' && l.expiresAt ? <span className="text-xs text-subtle">{tx('espace.annonces.jusqu_au', { date: formatDate(l.expiresAt) })}</span> : null}
+              badges={l.status === 'published' && l.expiresAt ? <span className="text-sm text-subtle">{tx('espace.annonces.jusqu_au', { date: formatDate(l.expiresAt) })}</span> : null}
               subtitle={[meta.data?.transactions[l.transaction] ?? null, [l.district, l.city].filter(Boolean).join(', '), l.price !== null ? formatPrice(l.price, 'total') : tx('espace.cessions.prix_masque')].filter(Boolean).join(' · ')}
               meta={
                 <>

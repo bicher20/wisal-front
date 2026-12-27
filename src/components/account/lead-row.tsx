@@ -17,11 +17,11 @@ export function LeadRow({ lead }: { lead: MyLead }) {
             {lead.title || LEAD_TYPE[lead.type] || lead.type}
           </Link>
         </p>
-        <p className="text-xs text-subtle">
+        <p className="text-sm text-subtle">
           {leadRubricLabel(lead)}{' ' + tf('espace.menu.ref', '· Réf.') + ' '}{lead.reference} · {formatDate(lead.createdAt)}
         </p>
       </div>
-      <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+      <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>
     </li>
   );
 }

@@ -32,7 +32,7 @@ export function HeroSearch({ targets, action, cityLabel, placeholder, submitLabe
       {targets.length > 1 && (
         <>
           <Select value={target} onChange={(v) => v && setTarget(String(v))} className="hero-search__select min-w-0 flex-1">
-            <Label className="px-5 pt-2 text-xs font-semibold text-brand-ink sm:pt-1">{tf('site.accueil.je_cherche', 'Je cherche')}</Label>
+            <Label className="px-5 pt-2 text-sm font-semibold text-brand-ink sm:pt-1">{tf('site.accueil.je_cherche', 'Je cherche')}</Label>
             <Select.Trigger className="hero-search__trigger">
               <Select.Value />
               <Select.Indicator />
@@ -52,7 +52,7 @@ export function HeroSearch({ targets, action, cityLabel, placeholder, submitLabe
         </>
       )}
       <label className="flex min-w-0 flex-1 flex-col gap-0.5 px-5 py-2 sm:py-1">
-        <span className="text-xs font-semibold text-brand-ink">{cityLabel}</span>
+        <span className="text-sm font-semibold text-brand-ink">{cityLabel}</span>
         <input name="city" placeholder={placeholder} autoComplete="address-level2" className="h-7 w-full bg-transparent text-base text-ink outline-none placeholder:text-subtle-2" />
       </label>
       <button className="inline-flex h-14 shrink-0 items-center justify-center gap-2.5 rounded-full bg-navy px-6 text-base font-semibold text-white transition-colors hover:bg-navy-raised">

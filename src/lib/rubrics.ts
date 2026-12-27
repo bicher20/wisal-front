@@ -26,3 +26,7 @@ export const rubricLabel = (key: string) => RUBRICS.find((r) => r.key === key)?.
 
 /** Page publique « Mon projet de cabinet » : son lien est mis en avant dans la barre, en tête du menu mobile et à l'accueil. */
 export const PROJECT_PATH = '/mon-projet';
+/** Choix du type d'annonce, avant le bon formulaire. */
+export const PUBLISH_PATH = '/publier';
+export const PRICING_PATH = '/tarifs';
+export const ABOUT_PATH = '/qui-sommes-nous';

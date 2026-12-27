@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function CoursePage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1280px] animate-pulse px-4 py-6" />}>
       <CourseView params={params} />
     </Suspense>
   );
@@ -106,7 +106,7 @@ async function CourseView({ params }: Props) {
   ];
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(c, url)).replace(/</g, '\\u003c') }} />
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Formation', path: '/academy' }, { name: c.title, path: `/academy/${c.slug}` }])} />
       <Breadcrumb className="mb-4 text-sm text-subtle-2" items={[{ rubric: 'academy', href: '/academy' }, { label: meta.themes[c.theme] ?? c.theme, href: `/academy?theme=${c.theme}` }]} />
