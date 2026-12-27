@@ -170,9 +170,9 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             <h2 id="voisins" className="text-xl font-bold text-brand-ink sm:text-2xl">{tf('site.projets.voisins', 'Autres professionnels à {ville}', { ville: near.city })}</h2>
             <Link href={`/${shown}?city=${encodeURIComponent(near.city)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{tf('site.projets.voisins_tous', 'Voir toute la liste')}</Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {near.items.map((p) => <ProCard key={p.id} pro={p} rubric={shown} meta={meta} />)}
-          </div>
+          <ul className={near.items.length > 1 ? 'bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-4' : 'grid gap-4 lg:grid-cols-3'}>
+            {near.items.map((p) => <li key={p.id} className={near.items.length > 1 ? 'w-[82%] shrink-0 sm:w-[46%] lg:w-auto' : ''}><ProCard pro={p} rubric={shown} meta={meta} /></li>)}
+          </ul>
         </section>
       )}
     </div>

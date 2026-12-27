@@ -57,10 +57,10 @@ export async function CatalogResults({ searchParams, seller, base }: { searchPar
   return (
     <>
       {!filters.category && meta.categories.length > 0 && (
-        <ul aria-label={tf('site.equipement.categories', 'Catégories')} className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:px-0">
+        <ul aria-label={tf('site.equipement.categories', 'Catégories')} className="bande lg:bande-fin lg:flex-wrap">
           {meta.categories.map((c) => (
             <li key={c.id} className="shrink-0">
-              <Link href={{ pathname: base, query: { ...filters, category: c.slug, page: undefined } }} className="flex h-10 items-center rounded-full border border-line bg-card px-4 text-sm font-medium text-ink hover:border-brand hover:text-brand-ink">
+              <Link href={{ pathname: base, query: { ...filters, category: c.slug, page: undefined } }} className="flex h-11 items-center whitespace-nowrap rounded-full border border-line bg-card px-4 text-sm font-medium text-ink hover:border-brand hover:text-brand-ink">
                 {c.name}
               </Link>
             </li>

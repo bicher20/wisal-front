@@ -7,6 +7,9 @@ type Sync = {
   selectedId: string | null;
   setHovered: (id: string | null) => void;
   setSelected: (id: string | null) => void;
+  /** Carte refusée ou injoignable après coup : sa colonne disparaît, la liste prend la place (UX-004). */
+  enEchec: boolean;
+  signalerEchec: () => void;
 };
 
 const Ctx = createContext<Sync | null>(null);
@@ -15,7 +18,8 @@ const Ctx = createContext<Sync | null>(null);
 export function MapSyncProvider({ children }: { children: ReactNode }) {
   const [hoveredId, setHovered] = useState<string | null>(null);
   const [selectedId, setSelected] = useState<string | null>(null);
-  const value = useMemo(() => ({ hoveredId, selectedId, setHovered, setSelected }), [hoveredId, selectedId]);
+  const [enEchec, setEnEchec] = useState(false);
+  const value = useMemo(() => ({ hoveredId, selectedId, setHovered, setSelected, enEchec, signalerEchec: () => setEnEchec(true) }), [hoveredId, selectedId, enEchec]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

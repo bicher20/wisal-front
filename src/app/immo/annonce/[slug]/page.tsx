@@ -1,7 +1,6 @@
 import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, MapPin, Ruler, ShieldCheck, X } from '@phosphor-icons/react/dist/ssr';
-import { AreaMap } from '@/components/maps';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -11,6 +10,8 @@ import { ContactPanel, FavoriteButton } from '@/components/immo/contact-panel';
 import { Gallery } from '@/components/immo/gallery';
 import { MobileContactBar } from '@/components/immo/mobile-contact-bar';
 import { ReportButton } from '@/components/immo/report-button';
+import { Situation } from '@/components/immo/situation';
+import { carteDisponible } from '@/lib/maps/serveur';
 import { env } from '@/lib/env';
 import { formatDate, formatPrice } from '@/lib/format';
 import { DETAIL_LABELS, getImmoListing, getImmoMeta } from '@/lib/immo/data';
@@ -63,7 +64,7 @@ function fmt(v: unknown): string | null {
 async function Listing({ params }: Props) {
   const { t: tf } = await dict();
   const { slug } = await params;
-  const [l, meta] = await Promise.all([getImmoListing(slug), getImmoMeta()]);
+  const [l, meta, carte] = await Promise.all([getImmoListing(slug), getImmoMeta(), carteDisponible()]);
   if (!l) notFound();
   const facts = Object.entries(DETAIL_LABELS)
     .map(([k, label]) => [label, k === 'floor' && l.details[k] === 0 ? tf('site.immo.rez_de_chaussee', 'Rez-de-chaussée') : fmt(l.details[k])] as const)
@@ -92,16 +93,16 @@ async function Listing({ params }: Props) {
       <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <article className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
-            <span className="text-xs text-subtle-2">·</span>
-            <span className="text-xs font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
+            <span className="text-sm font-semibold text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
+            <span className="text-sm text-subtle-2" aria-hidden>·</span>
+            <span className="text-sm font-medium text-subtle">{meta.categories[l.category] ?? l.category}</span>
             <StatutConfiance statut={l.verified && 'annonceur'} />
             <ExampleBadge show={l.isExample} />
           </div>
           <StatsFiche rubrique="immo" categorie={l.category} ville={l.city} type={l.transaction} aLaUne={l.featured} exemple={l.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 flex items-center gap-1 text-subtle">
-            <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city} <span className="text-subtle-2">{tf('site.immo.position_approximative', '— position approximative')}</span>
+            <MapPin size={18} aria-hidden /> {l.district ? `${l.district}, ` : ''}{l.city}
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
             <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -136,18 +137,10 @@ async function Listing({ params }: Props) {
             </section>
           )}
 
-          {l.lat !== null && l.lng !== null && (
-            <section className="mt-8" aria-labelledby="situation">
-              <h2 id="situation" className="text-xl font-bold text-brand-ink">{tf('site.immo.situation', 'Situation')}</h2>
-              <p className="mt-1 text-sm text-subtle">{tf('site.immo.zone_approximative_environ_600_m_l', 'Zone approximative (environ 600 m) : l’adresse exacte est communiquée après contact.')}</p>
-              <div className="mt-3 h-64 overflow-hidden rounded-[var(--radius)] border border-line sm:h-72" data-testid="area-map">
-                <AreaMap center={{ lat: l.lat, lng: l.lng }} label={tf('site.immo.zone_approximative_du_bien_a_city', 'Zone approximative du bien à {city}', { city: l.city })} />
-              </div>
-            </section>
-          )}
+          <Situation city={l.city} district={l.district} center={l.lat !== null && l.lng !== null ? { lat: l.lat, lng: l.lng } : null} carte={carte} />
 
           <EtapesSuivantes
-            contexte={{ source: 'immo', id: l.id, transaction: l.transaction, category: l.category, categoryLabel: meta.categories[l.category] ?? '', city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2 }}
+            contexte={{ source: 'immo', id: l.id, transaction: l.transaction, category: l.category, city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2 }}
           />
 
           <div className="mt-8 flex flex-wrap items-center justify-between gap-2 text-sm text-subtle-2">
@@ -163,7 +156,7 @@ async function Listing({ params }: Props) {
           <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <ContactPanel listingId={l.id} slug={l.slug} title={l.title} contactMode={l.contactMode} />
           </div>
-          <p className="mt-3 flex items-start gap-2 px-1 text-xs text-subtle">
+          <p className="mt-3 flex items-start gap-2 px-1 text-sm text-subtle">
             <ShieldCheck size={16} className="mt-px shrink-0 text-ok" aria-hidden />
             {tf('site.immo.ne_versez_jamais_d_argent_avant_d_avoir', 'Ne versez jamais d’argent avant d’avoir visité le local et vérifié les documents.')}</p>
         </aside>

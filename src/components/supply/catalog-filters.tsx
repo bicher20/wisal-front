@@ -1,10 +1,11 @@
 'use client';
 
-import { Button, Checkbox, Drawer, Input, TextField } from '@heroui/react';
+import { Checkbox, Input, TextField } from '@heroui/react';
 import { Label } from '@/components/ui/field-label';
-import { Funnel, MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
+import { MagnifyingGlass } from '@phosphor-icons/react/dist/ssr';
 import { parseAsString, useQueryStates } from 'nuqs';
 import { useState, useTransition } from 'react';
+import { BarreFiltres } from '@/components/search/barre-filtres';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { SupplyCategory } from '@/lib/supply/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
@@ -57,78 +58,59 @@ export function SupplyFilters({ categories, brands }: { categories: SupplyCatego
   const active = [q.q, q.categorie, q.marque, q.prixMax, q.enStock, q.promo].filter(Boolean).length;
   const catOptions: [string, string][] = categories.flatMap((c) => [[c.slug, c.name] as [string, string], ...c.children.map((s) => [s.slug, `— ${s.name}`] as [string, string])]);
 
-  const body = (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,1fr))] lg:items-end">
+  const clear = () => {
+    setSearch('');
+    set({ q: null, categorie: null, marque: null, prixMax: null, enStock: null, promo: null });
+  };
+  const recherche = (
       <form
         role="search"
-        className="sm:col-span-2 lg:col-span-1"
+        className="w-full lg:min-w-64"
         onSubmit={(e) => {
           e.preventDefault();
           set({ q: search.trim() || null });
         }}
       >
         <TextField value={search} onChange={setSearch} className="w-full">
-          <Label className="text-xs font-medium text-subtle-2">{tf('filtre.fournitures.rechercher', 'Rechercher')}</Label>
+          <Label className="text-sm font-medium text-subtle">{tf('filtre.fournitures.rechercher', 'Rechercher')}</Label>
           <div className="relative">
             <MagnifyingGlass size={18} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-subtle-2" aria-hidden />
             <Input type="search" placeholder={tf('filtre.fournitures.gants_composite_reference', 'Gants, composite, référence…')} className="h-11 w-full pl-9" />
           </div>
         </TextField>
       </form>
-      <FilterSelect label={tf('filtre.fournitures.categorie', 'Catégorie')} value={q.categorie} onChange={(v) => set({ categorie: v })} options={catOptions} allLabel={tf('filtre.fournitures.toutes_les_categories', 'Toutes les catégories')} />
-      <FilterSelect label={tf('filtre.fournitures.marque', 'Marque')} value={q.marque} onChange={(v) => set({ marque: v })} options={brands.map((b) => [b, b])} allLabel={tf('filtre.fournitures.toutes_les_marques', 'Toutes les marques')} />
-      <FilterSelect label={tf('filtre.fournitures.prix_max', 'Prix max')} value={q.prixMax} onChange={(v) => set({ prixMax: v })} options={BUDGETS} allLabel={tf('filtre.fournitures.sans_limite', 'Sans limite')} />
-      <div className="flex flex-wrap gap-x-5 sm:col-span-2 lg:col-span-4">
+  );
+  const categorie = <FilterSelect label={tf('filtre.fournitures.categorie', 'Catégorie')} value={q.categorie} onChange={(v) => set({ categorie: v })} options={catOptions} allLabel={tf('filtre.fournitures.toutes_les_categories', 'Toutes les catégories')} />;
+  const marque = <FilterSelect label={tf('filtre.fournitures.marque', 'Marque')} value={q.marque} onChange={(v) => set({ marque: v })} options={brands.map((b) => [b, b])} allLabel={tf('filtre.fournitures.toutes_les_marques', 'Toutes les marques')} />;
+  const prix = <FilterSelect label={tf('filtre.fournitures.prix_max', 'Prix max')} value={q.prixMax} onChange={(v) => set({ prixMax: v })} options={BUDGETS} allLabel={tf('filtre.fournitures.sans_limite', 'Sans limite')} />;
+  const essentiels = <>{recherche}{categorie}{marque}{prix}</>;
+  /** Filtres du panneau seulement : leur nombre s'affiche sur « Plus de filtres ». */
+  const caches = [q.enStock, q.promo].filter(Boolean).length;
+
+  const body = (
+    <div className="grid gap-4">
+      {recherche}
+      {categorie}
+      {marque}
+      {prix}
+      <div className="flex flex-wrap gap-x-5">
         <Toggle label={tf('filtre.fournitures.en_stock', 'En stock')} checked={q.enStock === '1'} onChange={(v) => set({ enStock: v ? '1' : null })} />
         <Toggle label={tf('filtre.fournitures.en_promotion', 'En promotion')} checked={q.promo === '1'} onChange={(v) => set({ promo: v ? '1' : null })} />
       </div>
+      {active > 0 && (
+        <button type="button" onClick={clear} className="h-11 justify-self-start text-sm font-semibold text-brand-ink hover:underline">
+          {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
+      )}
     </div>
   );
 
-  const clear = () => {
-    setSearch('');
-    set({ q: null, categorie: null, marque: null, prixMax: null, enStock: null, promo: null });
-  };
-
   return (
     <div aria-busy={pending}>
-      <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">
-        {body}
-        {active > 0 && (
-          <button type="button" onClick={clear} className="mt-1 text-sm font-semibold text-brand-ink hover:underline">
-            {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
-        )}
-      </div>
-      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
-      <div className="grid grid-cols-2 gap-2 lg:hidden">
-        <Drawer>
-          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.fournitures.filtres', 'Filtres')}{active ? ` (${active})` : ''}
-          </Button>
-          <Drawer.Backdrop>
-            <Drawer.Content placement="bottom">
-              <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label={tf('filtre.fournitures.fermer_les_filtres', 'Fermer les filtres')} />
-                <Drawer.Header>
-                  <Drawer.Heading>{tf('filtre.fournitures.filtres', 'Filtres')}</Drawer.Heading>
-                </Drawer.Header>
-                <Drawer.Body className="overflow-y-auto">
-                  {body}
-                  {active > 0 && (
-                    <button type="button" onClick={clear} className="mt-3 text-sm font-semibold text-brand-ink hover:underline">
-                      {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
-                  )}
-                </Drawer.Body>
-                <Drawer.Footer>
-                  <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    {tf('filtre.fournitures.voir_les_resultats', 'Voir les résultats')}</Button>
-                </Drawer.Footer>
-              </Drawer.Dialog>
-            </Drawer.Content>
-          </Drawer.Backdrop>
-        </Drawer>
-        <SupplySort compact />
-      </div>
+      <BarreFiltres essentiels={essentiels} tous={body} actifs={active} actifsCaches={caches} tri={<SupplySort compact />} pending={pending} textes={{ filtres: tf('filtre.fournitures.filtres', 'Filtres'), fermer: tf('filtre.fournitures.fermer_les_filtres', 'Fermer les filtres'), voir: tf('filtre.fournitures.voir_les_resultats', 'Voir les résultats') }} />
+      {active > 0 && (
+        <button type="button" onClick={clear} className="mt-1 hidden h-11 text-sm font-semibold text-brand-ink hover:underline lg:block">
+          {tf('filtre.fournitures.effacer_les_filtres', 'Effacer les filtres')}</button>
+      )}
     </div>
   );
 }

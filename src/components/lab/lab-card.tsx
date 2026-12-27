@@ -1,9 +1,10 @@
 import { dict } from '@/lib/content/dictionary';
-import { Clock, Cube, MapPin } from '@phosphor-icons/react/dist/ssr';
+import { Clock, MapPin } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { LabCard as Card, LabMeta } from '@/lib/lab/types';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { StatutConfiance } from '@/components/ui/statut-confiance';
+import { SansPhoto } from '@/components/ui/sans-photo';
 import { CardImage } from '@/components/ui/card-image';
 
 /** Carte d'un laboratoire dans l'annuaire. */
@@ -15,21 +16,19 @@ export async function LabCard({ lab, meta, priority = false }: { lab: Card; meta
     <article className="relative flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  transition-colors hover:shadow-raised sm:flex-row">
       <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page sm:w-44">
         {lab.photo ? (
-          <CardImage src={lab.photo} alt="" fill sizes="(min-width: 640px) 176px, 100vw" className="object-cover" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} fallback={<div className="flex h-full items-center justify-center text-subtle-2"> <Cube size={36} aria-hidden /> </div>} />
+          <CardImage src={lab.photo} alt="" fill sizes="(min-width: 640px) 176px, 100vw" className="object-cover" loading={priority ? 'eager' : 'lazy'} fetchPriority={priority ? 'high' : 'auto'} fallback={<SansPhoto label={tf('site.commun.photo_a_venir', 'Photo à venir')} />} />
         ) : (
-          <div className="flex h-full items-center justify-center text-subtle-2">
-            <Cube size={36} aria-hidden />
-          </div>
+          <SansPhoto label={tf('site.commun.photo_a_venir', 'Photo à venir')} />
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {lab.verified ? (
             <StatutConfiance statut="professionnel" />
-          ) : (
-            <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
+          ) : lab.isExample ? null : (
+            <span className="rounded-full bg-page px-2 py-0.5 text-sm font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
           )}
-          {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.labo.empreintes_numeriques', 'Empreintes numériques')}</span>}
+          {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-sm font-semibold text-brand-ink">{tf('site.labo.empreintes_numeriques', 'Empreintes numériques')}</span>}
           <ExampleBadge show={lab.isExample} />
         </div>
         <h2 className="text-lg font-semibold leading-snug text-brand-ink">
@@ -53,11 +52,11 @@ export async function LabCard({ lab, meta, priority = false }: { lab: Card; meta
         {works.length > 0 && (
           <ul className="flex flex-wrap gap-1.5" aria-label={tf('site.labo.travaux_proposes', 'Travaux proposés')}>
             {works.map((w) => (
-              <li key={w} className="rounded-lg bg-page px-2 py-1 text-xs text-ink">
+              <li key={w} className="rounded-lg bg-page px-2 py-1 text-sm text-ink">
                 {w}
               </li>
             ))}
-            {lab.workTypes.length > 4 && <li className="px-1 py-1 text-xs text-subtle">+{lab.workTypes.length - 4}</li>}
+            {lab.workTypes.length > 4 && <li className="px-1 py-1 text-sm text-subtle">+{lab.workTypes.length - 4}</li>}
           </ul>
         )}
       </div>

@@ -58,7 +58,7 @@ async function Teaser({ params }: Props) {
   const d = l.details ?? {};
   const wanted = l.transaction === 'wanted';
   const price = wanted ? (d.budgetMax ? tf('site.cession.budget', 'Budget {montant}', { montant: formatPrice(d.budgetMax) }) : tf('site.cession.budget_sur_demande', 'Budget communiqué sur demande')) : l.price === null ? tf('site.cession.prix_sur_dossier', 'Prix communiqué sur dossier') : formatPrice(l.price, l.priceUnit);
-  /** Montant connu : en grand. Sinon c'est une phrase, qui ne doit pas dominer le titre. */
+  /** Montant connu : en grand. Sinon une information secondaire : les chiffres clés, juste en dessous, passent devant (UX-026). */
   const amount = wanted ? !!d.budgetMax : l.price !== null;
   const figures = [
     { icon: ChartBar, label: tf('site.cession.chiffre_d_affaires_annuel', 'Chiffre d’affaires annuel'), value: d.revenueRange ? meta.revenueRanges[d.revenueRange] : null },
@@ -103,14 +103,14 @@ async function Teaser({ params }: Props) {
               width: p.width,
               height: p.height,
               variants: p.variants,
-              alt: i === 0 ? tf('site.cession.photo_d_illustration_du_cabinet', 'Photo d’illustration du cabinet') : tf('site.cession.photo_d_illustration_du_cabinet_v', 'Photo d’illustration du cabinet {numero}', { numero: i + 1 }),
+              alt: i === 0 ? tf('site.cession.photo_du_cabinet', 'Photo du cabinet') : tf('site.cession.photo_du_cabinet_n', 'Photo du cabinet {numero}', { numero: i + 1 }),
             }))}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
-            <span className="text-xs text-subtle-2">·</span>
-            <span className="text-xs font-medium text-subtle">{meta.practiceTypes[l.category] ?? l.category}</span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-subtle">
+            <span className="text-sm font-semibold text-brand-ink">{meta.transactions[l.transaction] ?? l.transaction}</span>
+            <span className="text-sm text-subtle-2">·</span>
+            <span className="text-sm font-medium text-subtle">{meta.practiceTypes[l.category] ?? l.category}</span>
+            <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-sm font-semibold text-subtle">
               <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.annonce_confidentielle', 'Annonce confidentielle')}</span>
             <ExampleBadge show={l.isExample} />
           </div>
@@ -122,7 +122,7 @@ async function Teaser({ params }: Props) {
             {l.city} <span className="text-subtle-2">{tf('site.cession.adresse_communiquee_dans_le_dossier', '— adresse communiquée dans le dossier')}</span>
           </p>
           <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
-            <p className={`font-display font-bold text-ink ${amount ? 'text-3xl' : 'text-xl text-brand-ink'}`}>{price}</p>
+            <p className={amount ? 'font-display text-3xl font-bold text-ink' : 'text-subtle'}>{price}</p>
             {!wanted && <AjouterAuProjet kind="listing" refId={l.id} />}
           </div>
 
@@ -159,7 +159,7 @@ async function Teaser({ params }: Props) {
             </section>
           )}
           <EtapesSuivantes
-            contexte={{ source: 'transfer', transaction: l.transaction, city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2, chairs: d.chairs, staffCount: d.staffCount, equipmentSummary: d.equipmentSummary }}
+            contexte={{ source: 'transfer', transaction: l.transaction, city: l.city, price: l.price, priceUnit: l.priceUnit, surfaceM2: l.surfaceM2 }}
           />
           {l.publishedAt && <p className="mt-6 text-sm text-subtle-2">{tf('site.cession.annonce_publiee_le', 'Annonce publiée le') + ' '}{formatDate(l.publishedAt)}</p>}
         </article>
@@ -168,7 +168,7 @@ async function Teaser({ params }: Props) {
           <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <RequestPanel listingId={l.id} slug={l.slug} wanted={wanted} nda={nda} />
           </div>
-          <p className="mt-3 px-1 text-xs text-subtle">{tf('site.cession.wisal_ne_transmet_jamais_l_identite_du', 'Wisal ne transmet jamais l’identité du cédant sans son accord.')}</p>
+          <p className="mt-3 px-1 text-sm text-subtle">{tf('site.cession.wisal_ne_transmet_jamais_l_identite_du', 'Wisal ne transmet jamais l’identité du cédant sans son accord.')}</p>
         </aside>
       </div>
       <TransferMobileCta price={price} label={wanted ? tf('site.cession.contacter', 'Contacter') : tf('site.cession.demander_le_dossier', 'Demander le dossier')} targetId="dossier" />

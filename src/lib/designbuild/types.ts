@@ -9,7 +9,7 @@ export type DesignBuildMeta = {
   priceUnits: Record<string, string>;
 };
 
-export type ProPhoto = { id: string; caption: string | null; large: string; small: string; width: number; height: number };
+export type ProPhoto = { /** Rendue au professionnel et à l'équipe : voir lib/media/origine.ts. */ origine?: import('@/lib/media/origine').Origine; id: string; caption: string | null; large: string; small: string; width: number; height: number };
 
 export type ProCard = {
   /** Donnée d'exemple (démo) : badge « Exemple ». */

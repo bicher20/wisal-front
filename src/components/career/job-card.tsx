@@ -16,9 +16,8 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
   return (
     <article className="relative flex flex-col gap-3 rounded-[var(--radius)] shadow-card bg-card p-4  transition-colors hover:shadow-raised sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-ink">{label(meta.contractTypes, job.transaction)}</span>
-        {job.job?.schedule && <span className="rounded-full bg-page px-2.5 py-0.5 text-xs font-medium text-subtle">{label(meta.schedules, job.job.schedule)}</span>}
-        {job.featured && <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-semibold text-white">{tf('site.emploi.a_la_une', 'À la une')}</span>}
+        <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-sm font-semibold text-brand-ink">{label(meta.contractTypes, job.transaction)}</span>
+        {job.featured && <span className="rounded-full bg-brand px-2.5 py-0.5 text-sm font-semibold text-white">{tf('site.emploi.a_la_une', 'À la une')}</span>}
         <ExampleBadge show={job.isExample} />
       </div>
       <h3 className="text-lg font-semibold leading-snug text-brand-ink" style={{ fontFamily: 'var(--font-sans)', letterSpacing: 0 }}>
@@ -30,6 +29,11 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
         <span className="inline-flex items-center gap-1">
           <Briefcase size={16} aria-hidden /> {label(meta.professions, job.category)}
         </span>
+        {job.job?.schedule && (
+          <span className="inline-flex items-center gap-1">
+            <Clock size={16} aria-hidden /> {label(meta.schedules, job.job.schedule)}
+          </span>
+        )}
         <span className="inline-flex items-center gap-1">
           <MapPin size={16} aria-hidden /> {job.district ? `${job.district}, ` : ''}
           {job.city}
@@ -42,12 +46,12 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
       </p>
       {job.tags?.length ? (
         <div className="relative z-10">
-          <TagChips tags={job.tags} hrefFor={(t) => `/career?tag=${t}`} max={3} label={tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')} />
+          <TagChips tags={job.tags} hrefFor={(t) => `/career?tag=${t}`} max={2} label={tf('site.emploi.specialites_et_competences', 'Spécialités et compétences')} />
         </div>
       ) : null}
       <div className="mt-auto flex flex-wrap items-end justify-between gap-2 border-t border-line pt-3">
         <p className="font-semibold text-ink">{salary ?? <span className="font-normal text-subtle">{tf('site.emploi.salaire_selon_profil', 'Salaire selon profil')}</span>}</p>
-        <p className="flex items-center gap-2 text-xs text-subtle-2">
+        <p className="flex items-center gap-2 text-sm text-subtle-2">
           {job.publisher && (
             <span className="inline-flex items-center gap-1 font-medium text-subtle">
               {job.publisher}
@@ -56,7 +60,7 @@ export function JobCard({ job, meta }: { job: Card; meta: CareerMeta }) {
           )}
           {job.publishedAt && (
             <span className="inline-flex items-center gap-1">
-              <Clock size={14} aria-hidden /> {formatDate(job.publishedAt)}
+              {formatDate(job.publishedAt)}
             </span>
           )}
         </p>

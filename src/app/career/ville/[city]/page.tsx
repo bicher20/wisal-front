@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   const [stats, known] = await Promise.all([cityStats(), getCities()]);
   const city = cityFromSlug(slug, stats, known);
   if (!city) notFound();
-  const [result, meta, intro] = await Promise.all([searchJobs({ city }), getCareerMeta(), cityIntro('career', slug)]);
+  const [result, meta, intro] = await Promise.all([searchJobs({ city, featured: 'false' }), getCareerMeta(), cityIntro('career', slug)]);
   return (
     <CityPage rubric="career" city={city} slug={slug} total={result.total} unavailable={result.unavailable} intro={intro} stats={stats} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (

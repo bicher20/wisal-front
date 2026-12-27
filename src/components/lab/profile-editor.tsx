@@ -12,6 +12,8 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { EmptyState } from '@/components/account/account-shell';
 import { LoadFailure } from '@/components/load-failure';
+import { EtiquetteImage } from '@/components/ui/etiquette-image';
+import type { Origine } from '@/lib/media/origine';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { useLabMeta, useMyLabs } from '@/lib/lab/hooks';
@@ -32,7 +34,7 @@ type Profile = {
 type ProfileResponse = {
   organization: { id: string; name: string; city: string | null; verificationStatus: 'pending' | 'approved' | 'rejected'; rejectionReason: string | null };
   profile: Profile | null;
-  photos: { id: string; large: string; small: string }[];
+  photos: { id: string; large: string; small: string; origine?: Origine }[];
 };
 
 export function ProfileEditorPage() {
@@ -251,6 +253,7 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
             {data.photos.map((ph) => (
               <li key={ph.id} className="relative aspect-[4/3] overflow-hidden rounded-xl bg-page">
                 <Image src={ph.small} alt="" fill sizes="200px" className="object-cover" />
+                <EtiquetteImage origine={ph.origine} />
                 <button type="button" aria-label={tf('espace.labo.supprimer_la_photo', 'Supprimer la photo')} onClick={() => delPhoto.mutate(ph.id)} className="absolute right-1 top-1 flex size-9 items-center justify-center rounded-lg bg-card/90 text-ink hover:bg-card">
                   <Trash size={18} />
                 </button>

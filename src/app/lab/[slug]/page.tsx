@@ -69,10 +69,10 @@ async function Profile({ params }: Props) {
           <div className="flex flex-wrap items-center gap-2">
             {lab.verified ? (
               <StatutConfiance statut="professionnel" />
-            ) : (
-              <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
+            ) : lab.isExample ? null : (
+              <span className="rounded-full bg-page px-2 py-0.5 text-sm font-medium text-subtle">{tf('site.labo.en_cours_de_verification', 'En cours de vérification')}</span>
             )}
-            {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-xs font-semibold text-brand-ink">{tf('site.labo.accepte_les_empreintes_numeriques_stl', 'Accepte les empreintes numériques (STL, PLY)')}</span>}
+            {lab.acceptsDigital && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-sm font-semibold text-brand-ink">{tf('site.labo.accepte_les_empreintes_numeriques_stl', 'Accepte les empreintes numériques (STL, PLY)')}</span>}
           </div>
           <ExampleBadge show={lab.isExample} className="self-start" />
           <StatsFiche rubrique="lab" ville={lab.city} exemple={lab.isExample} />
@@ -128,12 +128,12 @@ async function Profile({ params }: Props) {
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <div className="rounded-[var(--radius)] shadow-card bg-card p-5 ">
             <h2 className="text-lg font-bold text-brand-ink">{tf('site.labo.envoyer_un_bon_de_travail', 'Envoyer un bon de travail')}</h2>
-            {lab.verified ? (
+            {(lab.acceptsOrders ?? lab.verified) ? (
               <>
                 <p className="mt-1 text-sm text-subtle">{tf('site.labo.schema_dentaire_teinte_date_souhaitee_et', 'Schéma dentaire, teinte, date souhaitée et fichiers STL : le laboratoire reçoit tout et vous tenez informé à chaque étape.')}</p>
                 <Link href={`/espace/lab/nouveau?lab=${lab.id}`} className="mt-4 flex h-12 items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
                   {tf('site.labo.creer_un_bon_de_travail', 'Créer un bon de travail')}</Link>
-                <p className="mt-2 text-xs text-subtle-2">{tf('site.labo.compte_praticien_requis_le_reglement_des', 'Compte praticien requis. Le règlement des travaux se fait directement avec le laboratoire.')}</p>
+                <p className="mt-2 text-sm text-subtle-2">{tf('site.labo.compte_praticien_requis_le_reglement_des', 'Compte praticien requis. Le règlement des travaux se fait directement avec le laboratoire.')}</p>
               </>
             ) : (
               <p className="mt-1 text-sm text-subtle">{tf('site.labo.ce_laboratoire_est_en_cours_de', 'Ce laboratoire est en cours de vérification par l’équipe Wisal. Les bons de travail seront possibles après validation.')}</p>

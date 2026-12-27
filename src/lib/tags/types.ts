@@ -3,7 +3,7 @@ import { dictRecord } from '@/lib/content/current';
 export type TagFacet = 'specialty' | 'skill' | 'theme' | 'clinical_use' | 'space';
 export type TagChip = { slug: string; label: string; facet: TagFacet };
 export type PublicTarget = 'listing' | 'course' | 'page' | 'product' | 'inspiration';
-export type TagPreview = { target: PublicTarget; id: string; slug: string; title: string; subtitle: string | null; image: string | null; kind: string | null; score?: number; tags: TagChip[] };
+export type TagPreview = { target: PublicTarget; id: string; slug: string; title: string; subtitle: string | null; image: string | null; kind: string | null; score?: number; /** Contenu d'exemple. Absent : API précédente. */ isExample?: boolean; tags: TagChip[] };
 export type TagPageData = {
   tag: { slug: string; label: string; labelAr: string | null; description: string | null; facet: TagFacet; facetLabel: string };
   total: number;

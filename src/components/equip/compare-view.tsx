@@ -66,12 +66,12 @@ export function CompareView() {
         <table className="w-full min-w-[560px] border-separate border-spacing-0 overflow-hidden rounded-[var(--radius)] shadow-card bg-card text-sm">
           <thead>
             <tr>
-              <th scope="col" className="sticky left-0 z-10 w-28 border-b border-line bg-card p-3 text-left align-bottom text-xs font-medium text-subtle-2 sm:w-48">{tf('site.equipement.produit_2', 'Produit')}</th>
+              <th scope="col" className="sticky left-0 z-10 w-28 border-b border-line bg-card p-3 text-left align-bottom text-sm font-medium text-subtle-2 sm:w-48">{tf('site.equipement.produit_2', 'Produit')}</th>
               {items.map((i) => (
                 <th key={i.id} scope="col" className="border-b border-l border-line p-3 text-left align-top font-normal">
                   <div className="relative mb-2 aspect-[4/3] overflow-hidden rounded-lg bg-page">{i.photo && <Image src={i.photo} alt="" fill sizes="200px" className="object-cover" />}</div>
                   <Link href={`/equip/${i.slug}`} className="font-semibold text-ink hover:text-brand-ink">{i.name}</Link>
-                  <button type="button" onClick={() => setCompare(removeItem(state, i.id))} className="mt-1 flex items-center gap-1 text-xs font-semibold text-subtle hover:text-ink">
+                  <button type="button" onClick={() => setCompare(removeItem(state, i.id))} className="mt-1 flex items-center gap-1 text-sm font-semibold text-subtle hover:text-ink">
                     <X size={12} aria-hidden />{' ' + tf('site.equipement.retirer', 'Retirer')}</button>
                 </th>
               ))}

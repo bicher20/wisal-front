@@ -9,6 +9,7 @@ import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { JobCard } from '@/components/career/job-card';
 import { JobFilters, JobSort } from '@/components/career/job-filters';
+import { ALaUne, ALaUneSuite, dontUne } from '@/components/annonces/a-la-une';
 import { getCareerMeta, searchJobs, type JobFilters as Filters } from '@/lib/career/data';
 import { label } from '@/lib/career/format';
 import { withLink } from '@/lib/content/with-link';
@@ -68,13 +69,15 @@ async function Results({ searchParams }: Props) {
   const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
   const title = t('career.recherche.titre', '{quoi} {lieu}', { quoi: what, lieu: where });
   const n = formatNumber(result.total);
+  const featured = result.featured ?? [];
+  const dont = await dontUne(result.featuredTotal);
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{title}</h1>
           {!result.unavailable && <StatsSearch rubrique="career" filtres={filters} resultats={result.total} />}
-          <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('career.total_n', '{n} offres', { n }) : t('career.total_1', '{n} offre', { n })}</p>
+          <p className="mt-1 text-subtle" data-testid="total">{result.unavailable ? null : (result.total > 1 ? t('career.total_n', '{n} offres', { n }) : t('career.total_1', '{n} offre', { n })) + dont}</p>
         </div>
         <div className="hidden shrink-0 lg:block">
           <JobSort />
@@ -93,10 +96,11 @@ async function Results({ searchParams }: Props) {
         </p>
       ) : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-label={tf('site.emploi.offres', 'Offres')} className="flex flex-col gap-3">
+        <section aria-label={tf('site.emploi.offres', 'Offres')} className="flex min-w-0 flex-col gap-4">
+          <ALaUne items={featured} rendre={(j) => <JobCard job={{ ...j, featured: false }} meta={meta} />} />
           {result.unavailable ? (
             <Unavailable />
-          ) : result.items.length === 0 ? (
+          ) : result.items.length === 0 && featured.length === 0 ? (
             <EmptyState
               title={t('vide.career.titre', 'Aucune offre ne correspond à ces critères pour l’instant')}
               text={t('vide.career.texte', 'Créez une alerte : vous recevrez un email dès qu’une offre correspondante est publiée. Votre profil candidat permet aussi aux recruteurs de vous trouver.')}
@@ -106,6 +110,7 @@ async function Results({ searchParams }: Props) {
           ) : (
             result.items.map((j) => <JobCard key={j.id} job={j} meta={meta} />)
           )}
+          <ALaUneSuite items={featured} colonnes="sm:grid-cols-1" rendre={(j) => <JobCard job={{ ...j, featured: false }} meta={meta} />} />
           {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">

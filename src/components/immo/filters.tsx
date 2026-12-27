@@ -1,14 +1,13 @@
 'use client';
 
-import { Funnel } from '@phosphor-icons/react/dist/ssr';
 import { parseAsString, useQueryStates } from 'nuqs';
-import { Button, Drawer } from '@heroui/react';
 import { useTransition } from 'react';
 import { FilterSelect } from '@/components/ui/filter-select';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { useCities, useDictionary } from '@/lib/content/use-dictionary';
 import { fromPairs, isAmount, toPairs } from '@/lib/content/cities';
 import { formatNumber } from '@/lib/format';
+import { BarreFiltres } from '@/components/search/barre-filtres';
 import { ActiveFilters, type ActiveFilter } from '@/components/search/active-filters';
 
 const parsers = {
@@ -34,7 +33,7 @@ const SHORT_TX_DEFAULT: Record<string, string> = { lease_transfer: 'Cession de b
 
 /**
  * Filtres de recherche Immo : chaque choix est écrit dans l'URL (partageable, retour arrière),
- * la page serveur relit l'URL et renvoie les résultats. Sur mobile, les filtres s'ouvrent dans un panneau.
+ * la page serveur relit l'URL et renvoie les résultats. Les filtres secondaires sont dans un panneau (BarreFiltres).
  */
 /** Budgets par défaut ; liste modifiable dans l'admin (Libellés et listes > Listes d’options). */
 // @dictionnaire budget.immo
@@ -68,22 +67,36 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
     <FilterSelect label={label} value={q[key]} onChange={(v) => set({ [key]: v })} options={options} allLabel={placeholder} />
   );
 
+  const ville = select(tf('filtre.immo.ville', 'Ville'), 'city', CITIES.map((c) => [c, c]), allCities);
+  const bien = select(tf('filtre.immo.type_de_bien', 'Type de bien'), 'category', Object.entries(meta.categories), tf('filtre.immo.tous_les_biens', 'Tous les biens'));
+  const budget = select(tf('filtre.immo.budget_max', 'Budget max'), 'maxPrice', BUDGETS, tf('filtre.immo.sans_limite', 'Sans limite'));
+  const essentiels = (
+    <>
+      {ville}
+      {select(tf('filtre.immo.type_de_transaction', 'Type de transaction'), 'transaction', Object.entries(meta.transactions).map(([v, l]) => [v, SHORT_TX[v] ?? l]), tf('filtre.immo.tout', 'Tout'))}
+      {bien}
+      {budget}
+    </>
+  );
+  /** Filtres du panneau seulement : leur nombre s'affiche sur « Plus de filtres ». */
+  const caches = [q.minSurface, q.elevator, q.parking].filter(Boolean).length;
+
   const body = (
-    <div className="grid gap-3 sm:grid-cols-2 lg:flex lg:flex-wrap lg:items-end">
-      <div role="group" aria-label={tf('filtre.immo.type_de_transaction', 'Type de transaction')} className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1 sm:col-span-2 lg:col-span-1 lg:flex lg:flex-wrap lg:rounded-full">
+    <div className="grid gap-4">
+      <div role="group" aria-label={tf('filtre.immo.type_de_transaction', 'Type de transaction')} className="grid grid-cols-2 gap-1 rounded-2xl bg-page p-1">
         {[['', tf('filtre.immo.tout', 'Tout')], ...Object.entries(meta.transactions)].map(([v, l]) => {
           const on = (q.transaction ?? '') === v;
           return (
-            <button key={v} type="button" aria-pressed={on} onClick={() => set({ transaction: v || null })} className={`h-10 rounded-xl px-3 text-sm font-medium transition-colors lg:h-9 lg:rounded-full ${on ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
+            <button key={v} type="button" aria-pressed={on} onClick={() => set({ transaction: v || null })} className={`h-11 rounded-xl px-3 text-sm font-medium transition-colors ${on ? 'bg-card text-ink shadow-card' : 'text-subtle hover:text-ink'}`}>
               {SHORT_TX[v] ?? l}
             </button>
           );
         })}
       </div>
-      <div className="lg:w-44">{select(tf('filtre.immo.ville', 'Ville'), 'city', CITIES.map((c) => [c, c]), allCities)}</div>
-      <div className="lg:w-52">{select(tf('filtre.immo.type_de_bien', 'Type de bien'), 'category', Object.entries(meta.categories), tf('filtre.immo.tous_les_biens', 'Tous les biens'))}</div>
-      <div className="lg:w-44">{select(tf('filtre.immo.budget_max', 'Budget max'), 'maxPrice', BUDGETS, tf('filtre.immo.sans_limite', 'Sans limite'))}</div>
-      <div className="lg:w-40">{select(tf('filtre.immo.surface_min', 'Surface min'), 'minSurface', [['50', '50 m²'], ['80', '80 m²'], ['120', '120 m²'], ['200', '200 m²']], tf('filtre.immo.toutes_surfaces', 'Toutes'))}</div>
+      {ville}
+      {bien}
+      {budget}
+      {select(tf('filtre.immo.surface_min', 'Surface min'), 'minSurface', [['50', '50 m²'], ['80', '80 m²'], ['120', '120 m²'], ['200', '200 m²']], tf('filtre.immo.toutes_surfaces', 'Toutes'))}
       <div className="flex gap-2">
         {(['elevator', 'parking'] as const).map((k) => {
           const on = q[k] === 'true';
@@ -95,7 +108,7 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
         })}
       </div>
       {active > 0 && (
-        <button type="button" onClick={() => set({ city: null, transaction: null, category: null, maxPrice: null, minSurface: null, elevator: null, parking: null })} className="h-11 px-2 text-sm font-semibold text-brand-ink hover:underline">
+        <button type="button" onClick={() => set({ city: null, transaction: null, category: null, maxPrice: null, minSurface: null, elevator: null, parking: null })} className="h-11 justify-self-start px-2 text-sm font-semibold text-brand-ink hover:underline">
           {tf('filtre.immo.effacer_les_filtres', 'Effacer les filtres')}</button>
       )}
     </div>
@@ -103,31 +116,7 @@ export function ImmoFilters({ meta }: { meta: ImmoMeta }) {
 
   return (
     <div aria-busy={pending}>
-      <div className="hidden rounded-[var(--radius)] shadow-card bg-card p-4  lg:block">{body}</div>
-      {/* Téléphone : filtres et tri sur une ligne, les résultats remontent d'autant */}
-      <div className="grid grid-cols-2 gap-2 lg:hidden">
-        <Drawer>
-          <Button variant="outline" className="h-full min-h-11 w-full bg-card font-semibold">
-            <Funnel size={18} aria-hidden /> {' '}{tf('filtre.immo.filtres', 'Filtres')}{active ? ` (${active})` : ''}
-          </Button>
-          <Drawer.Backdrop>
-            <Drawer.Content placement="bottom">
-              <Drawer.Dialog className="max-h-[90dvh]">
-                <Drawer.CloseTrigger aria-label={tf('filtre.immo.fermer_les_filtres', 'Fermer les filtres')} />
-                <Drawer.Header>
-                  <Drawer.Heading>{tf('filtre.immo.filtres', 'Filtres')}</Drawer.Heading>
-                </Drawer.Header>
-                <Drawer.Body className="overflow-y-auto">{body}</Drawer.Body>
-                <Drawer.Footer>
-                  <Button slot="close" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">
-                    {tf('filtre.immo.voir_les_resultats', 'Voir les résultats')}</Button>
-                </Drawer.Footer>
-              </Drawer.Dialog>
-            </Drawer.Content>
-          </Drawer.Backdrop>
-        </Drawer>
-        <SortSelect compact />
-      </div>
+      <BarreFiltres essentiels={essentiels} tous={body} actifs={active} actifsCaches={caches} tri={<SortSelect compact />} pending={pending} textes={{ filtres: tf('filtre.immo.filtres', 'Filtres'), fermer: tf('filtre.immo.fermer_les_filtres', 'Fermer les filtres'), voir: tf('filtre.immo.voir_les_resultats', 'Voir les résultats') }} />
       <div className="mt-3 empty:hidden">
         <ActiveFilters filters={chips} onRemove={(k) => set({ [k]: null })} onReset={() => set(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])))} />
       </div>
