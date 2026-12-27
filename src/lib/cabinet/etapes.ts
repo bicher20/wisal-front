@@ -2,16 +2,24 @@ import { MONTANT_SIMULATEUR, SURFACE_PROJET } from '@/lib/projet/prefill';
 import { msg, type Msg } from '@/lib/content/shared';
 import { STEPS, type Kind, type ProjectDetail, type Reperes, type Step } from './types';
 
-/** Étapes utiles à chaque type de projet ; les autres restent réactivables depuis la page du projet. */
-const UTILES: Record<Kind, readonly Step[]> = {
+/**
+ * Étapes utiles à chaque type de projet, dans l'ordre conseillé. La définition est celle de l'API (`GET /api/cabinet-projects/model`, lue par
+ * `useEtapes`) ; cette copie s'affiche en attendant sa réponse, ou si elle ne vient pas. Un essai de chaque côté garde les mêmes valeurs.
+ */
+const REPLI: Record<Kind, readonly Step[]> = {
   creation: STEPS,
-  takeover: STEPS,
-  extension: ['preparation', 'finance', 'design', 'build', 'equip', 'opening'],
-  equipment: ['preparation', 'finance', 'equip'],
+  takeover: ['preparation', 'local', 'finance', 'formalities', 'design', 'build', 'equip', 'team', 'opening'],
+  extension: ['preparation', 'finance', 'design', 'formalities', 'build', 'equip', 'opening'],
+  equipment: ['preparation', 'finance', 'equip', 'formalities'],
 };
-export const etapesUtiles = (kind: Kind): readonly Step[] => UTILES[kind];
+export type Modele = { kinds: { kind: string; steps: string[] }[] };
+/** Une étape que ce site ne connaît pas encore est laissée de côté : il n'a pas de texte pour elle. */
+export function etapesUtiles(kind: Kind, modele?: Modele): readonly Step[] {
+  const lues = modele?.kinds.find((k) => k.kind === kind)?.steps.filter((s): s is Step => (STEPS as readonly string[]).includes(s));
+  return lues?.length ? lues : REPLI[kind];
+}
 /** Étapes sur lesquelles une question est posée à la création : la préparation et l'ouverture se déduisent du reste. */
-export const etapesAChoisir = (kind: Kind) => UTILES[kind].filter((s) => s !== 'preparation' && s !== 'opening');
+export const etapesAChoisir = (utiles: readonly Step[]) => utiles.filter((s) => s !== 'preparation' && s !== 'opening');
 
 const entre = (n: number | null | undefined, min: number, max: number) => (typeof n === 'number' && Number.isInteger(n) && n >= min && n <= max ? n : undefined);
 
@@ -85,9 +93,12 @@ export function reperesApi(r: Reperes) {
 /** Champs vides retirés : la création n'envoie que ce que la personne a écrit. */
 export const renseignes = <T extends object>(o: T) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== null && v !== undefined)) as { [K in keyof T]?: NonNullable<T[K]> };
 
+/** Actions qui se font dans l'étape elle-même, sur la page du projet. */
+const SUR_PLACE = ['comparer_locaux', 'preparer_ouverture', 'marquer_etape_reglee', 'suivre_demarches', 'mettre_a_jour_etape', 'debloquer_etape'];
+export const surPlace = (a: { key: string }) => SUR_PLACE.includes(a.key);
 /** Où mène la prochaine action. Certaines se font sur la page du projet elle-même. */
 export function hrefAction(projet: string, a: { key: string; step: Step; href: string }): string {
   if (a.key === 'completer_projet') return `/espace/projets/${projet}?modifier=1`;
-  if (['comparer_locaux', 'preparer_ouverture', 'marquer_etape_reglee'].includes(a.key)) return `/espace/projets/${projet}#etape-${a.step}`;
+  if (surPlace(a)) return `/espace/projets/${projet}#etape-${a.step}`;
   return avecProjet(a.key === 'simuler_financement' && !a.href.includes('#') ? `${a.href}#simulateur` : a.href, projet);
 }

@@ -6,6 +6,7 @@ import { dictTools } from '@/lib/content/shared';
 import { getMenus, headerLayout } from '@/lib/content/menus';
 import { PROJECT_PATH } from '@/lib/rubrics';
 import { AccountButton } from './account-button';
+import { LienMonProjet } from './cabinet/lien-mon-projet';
 import { Logo } from './logo';
 import { MobileNav } from './mobile-nav';
 import { MoreMenu } from './more-menu';
@@ -35,10 +36,10 @@ export async function SiteHeader() {
         <nav aria-label={tf('site.commun.rubriques_principales', 'Rubriques principales')} className="relative hidden items-center lg:flex xl:gap-1">
           {direct.map((r) =>
             r.href === PROJECT_PATH ? (
-              <Link key={r.key} href={r.href} title={r.title} className="me-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-soft px-4 text-sm font-semibold text-brand transition-colors hover:text-brand-ink 2xl:text-[0.9375rem]">
+              <LienMonProjet key={r.key} href={r.href} title={r.title} className="me-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-soft px-4 text-sm font-semibold text-brand transition-colors hover:text-brand-ink 2xl:text-[0.9375rem]">
                 <Compass size={18} weight="bold" aria-hidden />
                 {r.label}
-              </Link>
+              </LienMonProjet>
             ) : (
               <Link key={r.key} href={r.href} title={r.title} className={ITEM}>
                 {r.label}

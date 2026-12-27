@@ -22,7 +22,7 @@ export default async function Page() {
     <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:pb-16">
       <Breadcrumb items={[{ t: ['projet.public.ariane', 'Mon projet'] }]} />
       <header className="mb-8 mt-4 max-w-3xl">
-        <h1 className="text-[2rem] font-bold leading-tight text-brand-ink sm:text-[2.75rem]">{t('projet.public.titre', 'Un projet de cabinet, un seul endroit pour avancer')}</h1>
+        <h1 className="text-balance text-[2rem] font-bold leading-tight text-brand-ink sm:text-[2.75rem]">{t('projet.public.titre', 'Créez votre projet en 3 questions')}</h1>
         <p className="mt-3 text-lg leading-relaxed text-subtle">{t('projet.public.texte', 'Dites-nous où vous en êtes. Vous voyez tout de suite les étapes de votre projet et les pages utiles, sans créer de compte.')}</p>
       </header>
       <EntreePublique />

@@ -3,10 +3,11 @@
 import { ArrowRight, CaretRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import { hrefAction } from '@/lib/cabinet/etapes';
-import { actionDe, ETAPE, TYPE } from '@/lib/cabinet/textes';
+import { actionDe, etapeDe, TYPE } from '@/lib/cabinet/textes';
 import type { ProjectStatus, ProjectSummary } from '@/lib/cabinet/types';
 import { msg } from '@/lib/content/shared';
 import { useDictionary } from '@/lib/content/use-dictionary';
+import { formatDate } from '@/lib/format';
 import { Frise } from './frise';
 
 const STATUT: Record<Exclude<ProjectStatus, 'active'>, ReturnType<typeof msg>> = {
@@ -17,7 +18,7 @@ const STATUT: Record<Exclude<ProjectStatus, 'active'>, ReturnType<typeof msg>> =
 export function StatutProjet({ status }: { status: ProjectStatus }) {
   const { tm } = useDictionary();
   if (status === 'active') return null;
-  return <span className="rounded-full bg-page px-2.5 py-1 text-xs font-semibold text-subtle">{tm(STATUT[status])}</span>;
+  return <span className="rounded-full bg-page px-2.5 py-1 text-sm font-semibold text-subtle">{tm(STATUT[status])}</span>;
 }
 
 /** Carte d'un projet : nom, ville, étapes d'un coup d'œil, prochaine action. `lecture` : aperçu sans lien (exemple). */
@@ -40,8 +41,14 @@ export function CarteProjet({ project: p, titre: Titre = 'h2', lecture = false }
       <div className="mt-auto flex flex-col gap-3 border-t border-line pt-4">
         {next && action && p.role === 'owner' && (
           <p className="text-sm text-subtle">
-            {tf('projet.prochaine_action', 'Prochaine action')}
-            <span className="mt-0.5 block font-semibold text-ink">{tm(action.titre, { ...next.vars, etape: tm(ETAPE[next.step].nom) })}</span>
+            {tf('projet.prochaine_etape', 'Votre prochaine étape')}
+            <span className="mt-0.5 block font-semibold text-ink">{tm(action.titre, { ...next.vars, etape: tm(etapeDe(next.step).nom) })}</span>
+          </p>
+        )}
+        {!next && p.waiting && (
+          <p className="text-sm text-subtle">
+            {tf('projet.attente.titre', 'Rien à faire de votre côté pour le moment')}
+            {p.waiting.since && <span className="mt-0.5 block font-semibold text-ink">{tf('projet.attente.carte', '{etape} : en attente depuis le {date}', { etape: tm(etapeDe(p.waiting.step).nom), date: formatDate(p.waiting.since) })}</span>}
           </p>
         )}
         {!lecture && (

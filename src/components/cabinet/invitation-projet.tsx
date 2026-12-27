@@ -11,7 +11,7 @@ export function InvitationProjet() {
   const { t: tf, tm } = useDictionary();
   return (
     <section aria-labelledby="invitation-projet" className="rounded-[var(--radius)] bg-card p-5 shadow-card sm:p-7">
-      <h2 id="invitation-projet" className="text-xl font-bold text-brand-ink">{tf('projet.invitation.titre', 'Un projet de cabinet, un seul endroit pour avancer')}</h2>
+      <h2 id="invitation-projet" className="text-xl font-bold text-brand-ink">{tf('projet.invitation.titre', 'Commencez votre projet de cabinet')}</h2>
       <p className="mt-1.5 max-w-2xl text-subtle">{tf('projet.invitation.texte', 'Choisissez votre situation. Vous obtenez vos étapes, la prochaine chose à faire, et toutes vos demandes au même endroit.')}</p>
       <ul className="mt-5 grid gap-x-6 border-t border-line sm:grid-cols-2">
         {KINDS.map((k) => (

@@ -10,7 +10,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { CarteProjet } from './carte-projet';
 import { Frise } from './frise';
 import { InvitationProjet } from './invitation-projet';
-import { ProchaineAction } from './prochaine-action';
+import { AttenteProjet, ProchaineAction } from './prochaine-action';
 
 /** Projet montré en tête : le mien d'abord, sinon celui que ma structure partage. */
 export function projetEnCours(items: ProjectSummary[]) {
@@ -43,7 +43,7 @@ export function ApercuProjet({ accountType, query: q }: { accountType: string; q
           <Link href={`/espace/projets/${p.id}`} className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">{tf('projet.ouvrir', 'Ouvrir le projet')} <CaretRight size={14} aria-hidden /></Link>
         </span>
       </div>
-      {p.nextAction && <div className="mb-5"><ProchaineAction projet={p.id} action={p.nextAction} steps={p.steps} titre="h3" /></div>}
+      {(p.nextAction || p.waiting) && <div className="mb-5">{p.nextAction ? <ProchaineAction projet={p.id} action={p.nextAction} titre="h3" /> : <AttenteProjet attente={p.waiting!} titre="h3" />}</div>}
       <Frise project={p} />
     </section>
   );

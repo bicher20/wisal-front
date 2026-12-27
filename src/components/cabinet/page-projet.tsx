@@ -9,14 +9,18 @@ import { StaleNotice } from '@/components/stale-notice';
 import { Unavailable } from '@/components/unavailable';
 import { ApiError, clientFetch } from '@/lib/api';
 import { UUID, useParametre } from '@/lib/cabinet/adresse';
-import { useProjet } from '@/lib/cabinet/api';
-import { modifiable, type ProjectDetail } from '@/lib/cabinet/types';
+import { useProjet, useVisite } from '@/lib/cabinet/api';
+import { etapeDe } from '@/lib/cabinet/textes';
+import { modifiable, type ProjectDetail, type Step } from '@/lib/cabinet/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { readInOrder } from '@/lib/reading-order';
+import { BudgetProjet } from './budget-projet';
+import { DepuisVisite } from './depuis-visite';
 import { EnteteProjet } from './entete-projet';
 import { EtapeProjet } from './etape-projet';
+import { Avancement } from './frise';
 import { PartageProjet } from './partage-projet';
-import { ProchaineAction } from './prochaine-action';
+import { AttenteProjet, ProchaineAction } from './prochaine-action';
 import { RattacherDemarche } from './rattacher-demarche';
 import { Dates, Documents, Historique, Partenaires } from './volets-projet';
 
@@ -68,28 +72,58 @@ export function Squelette() {
   );
 }
 
+/** Étape ouverte à l'arrivée : celle de l'adresse, sinon la prochaine à faire, sinon la première qui bouge. Les autres tiennent sur une ligne. */
+function premiere(p: ProjectDetail, suivante: Step | undefined): Step | undefined {
+  const ancre = window.location.hash.replace('#etape-', '');
+  return (p.steps.find((s) => s.key === ancre && !s.hidden) ?? p.steps.find((s) => s.key === suivante) ?? p.steps.find((s) => ['answered', 'blocked', 'waiting', 'active'].includes(s.state) && s.key !== 'preparation'))?.key;
+}
+
 function Projet({ project: p }: { project: ProjectDetail }) {
-  const { t: tf } = useDictionary();
+  const { t: tf, tm } = useDictionary();
   const proprietaire = p.role === 'owner';
   const demande = useParametre('modifier') === '1';
   const [choix, setChoix] = useState<boolean | null>(null);
   const edition = choix ?? (demande && modifiable(p));
   const modifier = useCallback(() => setChoix(true), []);
-  // Lien vers une étape (#etape-…) : elle n'existe qu'une fois le projet lu
-  useEffect(() => {
-    const ancre = window.location.hash.slice(1);
-    if (ancre.startsWith('etape-')) document.getElementById(ancre)?.scrollIntoView({ block: 'start' });
-  }, []);
+  useVisite(p.id, proprietaire);
   const suivante = p.status === 'active' && proprietaire ? p.nextAction ?? p.nextActions[0] ?? null : null;
+  const [ouvertes, setOuvertes] = useState<Step[]>(() => [premiere(p, suivante?.step)].filter((s) => s !== undefined));
+  const ouvrir = useCallback((s: Step) => {
+    setOuvertes((l) => (l.includes(s) ? l : [...l, s]));
+    requestAnimationFrame(() => {
+      const etape = document.getElementById(`etape-${s}`);
+      etape?.scrollIntoView({ block: 'start' });
+      etape?.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
+    });
+  }, []);
+  // Lien vers une étape (#etape-…) : elle n'existe qu'une fois le projet lu, et l'adresse peut changer ensuite sans quitter la page
+  useEffect(() => {
+    const suivre = () => {
+      const s = window.location.hash.replace('#etape-', '');
+      if (p.steps.some((x) => x.key === s && !x.hidden)) ouvrir(s as Step);
+    };
+    suivre();
+    window.addEventListener('hashchange', suivre);
+    return () => window.removeEventListener('hashchange', suivre);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- à l'arrivée et à chaque changement d'adresse, pas à chaque relecture du projet
+  }, [ouvrir]);
   return (
     <div className="flex flex-col gap-7">
       <EnteteProjet project={p} edition={edition} setEdition={setChoix} />
-      {suivante && !(edition && suivante.key === 'completer_projet') && <ProchaineAction projet={p.id} action={suivante} steps={p.steps} onCompleter={modifier} />}
+      {suivante && !(edition && suivante.key === 'completer_projet') && <ProchaineAction projet={p.id} action={suivante} ensuite={p.nextActions.slice(1)} onCompleter={modifier} onEtape={ouvrir} />}
+      {!suivante && p.waiting && <AttenteProjet attente={p.waiting} />}
+      {proprietaire && <DepuisVisite project={p} />}
       <div className={`grid gap-8 ${proprietaire ? 'xl:grid-cols-[minmax(0,1fr)_272px]' : ''}`}>
         <section aria-labelledby="projet-etapes">
-          <h2 id="projet-etapes" className="mb-5 text-xl font-bold text-brand-ink">{proprietaire ? tf('projet.etapes_titre', 'Vos étapes') : tf('projet.etapes_titre_membre', 'Étapes du projet')}</h2>
+          <h2 id="projet-etapes" className="mb-3 text-xl font-bold text-brand-ink">{proprietaire ? tf('projet.etapes_titre', 'Vos étapes') : tf('projet.etapes_titre_membre', 'Étapes du projet')}</h2>
+          <div className="mb-5">
+            <Avancement project={p} />
+            {suivante && <p className="text-sm text-ink sm:hidden">{tf('projet.etape_actuelle', 'Étape actuelle : {etape}', { etape: tm(etapeDe(suivante.step).nom) })}</p>}
+          </div>
           <ol>
-            {p.steps.map((s, i) => <EtapeProjet key={s.key} project={p} step={s} suivante={suivante?.step === s.key} derniere={i === p.steps.length - 1} onCompleter={modifier} />)}
+            {p.steps.map((s, i) => (
+              <EtapeProjet key={s.key} project={p} step={s} ouverte={ouvertes.includes(s.key)} onBasculer={() => setOuvertes((l) => (l.includes(s.key) ? l.filter((x) => x !== s.key) : [...l, s.key]))} derniere={i === p.steps.length - 1} onCompleter={modifier} />
+            ))}
           </ol>
           {modifiable(p) && <div className="mt-6"><RattacherDemarche projet={p.id} /></div>}
         </section>
@@ -102,6 +136,7 @@ function Projet({ project: p }: { project: ProjectDetail }) {
           </aside>
         )}
       </div>
+      {p.budget && <BudgetProjet budget={p.budget} />}
       <Historique project={p} />
     </div>
   );

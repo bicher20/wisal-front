@@ -20,6 +20,7 @@ import { dict } from '@/lib/content/dictionary';
 import type { DictTools } from '@/lib/content/shared';
 import { env } from '@/lib/env';
 import { searchImmo } from '@/lib/immo/data';
+import { IconeDemarches } from '@/components/ui/icone-demarches';
 import { PROJECT_PATH, type Rubric } from '@/lib/rubrics';
 import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
 
@@ -500,17 +501,18 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   );
 }
 
-/** Étapes d'un projet de cabinet, dans l'ordre conseillé, avec la rubrique qui y répond. */
+/** Étapes d'un projet de cabinet, dans l'ordre conseillé, avec la rubrique qui y répond ; les démarches n'en ont pas, elles mènent au projet. */
 const PROJECT_STEPS: [string, Msg][] = [
   ['immo', msg('site.accueil.projet_local', 'Le local')],
   ['finance', msg('site.accueil.projet_finance', 'Le financement')],
   ['design', msg('site.accueil.projet_design', 'L’aménagement')],
+  ['demarches', msg('site.accueil.projet_formalities', 'Les démarches')],
   ['build', msg('site.accueil.projet_build', 'Les travaux')],
   ['equip', msg('site.accueil.projet_equip', 'L’équipement')],
   ['career', msg('site.accueil.projet_team', 'L’équipe')],
 ];
 
-/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, les cartes de projet suivent aussitôt le bandeau. */
+/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, une version courte : deux colonnes, sans flèche, sur moins d'un demi-écran. */
 async function ProjectSteps({ ctx }: { ctx: Ctx }) {
   const { tm } = await dict();
   return (
@@ -518,18 +520,18 @@ async function ProjectSteps({ ctx }: { ctx: Ctx }) {
     <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-surface-tertiary">
       <Ambiance scene="accueil" priority sizes="(min-width: 1024px) 540px, 100vw" />
     </div>
-    <div className="hidden rounded-[2rem] bg-page p-6 sm:block">
+    <div className="rounded-[1.75rem] bg-page p-4 sm:rounded-[2rem] sm:p-6">
       <h2 className="font-display text-lg font-semibold text-brand-ink">{ctx.t('site.accueil.projet_titre', 'Les étapes d’un projet de cabinet')}</h2>
       <p className="mt-1 text-[0.9375rem] text-subtle">{ctx.t('site.accueil.projet_texte', 'Commencez par celle que vous voulez.')}</p>
-      <ol className="mt-3 grid grid-cols-2 gap-x-6">
+      <ol className="mt-2 grid grid-cols-2 gap-x-3 sm:mt-3 sm:gap-x-6">
         {PROJECT_STEPS.map(([rubric, title]) => {
-          const href = ctx.rubrics.find((r) => r.key === rubric)?.href ?? `/${rubric}`;
+          const href = rubric === 'demarches' ? PROJECT_PATH : (ctx.rubrics.find((r) => r.key === rubric)?.href ?? `/${rubric}`);
           return (
             <li key={rubric}>
-              <Link href={href} className="group flex min-h-14 items-center gap-3 py-1.5">
-                <RubricIcon rubric={rubric} size="sm" />
-                <span className="min-w-0 flex-1 font-semibold text-brand-ink group-hover:text-brand">{tm(title)}</span>
-                <ArrowRight size={18} className="shrink-0 text-subtle-2 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+              <Link href={href} className="group flex min-h-12 items-center gap-2 py-1 sm:min-h-14 sm:gap-3 sm:py-1.5">
+                {rubric === 'demarches' ? <IconeDemarches /> : <RubricIcon rubric={rubric} size="sm" />}
+                <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-tight sm:text-base text-brand-ink group-hover:text-brand">{tm(title)}</span>
+                <ArrowRight size={18} className="hidden shrink-0 text-subtle-2 transition-transform group-hover:translate-x-0.5 sm:block group-hover:text-brand" aria-hidden />
               </Link>
             </li>
           );

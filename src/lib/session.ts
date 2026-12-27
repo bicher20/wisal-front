@@ -6,7 +6,7 @@ import { accountOf, clearAllAccountData, currentAccount, eachClient } from './ac
 import { ApiError, clientFetch } from './api';
 import { forgetInvitation, leaveInvitation } from './invitation';
 import { forgetInput, keepInput } from './kept-input';
-import { garderBrouillon } from './cabinet/brouillon';
+import { oublierBrouillons } from './cabinet/brouillon';
 import { quitterSansQuestion } from './sortie-protegee';
 import { hasLocalDraft, writeLocal } from './publish/local-draft';
 import { SESSION_ACCOUNT_KEY, SESSION_HINT_KEY, SESSION_LEFT_KEY } from './session-hint';
@@ -134,7 +134,7 @@ const LOGOUT_TIMEOUT = 15_000;
 function erase(account: string | null) {
   forgetInput();
   forgetInvitation();
-  garderBrouillon(null);
+  oublierBrouillons();
   try {
     localStorage.setItem(SESSION_LEFT_KEY, '1');
   } catch {

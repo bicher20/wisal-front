@@ -11,6 +11,7 @@ import { Unavailable } from '@/components/unavailable';
 import { pollUnlessRefused } from '@/lib/query-client';
 import { clientFetch } from '@/lib/api';
 import { concerne } from '@/lib/cabinet/api';
+import { LISTE_PROJETS, useDestination } from '@/lib/cabinet/entree';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { termsHref } from '@/components/auth/terms-acceptance';
 import { useNotifications } from '@/lib/notifications';
@@ -75,6 +76,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const [ouvertSur, setOuvertSur] = useState<string | null>(null);
   const unread = useQuery({ queryKey: ['chat-unread'], enabled: !!me, refetchInterval: pollUnlessRefused(30_000), queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const notifications = useNotifications(!!me);
+  const monProjet = useDestination(LISTE_PROJETS);
 
   // Adresse complète (chemin + paramètres) : un lien prérempli (ex. ?ville= du bloc « Étapes suivantes ») survit à la connexion
   const search = useSearchParams().toString();
@@ -98,7 +100,7 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
     return (
       <li key={n.href} className="min-w-0">
         <Link
-          href={n.href}
+          href={n.href === LISTE_PROJETS ? monProjet : n.href}
           aria-current={active ? 'page' : undefined}
           className={`flex min-h-11 items-center gap-2.5 rounded-full px-4 py-1.5 text-[0.9375rem] font-medium transition-colors ${active ? 'bg-navy font-semibold text-white' : 'text-brand-ink hover:bg-page'}`}
         >
