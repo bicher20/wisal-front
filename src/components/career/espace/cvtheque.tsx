@@ -166,6 +166,7 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
                     <p className="font-semibold">{tf('espace.emploi.debloquer_ce_profil', 'Débloquer ce profil :') + ' '}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}</p>
                     <p className="mt-1">{tf('espace.emploi.vous_accedez_au_nom_a_l_email_au', 'Vous accédez au nom, à l’email, au téléphone, au parcours complet et au CV, sans limite de durée. Le candidat est informé que votre structure a consulté son profil.')}</p>
                     <p className="mt-1">{tf('espace.emploi.solde_actuel', 'Solde actuel :') + ' '}{balance}{' '}{balance > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}.</p>
+                    {balance < v.unlockCost && <p className="mt-2 font-semibold">{tf('espace.emploi.credits_epuises', 'Il vous manque des crédits pour débloquer ce profil. Prenez un pack, ou contactez l’équipe Wisal.')}</p>}
                   </div>
                 </div>
               ) : (
