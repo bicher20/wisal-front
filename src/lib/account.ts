@@ -1,7 +1,7 @@
 import { clabel, ct, dictLabels, dictMap, dictRecord } from '@/lib/content/current';
 import type { LeadConsents } from './consents';
 import { RUBRICS } from './rubrics';
-export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null };
+export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null; /** L'équipe attend un accord pour un partenaire. Absent : l'API ne le dit pas dans la liste. */ consentAsked?: boolean };
 
 /** Détail d'une demande (GET /api/leads/mine/:id). */
 export type MyLeadDetail = {

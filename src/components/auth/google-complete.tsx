@@ -7,13 +7,13 @@ import { Label } from '@/components/ui/field-label';
 import { FieldError } from '@/components/forms/field-error';
 import { useState } from 'react';
 import { clientFetch } from '@/lib/api';
-import { ACCOUNT_TYPES, errorMessage, fieldErrors } from '@/lib/auth';
-import { AccountTypePicker, TermsNotice } from './register-flow';
+import { ACCOUNT_TYPES, errorMessage, fieldErrors, orgOptional } from '@/lib/auth';
+import { AccountTypePicker, OrganizationField, TermsNotice } from './register-flow';
 
 export type GoogleProfile = { token: string; profile: { email: string; firstName: string | null; lastName: string | null } };
 
 /** Premier passage avec Google : il manque le téléphone et le type de compte. */
-export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: () => void }) {
+export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: (withOrg: boolean, accountType: string) => void }) {
   const { t: tf } = useDictionary();
   const [type, setType] = useState('practitioner');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -31,9 +31,9 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
         setError(null);
         try {
           await clientFetch('/api/auth/google/complete', {
-            body: { token: data.token, firstName: f.firstName, lastName: f.lastName, phone: f.phone, accountType: type, organizationName: f.organizationName || undefined, city: f.city || undefined },
+            body: { token: data.token, firstName: f.firstName, lastName: f.lastName, phone: f.phone, accountType: type, organizationName: f.organizationName?.trim() || undefined, city: f.city || undefined },
           });
-          onDone();
+          onDone(!!f.organizationName?.trim(), type);
         } catch (err) {
           setErrors(fieldErrors(err));
           setError(errorMessage(err));
@@ -61,13 +61,7 @@ export function GoogleComplete({ data, onDone }: { data: GoogleProfile; onDone: 
         <Input placeholder={tf('form.compte.ex_06_12_34_56_78', 'Ex. : 06 12 34 56 78')} />
         <FieldError />
       </TextField>
-      {orgLabel && (
-        <TextField name="organizationName" isRequired>
-          <Label>{orgLabel}</Label>
-          <Input />
-          <FieldError />
-        </TextField>
-      )}
+      {orgLabel && <OrganizationField label={orgLabel} optional={orgOptional(type)} />}
       {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
       <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.creer_mon_compte', 'Créer mon compte')}</Button>
       <TermsNotice />

@@ -267,6 +267,8 @@ h3 {
   min-width: 0;
 }
 .select__trigger {
+  /* Hauteur minimale plus grande que le texte : valeur centrée, à la même ligne que la flèche */
+  align-items: center;
   padding-inline: 1rem 2.5rem;
   font-weight: 500;
 }

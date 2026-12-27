@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { env } from '@/lib/env';
-import { installClickTracking } from '@/lib/stats/auto';
+import { formLeft, installClickTracking } from '@/lib/stats/auto';
 import { canTrack, configureStats, inVitalsSample, setOptOut, statsConfig, trackPageview, trackVitals, type StatsConfig } from '@/lib/stats/tracker';
 
 /**
@@ -52,6 +52,7 @@ export function StatsTracker({ config }: { config: StatsConfig }) {
       window.removeEventListener('pagehide', fire);
       if (timer) clearTimeout(timer);
       fire();
+      formLeft();
     };
   }, [pathname]);
 

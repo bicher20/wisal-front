@@ -75,6 +75,7 @@ export function CourseForm({
 
   return (
     <Form
+      protege={!pending && !initial}
       saisie={{ nom: 'formation', pour: initial?.id ?? 'nouvelle' }}
       validationErrors={errors}
       className="flex flex-col gap-5"

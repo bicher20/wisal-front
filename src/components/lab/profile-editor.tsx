@@ -160,7 +160,8 @@ function EditorForm({ orgId, meta, data, onSaved }: { orgId: string; meta: LabMe
         )}
       </div>
       <Form
-        saisie={{ nom: 'fiche-labo', pour: orgId }}
+        protege={!save.isPending}
+      saisie={{ nom: 'fiche-labo', pour: orgId }}
         enregistreA={enregistre(save)}
         validationErrors={errors}
         className="flex flex-col gap-5 rounded-[var(--radius)] shadow-card bg-card p-5"

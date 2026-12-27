@@ -180,6 +180,7 @@ function ProfileForm({ meta, initial, onSaved }: { meta: DesignBuildMeta; initia
   ];
   return (
     <Form
+      protege={!save.isPending}
       saisie={{ nom: 'fiche-pro', pour: initial?.id ?? 'nouvelle' }}
       enregistreA={enregistre(save)}
       validationErrors={errors}

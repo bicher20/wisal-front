@@ -1,7 +1,7 @@
 import localFont from 'next/font/local';
 
 /**
- * IBM Plex Sans Arabic (licence SIL OFL, fichiers auto-hébergés) : sans empattement, cohérente avec Figtree.
+ * IBM Plex Sans Arabic (licence SIL OFL, fichiers auto-hébergés) : sans empattement, cohérente avec Inter.
  * Chargée uniquement sur les pages en arabe.
  */
 export const arabicFont = localFont({

@@ -1,8 +1,15 @@
 import { cdescription, clabel, corder, ct, cvisible, dictArray } from '@/lib/content/current';
 import { ApiError } from './api';
+import { PROJECT_PATH } from './rubrics';
 
-/** Page d'arrivée après l'inscription quand aucune page de retour n'est demandée : la première étape du profil choisi. */
-export function landingFor(type: string): string {
+/**
+ * Page d'arrivée après l'inscription quand aucune page de retour n'est demandée : la première étape du profil choisi.
+ * `hasOrg` faux : le nom de la structure est resté vide (praticien sans cabinet) ; il commence par son projet.
+ */
+export function landingFor(type: string, hasOrg = true): string {
+  if (type === 'buyer' || (type === 'practitioner' && !hasOrg)) return PROJECT_PATH;
+  // Propriétaire : il s'inscrit pour louer ou vendre un local
+  if (type === 'owner') return '/immo/publier';
   if (type === 'candidate' || type === 'student') return '/espace/career/profil';
   // parcours-24 : architecte / entreprise de travaux → création du profil professionnel Aménagement / Travaux
   if (type === 'designbuild_pro') return '/espace/pro';
@@ -74,6 +81,9 @@ export function errorMessage(e: unknown): string {
   const first = generic && Array.isArray(e.details) ? (e.details as { message?: string }[]).find((i) => i.message)?.message : undefined;
   return first ? ct('site.commun.verifiez_le_formulaire', 'Vérifiez le formulaire : {message}', { message: first }) : e.message;
 }
+
+/** Un dentiste qui prépare son installation n'a pas encore de cabinet : il l'ajoute plus tard (Mon espace > Équipe). */
+export const orgOptional = (type: string) => type === 'practitioner';
 
 // @dictionnaire option.type_compte (libellé, aide) et inscription.organisation.<type>
 export const ACCOUNT_TYPES: { value: string; label: string; hint: string; org?: string }[] = dictArray<{ value: string; label: string; hint: string; org?: string }>([

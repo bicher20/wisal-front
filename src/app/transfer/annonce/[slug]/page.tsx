@@ -14,6 +14,7 @@ import { PATIENTS, PREMISES, TIMELINE } from '@/lib/transfer/labels';
 import { clip } from '@/lib/seo/metadata';
 import { citySlug } from '@/lib/seo/site';
 import { ExampleBadge } from '@/components/ui/example-badge';
+import { AjouterAuProjet } from '@/components/cabinet/ajouter-au-projet';
 import { Breadcrumb } from '@/components/breadcrumb';
 import { MediaGallery } from '@/components/media/media-gallery';
 import { EtapesSuivantes } from '@/components/projet/etapes-suivantes';
@@ -57,6 +58,8 @@ async function Teaser({ params }: Props) {
   const d = l.details ?? {};
   const wanted = l.transaction === 'wanted';
   const price = wanted ? (d.budgetMax ? tf('site.cession.budget', 'Budget {montant}', { montant: formatPrice(d.budgetMax) }) : tf('site.cession.budget_sur_demande', 'Budget communiqué sur demande')) : l.price === null ? tf('site.cession.prix_sur_dossier', 'Prix communiqué sur dossier') : formatPrice(l.price, l.priceUnit);
+  /** Montant connu : en grand. Sinon c'est une phrase, qui ne doit pas dominer le titre. */
+  const amount = wanted ? !!d.budgetMax : l.price !== null;
   const figures = [
     { icon: ChartBar, label: tf('site.cession.chiffre_d_affaires_annuel', 'Chiffre d’affaires annuel'), value: d.revenueRange ? meta.revenueRanges[d.revenueRange] : null },
     { icon: Chair, label: tf('site.cession.fauteuils', 'Fauteuils'), value: d.chairs?.toString() },
@@ -109,8 +112,8 @@ async function Teaser({ params }: Props) {
             <span className="text-xs font-medium text-subtle">{meta.practiceTypes[l.category] ?? l.category}</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-page px-2 py-0.5 text-xs font-semibold text-subtle">
               <LockKey size={13} weight="bold" aria-hidden />{' ' + tf('site.cession.annonce_confidentielle', 'Annonce confidentielle')}</span>
+            <ExampleBadge show={l.isExample} />
           </div>
-          <ExampleBadge show={l.isExample} className="self-start" />
           <StatsFiche rubrique="transfer" categorie={l.category} ville={l.city} exemple={l.isExample} />
           <h1 className="mt-2 text-2xl font-bold leading-tight text-brand-ink sm:text-3xl">{l.title}</h1>
           <p className="mt-2 text-subtle">
@@ -118,15 +121,18 @@ async function Teaser({ params }: Props) {
             {l.district ? `${l.district}, ` : ''}
             {l.city} <span className="text-subtle-2">{tf('site.cession.adresse_communiquee_dans_le_dossier', '— adresse communiquée dans le dossier')}</span>
           </p>
-          <p className="mt-4 border-y border-line py-4 font-display text-3xl font-bold text-ink">{price}</p>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-y border-line py-4">
+            <p className={`font-display font-bold text-ink ${amount ? 'text-3xl' : 'text-xl text-brand-ink'}`}>{price}</p>
+            {!wanted && <AjouterAuProjet kind="listing" refId={l.id} />}
+          </div>
 
           {figures.length > 0 && (
             <section aria-labelledby="chiffres" className="mt-6">
               <h2 id="chiffres" className="text-xl font-bold text-brand-ink">{tf('site.cession.chiffres_cles', 'Chiffres clés')}</h2>
-              <dl className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <dl className="mt-3 grid grid-cols-2 gap-x-6 gap-y-5 rounded-[1.25rem] bg-page p-5 sm:grid-cols-3 sm:p-6">
                 {figures.map((f) => (
-                  <div key={f.label} className="rounded-xl border border-line bg-card p-3">
-                    <dt className="flex items-center gap-1.5 text-xs text-subtle"><f.icon size={16} aria-hidden /> {f.label}</dt>
+                  <div key={f.label}>
+                    <dt className="flex items-start gap-1.5 text-sm text-subtle"><f.icon size={18} className="mt-px shrink-0 text-brand" aria-hidden /> {f.label}</dt>
                     <dd className="mt-1 font-semibold text-ink">{f.value}</dd>
                   </div>
                 ))}

@@ -3,7 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
 import { Breadcrumb } from '@/components/breadcrumb';
-import { ART_SRC, Blocks, SmartLink, type BlockRender } from '@/components/content/blocks';
+import { Blocks, SmartLink, type BlockRender } from '@/components/content/blocks';
 import { RubricIcon, rubricTone } from '@/components/ui/rubric-icon';
 import type { Block, MediaMap } from '@/lib/content/blocks';
 import { DEFAULT_BUILD, DEFAULT_DESIGN } from '@/lib/content/defaults';
@@ -15,6 +15,7 @@ import { RUBRIC_COPY } from '@/lib/designbuild/format';
 import type { Rubric } from '@/lib/designbuild/types';
 import { ProCard } from './pro-card';
 import { ProFilters } from './pro-filters';
+import { Ambiance } from '@/components/ui/ambiance';
 import { ExampleBadge } from '@/components/ui/example-badge';
 import { Unavailable } from '@/components/unavailable';
 import { StatsSearch } from '@/components/stats/stats-page';
@@ -96,7 +97,7 @@ export async function DesignBuildBlocks({ rubric, blocks, media, searchParams }:
               {m?.large ? (
                 <Image src={m.large} alt={m.alt} fill priority sizes="(min-width: 1024px) 520px, 100vw" style={{ objectPosition: `${m.focalX}% ${m.focalY}%` }} className="object-cover" />
               ) : (
-                <Image src={ART_SRC[rubric === 'design' ? 'plan' : 'travaux']} alt="" fill priority unoptimized sizes="(min-width: 1024px) 520px, 100vw" className="object-cover" />
+                <Ambiance scene={rubric === 'design' ? 'amenagement' : 'travaux'} priority sizes="(min-width: 1024px) 520px, 100vw" />
               )}
             </div>
           </section>

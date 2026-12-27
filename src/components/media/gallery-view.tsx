@@ -76,7 +76,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
         {photos.map((p, i) => {
           const tile = mosaicTile(i, total);
           return (
-            <div key={p.key} className={`relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden bg-page max-sm:rounded-[var(--radius)] sm:aspect-auto sm:w-auto ${MOSAIC_CLASS[tile]}`}>
+            <div key={p.key} className={`relative aspect-[4/3] ${total === 1 ? 'w-full' : 'w-[88%]'} shrink-0 snap-center overflow-hidden bg-page max-sm:rounded-[var(--radius)] sm:aspect-auto sm:w-auto ${MOSAIC_CLASS[tile]}`}>
               {zoom(p, i, <CardImage fallback={PHOTO_ABSENTE} variants={p.variants} src={p.large} alt={p.alt} fill sizes={MOSAIC_SIZES[tile]} className={objectFit} preload={i === 0} />)}
               {showsMoreBadge(i, total) && (
                 <button type="button" onClick={onOpen} data-open={MOSAIC_MAX} aria-label={fill(labels.seeAll, { total })} className={`${PILL} hidden sm:inline-flex`} data-e2e="galerie-plus">
@@ -102,7 +102,7 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
       <>
         <div role="region" aria-label={label} className="-mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 sm:mx-0 sm:block sm:overflow-visible sm:px-0">
           {photos.map((p, i) => (
-            <div key={p.key} className={`relative aspect-[4/3] w-[88%] shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-full sm:bg-card sm:shadow-card ${i === active ? '' : 'sm:hidden'}`}>
+            <div key={p.key} className={`relative aspect-[4/3] ${total === 1 ? 'w-full' : 'w-[88%]'} shrink-0 snap-center overflow-hidden rounded-[var(--radius)] bg-page sm:w-full sm:bg-card sm:shadow-card ${i === active ? '' : 'sm:hidden'}`}>
               {zoom(p, i, <CardImage fallback={PHOTO_ABSENTE} variants={p.variants} src={p.large} alt={p.alt} fill sizes="(min-width: 1200px) 640px, (min-width: 640px) 55vw, 88vw" className={objectFit} preload={i === 0} />)}
             </div>
           ))}
@@ -128,14 +128,21 @@ export function GalleryView({ photos, label, layout, fit, labels, className }: P
     );
   } else if (layout === 'grid') {
     content = (
-      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3" aria-label={label}>
-        {photos.map((p, i) => (
-          <li key={p.key} className={i === 0 ? 'col-span-2 row-span-2' : ''}>
-            <figure className="relative aspect-[4/3] overflow-hidden rounded-[calc(var(--radius)-4px)] bg-page">
-              {zoom(p, i, <CardImage fallback={PHOTO_ABSENTE} variants={p.variants} src={i === 0 ? p.large : p.small} alt={p.alt} fill sizes={i === 0 ? '(min-width: 1024px) 560px, 100vw' : '(min-width: 1024px) 280px, 50vw'} className={objectFit} preload={i === 0} />)}
-            </figure>
-          </li>
-        ))}
+      <ul className="grid gap-x-4 gap-y-5 sm:grid-cols-2" aria-label={label}>
+        {photos.map((p, i) => {
+          // Première photo en grand ; la dernière d'un nombre pair prend aussi toute la largeur plutôt que de laisser un vide
+          const large = i === 0 || (total % 2 === 0 && i === total - 1);
+          return (
+            <li key={p.key} className={large ? 'sm:col-span-2' : ''}>
+              <figure>
+                <div className={`relative overflow-hidden rounded-[var(--radius)] bg-page ${large ? 'aspect-[4/3] sm:aspect-[16/9]' : 'aspect-[4/3]'}`}>
+                  {zoom(p, i, <CardImage fallback={PHOTO_ABSENTE} variants={p.variants} src={p.large} alt={p.alt} fill sizes={large ? '(min-width: 1200px) 760px, 100vw' : '(min-width: 1200px) 372px, (min-width: 640px) 50vw, 100vw'} className={objectFit} preload={i === 0} />)}
+                </div>
+                {p.caption && <figcaption className="mt-2 text-sm text-subtle">{p.caption}</figcaption>}
+              </figure>
+            </li>
+          );
+        })}
       </ul>
     );
   } else if (layout === 'strip') {

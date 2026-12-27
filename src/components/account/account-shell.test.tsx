@@ -23,7 +23,7 @@ describe('Ouverture de l’espace', () => {
   it('un libellé long ne rétrécit aucune icône du menu', async () => {
     fakeApi({ 'GET /api/auth/me': { body: ME } });
     renderScreen(<AccountShell>contenu</AccountShell>);
-    const link = await screen.findByRole('link', { name: 'Aménagement et travaux' });
+    const link = await screen.findByRole('link', { name: 'Mon projet de cabinet' });
     expect(link.querySelector('svg')!.getAttribute('class')).toContain('shrink-0');
     for (const svg of document.querySelectorAll('nav svg')) expect(svg.getAttribute('class')).toContain('shrink-0');
   });

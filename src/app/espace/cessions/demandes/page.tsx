@@ -20,7 +20,9 @@ export type SellerAccessRequest = {
   status: 'prequalified' | 'approved' | 'declined';
   /** Accès fermé par le cédant, qu'il peut rouvrir. Absent : API précédente. */
   reopenable?: boolean;
-  message: string;
+  /** `null` : le repreneur ne partage ni son nom ni son message (`identityShared` faux). */
+  message: string | null;
+  identityShared?: boolean;
   ndaVersion: string;
   ndaAcceptedAt: string;
   createdAt: string;
@@ -110,7 +112,7 @@ export default function SellerAccessRequests() {
                   {r.buyer.firstName} {r.buyer.lastName}
                 </p>
                 <p className="line-clamp-1 text-sm text-subtle">{r.listingTitle}</p>
-                <p className="whitespace-pre-line rounded-lg bg-page p-2 text-sm text-ink">{r.message}</p>
+                {r.message ? <p className="whitespace-pre-line rounded-lg bg-page p-2 text-sm text-ink">{r.message}</p> : r.identityShared === false && <p className="text-sm text-subtle">{tx('espace.demandes.identite_non_partagee')}</p>}
                 <p className="inline-flex items-center gap-1 text-xs text-subtle">
                   <ShieldCheck size={14} className="text-ok" aria-hidden /> {tx('espace.demandes.nda', { date: formatDate(r.ndaAcceptedAt) })}
                 </p>
@@ -147,7 +149,7 @@ export default function SellerAccessRequests() {
                                   <Modal.Heading>{tx('espace.demandes.fermer_question')}</Modal.Heading>
                                 </Modal.Header>
                                 <Modal.Body>
-                                  <p className="text-sm text-subtle">{tx('espace.demandes.fermer_texte', { nom: `${r.buyer.firstName} ${r.buyer.lastName}` })}</p>
+                                  <p className="text-sm text-subtle">{tx('espace.demandes.fermer_texte', { nom: `${r.buyer.firstName} ${r.buyer.lastName}`.trim() })}</p>
                                 </Modal.Body>
                                 <Modal.Footer>
                                   <Button variant="secondary" slot="close">{tx('espace.annonces.annuler')}</Button>

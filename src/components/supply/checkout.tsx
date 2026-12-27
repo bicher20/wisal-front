@@ -6,6 +6,8 @@ import { Button, Input, ListBox, Radio, RadioGroup, Select, TextArea, TextField,
 import { ErreurChamp, Form } from '@/components/forms/form';
 import { CaseAccord } from '@/components/consents/case-accord';
 import { Label } from '@/components/ui/field-label';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useChampRepris, useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import Link from 'next/link';
@@ -73,7 +75,9 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   const router = useRouter();
   const qc = useQueryClient();
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [citySel, setCitySel] = useState<string | null>(null);
+  const lien = useRattachement();
+  const ville = useChampRepris<string | null>(undefined, meta.shipping.cities.find((c) => c.city === lien.projet?.city)?.city, null);
+  const citySel = ville.value;
   const [otherCity, setOtherCity] = useState('');
   const [promoInput, setPromoInput] = useState('');
   const [promo, setPromo] = useState<string | undefined>();
@@ -104,6 +108,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   const place = useMutation({
     mutationFn: (body: Record<string, unknown>) => supplyFetch<PlacedOrder>('/api/supply/checkout', { body }),
     onSuccess: (r, body) => {
+      lien.envoye();
       const email = String(body.email);
       rememberOrderEmail(r.order.code, email);
       void qc.invalidateQueries({ queryKey: CART_KEY });
@@ -117,6 +122,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
     },
     onError: (e, body) => {
       placing.current = false;
+      lien.refuse(e);
       void qc.invalidateQueries({ queryKey: CART_KEY });
       if (maybePlaced(e)) return setUnanswered(body.paymentMethod as 'cod' | 'cmi');
       // Panier trouvé vide au nouvel essai : la première commande était bien passée, la relecture du panier l'affiche
@@ -130,7 +136,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
   });
 
   if (unreadable) return <Unavailable onRetry={() => void refetch()} />;
-  if (loading) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
+  if (loading || lien.attente) return <div className="h-96 animate-pulse rounded-[var(--radius)] bg-card" aria-busy />;
   const linkStyle = 'mt-4 inline-flex h-11 items-center rounded-full bg-brand px-4 text-sm font-semibold text-white';
   if (!cart?.items.length && unanswered)
     return (
@@ -164,6 +170,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
 
   return (
     <Form
+      protege={!place.isPending && !place.isSuccess}
       saisie={{ nom: 'commande', pour: null }}
       validationErrors={errors}
       className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] [&>*]:min-w-0 lg:items-start"
@@ -187,6 +194,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
           paymentMethod: method,
           promoCode: promo,
           acceptTerms: terms,
+          ...lien.corps(),
         });
       }}
     >
@@ -231,7 +239,7 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
               <Input placeholder={tf('site.fournitures.n_rue_quartier_cabinet', 'N°, rue, quartier, cabinet…')} />
               <FieldError />
             </TextField>
-            <Select value={citySel ?? undefined} onChange={(v) => setCitySel(v ? String(v) : null)} isRequired className="w-full" name="citySelect">
+            <Select value={citySel ?? undefined} onChange={(v) => ville.set(v ? String(v) : null)} isRequired className="w-full" name="citySelect">
               <Label>{tf('site.fournitures.ville', 'Ville')}</Label>
               <Select.Trigger className="h-11">
                 <Select.Value>{({ isPlaceholder, defaultChildren }) => (isPlaceholder ? tf('site.fournitures.choisir_la_ville', 'Choisir la ville') : defaultChildren)}</Select.Value>
@@ -266,6 +274,12 @@ export function Checkout({ meta }: { meta: SupplyMeta }) {
             </TextField>
           </div>
         </section>
+
+        {lien.projets.length > 0 && (
+          <section className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
+            <RattacherProjet lien={lien} repris={[ville.repris && tf('projet.repris.ville_livraison', 'ville de livraison')]} />
+          </section>
+        )}
 
         <section aria-labelledby="paiement-titre" className="rounded-[var(--radius)] shadow-card bg-card p-4 sm:p-5">
           <h2 id="paiement-titre" className="text-lg font-bold text-brand-ink">{tf('site.fournitures.paiement', 'Paiement')}</h2>

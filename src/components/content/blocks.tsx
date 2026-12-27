@@ -1,6 +1,7 @@
 import { ArrowRight, LockKey, PhoneCall, Plus, SealCheck, ShieldCheck, Sparkle } from '@phosphor-icons/react/dist/ssr';
 import Image from 'next/image';
 import { Unavailable } from '@/components/unavailable';
+import { Ambiance, type Scene } from '@/components/ui/ambiance';
 import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
@@ -19,7 +20,7 @@ import { dict } from '@/lib/content/dictionary';
 import type { DictTools } from '@/lib/content/shared';
 import { env } from '@/lib/env';
 import { searchImmo } from '@/lib/immo/data';
-import type { Rubric } from '@/lib/rubrics';
+import { PROJECT_PATH, type Rubric } from '@/lib/rubrics';
 import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
 
 /**
@@ -33,12 +34,8 @@ type Ctx = { rubrics: readonly Rubric[]; layout: Layout; media: MediaMap; t: Dic
 /** Rendu propre à une page pour certains types de blocs (mise en page de la page) ; `undefined` : rendu commun. */
 export type BlockRender = (block: Block, index: number) => ReactNode | undefined;
 
-/**
- * Illustrations par défaut (SVG originaux de Wisal, `public/illustrations`) : affichées tant que l'équipe n'a pas choisi
- * de photo pour l'emplacement dans l'admin (Contenus > Pages et blocs, champ « Image » du bloc).
- */
-export type Art = 'cabinet' | 'cession' | 'plan' | 'travaux';
-export const ART_SRC: Record<Art, string> = { cabinet: '/illustrations/cabinet.svg', cession: '/illustrations/cession.svg', plan: '/illustrations/plan.svg', travaux: '/illustrations/travaux.svg' };
+/** Image d'ambiance par défaut d'un bandeau : affichée tant que l'équipe n'a pas choisi de photo dans l'admin (Contenus > Pages et blocs, champ « Image » du bloc). */
+export type Art = Scene;
 
 /** Image de la médiathèque : adresse versionnée (remplacement), texte alternatif et point focal ; repli sur la clé seule. */
 function pic(key: string, ctx: Ctx, size: 'large' | 'small' = 'large') {
@@ -74,7 +71,7 @@ export function SmartLink({ href, className, children }: { href: string; classNa
   );
 }
 
-export async function Blocks({ blocks, rubrics, layout, media = {}, render, art = 'cabinet' }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout; media?: MediaMap | undefined; render?: BlockRender; art?: Art }) {
+export async function Blocks({ blocks, rubrics, layout, media = {}, render, art = 'accueil' }: { blocks: Block[]; rubrics: readonly Rubric[]; layout: Layout; media?: MediaMap | undefined; render?: BlockRender; art?: Art }) {
   const { t } = await dict();
   const ctx: Ctx = { rubrics, layout, media, t, art };
   return (
@@ -317,7 +314,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
 const TRUST_ICONS: Record<string, typeof ShieldCheck> = { verifie: SealCheck, confidentiel: LockKey, coordonnees: ShieldCheck, rappel: PhoneCall };
 
 /**
- * Cartes. Toutes avec une rubrique en icône et un lien : entrées par projet, sur le ton de la rubrique. Toutes avec une icône
+ * Cartes. Toutes avec une rubrique en icône et un lien : entrées par projet, fond commun et icône au ton de la rubrique. Toutes avec une icône
  * d'engagement et sans lien : bande « pourquoi Wisal ». Sinon : cartes simples, comme avant.
  */
 function Cards({ b, ctx }: { b: Extract<Block, { type: 'cards' }>; ctx: Ctx }) {
@@ -327,8 +324,8 @@ function Cards({ b, ctx }: { b: Extract<Block, { type: 'cards' }>; ctx: Ctx }) {
         <SectionHead title={b.title} />
         <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
           {b.items.map((c) => (
-            <li key={c.title} className="group relative flex items-center gap-4 rounded-[1.75rem] p-4 transition-shadow hover:shadow-raised sm:flex-col sm:items-start sm:p-6 lg:min-h-64" style={{ backgroundColor: `var(--tone-${c.icon}-soft)` }}>
-              <RubricIcon rubric={c.icon!} size="lg" className="!bg-card" />
+            <li key={c.title} className="group relative flex items-center gap-4 rounded-[1.75rem] bg-page p-4 transition-shadow hover:shadow-raised sm:flex-col sm:items-start sm:p-6 lg:min-h-56">
+              <RubricIcon rubric={c.icon!} size="lg" />
               <div className="min-w-0 flex-1 sm:mt-auto sm:flex-none">
                 <p className="font-display text-lg font-semibold leading-snug text-brand-ink sm:text-[1.375rem]">
                   <SmartLink href={c.href!} className="after:absolute after:inset-0 after:rounded-[inherit] after:content-['']">
@@ -410,6 +407,8 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   const rest = (b.bullets ?? []).slice(2);
   // Dessin par défaut : décoratif, masqué au téléphone pour que les projets arrivent plus tôt ; ses deux arguments passent alors dans la liste
   const decorative = !b.image && !b.video;
+  // Bandeau qui mène au projet, sans photo choisie : les étapes du projet à la place du dessin
+  const project = decorative && ctx.layout === 'home' && b.ctaHref === PROJECT_PATH;
   return (
     <section className="mx-auto grid max-w-[1280px] gap-10 px-4 pb-12 pt-8 sm:px-6 sm:pt-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:items-center lg:gap-12 lg:px-8 lg:pb-16">
       <div className="min-w-0">
@@ -419,7 +418,7 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
             {b.eyebrow}
           </p>
         )}
-        <h1 className="mt-5 text-[2.5rem] font-bold leading-[1.05] tracking-[-0.02em] text-brand-ink sm:text-[3.25rem] lg:text-[4rem]">
+        <h1 className={`mt-5 font-bold leading-[1.08] tracking-[-0.02em] text-brand-ink ${b.title.length > 32 ? 'text-[2.25rem] sm:text-[2.875rem] lg:text-[3.25rem]' : 'text-[2.5rem] sm:text-[3.25rem] lg:text-[4rem]'}`}>
           <HeroTitle title={b.title} />
         </h1>
         {b.subtitle && <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-subtle sm:text-[1.1875rem]">{b.subtitle}</p>}
@@ -456,7 +455,7 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
         {!!(b.bullets ?? []).length && (
           <ul className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-sm text-subtle">
             {[...(decorative ? floating : []), ...rest].map((t) => (
-              <li key={t} className={`flex items-center gap-2 ${floating.includes(t) ? 'lg:hidden' : ''}`}>
+              <li key={t} className={`flex items-center gap-2 ${floating.includes(t) && !project ? 'lg:hidden' : ''}`}>
                 <ShieldCheck size={18} className="text-brand" aria-hidden />
                 {t}
               </li>
@@ -479,6 +478,8 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
             </Link>
           ))}
         </div>
+      ) : project ? (
+        <ProjectSteps ctx={ctx} />
       ) : (
         <div className={`relative mx-2 sm:mx-6 lg:mx-0 ${decorative ? 'hidden lg:block' : ''}`}>
           <HeroMedia b={b} ctx={ctx} />
@@ -496,6 +497,46 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
         </div>
       )}
     </section>
+  );
+}
+
+/** Étapes d'un projet de cabinet, dans l'ordre conseillé, avec la rubrique qui y répond. */
+const PROJECT_STEPS: [string, Msg][] = [
+  ['immo', msg('site.accueil.projet_local', 'Le local')],
+  ['finance', msg('site.accueil.projet_finance', 'Le financement')],
+  ['design', msg('site.accueil.projet_design', 'L’aménagement')],
+  ['build', msg('site.accueil.projet_build', 'Les travaux')],
+  ['equip', msg('site.accueil.projet_equip', 'L’équipement')],
+  ['career', msg('site.accueil.projet_team', 'L’équipe')],
+];
+
+/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, les cartes de projet suivent aussitôt le bandeau. */
+async function ProjectSteps({ ctx }: { ctx: Ctx }) {
+  const { tm } = await dict();
+  return (
+    <div className="flex flex-col gap-4">
+    <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-surface-tertiary">
+      <Ambiance scene="accueil" priority sizes="(min-width: 1024px) 540px, 100vw" />
+    </div>
+    <div className="hidden rounded-[2rem] bg-page p-6 sm:block">
+      <h2 className="font-display text-lg font-semibold text-brand-ink">{ctx.t('site.accueil.projet_titre', 'Les étapes d’un projet de cabinet')}</h2>
+      <p className="mt-1 text-[0.9375rem] text-subtle">{ctx.t('site.accueil.projet_texte', 'Commencez par celle que vous voulez.')}</p>
+      <ol className="mt-3 grid grid-cols-2 gap-x-6">
+        {PROJECT_STEPS.map(([rubric, title]) => {
+          const href = ctx.rubrics.find((r) => r.key === rubric)?.href ?? `/${rubric}`;
+          return (
+            <li key={rubric}>
+              <Link href={href} className="group flex min-h-14 items-center gap-3 py-1.5">
+                <RubricIcon rubric={rubric} size="sm" />
+                <span className="min-w-0 flex-1 font-semibold text-brand-ink group-hover:text-brand">{tm(title)}</span>
+                <ArrowRight size={18} className="shrink-0 text-subtle-2 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+    </div>
   );
 }
 
@@ -532,8 +573,7 @@ function HeroMedia({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   }
   return (
     <div className={frame}>
-      {/* Illustration par défaut (SVG du site, décorative) tant qu'aucune photo n'est choisie dans l'admin */}
-      <Image src={ART_SRC[ctx.art]} alt="" fill priority unoptimized sizes="(min-width: 1024px) 540px, 100vw" className="object-cover" />
+      <Ambiance scene={ctx.art} priority sizes="(min-width: 1024px) 540px, 100vw" />
     </div>
   );
 }
@@ -617,7 +657,7 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
         {src ? (
           <VariantImage variants={src.variants} src={src.src} alt={src.alt} fill sizes="(min-width: 1024px) 480px, 100vw" style={{ objectPosition: src.position }} className="object-cover" />
         ) : (
-          <Image src={ART_SRC.cession} alt="" fill unoptimized sizes="(min-width: 1024px) 480px, 100vw" className="object-cover" />
+          <Ambiance scene="cession" sizes="(min-width: 1024px) 480px, 100vw" />
         )}
       </div>
     </div>

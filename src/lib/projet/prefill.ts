@@ -28,12 +28,24 @@ function entier(v: string | null, min: number, max: number): number | undefined 
   return n >= min && n <= max ? n : undefined;
 }
 
-/** Simulateur /finance : `montant` (entier dans les bornes du curseur) et `objet` (type de projet connu). */
-export function lirePrefillFinance(sp: Lecteur): { montant?: number; objet?: ObjetFinancement } {
+/** Simulateur /finance : `montant` (entier dans les bornes du curseur) et `objet` (type de projet connu), `type`, `duree` et `apport`. */
+export function lirePrefillFinance(sp: Lecteur): { montant?: number; objet?: ObjetFinancement; type?: 'credit' | 'leasing'; duree?: number; apport?: number; depuisAnnonce?: false } {
   const montant = entier(lire(sp, 'montant'), MONTANT_SIMULATEUR.min, MONTANT_SIMULATEUR.max);
   const o = lire(sp, 'objet');
   const objet = OBJETS_FINANCEMENT.find((k) => k === o);
-  return { ...(montant !== undefined ? { montant } : {}), ...(objet ? { objet } : {}) };
+  const t = lire(sp, 'type');
+  const type = t === 'credit' || t === 'leasing' ? t : undefined;
+  const duree = entier(lire(sp, 'duree'), 12, 180);
+  const apport = entier(lire(sp, 'apport'), 1, MONTANT_SIMULATEUR.max);
+  return {
+    ...(montant !== undefined ? { montant } : {}),
+    ...(objet ? { objet } : {}),
+    ...(type ? { type } : {}),
+    ...(duree !== undefined ? { duree } : {}),
+    ...(apport !== undefined ? { apport } : {}),
+    // Montant venu d'un projet, ou des propres réglages de la personne revenue de la connexion
+    ...(lire(sp, 'projet') || lire(sp, 'depuis') ? { depuisAnnonce: false as const } : {}),
+  };
 }
 
 /** Ville passée en paramètre : texte court, sans caractère de contrôle (la page cible la confronte à sa liste de villes). */
@@ -42,11 +54,22 @@ function ville(v: string | null): string | undefined {
   return s && s.length <= 60 && !/[<>]/.test(s) && ![...s].some((c) => c.charCodeAt(0) < 32) ? s : undefined;
 }
 
-/** Formulaire de projet /design/projet (et /build/projet) : `ville` et `surface`. */
-export function lirePrefillProjet(sp: Lecteur): { ville?: string; surface?: number } {
+/**
+ * Formulaire de projet /design/projet (et /build/devis) : `ville`, `surface`, `fauteuils` et `budget`. `depuis=projet` : ces
+ * repères viennent de « Mon projet », pas d'une annonce.
+ */
+export function lirePrefillProjet(sp: Lecteur): { ville?: string; surface?: number; fauteuils?: number; budget?: number; depuisProjet?: true } {
   const v = ville(lire(sp, 'ville'));
   const surface = entier(lire(sp, 'surface'), SURFACE_PROJET.min, SURFACE_PROJET.max);
-  return { ...(v ? { ville: v } : {}), ...(surface !== undefined ? { surface } : {}) };
+  const fauteuils = entier(lire(sp, 'fauteuils'), 1, 50);
+  const budget = entier(lire(sp, 'budget'), 1, 1_000_000_000);
+  return {
+    ...(v ? { ville: v } : {}),
+    ...(surface !== undefined ? { surface } : {}),
+    ...(fauteuils !== undefined ? { fauteuils } : {}),
+    ...(budget !== undefined ? { budget } : {}),
+    ...(lire(sp, 'depuis') === 'projet' ? { depuisProjet: true as const } : {}),
+  };
 }
 
 /** Formulaire d'offre d'emploi /espace/career/offres/nouvelle : `ville`. */

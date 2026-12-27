@@ -10,6 +10,7 @@ export type SitemapSection = { name: string; count: number; lastmod: string | nu
 export const STATIC_PATHS = [
   '/',
   ...RUBRICS.map((r) => r.href),
+  '/mon-projet',
   '/candidats',
   '/media/guides',
   '/equip/occasion',

@@ -16,6 +16,8 @@ import type { CareerMeta, JobDetail, JobDetails } from '@/lib/career/types';
 import { PublishAs } from '@/components/publish/publish-as';
 import { defaultPublishAs, isValidChoice, publishAsBody, publishingOrgs } from '@/lib/publish/publish-as';
 import { useMe } from '@/lib/session';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useRattachement } from '@/lib/cabinet/rattachement';
 import { ChipChoice, FormSelect, Toggle } from './form-bits';
 import { useCities } from '@/lib/content/use-dictionary';
 import { villeConnue } from '@/lib/projet/prefill';
@@ -75,6 +77,10 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
   const qc = useQueryClient();
   // Nouvelle offre depuis une fiche d'annonce (bloc « Étapes suivantes ») : ville reprise si elle est dans la liste, modifiable
   const [d, setD] = useState<Draft>(() => (job ? fromJob(job) : { ...fromJob(), city: villeConnue(prefill?.ville, CITIES) ?? '' }));
+  // Nouvelle offre rattachée au projet de cabinet : sa ville est proposée tant qu'aucune n'est choisie
+  const lien = useRattachement();
+  const villeProjet = job ? null : villeConnue(lien.projet?.city ?? undefined, CITIES);
+  const ville = d.city || villeProjet || '';
   const [errors, setErrors] = useState<Record<string, string>>({});
   // Au nom de qui publier : à la création seulement
   const { data: me, refetch: rereadMe } = useMe();
@@ -104,7 +110,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
     title: d.title.trim(),
     transaction: d.transaction,
     category: d.category,
-    city: d.city,
+    city: ville,
     ...(d.district.trim() ? { district: d.district.trim() } : {}),
     description: d.description.trim(),
     ...(num(d.price) !== undefined ? { price: num(d.price) } : {}),
@@ -131,6 +137,8 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
       let id = job?.id;
       if (id) await clientFetch(`/api/career/my-jobs/${id}`, { method: 'PATCH', body: payload() });
       else id = (await clientFetch<{ id: string }>('/api/career/my-jobs', { body: { ...payload(), ...publishAsBody(orgs, publishAs) } })).id;
+      // L'offre existe déjà : un rattachement refusé n'empêche rien, il se refait depuis le projet
+      if (!job && lien.id) await clientFetch(`/api/cabinet-projects/${lien.id}/items`, { body: { kind: 'job_offer', refId: id } }).then(lien.envoye, () => toast.warning(tf('projet.offre.non_rattachee', 'L’offre est enregistrée, mais n’a pas pu être rattachée à votre projet.')));
       if (submit) return { id, ...(await clientFetch<{ status: string }>(`/api/career/my-jobs/${id}/submit`, { method: 'POST' })) };
       return { id, status: 'draft' };
     },
@@ -157,6 +165,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
 
   return (
     <Form
+      protege={!save.isPending}
       saisie={{ nom: 'offre', pour: job?.id ?? 'nouvelle' }}
       enregistreA={enregistre(save)}
       validationErrors={errors}
@@ -172,6 +181,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
           <div className="empty:hidden sm:col-span-2">
             <PublishAs orgs={orgs} value={publishAs} attempt={asError} onChange={(v) => { setChosen(v); setAsError(0); }} error={asError ? tf('form.publication.choisissez_au_nom_de_qui', 'Choisissez au nom de qui publier.') : undefined} />
           </div>
+          {!job && <RattacherProjet className="sm:col-span-2" lien={lien} repris={[!d.city && !!villeProjet && tf('projet.repris.ville', 'ville')]} />}
           <TextField value={d.title} onChange={(v) => set('title', v)} name="title" isRequired minLength={10} maxLength={120} className="sm:col-span-2">
             <Label>{tf('espace.emploi.intitule', 'Intitulé')}</Label>
             <Input placeholder={tf('espace.emploi.ex_assistante_dentaire_confirmee_maarif', 'Ex. : Assistante dentaire confirmée — Maârif')} />
@@ -181,7 +191,7 @@ export function JobForm({ meta, job, prefill }: { meta: CareerMeta; job?: JobDet
           <FormSelect name="transaction" label={tf('espace.emploi.type_de_contrat', 'Type de contrat')} value={d.transaction || null} onChange={(v) => set('transaction', v)} options={Object.entries(meta.contractTypes)} isRequired />
           <FormSelect name="experienceLevel" label={tf('espace.emploi.experience_demandee', 'Expérience demandée')} value={d.details.experienceLevel || null} onChange={(v) => setDet('experienceLevel', v)} options={Object.entries(meta.experienceLevels)} isRequired />
           <FormSelect name="schedule" label={tf('espace.emploi.temps_de_travail', 'Temps de travail')} value={d.details.schedule} onChange={(v) => setDet('schedule', v)} options={Object.entries(meta.schedules)} isRequired />
-          <FormSelect name="city" label={tf('espace.emploi.ville', 'Ville')} value={d.city || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
+          <FormSelect name="city" label={tf('espace.emploi.ville', 'Ville')} value={ville || null} onChange={(v) => set('city', v)} options={CITIES.map((c) => [c, c])} isRequired />
           <TextField value={d.district} onChange={(v) => set('district', v)} name="district" maxLength={80}>
             <Label>{tf('espace.emploi.quartier_facultatif', 'Quartier (facultatif)')}</Label>
             <Input placeholder={tf('espace.emploi.ex_maarif', 'Ex. : Maârif')} />

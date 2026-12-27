@@ -65,6 +65,7 @@ export const ADS_TEXTS = {
   'espace.demandes.filtre': 'Demandes pour : {titre}',
   'espace.demandes.toutes': 'Voir toutes les demandes',
   'espace.demandes.recue': 'Reçue le {date}',
+  'espace.demandes.identite_non_partagee': 'Ce repreneur n’a pas partagé son nom ni son message. L’équipe Wisal connaît son identité et a vérifié son profil.',
   'espace.demandes.nda': 'Confidentialité acceptée le {date}',
   'espace.demandes.accepter': 'Ouvrir le dossier',
   'espace.demandes.refuser': 'Refuser',

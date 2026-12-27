@@ -9,10 +9,10 @@ vi.mock('next/navigation', () => ({ useRouter: () => router, useSearchParams: ()
 vi.mock('./google-button', () => ({ GoogleButton: () => null }));
 
 const type = (name: RegExp, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
-function fill() {
+function fill(cabinet = 'Cabinet Test') {
   type(/^Prénom/, 'Test');
   type(/^Nom$/, 'Wisal');
-  type(/^Nom du cabinet/, 'Cabinet Test');
+  type(/^Nom du cabinet/, cabinet);
   type(/^(Adresse )?e-?mail/i, 'Nouveau@Exemple.test');
   type(/^Téléphone/, '06 12 34 56 78');
   type(/^Mot de passe/, 'motdepasse1');
@@ -38,6 +38,15 @@ describe('Inscription avec code reçu par e-mail (A14-6)', () => {
     fireEvent.change(code, { target: { value: '123456' } });
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/finance/demande?montant=500000'));
     expect(api.of('POST', '/api/auth/verify-email')[0]!.body).toEqual({ email: 'nouveau@exemple.test', code: '123456' });
+  });
+
+  it('praticien sans cabinet : le nom reste vide, rien n’est inventé, et la suite est le projet de cabinet', async () => {
+    const api = fakeApi({ 'POST /api/auth/register': { status: 201, body: {} }, 'POST /api/auth/verify-email': { body: {} } });
+    renderScreen(<RegisterFlow />);
+    fill('');
+    fireEvent.change(await screen.findByRole('textbox'), { target: { value: '123456' } });
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/mon-projet'));
+    expect(api.of('POST', '/api/auth/register')[0]!.body).not.toHaveProperty('organizationName');
   });
 
   it('code refusé : message affiché, on reste sur l’écran du code', async () => {

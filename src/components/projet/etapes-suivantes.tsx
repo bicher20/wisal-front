@@ -1,5 +1,5 @@
 import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
-import Link from 'next/link';
+import { LienProjet } from '@/components/cabinet/lien-projet';
 import { RubricIcon } from '@/components/ui/rubric-icon';
 import { dict } from '@/lib/content/dictionary';
 import { etapesSuivantes, type ContexteProjet, type Etape, type Traduire } from '@/lib/projet/etapes';
@@ -17,8 +17,8 @@ export function EtapesSuivantesVue({ etapes, t }: { etapes: Etape[]; t: Traduire
       <p className="mt-1 text-sm text-subtle">{t('site.etapes.intro', 'Les informations connues de l’annonce sont reprises sur la page suivante ; vous pouvez les modifier.')}</p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {etapes.map((e) => (
-          <li key={e.cle}>
-            <Link
+          <li key={e.cle} className="sm:last:odd:col-span-2">
+            <LienProjet
               href={e.href}
               data-etape={e.cle}
               className="group flex h-full items-start gap-3 rounded-[var(--radius)] bg-card p-4 shadow-card transition-shadow hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
@@ -32,7 +32,7 @@ export function EtapesSuivantesVue({ etapes, t }: { etapes: Etape[]; t: Traduire
                 </span>
                 <span className="text-sm text-subtle">{e.raison}</span>
               </span>
-            </Link>
+            </LienProjet>
           </li>
         ))}
       </ul>

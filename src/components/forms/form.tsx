@@ -6,6 +6,7 @@ import { useDictionary } from '@/lib/content/use-dictionary';
 import { focusFirstError } from '@/lib/first-error';
 import { chooseVersion, inputId, restoreInput, settleInput, trackInput, type Restored, type Saisie } from '@/lib/kept-input';
 import { useMe } from '@/lib/session';
+import { useSortieProtegee } from '@/lib/sortie-protegee';
 import { ChoixVersions } from './choix-versions';
 
 /**
@@ -18,12 +19,15 @@ import { ChoixVersions } from './choix-versions';
  * en se reconnectant (src/lib/kept-input.ts). À donner à tout formulaire rempli avec un compte, jamais à une connexion.
  * `enregistreA` : pour un formulaire qui reste affiché après un enregistrement réussi, l'heure de cet envoi
  * (`enregistre(mutation)`) ; ce qui a été enregistré n'est plus gardé.
+ * `protege` : long formulaire ; une question est posée avant de quitter la page si la saisie n'est pas enregistrée. À lever
+ * pendant l'envoi, et après s'il remplace le formulaire (`protege={!envoi.isPending && !envoi.isSuccess}`).
  */
-export function Form({ validationErrors, saisie, enregistreA, children, ...rest }: Omit<ComponentProps<typeof HeroForm>, 'ref' | 'children'> & { children?: ReactNode; saisie?: Saisie; enregistreA?: number | undefined }) {
+export function Form({ validationErrors, saisie, enregistreA, protege = false, children, ...rest }: Omit<ComponentProps<typeof HeroForm>, 'ref' | 'children'> & { children?: ReactNode; saisie?: Saisie; enregistreA?: number | undefined; protege?: boolean }) {
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (ref.current && validationErrors && Object.values(validationErrors).some(Boolean)) focusFirstError(ref.current);
   }, [validationErrors]);
+  useSortieProtegee(ref, protege);
   return (
     <HeroForm {...rest} {...(validationErrors ? { validationErrors } : {})} ref={ref}>
       {saisie && <SaisieGardee form={ref} nom={saisie.nom} pour={saisie.pour} savedAt={enregistreA} />}

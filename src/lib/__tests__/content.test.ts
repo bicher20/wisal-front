@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { splitAroundMain, plainText } from '../content/blocks';
-import { DEFAULT_MENUS, resolveMenu } from '../content/menus';
+import { DEFAULT_MENUS, headerLayout, resolveMenu } from '../content/menus';
 import { rubricsFrom } from '../content/rubrics';
 import { dictTools, EMPTY_DICTIONARY, fill } from '../content/shared';
 import { RUBRICS } from '../rubrics';
@@ -33,10 +33,25 @@ describe('dictionnaire du site', () => {
 });
 
 describe('menus et rubriques', () => {
-  it('menus par défaut identiques à l’ancien site ; liens de rubrique suivant le nom modifié', () => {
-    const header = resolveMenu(DEFAULT_MENUS.header, RUBRICS);
-    expect(header.map((l) => l.label)).toEqual(['Immobilier', 'Cession', 'Financement', 'Équipement', 'Emploi', 'Formation']);
-    expect(header[1]).toMatchObject({ href: '/transfer', title: 'Cession de cabinets' });
+  it('menu par défaut par besoin : le projet d’abord, et les 12 rubriques toutes présentes', () => {
+    const { direct, needs, more, extra } = headerLayout(resolveMenu(DEFAULT_MENUS.header, RUBRICS), resolveMenu(DEFAULT_MENUS.header_more, RUBRICS));
+    expect(direct.map((l) => l.href)).toEqual(['/mon-projet']);
+    expect(needs.map((l) => l.label)).toEqual(['M’installer', 'Reprendre ou céder', 'Financer', 'Aménager', 'Équiper', 'Recruter', 'Me former']);
+    expect(needs.flatMap((l) => l.children.flatMap((c) => c.rubric ?? [])).sort()).toEqual(RUBRICS.map((r) => r.key).sort());
+    expect(more).toHaveLength(12);
+    expect(extra).toEqual([]);
+  });
+
+  it('menu simple enregistré par l’équipe : gardé tel quel, sans répéter dans « Plus » ce qui est déjà dans la barre', () => {
+    const header = resolveMenu([{ rubric: 'immo' }, { rubric: 'transfer', label: 'Cession', title: 'Cession de cabinets' }], RUBRICS);
+    const { direct, needs, more } = headerLayout(header, resolveMenu(DEFAULT_MENUS.header_more, RUBRICS));
+    expect(direct.map((l) => l.label)).toEqual(['Immobilier', 'Cession']);
+    expect(direct[1]).toMatchObject({ href: '/transfer', title: 'Cession de cabinets', rubric: 'transfer' });
+    expect(needs).toEqual([]);
+    expect(more).toHaveLength(10);
+  });
+
+  it('pied de page : liens de rubrique suivant le nom modifié', () => {
     const renamed = rubricsFrom({ texts: {}, lists: { rubriques: [{ value: 'lab', label: 'Labos', description: 'Prothèse' }] } });
     const footer = resolveMenu(DEFAULT_MENUS.footer, renamed);
     expect(footer[0]!.children.map((l) => l.label)).toContain('Labos');

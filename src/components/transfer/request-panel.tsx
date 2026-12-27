@@ -6,7 +6,9 @@ import { Form } from '@/components/forms/form';
 import { CaseAccord } from '@/components/consents/case-accord';
 import { AccordsFormulaire } from '@/components/consents/accords-formulaire';
 import { Label } from '@/components/ui/field-label';
-import { useAccords } from '@/lib/consents';
+import { mustReread, useAccords } from '@/lib/consents';
+import { RattacherProjet } from '@/components/cabinet/rattacher-projet';
+import { useRattachement } from '@/lib/cabinet/rattachement';
 import { FieldError } from '@/components/forms/field-error';
 import { CheckCircle, FolderOpen, LockKey } from '@phosphor-icons/react/dist/ssr';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -18,6 +20,8 @@ import { errorMessage, fieldErrors } from '@/lib/auth';
 import { loginHref, useMe } from '@/lib/session';
 import { ACCESS_STATUS_DEFAULT } from '@/lib/transfer/access-status';
 import { isRoomSuspended, type DataRoom, type MyAccessRequest, type Nda } from '@/lib/transfer/types';
+
+import { CasePartage, PartageDemande, usePartageCedant } from './partage-cedant';
 
 type Props = { listingId: string; slug: string; wanted: boolean; nda: Nda | null };
 
@@ -92,6 +96,7 @@ export function RequestPanel({ listingId, slug, wanted, nda }: Props) {
         <p className="text-sm text-subtle">{room.data.items.length}{' '}{room.data.items.length > 1 ? tf('site.cession.document_pluriel', 'documents') : tf('site.cession.document', 'document')}{' ' + tf('site.cession.dans_le_dossier', 'dans le dossier.')}</p>
         <Link href={`/transfer/dossier/${listingId}`} className="flex h-12 w-full items-center justify-center rounded-full bg-brand font-semibold text-white hover:bg-brand-hover">
           {tf('site.cession.ouvrir_le_dossier', 'Ouvrir le dossier')}</Link>
+        {request && <PartageDemande request={request} />}
       </div>
     );
 
@@ -136,6 +141,7 @@ function RequestStatus({ request: r, refused }: { request: MyAccessRequest; refu
           {tf('site.cession.ouvrir_le_dossier', 'Ouvrir le dossier')}</Link>
       )}
       <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.cession.suivre_mes_demandes', 'Suivre mes demandes')}</Link>
+      {!closed && <PartageDemande request={r} />}
       {!closed && <FinanceLink listingId={r.listingId} />}
     </div>
   );
@@ -148,21 +154,27 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
   const [message, setMessage] = useState('');
   const [accepted, setAccepted] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const lien = useRattachement();
+  const partage = usePartageCedant();
   const send = useMutation({
-    mutationFn: () => clientFetch<{ id: string; status: string }>(`/api/transfer/listings/${listingId}/access`, { body: { message, acceptNda: true, ndaVersion: nda?.version ?? '' } }),
+    mutationFn: () => clientFetch<{ id: string; status: string }>(`/api/transfer/listings/${listingId}/access`, { body: { message, acceptNda: true, ndaVersion: nda?.version ?? '', ...(partage.version ? { shareConsentVersion: partage.version } : {}), ...lien.corps() } }),
     onSuccess: () => {
+      lien.envoye();
       setStep('sent');
       void qc.invalidateQueries({ queryKey: ['my-requests'] });
       // Relue à la prochaine ouverture seulement : la confirmation reste affichée ici
       void qc.invalidateQueries({ queryKey: ['my-transfer-requests'], refetchType: 'none' });
     },
     onError: (e) => {
+      lien.refuse(e);
       if (e instanceof ApiError && e.code === 'ALREADY_REQUESTED') return setStep('already');
       if (e instanceof ApiError && e.code === 'NDA_OUTDATED') {
         toast.danger(e.message);
         window.location.reload();
         return;
       }
+      // Texte de l'accord changé depuis la lecture : relu, case décochée ; la demande n'est pas partie
+      if (mustReread(e)) partage.reread();
       setErrors(fieldErrors(e));
       if (fieldErrors(e).message) setStep('project');
       toast.danger(errorMessage(e));
@@ -198,6 +210,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
         <CaseAccord checked={accepted} onChange={setAccepted} isDisabled={!nda}>
             {tf('site.cession.j_ai_lu_et_j_accepte_l_engagement_de', 'J’ai lu et j’accepte l’engagement de confidentialité')}{nda ? tf('site.cession.version_version', ' (version {version})', { version: nda.version }) : ''}{tf('site.cession.mon_acceptation_est_enregistree_et_vaut', '. Mon acceptation est enregistrée et vaut signature.')}
         </CaseAccord>
+        <CasePartage partage={partage} />
         <div className="flex gap-2">
           <Button variant="secondary" onPress={() => setStep('project')}>{tf('site.cession.retour', 'Retour')}</Button>
           <Button isPending={send.isPending} isDisabled={!accepted || !nda} onPress={() => send.mutate()} className="flex-1 bg-brand font-semibold text-white">
@@ -207,6 +220,7 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
       )}
       {/* Caché pendant l'engagement, jamais retiré : la saisie reste à garder si la session finit à cette étape */}
     <Form
+      data-stats-form="acces-cession"
       saisie={{ nom: 'dossier', pour: listingId }}
       validationErrors={errors}
       className={step === 'nda' ? 'hidden' : 'flex flex-col gap-4'}
@@ -216,12 +230,13 @@ function RequestForm({ listingId, nda }: { listingId: string; nda: Nda | null })
       }}
     >
       <h2 className="text-lg font-bold text-brand-ink">{tf('site.cession.demander_le_dossier', 'Demander le dossier')}</h2>
-      <p className="text-sm text-subtle">{tf('site.cession.etape_1_sur_2_presentez_votre_projet_de', 'Étape 1 sur 2 — présentez votre projet de reprise : il est lu par l’équipe Wisal avant toute transmission au cédant.')}</p>
+      <p className="text-sm text-subtle">{tf('site.cession.etape_1_sur_2_presentez_votre_projet_de', 'Étape 1 sur 2 — présentez votre projet de reprise : il est lu par l’équipe Wisal. Le cédant ne le voit que si vous l’acceptez à l’étape suivante.')}</p>
       <TextField name="message" value={message} onChange={setMessage} isRequired minLength={20} maxLength={3000}>
         <Label>{tf('site.cession.votre_projet', 'Votre projet')}</Label>
         <TextArea rows={5} placeholder={tf('site.cession.votre_parcours_votre_calendrier_votre', 'Votre parcours, votre calendrier, votre financement (apport, banque)…')} />
         <FieldError />
       </TextField>
+      <RattacherProjet lien={lien} />
       <Button type="submit" className="h-12 w-full bg-brand font-semibold text-white">{tf('site.cession.continuer', 'Continuer')}</Button>
       <FinanceLink listingId={listingId} />
     </Form>
@@ -244,9 +259,11 @@ function FinanceForm({ listingId }: { listingId: string }) {
   const { t: tf } = useDictionary();
   const [contribution, setContribution] = useState('');
   const accords = useAccords('finance');
+  const lien = useRattachement();
   const send = useMutation({
-    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, ...accords.body() } }),
-    onError: (e) => accords.refused(e) || toast.danger(errorMessage(e)),
+    mutationFn: () => clientFetch<{ reference: string }>(`/api/transfer/listings/${listingId}/finance`, { body: { personalContribution: contribution ? Number(contribution.replace(/\D/g, '')) : undefined, ...accords.body(), ...lien.corps() } }),
+    onSuccess: () => lien.envoye(),
+    onError: (e) => lien.refuse(e) || accords.refused(e) || toast.danger(errorMessage(e)),
   });
   if (send.data) return <p className="text-sm text-ok" role="status">{tf('site.cession.demande_de_financement', 'Demande de financement') + ' '}{send.data.reference}{' ' + tf('site.cession.envoyee_l_equipe_wisal_vous_rappelle', 'envoyée : l’équipe Wisal vous rappelle.')}</p>;
   return (
@@ -255,6 +272,7 @@ function FinanceForm({ listingId }: { listingId: string }) {
         <Label>{tf('site.cession.apport_personnel_mad_facultatif', 'Apport personnel (MAD, facultatif)')}</Label>
         <Input placeholder={tf('site.cession.ex_300_000', 'Ex. 300 000')} />
       </TextField>
+      <RattacherProjet lien={lien} />
       <AccordsFormulaire accords={accords} />
       <Button variant="outline" isPending={send.isPending} onPress={() => send.mutate()}>{tf('site.cession.etre_rappele_pour_le_financement', 'Être rappelé pour le financement')}</Button>
     </div>

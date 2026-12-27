@@ -15,7 +15,7 @@ import { enregistre, Form } from '@/components/forms/form';
 import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
-import { label, STATUS_TONE } from '@/lib/career/format';
+import { JOB_STATUS, label, STATUS_TONE } from '@/lib/career/format';
 import type { CvMeta, FullCandidate, JobDetail, ManagedJob, ReceivedApplication } from '@/lib/career/types';
 import { formatDate } from '@/lib/format';
 import { lirePrefillOffre } from '@/lib/projet/prefill';
@@ -24,16 +24,6 @@ import { JobForm } from './job-form';
 import { MatchingProfiles } from './matching';
 import { useCareerMeta } from './use-meta';
 import { useDictionary } from '@/lib/content/use-dictionary';
-
-// @dictionnaire statut.offre_emploi
-const LISTING_STATUS_DEFAULT: Record<string, { label: string; tone: string }> = {
-  draft: { label: 'Brouillon', tone: 'bg-page text-subtle' },
-  pending_review: { label: 'En vérification', tone: 'bg-brand-soft text-brand-ink' },
-  published: { label: 'En ligne', tone: 'bg-ok-soft text-ok' },
-  rejected: { label: 'Refusée', tone: 'bg-page text-danger' },
-  expired: { label: 'Expirée', tone: 'bg-page text-subtle-2' },
-  archived: { label: 'Archivée', tone: 'bg-page text-subtle-2' },
-};
 
 const PIPELINE = ['submitted', 'viewed', 'shortlisted', 'interview', 'offer', 'hired', 'rejected'] as const;
 
@@ -51,7 +41,7 @@ export function MyJobs() {
   const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
-  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
+  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', JOB_STATUS);
   const q = useQuery({ queryKey: ['career-my-jobs'], queryFn: () => clientFetch<{ items: ManagedJob[] }>('/api/career/my-jobs') });
   // #57 : liens entrants ?annonce= / ?promouvoir= (offre mise en évidence, choix de formule « À la une » ouvert)
   const { focus, promote } = useFocusParams();
@@ -126,7 +116,7 @@ export function ManageJob() {
   const { t: tf } = useDictionary();
   const dictionary = useDictionary();
   // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
-  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', LISTING_STATUS_DEFAULT);
+  const LISTING_STATUS = dictionary.labels('statut.offre_emploi', JOB_STATUS);
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
   const meta = useCareerMeta();

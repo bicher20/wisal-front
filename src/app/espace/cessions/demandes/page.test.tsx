@@ -60,3 +60,12 @@ describe('« Rouvrir l’accès » sur une cession archivée (contrôle F2, E7)'
     expect((await screen.findByRole('alert')).textContent).toBe(message);
   });
 });
+
+describe('Repreneur qui ne partage pas son identité', () => {
+  it('le dit, au lieu d’un cadre vide', async () => {
+    fakeApi({ 'GET /api/auth/me': { body: ME }, 'GET /api/transfer/my-access-requests': { body: { items: [{ ...request, message: null, identityShared: false, buyer: { firstName: 'Repreneur', lastName: '' } }] } } });
+    renderScreen(<SellerAccessRequests />);
+    expect(await screen.findByText(/n’a pas partagé son nom ni son message/)).toBeTruthy();
+    expect([...document.querySelectorAll('li p')].filter((p) => !p.textContent!.trim())).toEqual([]);
+  });
+});
