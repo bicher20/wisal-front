@@ -2,6 +2,7 @@ import { ArrowRight, BookOpen, CalendarBlank, GraduationCap, UserCircle } from '
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CreateAlertButton } from '@/components/alerts/create-alert-button';
+import { Breadcrumb } from '@/components/breadcrumb';
 import { EmptyState } from '@/components/empty-state';
 import { Suspense } from 'react';
 import { EventCard } from '@/components/campus/event-card';
@@ -45,16 +46,19 @@ export default async function CampusPage() {
   return (
     <>
       <section className="border-b border-line bg-card">
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-10 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:py-14">
+        <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 lg:px-8">
+          <Breadcrumb items={[{ rubric: 'campus' }]} />
+        </div>
+        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:pb-14 lg:pt-10">
           <div>
-            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">
+            <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">
               <GraduationCap size={16} aria-hidden /> {rubrics.find((r) => r.key === 'campus')?.label ?? tf('site.campus.campus', 'Campus')}
             </p>
             <h1 className="text-3xl font-bold leading-tight text-brand-ink sm:text-5xl">{t('campus.titre', 'Votre premier pas dans le dentaire.')}</h1>
             <p className="mt-4 max-w-xl text-lg text-subtle">{t('campus.texte', 'Stages, premiers emplois, guides pratiques et événements pour les étudiants et jeunes diplômés en médecine dentaire, assistanat et prothèse.')}</p>
             <div className="mt-6 flex flex-wrap gap-2">
               <Link href="/career?transaction=internship" className="inline-flex h-12 items-center rounded-full bg-brand px-5 font-semibold text-white hover:bg-brand-hover">{t('campus.bouton_stage', 'Trouver un stage')}</Link>
-              <Link href="/candidats" className="inline-flex h-12 items-center gap-2 rounded-xl border border-line px-5 font-semibold text-ink hover:bg-page">
+              <Link href="/candidats" className="inline-flex h-12 items-center gap-2 rounded-full border-[1.5px] border-line-strong bg-card px-5 font-semibold text-brand-ink hover:bg-page">
                 <UserCircle size={20} aria-hidden /> {t('campus.bouton_profil', 'Créer mon profil étudiant')}
               </Link>
             </div>

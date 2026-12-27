@@ -16,7 +16,7 @@ export const DEFAULT_HOME: Block[] = [
     secondaryLabel: 'Chercher un local',
     secondaryHref: '/immo',
     withSearch: false,
-    bullets: ['Gratuit pour les praticiens', 'Vos coordonnées protégées', 'Un conseiller vous rappelle'],
+    bullets: ['Compte et demandes gratuits', 'Vos coordonnées protégées', 'Un conseiller vous rappelle'],
     tiles: [],
   },
   {
@@ -55,7 +55,7 @@ export const DEFAULT_HOME: Block[] = [
       { icon: 'verifie', title: 'Des structures vérifiées', text: 'L’équipe Wisal examine chaque structure avant d’afficher son badge.' },
       { icon: 'confidentiel', title: 'Des cessions anonymes', text: 'Ni nom ni adresse dans l’annonce. Le dossier s’ouvre avec l’accord du cédant.' },
       { icon: 'coordonnees', title: 'Vos coordonnées protégées', text: 'Elles ne vont à aucun partenaire sans votre accord.' },
-      { icon: 'rappel', title: 'Un conseiller vous rappelle', text: 'Sous 2 heures ouvrées. C’est gratuit pour les praticiens.' },
+      { icon: 'rappel', title: 'Un conseiller vous rappelle', text: 'Sous 2 heures ouvrées. C’est gratuit et sans engagement.' },
     ],
   },
   {
@@ -73,6 +73,44 @@ export const DEFAULT_HOME: Block[] = [
     ctaHref: '/transfer/estimation',
     tone: 'navy',
   },
+];
+
+/** Page « Qui sommes-nous » par défaut : Contenus > Pages (page « qui-sommes-nous »). Mêmes blocs dans la migration 0067 de l'API. */
+export const DEFAULT_A_PROPOS: Block[] = [
+  {
+    type: 'intro',
+    title: 'Qui sommes-nous',
+    text: 'Wisal est une plateforme marocaine pour les professionnels du dentaire : trouver un local, reprendre ou céder un cabinet, le financer, l’équiper, recruter et se former.',
+  },
+  {
+    type: 'cards',
+    title: 'Notre rôle',
+    items: [
+      { title: 'Nous mettons en relation', text: 'Wisal n’est pas partie au contrat que vous signez avec un annonceur ou un partenaire, sauf quand il vend lui-même un produit ou un service.' },
+      { title: 'Nous n’accordons pas de crédit', text: 'Avec votre accord, votre demande est présentée à des établissements, qui décident seuls.' },
+      { title: 'Nous disons ce qui est payant', text: 'Publier, postuler et envoyer une demande sont gratuits. Le reste a un prix affiché ou un devis.', href: '/tarifs' },
+    ],
+  },
+  {
+    type: 'steps',
+    title: 'Comment marche la mise en relation',
+    numbering: 'badge',
+    items: [
+      { title: 'Vous envoyez une demande', text: 'Depuis une annonce, une fiche ou votre projet de cabinet. Une candidature va directement au recruteur, une inscription à l’organisme.' },
+      { title: 'Un conseiller Wisal vous rappelle', text: 'Il lit votre demande et prépare la suite avec vous.' },
+      { title: 'Vous choisissez qui la reçoit', text: 'Vos coordonnées ne vont à un partenaire qu’avec votre accord, donné pour ce partenaire.' },
+    ],
+  },
+  {
+    type: 'cards',
+    title: 'Ce que nous vérifions',
+    items: [
+      { title: 'Les structures', text: 'L’équipe examine chaque structure avant d’afficher son badge.', href: '/badges-de-confiance' },
+      { title: 'Les annonces', text: 'Elles sont relues avant leur mise en ligne, sauf celles des structures déjà vérifiées.' },
+      { title: 'Ce qu’il reste à vérifier', text: 'Un badge n’est pas une garantie : contrôlez le bien, le contrat et votre interlocuteur avant de vous engager.' },
+    ],
+  },
+  { type: 'main' },
 ];
 
 /** Page Financement par défaut (texte d'avant l'admin) : Contenus > Pages et blocs > Financement. */

@@ -24,11 +24,11 @@ export default function MyListings() {
   const { focus, promote } = useFocusParams();
   const action = (
     <Link href="/immo/publier" className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-4 text-sm font-semibold text-white">
-      <Plus size={18} aria-hidden />{' ' + tf('espace.annonces.publier_une_annonce', 'Publier une annonce')}</Link>
+      <Plus size={18} aria-hidden />{' ' + tf('espace.annonces.publier_un_local', 'Publier un local ou un cabinet')}</Link>
   );
   return (
     <>
-      <PageTitle title={tf('espace.annonces.mes_annonces', 'Mes annonces')} subtitle={tf('espace.annonces.brouillons_annonces_en_verification_en', 'Brouillons, annonces en vérification, en ligne ou expirées.')} action={action} />
+      <PageTitle title={tf('espace.annonces.titre_page', 'Mes annonces immobilières')} subtitle={tf('espace.annonces.brouillons_annonces_en_verification_en', 'Brouillons, annonces en vérification, en ligne ou expirées.')} action={action} />
       <RenewBanner />
       <StaleNotice query={q} />
       {q.isPending ? (
@@ -44,7 +44,7 @@ export default function MyListings() {
               key={l.id}
               ad={l}
               highlight={focus === l.id}
-              badges={l.status === 'published' && l.expiresAt ? <span className="text-xs text-subtle">{tf('espace.annonces.jusqu_au_2', 'jusqu’au') + ' '}{formatDate(l.expiresAt)}</span> : null}
+              badges={l.status === 'published' && l.expiresAt ? <span className="text-sm text-subtle">{tf('espace.annonces.jusqu_au_2', 'jusqu’au') + ' '}{formatDate(l.expiresAt)}</span> : null}
               subtitle={
                 <>
                   {[l.district, l.city].filter(Boolean).join(', ')} · {formatPrice(l.price, l.priceUnit)}

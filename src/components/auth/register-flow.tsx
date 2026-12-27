@@ -39,7 +39,7 @@ export function AccountTypePicker({ value, onChange }: { value: string; onChange
             <ListBox.Item key={t.value} id={t.value} textValue={t.label}>
               <span className="flex flex-col py-0.5">
                 <span className="text-sm font-semibold text-ink">{t.label}</span>
-                <span className="text-xs text-subtle">{t.hint}</span>
+                <span className="text-sm text-subtle">{t.hint}</span>
               </span>
               <ListBox.ItemIndicator />
             </ListBox.Item>
@@ -76,7 +76,7 @@ export function TermsNotice() {
   };
   const parts = t('inscription.mention', 'En créant votre compte, vous acceptez les {conditions} et la {confidentialite}.').split(/(\{conditions\}|\{confidentialite\})/);
   return (
-    <p className="text-center text-xs leading-relaxed text-subtle" data-testid="terms-notice">
+    <p className="text-center text-sm leading-relaxed text-subtle" data-testid="terms-notice">
       {parts.map((part, i) => {
         const m = /^\{(\w+)\}$/.exec(part);
         return m && links[m[1]!] ? links[m[1]!] : <Fragment key={i}>{part}</Fragment>;

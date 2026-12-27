@@ -11,7 +11,7 @@ export async function generateMetadata(): Promise<Metadata> {
 // L'espace lit l'URL (menu actif) et la session : il est rendu dans le navigateur, derrière un squelette instantané.
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[60vh] max-w-[1200px] animate-pulse px-4 py-8" aria-busy />}>
+    <Suspense fallback={<div className="mx-auto h-[60vh] max-w-[1280px] animate-pulse px-4 py-8" aria-busy />}>
       <AccountShell>{children}</AccountShell>
     </Suspense>
   );

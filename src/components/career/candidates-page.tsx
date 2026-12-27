@@ -29,7 +29,7 @@ export async function CandidatesBlocks({ blocks, media }: { blocks: Block[]; med
       case 'intro':
         return (
           <>
-            {b.eyebrow && <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink">{b.eyebrow}</p>}
+            {b.eyebrow && <p className="mb-3 inline-flex rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">{b.eyebrow}</p>}
             <h1 className="max-w-3xl text-3xl font-bold leading-tight text-brand-ink sm:text-5xl">{b.title}</h1>
             {b.text && <p className="mt-4 max-w-2xl text-lg text-subtle">{b.text}</p>}
           </>
@@ -52,7 +52,7 @@ export async function CandidatesBlocks({ blocks, media }: { blocks: Block[]; med
                 return (
                   <li key={s.title} className="rounded-[var(--radius)] shadow-card bg-card p-5">
                     <Icon size={26} className="text-brand" aria-hidden />
-                    <p className="mt-3 text-xs font-semibold text-subtle-2">{t('commun.etape', 'Étape {n}', { n: n + 1 })}</p>
+                    <p className="mt-3 text-sm font-semibold text-subtle-2">{t('commun.etape', 'Étape {n}', { n: n + 1 })}</p>
                     <p className="font-semibold text-ink">{s.title}</p>
                     {s.text && <p className="mt-1 text-sm text-subtle">{s.text}</p>}
                   </li>

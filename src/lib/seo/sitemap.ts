@@ -20,6 +20,8 @@ export const STATIC_PATHS = [
   '/build/devis',
   '/villes',
   '/badges-de-confiance',
+  '/tarifs',
+  '/qui-sommes-nous',
 ];
 
 /** Sections servies par l'API (branche feat/seo). Avant sa fusion, repli sur l'ancien plan du CMS. */

@@ -1,6 +1,6 @@
 import { cacheLife, cacheTag } from 'next/cache';
 import { serverGet, FALLBACK_LIFE } from '../api';
-import { PROJECT_PATH, type Rubric } from '../rubrics';
+import { ABOUT_PATH, PRICING_PATH, PROJECT_PATH, PUBLISH_PATH, type Rubric } from '../rubrics';
 
 /** Menus du site modifiables dans l'admin (Contenus > Menus). Un lien peut pointer vers une rubrique : nom et adresse la suivent. */
 export type MenuKey = 'header' | 'header_more' | 'header_actions' | 'footer';
@@ -13,25 +13,25 @@ const ALL = ['immo', 'transfer', 'finance', 'equip', 'career', 'academy', 'desig
 
 /**
  * Menus par défaut : servis si l'API ne répond pas ou si le menu n'a jamais été enregistré.
- * En-tête par besoin (27/12/2026) : un élément sans liens est un lien direct ; un élément avec des liens (`children`) est un
- * besoin, rangé dans le panneau « Par besoin ». Les 12 rubriques y figurent toutes. Un menu enregistré par l'équipe
- * (liste simple de rubriques) garde sa forme.
+ * En-tête : un élément sans liens est un lien direct ; un élément avec des liens (`children`) est un besoin, rangé dans le seul panneau
+ * « Rubriques ». Les 12 rubriques y figurent toutes. Un menu enregistré par l'équipe garde sa forme et ses liens.
  */
 export const DEFAULT_MENUS: Record<MenuKey, MenuLinkRaw[]> = {
   header: [
     { label: 'Mon projet de cabinet', href: PROJECT_PATH, description: 'Les étapes de votre installation, au même endroit' },
-    { label: 'M’installer', children: [R('immo'), { label: 'Annonces par ville', href: '/villes' }] },
-    { label: 'Reprendre ou céder', children: [R('transfer'), { label: 'Estimer mon cabinet', href: '/transfer/estimation' }] },
-    { label: 'Financer', children: [R('finance'), { label: 'Déposer un dossier', href: '/finance/demande' }] },
+    { label: 'M’installer', children: [R('immo'), { label: 'Annonces par ville', href: '/villes', description: 'Locaux, cessions et emplois près de chez vous' }] },
+    { label: 'Reprendre ou céder', children: [R('transfer'), { label: 'Estimer mon cabinet', href: '/transfer/estimation', description: 'Une fourchette de valeur, à titre indicatif' }] },
+    { label: 'Financer', children: [R('finance'), { label: 'Déposer un dossier', href: '/finance/demande', description: 'Votre projet et vos pièces, en ligne' }] },
     { label: 'Aménager', children: [R('design'), R('build')] },
     { label: 'Équiper', children: [R('equip'), R('supply'), R('lab')] },
-    { label: 'Recruter', children: [R('career'), { label: 'Espace candidats', href: '/candidats' }] },
+    { label: 'Recruter ou postuler', children: [R('career'), { label: 'Espace candidats', href: '/candidats', description: 'Votre profil, votre CV et vos candidatures' }] },
     { label: 'Me former', children: [R('academy'), R('campus'), R('media')] },
+    { label: 'Tarifs', href: PRICING_PATH, description: 'Ce qui est gratuit, ce qui est payant' },
   ],
   header_more: ALL.map(R),
   header_actions: [
     { label: 'Espace candidats', href: '/candidats' },
-    { label: 'Publier une annonce', href: '/immo/publier' },
+    { label: 'Publier une annonce', href: PUBLISH_PATH },
   ],
   footer: [
     { label: 'Rubriques', children: ALL.map(R) },
@@ -42,13 +42,15 @@ export const DEFAULT_MENUS: Record<MenuKey, MenuLinkRaw[]> = {
         { label: 'Guides', href: '/media/guides' },
         { label: 'Actualités Wisal', href: '/media' },
         { label: 'Annonces par ville', href: '/villes' },
-        { label: 'Emploi et stages', href: '/candidats' },
+        { label: 'Espace candidats', href: '/candidats' },
         { label: 'Nos badges', href: '/badges-de-confiance' },
       ],
     },
     {
       label: 'Wisal',
       children: [
+        { label: 'Qui sommes-nous', href: ABOUT_PATH },
+        { label: 'Tarifs', href: PRICING_PATH },
         { label: 'Mentions légales', href: '/mentions-legales' },
         { label: 'Confidentialité', href: '/confidentialite' },
         { label: 'Conditions d’utilisation', href: '/conditions' },
@@ -94,17 +96,15 @@ export function resolveMenu(items: MenuLinkRaw[], rubrics: readonly Rubric[]): M
 const linksOf = (menu: MenuLink[]) => menu.flatMap((l) => (l.children.length ? l.children : [l]));
 
 /**
- * En-tête prêt à afficher : liens directs, besoins (éléments avec des liens) et liste des rubriques. Un lien déjà direct
- * dans la barre n'est pas répété dans la liste ; sans besoin (menu simple de l'équipe), la liste reste le bouton « Plus ».
+ * En-tête prêt à afficher : liens directs, puis un seul panneau. Avec des besoins, le panneau les range ; une rubrique de la liste
+ * « Plus » qu'aucun besoin ne contient (menu modifié par l'équipe) y reste, dans `more` : rien ne disparaît, rien n'est répété.
+ * Sans besoin (menu simple de l'équipe), `more` est la liste du bouton « Plus ».
  */
 export function headerLayout(header: MenuLink[], more: MenuLink[]) {
   const direct = header.filter((l) => !l.children.length);
   const needs = header.filter((l) => l.children.length);
-  const shown = new Set(direct.map((l) => l.href));
-  const rest = more.filter((l) => !shown.has(l.href));
-  const inNeeds = new Set(linksOf(needs).map((l) => l.href));
-  /** `extra` : rubriques qu'aucun besoin ne contient (menu mobile, où les besoins sont déjà dépliés). */
-  return { direct, needs, more: rest, extra: needs.length ? rest.filter((l) => !inNeeds.has(l.href)) : rest };
+  const shown = new Set([...direct, ...linksOf(needs)].map((l) => l.href));
+  return { direct, needs, more: more.filter((l) => !shown.has(l.href)) };
 }
 
 export async function getMenus() {

@@ -64,7 +64,7 @@ export function GoogleButton({ onCredential, text = 'continue_with' }: { onCrede
   return (
     <>
       <div ref={ref} className={ready ? 'flex min-h-11 w-full justify-center' : 'h-0 overflow-hidden'} />
-      <div className={ready ? 'my-6 flex items-center gap-3 text-xs text-subtle-2' : 'hidden'}>
+      <div className={ready ? 'my-6 flex items-center gap-3 text-sm text-subtle-2' : 'hidden'}>
         <span className="h-px flex-1 bg-line" />{' ' + tf('site.compte.ou_avec_votre_email', 'ou avec votre email') + ' '}<span className="h-px flex-1 bg-line" />
       </div>
     </>

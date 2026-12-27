@@ -467,12 +467,19 @@ h3 {
 }
 
 /*
- * Bouton WhatsApp flottant (21/12/2026) : en bas à droite, au-dessus des barres d'action fixes (contact d'une annonce,
- * candidature, comparateur, assistant de publication), repérées par l'attribut data-bottom-bar :
- * « mobile » = barre masquée à partir de lg ; « small » = masquée à partir de sm ; « always » = toujours visible.
+ * Bouton WhatsApp flottant : en bas à droite, au-dessus des barres d'action fixes (contact d'une annonce, candidature,
+ * comparateur), repérées par l'attribut data-bottom-bar : « mobile » = barre masquée à partir de lg ; « small » = masquée
+ * à partir de sm ; « always » = toujours visible. Il s'efface (data-free='false') quand il gênerait : use-free-spot.ts.
  */
 .wa-fab {
   bottom: calc(1rem + env(safe-area-inset-bottom));
+  right: calc(1rem + env(safe-area-inset-right));
+  transition: opacity 0.15s, visibility 0.15s;
+}
+/* Effacé : ni visible, ni cliquable, ni atteint au clavier */
+.wa-fab[data-free='false'] {
+  opacity: 0;
+  visibility: hidden;
 }
 body:has([data-bottom-bar='always']) .wa-fab {
   bottom: calc(5.5rem + env(safe-area-inset-bottom));
@@ -480,6 +487,10 @@ body:has([data-bottom-bar='always']) .wa-fab {
 @media (max-width: 1023.98px) {
   body:has([data-bottom-bar='mobile']) .wa-fab {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  /* Fin de page : place gardée sous la dernière ligne, pour que le bouton n'y couvre rien */
+  body:has(.wa-fab) footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 639.98px) {

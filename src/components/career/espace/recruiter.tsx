@@ -70,7 +70,7 @@ export function MyJobs() {
                 <Link href={`/espace/career/offres/${j.id}`} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 hover:bg-page">
                   <span className="min-w-0">
                     <span className="block truncate font-semibold text-ink">{j.title}</span>
-                    <span className="text-xs text-subtle">
+                    <span className="text-sm text-subtle">
                       {j.city} · {j.viewsCount}{' '}{j.viewsCount > 1 ? tf('espace.emploi.vue_pluriel', 'vues') : tf('espace.emploi.vue', 'vue')}
                       {j.expiresAt ? tf('espace.emploi.jusqu_au_formatdate', ' · jusqu’au {formatDate}', { formatDate: formatDate(j.expiresAt) }) : ''}
                     </span>
@@ -78,9 +78,9 @@ export function MyJobs() {
                   <span className="flex items-center gap-2">
                     <span className="text-sm text-ink">
                       {j.applications}{' '}{j.applications > 1 ? tf('espace.emploi.candidature_pluriel', 'candidatures') : tf('espace.emploi.candidature', 'candidature')}
-                      {j.newApplications ? <span className="ml-1 rounded-full bg-brand px-1.5 text-xs font-bold text-white">{j.newApplications}</span> : null}
+                      {j.newApplications ? <span className="ml-1 rounded-full bg-brand px-1.5 text-sm font-bold text-white">{j.newApplications}</span> : null}
                     </span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>
                   </span>
                 </Link>
                 {j.status === 'published' && j.canEdit && (
@@ -155,7 +155,7 @@ export function ManageJob() {
         <div className="min-w-0">
           <h1 className="text-2xl font-bold text-brand-ink">{summary.title}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-subtle">
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${st.tone}`}>{st.label}</span>
             {summary.city} · {summary.viewsCount}{' '}{summary.viewsCount > 1 ? tf('espace.emploi.vue_pluriel', 'vues') : tf('espace.emploi.vue', 'vue')}
             {summary.status === 'published' && (
               <Link href={`/career/${summary.slug}`} className="inline-flex items-center gap-1 font-semibold text-brand-ink hover:underline">
@@ -222,12 +222,12 @@ export function ManageJob() {
                       <span className={`block truncate ${a.status === 'submitted' ? 'font-bold' : 'font-semibold'} text-ink`}>
                         {a.candidate.firstName} {a.candidate.lastName}
                       </span>
-                      <span className="text-xs text-subtle">
+                      <span className="text-sm text-subtle">
                         {a.headline ?? tf('espace.emploi.profil_non_renseigne', 'Profil non renseigné')}
                         {a.city ? ` · ${a.city}` : ''} · {formatDate(a.createdAt)}
                       </span>
                     </span>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
+                    <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
                   </Link>
                 </li>
               ))}
@@ -295,7 +295,7 @@ export function ReceivedApplicationView() {
                 <h1 className="text-2xl font-bold text-brand-ink">{a.candidate.firstName} {a.candidate.lastName}</h1>
                 {a.profile && <p className="text-subtle">{a.profile.headline}</p>}
               </div>
-              <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
+              <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[a.status] ?? ''}`}>{statuses[a.status] ?? a.status}</span>
             </div>
             <div className="mt-4 flex flex-wrap gap-2">
               {/* Candidature retirée : l'API ne donne plus les coordonnées */}
@@ -331,7 +331,7 @@ export function ReceivedApplicationView() {
                 ))}
               </div>
             )}
-            <p className="mt-3 text-xs text-subtle-2">{tf('espace.emploi.le_candidat_est_prevenu_par_email_sauf', 'Le candidat est prévenu par email (sauf pour la simple lecture).')}</p>
+            <p className="mt-3 text-sm text-subtle-2">{tf('espace.emploi.le_candidat_est_prevenu_par_email_sauf', 'Le candidat est prévenu par email (sauf pour la simple lecture).')}</p>
           </section>
           <section className="rounded-[var(--radius)] shadow-card bg-card p-5">
             <Form saisie={{ nom: 'note', pour: id }} enregistreA={move.variables?.note !== undefined ? enregistre(move) : undefined} onSubmit={(e) => e.preventDefault()} className="flex flex-col gap-3">

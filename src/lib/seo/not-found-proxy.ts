@@ -98,8 +98,11 @@ function remember(key: string, exists: boolean, now: number) {
   cache.set(key, { exists, until: now + TTL_FOUND });
 }
 
-/** `movedTo` : nouvel identifiant d'un article ou d'un guide dont l'adresse a changé (404 `PAGE_MOVED`). */
-type Probe = { exists: boolean; movedTo?: string };
+/**
+ * `movedTo` : nouvel identifiant d'un article ou d'un guide dont l'adresse a changé (404 `PAGE_MOVED`). `ended` : annonce qui était en
+ * ligne et dont la durée est finie (404 `LISTING_ENDED`) ; l'API ne le dit jamais d'une cession, ni d'une annonce retirée ou retenue.
+ */
+type Probe = { exists: boolean; movedTo?: string; ended?: true };
 
 /** Réponse de l'API : true existe, false 404/400, null indéterminé (API indisponible : on laisse passer). */
 async function apiProbe(base: string, path: string, fetcher: Fetcher, headers: Record<string, string>): Promise<Probe | null> {
@@ -111,7 +114,7 @@ async function apiProbe(base: string, path: string, fetcher: Fetcher, headers: R
       const to = body?.code === 'PAGE_MOVED' ? body.details?.redirectTo : null;
       // Identifiant seul, jamais un chemin ni une adresse : la redirection reste dans la même rubrique du site
       if (typeof to === 'string' && SLUG.test(to) && !path.endsWith(`/${to}`)) return { exists: false, movedTo: to };
-      return { exists: false };
+      return body?.code === 'LISTING_ENDED' ? { exists: false, ended: true } : { exists: false };
     }
     if (res.status === 400) return { exists: false };
     return null;
@@ -139,7 +142,7 @@ export async function probeResource(check: Check, opts: ProbeOptions): Promise<P
   let exists: boolean | null;
   if (check.kind === 'api') {
     const probe = await apiProbe(opts.base, check.path, fetcher, headers);
-    if (probe?.movedTo) return probe;
+    if (probe?.movedTo || probe?.ended) return probe;
     exists = probe?.exists ?? null;
   } else if (check.kind === 'category') {
     try {
@@ -164,6 +167,18 @@ export async function probeResource(check: Check, opts: ProbeOptions): Promise<P
   if (exists === null) return { exists: true };
   remember(key, exists, now);
   return { exists };
+}
+
+/** Fiches d'annonce : leur page « introuvable » parle d'une annonce ; partout ailleurs, texte neutre. */
+const LISTING = /^\/(?:(?:immo|transfer)\/annonce|career(?!\/(?:ville|metier)\/?$))\/[^/]+\/?$/;
+
+/**
+ * Page « introuvable » à rendre, toujours en 404. `/__introuvable` n'est aucune route : le site rend sa page commune. Les deux autres
+ * sont des pages statiques qui répondent elles-mêmes « introuvable », avec leur texte.
+ */
+export function notFoundPage(pathname: string, ended = false): '/__introuvable' | '/introuvable/annonce' | '/introuvable/annonce-terminee' {
+  if (!LISTING.test(pathname)) return '/__introuvable';
+  return ended ? '/introuvable/annonce-terminee' : '/introuvable/annonce';
 }
 
 /** Vide le cache d'existence : appelé à chaque revalidation demandée par l'API (contenu publié, retiré, supprimé). */

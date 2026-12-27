@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { checkFor, probeResource } from '@/lib/seo/not-found-proxy';
+import { checkFor, notFoundPage, probeResource } from '@/lib/seo/not-found-proxy';
 
 /**
  * Redirection permanente (301 pour les moteurs), mais `no-store` : l'ancienne adresse peut redevenir la bonne (A → B → A,
@@ -30,12 +30,11 @@ export async function proxy(req: NextRequest) {
     const to = await mergedTaxonomyCategory(base, check.rubric, check.slug);
     if (to) return moved(to, req);
   }
-  const { exists, movedTo } = await probeResource(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
+  const { exists, movedTo, ended } = await probeResource(check, { base, internalToken: process.env.API_INTERNAL_TOKEN });
   // Article ou guide dont l'équipe a changé l'adresse (404 PAGE_MOVED) : redirection permanente dans la même rubrique.
   if (movedTo) return moved(req.nextUrl.pathname.replace(/[^/]+\/?$/, movedTo) + req.nextUrl.search, req);
   if (exists) return NextResponse.next();
-  // Adresse sans route : Next rend la page « introuvable » du site avec le statut 404
-  return NextResponse.rewrite(new URL('/__introuvable', req.url));
+  return NextResponse.rewrite(new URL(notFoundPage(req.nextUrl.pathname, ended), req.url));
 }
 
 /** Adresse de destination d'une rubrique fusionnée (null : rubrique normale, inconnue ou API indisponible). */

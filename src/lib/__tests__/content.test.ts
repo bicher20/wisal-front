@@ -34,12 +34,20 @@ describe('dictionnaire du site', () => {
 
 describe('menus et rubriques', () => {
   it('menu par défaut par besoin : le projet d’abord, et les 12 rubriques toutes présentes', () => {
-    const { direct, needs, more, extra } = headerLayout(resolveMenu(DEFAULT_MENUS.header, RUBRICS), resolveMenu(DEFAULT_MENUS.header_more, RUBRICS));
-    expect(direct.map((l) => l.href)).toEqual(['/mon-projet']);
-    expect(needs.map((l) => l.label)).toEqual(['M’installer', 'Reprendre ou céder', 'Financer', 'Aménager', 'Équiper', 'Recruter', 'Me former']);
+    const { direct, needs, more } = headerLayout(resolveMenu(DEFAULT_MENUS.header, RUBRICS), resolveMenu(DEFAULT_MENUS.header_more, RUBRICS));
+    expect(direct.map((l) => l.href)).toEqual(['/mon-projet', '/tarifs']);
+    expect(needs.map((l) => l.label)).toEqual(['M’installer', 'Reprendre ou céder', 'Financer', 'Aménager', 'Équiper', 'Recruter ou postuler', 'Me former']);
     expect(needs.flatMap((l) => l.children.flatMap((c) => c.rubric ?? [])).sort()).toEqual(RUBRICS.map((r) => r.key).sort());
-    expect(more).toHaveLength(12);
-    expect(extra).toEqual([]);
+    // Un seul panneau : aucune rubrique répétée à côté, et chaque lien dit où il mène
+    expect(more).toEqual([]);
+    expect(needs.flatMap((l) => l.children).filter((c) => !c.description).map((c) => c.label)).toEqual([]);
+  });
+
+  it('besoins modifiés par l’équipe : une rubrique qu’elle n’y a pas rangée reste dans le panneau', () => {
+    const header = resolveMenu([{ label: 'Financer', children: [{ rubric: 'finance' }] }], RUBRICS);
+    const { needs, more } = headerLayout(header, resolveMenu([{ rubric: 'finance' }, { rubric: 'lab' }, { label: 'Salon 2027', href: '/media/salon' }], RUBRICS));
+    expect(needs).toHaveLength(1);
+    expect(more.map((l) => l.href)).toEqual(['/lab', '/media/salon']);
   });
 
   it('menu simple enregistré par l’équipe : gardé tel quel, sans répéter dans « Plus » ce qui est déjà dans la barre', () => {

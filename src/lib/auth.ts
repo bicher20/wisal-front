@@ -53,6 +53,19 @@ export function safeNext(v: string | null | undefined, fallback = '/espace'): st
   return fallback;
 }
 
+/** Écrans d'entrée : y renvoyer une personne connectée la ferait tourner en rond. */
+const ENTRY = /^\/(connexion|inscription|mot-de-passe-oublie)(\/|$)/;
+
+/**
+ * Page d'une personne connectée : celle qu'elle demandait (`suite`, contrôlée par safeNext), sinon son espace ; un candidat ou un étudiant
+ * arrive dans son espace emploi. Jamais une page de connexion.
+ */
+export function homeFor(accountType: string | undefined, suite?: string | null): string {
+  const home = accountType === 'candidate' || accountType === 'student' ? '/espace/career' : '/espace';
+  const next = safeNext(suite, home);
+  return ENTRY.test(new URL(next, 'https://wisal.invalid').pathname) ? home : next;
+}
+
 /**
  * Erreurs de validation de l'API (issues Zod : `details[i].path`, `details[i].message`) → { champ: message } pour le
  * formulaire (parcours-09). Le champ est le dernier segment du chemin (`details.salaryMax` → `salaryMax`), le chemin
