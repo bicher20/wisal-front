@@ -101,7 +101,7 @@ export function QuoteForm({ productIds, productName, defaultAction = 'quote' }: 
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.equipement.demande_envoyee', 'Demande envoyée')}</h2>
-        <p className="text-sm text-subtle">{tf('site.equipement.reference', 'Référence') + ' '}{send.data.reference}{tf('site.equipement.un_conseiller_wisal_vous_recontacte_sous', '. Un conseiller Wisal vous recontacte sous 2 heures ouvrées.')}</p>
+        <p className="text-sm text-subtle">{tf('site.equipement.reference', 'Référence') + ' '}{send.data.reference}{tf('site.equipement.un_conseiller_wisal_vous_recontacte_sous', '. Un conseiller Wisal vous rappelle {rappel}.')}</p>
         {me ? (
           <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.equipement.suivre_ma_demande', 'Suivre ma demande')}</Link>
         ) : (

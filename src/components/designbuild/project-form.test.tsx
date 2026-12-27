@@ -2,10 +2,11 @@
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeApi, renderScreen, setupScreen } from '@/lib/__tests__/ecran';
+import { sizeState } from '@/lib/designbuild/mesures';
 import { ProjectForm } from './project-form';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: () => {} }), useSearchParams: () => new URLSearchParams(), usePathname: () => '/design/projet' }));
-const meta = { designServices: { plan: 'Plan d’aménagement' }, buildTrades: { sols: 'Sols' }, timelines: { now: 'Tout de suite' }, premises: { found: 'Local trouvé' } } as never;
+const meta = { designServices: { plan: 'Plan d’aménagement' }, buildTrades: { sols: 'Sols' }, timelines: { now: 'Tout de suite' }, premises: { found: 'Local trouvé', searching: 'Je cherche encore un local' } } as never;
 const type = (name: RegExp, value: string) => fireEvent.change(screen.getByLabelText(name), { target: { value } });
 const next = (label = 'Continuer') => fireEvent.click(screen.getByRole('button', { name: label }));
 const choose = async (list: RegExp, option: string) => {
@@ -58,6 +59,7 @@ describe('Formulaire d’aménagement en étapes (27/12/2026)', () => {
     expect(api.of('POST', '/api/projects')).toHaveLength(0);
     next('Envoyer mon projet');
     await screen.findByText('Et maintenant ?');
+    expect(screen.getByText(/Sans votre accord, vos coordonnées, votre message et vos fichiers ne partent pas/)).toBeTruthy();
     expect(api.of('POST', '/api/projects').map((c) => c.body)).toMatchObject([{ rubric: 'design', city: 'Rabat', message: 'Deux salles de soins', name: 'Essai Wisal', details: { surfaceM2: 140, chairs: 3, timeline: 'now', premises: 'found', services: ['plan'] } }]);
   });
 });
@@ -93,5 +95,65 @@ describe('Page rechargée en cours de route (relecture du 27/12/2026)', () => {
     next();
     await screen.findByText('Étape 1 sur 4');
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/^Surface/)));
+  });
+});
+
+describe('Local pas encore trouvé (UX-030)', () => {
+  const ouvrir = async (rubric: 'design' | 'build') => {
+    const api = fakeApi({ 'GET /api/auth/me': { status: 401, body: {} }, 'POST /api/projects': { status: 201, body: { id: 'x', reference: 'WSL-1', callbackBy: '2027-02-01T11:00:00.000Z' } } });
+    renderScreen(<ProjectForm rubric={rubric} meta={meta} prefill={{ ville: 'Rabat' }} />);
+    await screen.findByText('Étape 1 sur 4');
+    return api;
+  };
+  const requis = (nom: RegExp) => screen.getByLabelText(nom).hasAttribute('required') || screen.getByLabelText(nom).getAttribute('aria-required') === 'true';
+
+  it('demandés quand le local est choisi, avec la raison ; facultatifs pendant la recherche', async () => {
+    await ouvrir('design');
+    await choose(/Votre local/, 'Local trouvé');
+    expect([requis(/^Surface/), requis(/^Nombre de fauteuils/)]).toEqual([true, true]);
+    expect(screen.getByTestId('projet-mesures').textContent).toMatch(/^Votre local est choisi/);
+    next();
+    expect(screen.getByText('Étape 1 sur 4')).toBeTruthy();
+    await choose(/Votre local/, 'Je cherche encore un local');
+    expect([requis(/^Surface/), requis(/^Nombre de fauteuils/)]).toEqual([false, false]);
+    expect(screen.getByTestId('projet-mesures').textContent).toMatch(/^Local pas encore trouvé/);
+    next();
+    await screen.findByText('Étape 2 sur 4');
+  });
+
+  it('travaux : surface demandée, fauteuils toujours facultatifs', async () => {
+    await ouvrir('build');
+    await choose(/Votre local/, 'Local trouvé');
+    expect([requis(/^Surface/), requis(/^Nombre de fauteuils/)]).toEqual([true, false]);
+  });
+
+  it('envoyée sans mesures : le récapitulatif le dit, aucune valeur inventée ne part, la suite donne l’heure limite', async () => {
+    const api = await ouvrir('design');
+    await choose(/Votre local/, 'Je cherche encore un local');
+    next();
+    await screen.findByText('Étape 2 sur 4');
+    next();
+    await screen.findByText('Étape 3 sur 4');
+    await choose(/Démarrage souhaité/, 'Tout de suite');
+    next();
+    const recap = await screen.findByTestId('projet-recap');
+    expect(within(recap).getAllByText('Je ne sais pas encore')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Ce qui va se passer' })).toBeTruthy();
+    // Sans réponse de l'API sur le délai, aucun délai n'est promis
+    expect(screen.getByText('Un conseiller Wisal lit votre demande et vous rappelle dès que possible.')).toBeTruthy();
+    type(/^Nom complet/, 'Essai Wisal');
+    type(/^Téléphone/, '0612345678');
+    type(/^Email/, 'essai@exemple.test');
+    next('Envoyer mon projet');
+    await screen.findByText('Et maintenant ?');
+    const { details } = api.of('POST', '/api/projects')[0]!.body as { details: Record<string, unknown> };
+    expect(details).toEqual({ timeline: 'now', premises: 'searching', services: [], needsRadiology: false });
+    expect(screen.getByText('Un conseiller vous rappelle avant le lundi 1 février à 11:00.')).toBeTruthy();
+  });
+
+  it('la règle est celle de l’API', () => {
+    const autre = { sizeRules: { unknownPremises: ['found'], required: { design: ['chairs' as const], build: [] } } };
+    expect([sizeState(autre, 'design', 'found').required('chairs'), sizeState(autre, 'design', 'searching').required('chairs'), sizeState(autre, 'design', 'searching').required('surfaceM2')]).toEqual([false, true, false]);
+    expect(sizeState({}, 'design', null).required('chairs')).toBe(false);
   });
 });

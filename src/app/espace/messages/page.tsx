@@ -54,7 +54,7 @@ export default function Messages() {
           ))}
         </ul>
       ) : (
-        !composing && <EmptyState title={tf('espace.messages.aucune_conversation', 'Aucune conversation')} text={tf('espace.messages.une_question_ecrivez_a_l_equipe_wisal', 'Une question ? Écrivez à l’équipe Wisal, réponse sous 2 heures ouvrées.')} />
+        !composing && <EmptyState title={tf('espace.messages.aucune_conversation', 'Aucune conversation')} text={tf('espace.messages.une_question_ecrivez_a_l_equipe_wisal', 'Une question ? Écrivez à l’équipe Wisal : réponse {rappel}.')} />
       )}
     </>
   );

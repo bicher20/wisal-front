@@ -61,7 +61,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
-        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle sous 2 heures ouvrées.')}{' ' + tf('site.immo.vous_suivez_l_echange_dans_votre_espace', 'Vous suivez l’échange dans votre espace.')}</p>
+        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle {rappel}.')}{' ' + tf('site.immo.vous_suivez_l_echange_dans_votre_espace', 'Vous suivez l’échange dans votre espace.')}</p>
         <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.immo.voir_mes_demandes', 'Voir mes demandes')}</Link>
       </div>
     );
@@ -174,7 +174,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
-        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle sous 2 heures ouvrées.')}{' ' + tf('site.immo.une_confirmation_part_a', 'Une confirmation part à') + ' '}{sentTo}.</p>
+        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle {rappel}.')}{' ' + tf('site.immo.une_confirmation_part_a', 'Une confirmation part à') + ' '}{sentTo}.</p>
         <Link href={`/inscription?suite=${encodeURIComponent(`/immo/annonce/${slug}`)}`} className="flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
           {tf('site.immo.creer_un_compte_pour_suivre_ma_demande', 'Créer un compte pour suivre ma demande')}</Link>
       </div>

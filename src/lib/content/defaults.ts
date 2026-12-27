@@ -55,7 +55,7 @@ export const DEFAULT_HOME: Block[] = [
       { icon: 'verifie', title: 'Des structures vérifiées', text: 'L’équipe Wisal examine chaque structure avant d’afficher son badge.' },
       { icon: 'confidentiel', title: 'Des cessions anonymes', text: 'Ni nom ni adresse dans l’annonce. Le dossier s’ouvre avec l’accord du cédant.' },
       { icon: 'coordonnees', title: 'Vos coordonnées protégées', text: 'Elles ne vont à aucun partenaire sans votre accord.' },
-      { icon: 'rappel', title: 'Un conseiller vous rappelle', text: 'Sous 2 heures ouvrées. C’est gratuit et sans engagement.' },
+      { icon: 'rappel', title: 'Un conseiller vous rappelle', text: 'Il fait le point avec vous. C’est gratuit et sans engagement.' },
     ],
   },
   {
@@ -119,7 +119,7 @@ export const DEFAULT_FINANCE: Block[] = [
     type: 'intro',
     eyebrow: 'Financement',
     title: 'Financez votre cabinet dentaire',
-    text: 'Crédit ou leasing pour un local, une reprise, de l’équipement ou des travaux : simulez, déposez votre dossier, un conseiller Wisal le présente aux partenaires adaptés.',
+    text: 'Crédit ou leasing pour un local, une reprise, de l’équipement ou des travaux : simulez, déposez votre dossier. Un conseiller Wisal l’étudie avec vous et ne le présente qu’aux partenaires que vous acceptez.',
   },
   { type: 'main' },
   {
@@ -137,7 +137,7 @@ export const DEFAULT_FINANCE: Block[] = [
       },
       {
         title: 'Un conseiller vous rappelle',
-        text: 'Sous 2 heures ouvrées, il vérifie le dossier et le présente aux partenaires financiers adaptés.',
+        text: 'Il vérifie le dossier avec vous. Rien ne part à un partenaire financier sans votre accord.',
       },
     ],
   },

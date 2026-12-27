@@ -23,6 +23,14 @@ export function fill(s: string, vars?: Record<string, string | number>): string 
   return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 }
 
+// @dictionnaire rappel.sans_delai
+const SANS_DELAI = 'dès que possible';
+/**
+ * `{rappel}` et `{rappel_court}` : délai de rappel promis. L'API les remplit avec son réglage dans tous les textes qu'elle sert ; il n'en reste que
+ * si elle n'a pas répondu ou ne connaît pas encore ce texte. Dans ce cas, aucun délai n'est annoncé : le site n'en garde pas de copie.
+ */
+export const fillRappel = (s: string, d: Dictionary): string => (s.includes('{rappel') ? s.replace(/\{rappel(_court)?\}/g, d.texts['rappel.sans_delai'] || SANS_DELAI) : s);
+
 /**
  * Texte du dictionnaire déclaré hors d'un composant (tableaux de menus, d'onglets, d'options) : `msg('clé', 'texte')`
  * garde la clé et le texte du code ; le composant l'affiche avec `tm(…)` (texte de l'admin, sinon celui du code).
@@ -32,7 +40,7 @@ export const msg = (key: string, fallback: string): Msg => ({ key, fallback });
 
 /** Outils de lecture d'un dictionnaire, avec repli sur les valeurs du code. */
 export function dictTools(d: Dictionary) {
-  const t = (key: string, fallback: string, vars?: Record<string, string | number>) => fill(d.texts[key] ? keepSpaces(d.texts[key], fallback) : fallback, vars);
+  const t = (key: string, fallback: string, vars?: Record<string, string | number>) => fillRappel(fill(d.texts[key] ? keepSpaces(d.texts[key], fallback) : fallback, vars), d);
   /** Texte déclaré par msg() (ou texte déjà prêt, venu de l'API). */
   const tm = (m: Msg | string, vars?: Record<string, string | number>) => (typeof m === 'string' ? fill(m, vars) : t(m.key, m.fallback, vars));
   /** Liste : l'ordre et le masquage viennent de l'admin ; les valeurs inconnues du code sont ignorées si `known` est donné. */

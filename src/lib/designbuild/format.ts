@@ -9,12 +9,12 @@ export const RUBRIC_COPY: Record<Rubric, { name: string; short: string; pros: st
 
 // @dictionnaire statut.projet
 export const PROJECT_STATUS: Record<ProjectStatus, { label: string; tone: string }> = dictLabels('statut.projet', {
-  received: { label: 'Reçue par Wisal', tone: 'bg-page text-subtle' },
-  forwarded: { label: 'Transmise aux professionnels', tone: 'bg-brand-soft text-brand-ink' },
-  quoted: { label: 'Devis reçu', tone: 'bg-ok-soft text-ok' },
+  received: { label: 'Reçue', tone: 'bg-page text-subtle' },
+  forwarded: { label: 'Présentée aux professionnels', tone: 'bg-brand-soft text-brand-ink' },
+  quoted: { label: 'Réponse reçue', tone: 'bg-ok-soft text-ok' },
   in_progress: { label: 'En cours', tone: 'bg-brand-soft text-brand-ink' },
-  completed: { label: 'Terminé', tone: 'bg-ok-soft text-ok' },
-  cancelled: { label: 'Annulé', tone: 'bg-page text-subtle-2' },
+  completed: { label: 'Clôturée', tone: 'bg-ok-soft text-ok' },
+  cancelled: { label: 'Annulée', tone: 'bg-page text-subtle-2' },
 });
 
 const nf = new Intl.NumberFormat('fr-FR');
