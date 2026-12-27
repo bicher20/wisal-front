@@ -39,27 +39,29 @@ export async function SiteHeader() {
   // Boutons : le dernier est encadré, les autres sont des liens discrets ; le bouton plein est réservé à la page
   const primary = actions.at(-1);
   const secondary = actions.slice(0, -1);
+  // Le projet, puis les rubriques, puis les autres liens ; un menu simple de l'équipe garde son ordre
+  const [avant, apres] = needs.length ? [direct.filter((l) => l.href === PROJECT_PATH), direct.filter((l) => l.href !== PROJECT_PATH)] : [direct, []];
+  const lien = (r: MenuLink) =>
+    r.href === PROJECT_PATH ? (
+      <Link key={r.key} href={r.href} title={r.title} className="me-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-soft px-4 text-sm font-semibold text-brand transition-colors hover:text-brand-ink 2xl:text-[0.9375rem]">
+        <Compass size={18} weight="bold" aria-hidden />
+        {r.label}
+      </Link>
+    ) : (
+      <Link key={r.key} href={r.href} title={r.title} className={ITEM}>
+        {r.label}
+      </Link>
+    );
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
       <div className="mx-auto flex h-16 max-w-[1280px] items-center gap-4 px-4 sm:px-6 lg:gap-4 lg:px-8 xl:gap-6">
         <Logo />
         <nav aria-label={tf('site.commun.rubriques_principales', 'Rubriques principales')} className="relative hidden items-center lg:flex xl:gap-1">
-          {direct.map((r) =>
-            r.href === PROJECT_PATH ? (
-              <Link key={r.key} href={r.href} title={r.title} className="me-1 inline-flex min-h-11 items-center gap-2 whitespace-nowrap rounded-full bg-brand-soft px-4 text-sm font-semibold text-brand transition-colors hover:text-brand-ink 2xl:text-[0.9375rem]">
-                <Compass size={18} weight="bold" aria-hidden />
-                {r.label}
-              </Link>
-            ) : (
-              <Link key={r.key} href={r.href} title={r.title} className={ITEM}>
-                {r.label}
-              </Link>
-            ),
-          )}
+          {avant.map(lien)}
           {(needs.length > 0 || more.length > 0) && (
             <MoreMenu wide={needs.length > 0 || more.length > 6} summary={needs.length ? t('menu.besoins', 'Rubriques') : t('menu.more', 'Plus')} summaryClassName={SUMMARY}>
               {needs.length > 0 ? (
-                <ul className={`${PANEL} grid max-h-[calc(100dvh-5rem)] w-[min(66rem,calc(100vw-15rem))] grid-cols-3 gap-x-4 gap-y-6 overflow-y-auto overscroll-contain p-5 xl:grid-cols-4 xl:p-6`}>
+                <ul className={`${PANEL} grid max-h-[calc(100dvh-5rem)] w-[min(62rem,calc(100vw-17.5rem))] grid-cols-3 gap-x-4 gap-y-6 overflow-y-auto overscroll-contain p-5 xl:grid-cols-4 xl:p-6`}>
                   {[...needs, ...(more.length ? [{ key: 'autres', label: t('menu.autres_rubriques', 'Autres rubriques'), children: more }] : [])].map((n) => (
                     <li key={n.key}>
                       <p className="px-2.5 font-display text-[0.9375rem] font-semibold text-brand-ink">{n.label}</p>
@@ -84,6 +86,7 @@ export async function SiteHeader() {
               )}
             </MoreMenu>
           )}
+          {apres.map(lien)}
         </nav>
         <div className="ml-auto hidden items-center gap-1 lg:flex xl:gap-2">
           {secondary.map((a) => (
