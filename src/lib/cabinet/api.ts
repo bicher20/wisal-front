@@ -6,9 +6,11 @@ import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { readInOrder, readStart } from '@/lib/reading-order';
 import { useMe } from '@/lib/session';
-import type { ItemInput, ProjectDetail, ProjectSummary } from './types';
+import { useEffect, useMemo } from 'react';
+import { etapesUtiles, type Modele } from './etapes';
+import type { ItemInput, Kind, ProjectDetail, ProjectSummary } from './types';
 
-const LISTE = ['cabinet-projects'];
+export const LISTE = ['cabinet-projects'];
 const cle = (id: string) => ['cabinet-project', id];
 const base = '/api/cabinet-projects';
 
@@ -96,6 +98,19 @@ export function useSuppression(id: string) {
     void qc.invalidateQueries({ queryKey: LISTE });
     void qc.invalidateQueries({ queryKey: ['my-projects'] });
   };
+}
+
+/** Étapes de ce type de projet, telles que l'API les définit. */
+export function useEtapes(kind: Kind) {
+  const { data } = useQuery({ queryKey: ['cabinet-project-model'], staleTime: Infinity, retry: false, queryFn: () => clientFetch<Modele>(`${base}/model`) });
+  return useMemo(() => etapesUtiles(kind, data), [kind, data]);
+}
+
+/** Dit à l'API que le propriétaire regarde son projet, une fois la page affichée. Un échec ne gêne personne : la prochaine visite comptera. */
+export function useVisite(id: string, actif: boolean) {
+  useEffect(() => {
+    if (actif) clientFetch(`${base}/${id}/visits`, { method: 'POST' }).catch(() => undefined);
+  }, [id, actif]);
 }
 
 /** Comptes à qui un projet de cabinet est proposé ; tout compte qui en a déjà un le retrouve. */

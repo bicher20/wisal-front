@@ -1,3 +1,4 @@
+import { ExampleBadge } from '@/components/ui/example-badge';
 import { dictRecord } from '@/lib/content/current';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -30,6 +31,7 @@ export async function RelatedBlock({ target, id, want, limit = 3 }: { target: Pu
                   <span className="min-w-0">
                     <span className="block font-medium leading-snug text-ink">{p.title}</span>
                     {p.subtitle ? <span className="mt-0.5 block truncate text-sm text-subtle">{p.subtitle}</span> : null}
+                    <ExampleBadge show={p.isExample} />
                   </span>
                 </Link>
               </li>

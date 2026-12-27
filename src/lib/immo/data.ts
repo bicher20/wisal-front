@@ -3,7 +3,9 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { ImmoMeta, ListingDetail, SearchResult } from './types';
 
+/** `featured: 'false'` : page sans encart « À la une » (ville, type) ; les mises en avant sont alors dans la liste, sinon elles manqueraient. */
 export type ImmoFilters = {
+  featured?: 'false';
   city?: string;
   district?: string;
   transaction?: string;

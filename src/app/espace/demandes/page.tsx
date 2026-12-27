@@ -3,7 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
 import { StaleNotice } from '@/components/stale-notice';
-import { EmptyState, PageTitle } from '@/components/account/account-shell';
+import { PageTitle } from '@/components/account/account-shell';
+import { SuiteType } from '@/components/account/suivi-demande';
 import { LeadRow } from '@/components/account/lead-row';
 import type { MyLead } from '@/lib/account';
 import { clientFetch } from '@/lib/api';
@@ -21,7 +22,7 @@ export default function Requests() {
   const access = useQuery({ queryKey: ['my-transfer-requests'], queryFn: () => clientFetch<{ items: MyAccessRequest[] }>('/api/transfer/my-requests') });
   return (
     <>
-      <PageTitle title={tf('espace.demandes.mes_demandes', 'Mes demandes')} subtitle={tf('espace.demandes.chaque_demande_est_suivie_par_un', 'Chaque demande est suivie par un conseiller Wisal. Vous êtes rappelé sous 2 heures ouvrées.')} />
+      <PageTitle title={tf('espace.demandes.mes_demandes', 'Mes demandes')} subtitle={tf('espace.demandes.chaque_demande_est_suivie_par_un', 'Chaque demande est suivie par un conseiller Wisal, qui vous rappelle {rappel}.')} />
       <StaleNotice query={q} />
       {q.isPending ? (
         <div className="h-60 animate-pulse rounded-[var(--radius)] bg-card" />
@@ -34,13 +35,18 @@ export default function Requests() {
           ))}
         </ul>
       ) : (
-        <EmptyState title={tf('espace.demandes.aucune_demande', 'Aucune demande')} text={tf('espace.demandes.contactez_une_annonce_ou_faites_une', 'Contactez une annonce ou faites une demande de financement : elle apparaîtra ici avec son avancement.')} action={<Link href="/immo" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.demandes.voir_les_annonces', 'Voir les annonces')}</Link>} />
+        <section className="rounded-[var(--radius)] bg-card p-5 shadow-card sm:p-8" aria-labelledby="aucune-demande">
+          <h2 id="aucune-demande" className="text-lg font-semibold text-brand-ink">{tf('suivi.vide_titre', 'Aucune demande pour l’instant')}</h2>
+          <p className="mt-1 max-w-prose text-base text-subtle">{tf('suivi.vide_texte', 'Contactez une annonce, demandez un devis ou un financement : votre demande arrive ici. Voici ce qui se passe ensuite.')}</p>
+          <Link href="/immo" className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand px-5 font-semibold text-white">{tf('espace.demandes.voir_les_annonces', 'Voir les annonces')}</Link>
+          <SuiteType />
+        </section>
       )}
 
       {access.data && access.data.items.length > 0 && (
         <section className="mt-8" aria-labelledby="dossiers-cession">
           <h2 id="dossiers-cession" className="mb-1 text-lg font-bold text-brand-ink">{tf('espace.demandes.dossiers_de_cession_demandes', 'Dossiers de cession demandés')}</h2>
-          <p className="mb-3 text-sm text-subtle">{tf('espace.demandes.acces_aux_dossiers_confidentiels_apres', 'Accès aux dossiers confidentiels, après engagement de confidentialité.')}</p>
+          <p className="mb-3 text-base text-subtle">{tf('espace.demandes.acces_aux_dossiers_confidentiels_apres', 'Accès aux dossiers confidentiels, après engagement de confidentialité.')}</p>
           <ul className="divide-y divide-line overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             {access.data.items.map((r) => {
               const st = r.suspended ? { label: tf('site.cession.dossier_suspendu', 'Dossier suspendu'), tone: 'bg-page text-subtle' } : ACCESS_STATUS[r.status];
@@ -52,12 +58,12 @@ export default function Requests() {
                         {r.listingTitle}
                       </Link>
                     </p>
-                    <p className="text-xs text-subtle">
+                    <p className="text-sm text-subtle">
                       {tf('espace.demandes.demandee_le', 'Demandée le') + ' '}{formatDate(r.createdAt)}{' ' + tf('espace.demandes.confidentialite_v', '· Confidentialité v')}{r.ndaVersion}
                     </p>
-                    {r.suspended && <p className="mt-1 text-xs text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>}
+                    {r.suspended && <p className="mt-1 text-sm text-subtle">{tf('site.cession.dossier_suspendu_texte', 'Cette cession n’est pas en ligne pour le moment. Votre accès reprendra tout seul à sa remise en ligne.')}</p>}
                   </div>
-                  <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+                  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>
                 </li>
               );
             })}

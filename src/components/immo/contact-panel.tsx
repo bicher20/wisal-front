@@ -61,7 +61,7 @@ export function ContactPanel({ listingId, slug, title, contactMode }: Props) {
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
-        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle sous 2 heures ouvrées.')}{' ' + tf('site.immo.vous_suivez_l_echange_dans_votre_espace', 'Vous suivez l’échange dans votre espace.')}</p>
+        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle {rappel}.')}{' ' + tf('site.immo.vous_suivez_l_echange_dans_votre_espace', 'Vous suivez l’échange dans votre espace.')}</p>
         <Link href="/espace/demandes" className="text-sm font-semibold text-brand-ink hover:underline">{tf('site.immo.voir_mes_demandes', 'Voir mes demandes')}</Link>
       </div>
     );
@@ -136,11 +136,11 @@ export function FavoriteButton({ listingId, slug, round = false }: { listingId: 
   }
   if (!me)
     return (
-      <Link href={loginHref(`/immo/annonce/${slug}`)} className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
+      <Link href={loginHref(`/immo/annonce/${slug}`)} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-3 text-sm font-semibold text-ink hover:bg-page">
         <Heart size={18} aria-hidden />{' ' + tf('site.immo.sauvegarder', 'Sauvegarder')}</Link>
     );
   return (
-    <Button variant="outline" size="sm" aria-pressed={on} isPending={toggle.isPending} onPress={() => toggle.mutate()} className="h-10">
+    <Button variant="outline" size="sm" aria-pressed={on} isPending={toggle.isPending} onPress={() => toggle.mutate()} className="h-11">
       <Heart size={18} weight={on ? 'fill' : 'regular'} className={on ? 'text-brand' : ''} aria-hidden /> {on ? tf('site.immo.sauvegarde', 'Sauvegardé') : tf('site.immo.sauvegarder', 'Sauvegarder')}
     </Button>
   );
@@ -174,7 +174,7 @@ function GuestContact({ listingId, slug, title, contactMode }: Props) {
       <div className="flex flex-col items-start gap-3" role="status">
         <CheckCircle size={36} weight="fill" className="text-ok" aria-hidden />
         <h2 className="text-lg font-bold text-brand-ink">{tf('site.immo.demande_envoyee', 'Demande envoyée')}</h2>
-        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle sous 2 heures ouvrées.')}{' ' + tf('site.immo.une_confirmation_part_a', 'Une confirmation part à') + ' '}{sentTo}.</p>
+        <p className="text-sm text-subtle">{tf('site.immo.l_equipe_wisal_a_recu_votre_demande', 'L’équipe Wisal a reçu votre demande : un conseiller vous rappelle {rappel}.')}{' ' + tf('site.immo.une_confirmation_part_a', 'Une confirmation part à') + ' '}{sentTo}.</p>
         <Link href={`/inscription?suite=${encodeURIComponent(`/immo/annonce/${slug}`)}`} className="flex h-11 w-full items-center justify-center rounded-xl border border-line font-semibold text-ink hover:bg-page">
           {tf('site.immo.creer_un_compte_pour_suivre_ma_demande', 'Créer un compte pour suivre ma demande')}</Link>
       </div>

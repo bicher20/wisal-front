@@ -9,7 +9,7 @@ import { ExampleBadge } from '@/components/ui/example-badge';
 async function Meta({ a }: { a: Card }) {
   const { t: tf } = await dict();
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-subtle">
+    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-subtle">
       {a.publishedAt && <time dateTime={a.publishedAt}>{formatDate(a.publishedAt)}</time>}
       <span aria-hidden>·</span>
       <span className="inline-flex items-center gap-1">
@@ -21,7 +21,7 @@ async function Meta({ a }: { a: Card }) {
 async function Kicker({ a }: { a: Card }) {
   const { t: tf } = await dict();
   return (
-    <span className="text-xs font-semibold uppercase tracking-wide text-brand-ink">
+    <span className="text-sm font-semibold uppercase tracking-wide text-brand-ink">
       {a.type === 'guide' ? tf('site.actualites.guide', 'Guide') : (a.category?.name ?? tf('site.actualites.article', 'Article'))}
     </span>
   );
@@ -62,7 +62,7 @@ export async function FeaturedArticle({ article: a }: { article: Card }) {
         {a.cover && <Image src={a.cover.large} alt="" fill sizes="(min-width: 768px) 640px, 100vw" className="object-cover" priority />}
       </div>
       <div className="flex flex-col justify-center gap-3 p-6 lg:p-8">
-        <span className="inline-flex w-fit rounded-full bg-brand-soft px-2.5 py-1 text-xs font-semibold text-brand-ink">{tf('site.actualites.a_la_une', 'À la une')}</span>
+        <span className="inline-flex w-fit rounded-full bg-brand-soft px-2.5 py-1 text-sm font-semibold text-brand-ink">{tf('site.actualites.a_la_une', 'À la une')}</span>
         <div className="flex flex-wrap items-center gap-2">
           <Kicker a={a} />
           <ExampleBadge show={a.isExample} />
@@ -94,7 +94,7 @@ export async function ArticleLink({ article: a }: { article: Card }) {
             {a.title}
           </Link>
         </h3>
-        <p className="mt-0.5 text-xs text-subtle">{a.readingMinutes}{' ' + tf('site.actualites.min', 'min')}</p>
+        <p className="mt-0.5 text-sm text-subtle">{a.readingMinutes}{' ' + tf('site.actualites.min', 'min')}</p>
       </div>
     </article>
   );

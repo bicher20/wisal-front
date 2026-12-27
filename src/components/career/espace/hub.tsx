@@ -26,7 +26,7 @@ export function CareerHub() {
     <Link href={href} className="group flex flex-col gap-2 rounded-[var(--radius)] shadow-card bg-card p-5 transition-colors hover:shadow-raised">
       <span className="flex items-center justify-between text-brand">
         {icon}
-        {badge ? <span className="rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">{badge}</span> : null}
+        {badge ? <span className="rounded-full bg-brand px-2 py-0.5 text-sm font-bold text-white">{badge}</span> : null}
       </span>
       <span className="font-semibold text-ink">{title}</span>
       <span className="text-sm text-subtle">{text}</span>

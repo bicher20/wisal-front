@@ -35,7 +35,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 
 export default function SupplyPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <Suspense fallback={<SupplyHeaderSkeleton />}>
         <CatalogHeader searchParams={searchParams} />
       </Suspense>

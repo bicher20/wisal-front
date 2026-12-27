@@ -54,9 +54,9 @@ export function EnteteProjet({ project: p, edition, setEdition }: { project: Pro
       {edition && ecrit ? (
         <Edition project={p} onFini={fermer} />
       ) : (proprietaire || montres.length > 0) && (
-        <div className="mt-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-y border-line py-4">
+        <div className="mt-4 flex items-center justify-between gap-x-6 gap-y-3 border-y border-line py-2 sm:mt-5 sm:flex-wrap sm:items-end sm:py-4">
           {montres.length > 0 && (
-            <dl className="grid grow grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4">
+            <dl className="hidden grow gap-x-6 gap-y-3 sm:grid sm:grid-cols-4">
               {montres.map(([nom, v]) => (
                 <div key={nom}>
                   <dt className="text-sm text-subtle">{nom}</dt>
@@ -65,8 +65,10 @@ export function EnteteProjet({ project: p, edition, setEdition }: { project: Pro
               ))}
             </dl>
           )}
+          {/* Téléphone : les repères connus en une ligne, pour que la prochaine étape arrive plus tôt */}
+          <p className="min-w-0 text-sm text-ink sm:hidden">{montres.flatMap(([nom, v]) => (v ? [`${nom} ${v}`] : [])).join(' · ') || tf('projet.repere.aucun', 'Aucun repère pour l’instant')}</p>
           {ecrit && (
-            <button ref={modifier} type="button" onClick={() => setEdition(true)} aria-label={tf('projet.repere.modifier_les_reperes', 'Modifier les repères')} className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
+            <button ref={modifier} type="button" onClick={() => setEdition(true)} aria-label={tf('projet.repere.modifier_les_reperes', 'Modifier les repères')} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-sm font-semibold text-brand hover:underline">
               <PencilSimple size={18} aria-hidden /> {tf('projet.repere.modifier', 'Modifier')}
             </button>
           )}

@@ -6,6 +6,7 @@ import { VariantImage } from '@/components/ui/variant-image';
 import Link from 'next/link';
 import { Fragment, Suspense, type ReactNode } from 'react';
 import type { FAQPage, WithContext } from 'schema-dts';
+import { aDesEtiquettes, EtiquetteUne } from '@/components/annonces/a-la-une';
 import { ListingCard } from '@/components/immo/listing-card';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { plainText, videoId, type Block, type HeroBlock, type MediaMap } from '@/lib/content/blocks';
@@ -20,6 +21,7 @@ import { dict } from '@/lib/content/dictionary';
 import type { DictTools } from '@/lib/content/shared';
 import { env } from '@/lib/env';
 import { searchImmo } from '@/lib/immo/data';
+import { IconeDemarches } from '@/components/ui/icone-demarches';
 import { PROJECT_PATH, type Rubric } from '@/lib/rubrics';
 import { getTransferMeta, searchTransfer } from '@/lib/transfer/data';
 
@@ -154,7 +156,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
             {b.items.map((s, i) => (
               <li key={i} className="rounded-[var(--radius)] bg-card p-6 shadow-card">
                 {b.numbering === 'label' ? (
-                  <p className="text-xs font-semibold uppercase tracking-[0.06em] text-brand">{ctx.t('commun.etape', 'Étape {n}', { n: i + 1 })}</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.06em] text-brand">{ctx.t('commun.etape', 'Étape {n}', { n: i + 1 })}</p>
                 ) : (
                   <span className="flex size-10 items-center justify-center rounded-full bg-brand-soft font-display text-base font-bold text-brand" aria-hidden>
                     {i + 1}
@@ -220,7 +222,7 @@ function BlockView({ block: b, index, ctx }: { block: Block; index: number; ctx:
               <div key={i} className={`flex flex-row-reverse items-center justify-end gap-4 sm:flex-col-reverse sm:items-start sm:gap-1 ${i > 0 ? 'sm:border-s sm:border-line sm:ps-6' : ''}`}>
                 <dt className="text-[0.9375rem] text-subtle">{s.label}</dt>
                 <dd className="min-w-[5.5rem] font-display text-[2rem] font-bold leading-none text-brand-ink">{s.value}</dd>
-                {s.source && <dd className="order-first text-xs text-subtle-2">{ctx.t('blocs.source', 'Source : {source}', { source: s.source })}</dd>}
+                {s.source && <dd className="order-first text-sm text-subtle-2">{ctx.t('blocs.source', 'Source : {source}', { source: s.source })}</dd>}
               </div>
             ))}
           </dl>
@@ -500,17 +502,18 @@ async function Hero({ b, ctx }: { b: HeroBlock; ctx: Ctx }) {
   );
 }
 
-/** Étapes d'un projet de cabinet, dans l'ordre conseillé, avec la rubrique qui y répond. */
+/** Étapes d'un projet de cabinet, dans l'ordre conseillé, avec la rubrique qui y répond ; les démarches n'en ont pas, elles mènent au projet. */
 const PROJECT_STEPS: [string, Msg][] = [
   ['immo', msg('site.accueil.projet_local', 'Le local')],
   ['finance', msg('site.accueil.projet_finance', 'Le financement')],
   ['design', msg('site.accueil.projet_design', 'L’aménagement')],
+  ['demarches', msg('site.accueil.projet_formalities', 'Les démarches')],
   ['build', msg('site.accueil.projet_build', 'Les travaux')],
   ['equip', msg('site.accueil.projet_equip', 'L’équipement')],
   ['career', msg('site.accueil.projet_team', 'L’équipe')],
 ];
 
-/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, les cartes de projet suivent aussitôt le bandeau. */
+/** Aperçu du parcours à côté de la promesse : chaque étape ouvre sa rubrique. Au téléphone, une version courte : deux colonnes, sans flèche, sur moins d'un demi-écran. */
 async function ProjectSteps({ ctx }: { ctx: Ctx }) {
   const { tm } = await dict();
   return (
@@ -518,18 +521,18 @@ async function ProjectSteps({ ctx }: { ctx: Ctx }) {
     <div className="relative aspect-[16/10] overflow-hidden rounded-[2rem] bg-surface-tertiary">
       <Ambiance scene="accueil" priority sizes="(min-width: 1024px) 540px, 100vw" />
     </div>
-    <div className="hidden rounded-[2rem] bg-page p-6 sm:block">
+    <div className="rounded-[1.75rem] bg-page p-4 sm:rounded-[2rem] sm:p-6">
       <h2 className="font-display text-lg font-semibold text-brand-ink">{ctx.t('site.accueil.projet_titre', 'Les étapes d’un projet de cabinet')}</h2>
       <p className="mt-1 text-[0.9375rem] text-subtle">{ctx.t('site.accueil.projet_texte', 'Commencez par celle que vous voulez.')}</p>
-      <ol className="mt-3 grid grid-cols-2 gap-x-6">
+      <ol className="mt-2 grid grid-cols-2 gap-x-3 sm:mt-3 sm:gap-x-6">
         {PROJECT_STEPS.map(([rubric, title]) => {
-          const href = ctx.rubrics.find((r) => r.key === rubric)?.href ?? `/${rubric}`;
+          const href = rubric === 'demarches' ? PROJECT_PATH : (ctx.rubrics.find((r) => r.key === rubric)?.href ?? `/${rubric}`);
           return (
             <li key={rubric}>
-              <Link href={href} className="group flex min-h-14 items-center gap-3 py-1.5">
-                <RubricIcon rubric={rubric} size="sm" />
-                <span className="min-w-0 flex-1 font-semibold text-brand-ink group-hover:text-brand">{tm(title)}</span>
-                <ArrowRight size={18} className="shrink-0 text-subtle-2 transition-transform group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
+              <Link href={href} className="group flex min-h-12 items-center gap-2 py-1 sm:min-h-14 sm:gap-3 sm:py-1.5">
+                {rubric === 'demarches' ? <IconeDemarches /> : <RubricIcon rubric={rubric} size="sm" />}
+                <span className="min-w-0 flex-1 text-[0.9375rem] font-semibold leading-tight sm:text-base text-brand-ink group-hover:text-brand">{tm(title)}</span>
+                <ArrowRight size={18} className="hidden shrink-0 text-subtle-2 transition-transform group-hover:translate-x-0.5 sm:block group-hover:text-brand" aria-hidden />
               </Link>
             </li>
           );
@@ -610,7 +613,7 @@ async function RubricGrid({ b, ctx }: { b: Extract<Block, { type: 'rubric_grid' 
                 <span className="flex min-w-0 flex-col gap-1">
                   <span className="flex flex-wrap items-center gap-2">
                     <span className="font-display text-base font-semibold leading-snug text-brand-ink sm:text-lg">{r.label}</span>
-                    {badge && <span className="rounded-full bg-page px-2 py-0.5 text-[11px] font-medium text-subtle-2">{badge}</span>}
+                    {badge && <span className="rounded-full bg-page px-2 py-0.5 text-xs font-medium text-subtle-2">{badge}</span>}
                   </span>
                   <span className="hidden text-sm leading-normal text-subtle sm:block">{r.description}</span>
                   {n > 0 && COUNTERS[r.key] && (
@@ -664,6 +667,10 @@ function Cta({ b, ctx }: { b: Extract<Block, { type: 'cta' }>; ctx: Ctx }) {
   );
 }
 
+/** Annonces de l'accueil : bande à faire défiler jusqu'à 1 024 px, puis trois colonnes. Jamais une troisième carte seule (UX-021). */
+const GRILLE = 'bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-5';
+const CASE = 'w-[82%] shrink-0 sm:w-[46%] lg:w-auto';
+
 async function LatestListings({ rubric, city, limit, emptyText, featured, head }: { rubric: 'immo' | 'transfer'; city?: string | undefined; limit: number; emptyText?: string | undefined; featured: boolean; head: ReactNode }) {
   const filters = city ? { city } : {};
   if (rubric === 'transfer') {
@@ -685,14 +692,19 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
   // « À la une » (emprunt piste B) : annonces mises en avant seulement ; aucune → bloc masqué (pas de doublon des dernières)
   if (featured) {
     if (!spotlight.length) return null;
+    // La photo pleine n'a de sens qu'avec une photo : sinon, la carte ordinaire
+    const avecPhoto = spotlight.slice(0, limit).some((l) => l.photo);
     return (
       <>
         {head}
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className={GRILLE}>
           {spotlight.slice(0, limit).map((l) => (
-            <ListingCard key={l.promotionId} listing={{ ...l, featured: false }} variant="spotlight" tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+            <li key={l.promotionId} className={CASE}>
+              {aDesEtiquettes(spotlight.slice(0, limit)) && <div className="mb-2"><EtiquetteUne annonce={l} court /></div>}
+              <ListingCard listing={{ ...l, featured: false }} variant={avecPhoto ? 'spotlight' : 'photo'} tall sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 82vw" />
+            </li>
           ))}
-        </div>
+        </ul>
       </>
     );
   }
@@ -701,11 +713,14 @@ async function LatestListings({ rubric, city, limit, emptyText, featured, head }
   return (
     <>
       {head}
-      <div className="grid gap-x-6 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
+      {/* Téléphone : cartes compactes l'une sous l'autre ; tablette : bande, sans carte seule sur sa ligne (UX-021) ; ordinateur : trois colonnes */}
+      <ul className="grid gap-6 sm:bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-x-6 lg:gap-y-9">
         {items.slice(0, limit).map((l) => (
-          <ListingCard key={l.id} listing={l} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+          <li key={l.id} className="min-w-0 sm:w-[46%] sm:shrink-0 lg:w-auto">
+            <ListingCard listing={l} sizes="(min-width: 1024px) 400px, (min-width: 640px) 45vw, 112px" />
+          </li>
         ))}
-      </div>
+      </ul>
     </>
   );
 }

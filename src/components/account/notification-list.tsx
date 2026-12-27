@@ -34,7 +34,7 @@ export function NotificationItems({ items, onNavigate, compact = false }: { item
                 {n.title}
               </span>
               {n.body && <span className={`mt-0.5 block text-sm text-subtle ${compact ? 'line-clamp-2' : ''}`}>{n.body}</span>}
-              <span className="mt-0.5 block text-xs text-subtle">
+              <span className="mt-0.5 block text-sm text-subtle">
                 <time dateTime={n.createdAt}>{relativeTime(n.createdAt)}</time>
               </span>
             </span>

@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { ApiError, clientFetch } from '@/lib/api';
 import { leaveInvitation } from '@/lib/invitation';
 import { forgetSession } from '@/lib/session';
-import { errorMessage, safeNext } from '@/lib/auth';
+import { errorMessage, homeFor, safeNext } from '@/lib/auth';
 import { GoogleButton } from './google-button';
 import { termsHref } from './terms-acceptance';
 import { GoogleComplete, type GoogleProfile } from './google-complete';
@@ -64,10 +64,8 @@ export function LoginFlow() {
     forgetSession(qc);
     leaveInvitation(next);
     await qc.invalidateQueries({ queryKey: ['me'] });
-    let target = next;
     const me = await clientFetch<{ accountType?: string; termsRequired?: boolean }>('/api/auth/me').catch(() => null);
-    // Parcours dédié : les chercheurs d'emploi et étudiants arrivent dans leur espace emploi
-    if (!suite && (me?.accountType === 'candidate' || me?.accountType === 'student')) target = '/espace/career';
+    let target = homeFor(me?.accountType, suite);
     // #59 : compte créé par l'équipe ou nouvelle version des conditions → acceptation d'abord, puis la page demandée
     if (me?.termsRequired) target = termsHref(target);
     router.replace(target);
@@ -223,12 +221,12 @@ export function LoginFlow() {
         />
         {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
         <Button type="submit" isPending={pending} className="h-12 w-full bg-brand font-semibold text-white">{tf('form.compte.se_connecter', 'Se connecter')}</Button>
-        <div className="flex items-center gap-3 text-xs text-subtle" aria-hidden="true">
+        <div className="flex items-center gap-3 text-sm text-subtle" aria-hidden="true">
           <span className="h-px flex-1 bg-line" />{tf('form.compte.ou', 'ou')}<span className="h-px flex-1 bg-line" />
         </div>
         <Button type="button" variant="outline" isDisabled={pending} onPress={() => void requestCode()} className="h-12 w-full bg-card font-semibold" data-testid="login-code">
           {tf('form.compte.recevoir_un_code_par_e_mail', 'Recevoir un code par e-mail')}</Button>
-        <p className="-mt-2 text-center text-xs text-subtle">{tf('form.compte.sans_mot_de_passe_un_code_a_6_chiffres', 'Sans mot de passe : un code à 6 chiffres arrive dans votre boîte mail.')}</p>
+        <p className="-mt-2 text-center text-sm text-subtle">{tf('form.compte.sans_mot_de_passe_un_code_a_6_chiffres', 'Sans mot de passe : un code à 6 chiffres arrive dans votre boîte mail.')}</p>
       </Form>
       <p className="mt-6 text-center text-sm text-subtle">
         {tf('form.compte.pas_encore_de_compte', 'Pas encore de compte ?')}{' '}

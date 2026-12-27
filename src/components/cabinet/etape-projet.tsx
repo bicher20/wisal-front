@@ -1,51 +1,44 @@
 'use client';
 
-import { CaretDown, Check, Minus } from '@phosphor-icons/react/dist/ssr';
+import { CaretDown } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
-import { useId, useRef, useState } from 'react';
+import { useId, useRef } from 'react';
 import { useGeste, type Geste } from '@/lib/cabinet/api';
 import { liensEtape } from '@/lib/cabinet/etapes';
-import { ETAPE } from '@/lib/cabinet/textes';
-import { modifiable, type Mark, type ProjectDetail, type StepDetail } from '@/lib/cabinet/types';
+import { etapeDe } from '@/lib/cabinet/textes';
+import { modifiable, type ProjectDetail, type StepDetail } from '@/lib/cabinet/types';
 import { useDictionary } from '@/lib/content/use-dictionary';
 import { formatDate } from '@/lib/format';
+import { ChoixEtat } from './choix-etat';
 import { DemandesEtape, ElementsEtape } from './contenu-etape';
+import { DemarchesEtape } from './demarches-etape';
+import { DocumentsEtape } from './documents-etape';
 import { EtatEtape, RepereEtape } from './etat-etape';
 import { NoteEtape } from './note-etape';
 
-/**
- * Une étape du parcours. Ouverte d'emblée si quelque chose y bouge ou si c'est la prochaine à faire ; réglée ou écartée,
- * elle reste sur une ligne.
- */
-export function EtapeProjet({ project: p, step, suivante, derniere, onCompleter }: { project: ProjectDetail; step: StepDetail; suivante: boolean; derniere: boolean; onCompleter: () => void }) {
+/** Une étape du parcours : une ligne (nom, état, résumé), et son détail à l'ouverture. La page dit laquelle est ouverte. */
+export function EtapeProjet({ project: p, step, ouverte, onBasculer, derniere, onCompleter }: { project: ProjectDetail; step: StepDetail; ouverte: boolean; onBasculer: () => void; derniere: boolean; onCompleter: () => void }) {
   const { t: tf, tm } = useDictionary();
-  const [ouverte, setOuverte] = useState(suivante || ['answered', 'waiting', 'active'].includes(step.state));
   const panneau = useId();
   const entete = useRef<HTMLButtonElement>(null);
   const geste = useGeste(p.id);
   const membre = p.role === 'member';
   const ecrit = modifiable(p);
-  const e = ETAPE[step.key];
+  const e = etapeDe(step.key);
   const nom = tm(e.nom);
   const devis = step.leads.reduce((n, l) => n + (l.quotes?.total ?? 0), 0);
   const resume = [
     step.leads.length && (step.leads.length > 1 ? tf('projet.resume.demandes_n', '{n} demandes', { n: step.leads.length }) : tf('projet.resume.demandes_1', '1 demande')),
     devis && (devis > 1 ? tf('projet.devis.recus_n', '{n} devis reçus', { n: devis }) : tf('projet.devis.recus_1', '1 devis reçu')),
     step.items.length && (step.items.length > 1 ? tf('projet.resume.elements_n', '{n} éléments gardés', { n: step.items.length }) : tf('projet.resume.elements_1', '1 élément gardé')),
+    step.key === 'finance' && step.requiredDocuments?.some((d) => d.toComplete) && tf('projet.resume.pieces', 'pièces à envoyer'),
     step.dueDate && tf('projet.resume.date', 'prévu le {date}', { date: formatDate(step.dueDate) }),
   ].filter(Boolean).join(' · ');
   // La ligne retirée emporte son bouton : le focus revient au titre de l'étape
   const retirer = ecrit ? (g: Geste) => geste.mutate(g, { onSuccess: () => entete.current?.focus() }) : null;
-  const marquer = (mark: Mark) => geste.mutate({ path: `/steps/${step.key}`, method: 'PUT', body: { mark: step.mark === mark ? null : mark } });
   const discrete = step.state === 'done' || step.state === 'skipped' || step.hidden;
   // Une demande est déjà partie : proposer d'en refaire une brouillerait la suite. Un local ou du matériel se cherche encore
   const liens = step.leads.some((l) => !l.closed) && !['local', 'equip'].includes(step.key) ? [] : liensEtape(step.key, p);
-  const marque = (mark: Mark, texte: string, Icone: typeof Check) => (
-    <button type="button" aria-pressed={step.mark === mark} disabled={geste.isPending} onClick={() => marquer(mark)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border-[1.5px] px-4 text-sm font-semibold transition-colors disabled:opacity-60 ${step.mark === mark ? 'border-brand bg-brand-soft text-brand-ink' : 'border-line-strong bg-card text-subtle hover:text-ink'}`}>
-      {step.mark === mark && <Icone size={16} weight="bold" aria-hidden />}
-      {texte}
-    </button>
-  );
   const ligne = (
     <>
       <span className="min-w-0 grow">
@@ -64,7 +57,7 @@ export function EtapeProjet({ project: p, step, suivante, derniere, onCompleter 
           {step.hidden ? (
             <span className="flex min-h-11">{ligne}</span>
           ) : (
-            <button ref={entete} type="button" aria-expanded={ouverte} aria-controls={panneau} onClick={() => setOuverte((v) => !v)} className="flex min-h-11 w-full items-start justify-between gap-3 rounded-lg text-left font-sans tracking-normal">
+            <button ref={entete} type="button" aria-expanded={ouverte} aria-controls={panneau} onClick={onBasculer} className="flex min-h-11 w-full items-start justify-between gap-3 rounded-lg text-left font-sans tracking-normal">
               {ligne}
               <CaretDown size={18} aria-hidden className={`mt-1 shrink-0 text-subtle transition-transform ${ouverte ? 'rotate-180' : ''}`} />
             </button>
@@ -74,8 +67,10 @@ export function EtapeProjet({ project: p, step, suivante, derniere, onCompleter 
           <div id={panneau} hidden={!ouverte} className="mt-3">
             <div className="flex flex-col gap-3">
               {!step.leads.length && !step.items.length && <p className="text-subtle">{tm(e.aide)}</p>}
+              {step.key === 'formalities' && p.formalities && <DemarchesEtape liste={p.formalities} />}
               {step.leads.length > 0 && <DemandesEtape lecture={membre} leads={step.leads} onRetirer={retirer} occupe={geste.isPending} />}
               {step.items.length > 0 && <ElementsEtape items={step.items} projet={p.id} onRetirer={retirer} occupe={geste.isPending} />}
+              {!membre && <DocumentsEtape step={step} documents={p.documents} />}
               {ecrit && step.key === 'preparation' && step.state !== 'done' && (
                 <button type="button" onClick={onCompleter} className="min-h-11 self-start text-sm font-semibold text-brand hover:underline">{tf('projet.repere.completer', 'Compléter les repères')}</button>
               )}
@@ -84,16 +79,9 @@ export function EtapeProjet({ project: p, step, suivante, derniere, onCompleter 
                   {liens.map((l) => <li key={l.cle}><Link href={l.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">{tm(l.texte)}</Link></li>)}
                 </ul>
               )}
-              {ecrit && (
-              <NoteEtape projet={p.id} step={step}>
-              {step.key !== 'preparation' && (
-                <div role="group" aria-label={tf('projet.marque.groupe', 'Votre avis sur l’étape {etape}', { etape: nom })} className="flex flex-wrap gap-2">
-                  {marque('done', tf('projet.marque.done', 'Déjà réglé'), Check)}
-                  {marque('skipped', tf('projet.marque.skipped', 'Pas concerné'), Minus)}
-                </div>
-              )}
-              </NoteEtape>
-              )}
+              {ecrit && step.key !== 'preparation' && <ChoixEtat project={p} step={step} />}
+              {ecrit && <NoteEtape projet={p.id} step={step} />}
+              {!membre && step.updatedAt && <p className="text-sm text-subtle">{tf('projet.etape_modifiee', 'Dernière modification le {date}', { date: formatDate(step.updatedAt) })}</p>}
             </div>
           </div>
         )}

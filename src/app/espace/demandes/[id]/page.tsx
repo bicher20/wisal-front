@@ -9,7 +9,8 @@ import { useParams } from 'next/navigation';
 import { useRef } from 'react';
 import { AccordsDonnes } from '@/components/consents/accords-donnes';
 import { PageTitle } from '@/components/account/account-shell';
-import { LEAD_STATUS as LEAD_STATUS_DEFAULT, type MyLeadDetail } from '@/lib/account';
+import { journeyOf, PastilleEtape, SuiviDemande } from '@/components/account/suivi-demande';
+import type { MyLeadDetail } from '@/lib/account';
 import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
@@ -31,6 +32,9 @@ const DATA_LABELS: Record<string, string> = dictRecord('option.donnees_demande',
   transaction: 'Opération',
   timeline: 'Calendrier',
   wantsFinancing: 'Financement souhaité',
+  financement: 'Type de financement',
+  duree: 'Durée',
+  situation: 'Situation',
 });
 const MAX_BYTES = 25 * 1024 * 1024;
 const MONEY = new Set(['montant', 'askingPrice', 'personalContribution']);
@@ -47,9 +51,6 @@ const size = (n: number) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)}
 
 export default function RequestDetail() {
   const { t: tf } = useDictionary();
-  const dictionary = useDictionary();
-  // Libellés des statuts modifiables dans l'admin (Libellés et listes > Statuts)
-  const LEAD_STATUS = dictionary.labels('statut.demande', LEAD_STATUS_DEFAULT);
   const { id } = useParams<{ id: string }>();
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
@@ -74,7 +75,7 @@ export default function RequestDetail() {
   });
 
   const back = (
-    <Link href="/espace/demandes" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-ink hover:underline">
+    <Link href="/espace/demandes" className="inline-flex min-h-11 items-center gap-1 text-base font-semibold text-brand-ink hover:underline">
       <ArrowLeft size={16} aria-hidden />{' ' + tf('espace.demandes.mes_demandes', 'Mes demandes')}</Link>
   );
   if (q.isPending) return <div className="h-80 animate-pulse rounded-[var(--radius)] bg-card" />;
@@ -86,7 +87,7 @@ export default function RequestDetail() {
       </div>
     );
   const l = q.data;
-  const st = LEAD_STATUS[l.status];
+  const suite = journeyOf(l);
   const rows = Object.entries(DATA_LABELS)
     .map(([k, label]) => ({ label, value: show(l.data[k], k) }))
     .filter((r): r is { label: string; value: string } => r.value !== null);
@@ -94,21 +95,22 @@ export default function RequestDetail() {
   return (
     <div className="flex flex-col gap-5">
       {back}
-      <PageTitle title={l.title} subtitle={tf('espace.demandes.rubriclabel_ref_reference_envoyee_le', '{rubricLabel} · Réf. {reference} · envoyée le {formatDate}', { rubricLabel: l.rubricLabel, reference: l.reference, formatDate: formatDate(l.createdAt) })} action={<span className={`rounded-full px-3 py-1 text-sm font-semibold ${st.tone}`}>{st.label}</span>} />
+      <PageTitle title={l.title} subtitle={tf('espace.demandes.rubriclabel_ref_reference_envoyee_le', '{rubricLabel} · Réf. {reference} · envoyée le {formatDate}', { rubricLabel: l.rubricLabel, reference: l.reference, formatDate: formatDate(l.createdAt) })} action={<PastilleEtape step={suite.step} label={l.journey?.stepLabel} />} />
 
       <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="suivi">
         <h2 id="suivi" className="mb-3 font-bold text-brand-ink">{tf('espace.demandes.suivi', 'Suivi')}</h2>
-        <ol className="grid gap-2 text-sm">
-          <li className="text-ink">{tf('espace.demandes.demande_recue_le', 'Demande reçue le') + ' '}{formatDate(l.createdAt)}</li>
-          <li className={l.firstContactAt ? 'text-ink' : 'text-subtle-2'}>{l.firstContactAt ? tf('espace.demandes.premier_contact_le_formatdate', 'Premier contact le {formatDate}', { formatDate: formatDate(l.firstContactAt) }) : tf('espace.demandes.un_conseiller_vous_contacte_sous_2', 'Un conseiller vous contacte sous 2 heures ouvrées')}</li>
-          {l.closedAt && <li className="text-ink">{tf('espace.demandes.cloturee_le', 'Clôturée le') + ' '}{formatDate(l.closedAt)}</li>}
-        </ol>
+        <SuiviDemande journey={suite} />
+        {l.projectRequestId && (
+          <Link href={`/espace/projets/demandes/${l.projectRequestId}`} className="mt-4 inline-flex min-h-11 items-center rounded-full border-[1.5px] border-line-strong px-5 font-semibold text-brand-ink hover:bg-page">
+            {tf('suivi.voir_projet', 'Voir les propositions')}
+          </Link>
+        )}
       </section>
 
       {(rows.length > 0 || l.message || l.city) && (
         <section className="rounded-[var(--radius)] shadow-card bg-card p-5" aria-labelledby="contenu">
           <h2 id="contenu" className="mb-3 font-bold text-brand-ink">{tf('espace.demandes.votre_demande', 'Votre demande')}</h2>
-          <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-[180px_1fr]">
+          <dl className="grid gap-x-6 gap-y-2 text-base sm:grid-cols-[180px_1fr]">
             {l.city && (
               <>
                 <dt className="text-subtle">{tf('espace.demandes.ville', 'Ville')}</dt>
@@ -122,7 +124,7 @@ export default function RequestDetail() {
               </div>
             ))}
           </dl>
-          {l.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-page p-3 text-sm text-ink">{l.message}</p>}
+          {l.message && <p className="mt-4 whitespace-pre-line rounded-xl bg-page p-3 text-base text-ink">{l.message}</p>}
         </section>
       )}
 
@@ -160,7 +162,7 @@ export default function RequestDetail() {
                     upload.mutate(file);
                   }}
                 />
-                <Button variant="outline" isPending={upload.isPending} onPress={() => input.current?.click()} className="h-10 font-semibold">
+                <Button variant="outline" isPending={upload.isPending} onPress={() => input.current?.click()} className="h-11 font-semibold">
                   <UploadSimple size={18} aria-hidden />{' ' + tf('espace.demandes.ajouter_une_piece', 'Ajouter une pièce')}</Button>
               </>
             )}
@@ -168,19 +170,19 @@ export default function RequestDetail() {
           {l.documents.length ? (
             <ul className="divide-y divide-line">
               {l.documents.map((d) => (
-                <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-                  <button type="button" onClick={() => openDoc.mutate(d.id)} className="flex min-w-0 items-center gap-2 text-left font-medium text-brand-ink hover:underline">
+                <li key={d.id} className="flex items-center justify-between gap-3 py-2 text-base">
+                  <button type="button" onClick={() => openDoc.mutate(d.id)} className="flex min-h-11 min-w-0 items-center gap-2 text-left font-medium text-brand-ink hover:underline">
                     <FileText size={18} aria-hidden className="shrink-0" />
                     <span className="truncate">{d.filename}</span>
                   </button>
-                  <span className="shrink-0 text-xs text-subtle-2">
+                  <span className="shrink-0 text-sm text-subtle">
                     {size(d.sizeBytes)} · {formatDate(d.createdAt)}
                   </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-subtle">{tf('espace.demandes.aucune_piece_pour_l_instant_formats', 'Aucune pièce pour l’instant. Formats acceptés : PDF, JPEG, PNG (25 Mo maximum), analysés par un antivirus.')}</p>
+            <p className="text-base text-subtle">{tf('espace.demandes.aucune_piece_pour_l_instant_formats', 'Aucune pièce pour l’instant. Formats acceptés : PDF, JPEG, PNG (25 Mo maximum), analysés par un antivirus.')}</p>
           )}
         </section>
       )}

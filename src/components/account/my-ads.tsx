@@ -131,12 +131,12 @@ export function MyAdCard({
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${st.tone}`}>{st.label}</span>
+            <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${st.tone}`}>{st.label}</span>
             {badges}
           </div>
           <p className="line-clamp-2 font-semibold text-ink sm:truncate">{ad.title}</p>
           {subtitle && <p className="text-sm text-subtle">{subtitle}</p>}
-          {meta && <div className="flex flex-wrap items-center gap-3 text-xs text-subtle">{meta}</div>}
+          {meta && <div className="flex flex-wrap items-center gap-3 text-sm text-subtle">{meta}</div>}
         </div>
       </div>
       <div className="flex min-w-0 flex-col gap-2">
@@ -145,7 +145,7 @@ export function MyAdCard({
             {tx('espace.annonces.motif', { motif: ad.rejectionReason })}
           </p>
         )}
-        {['draft', 'pending_review', 'expired', 'archived'].includes(ad.status) && st.hint && <p className="text-xs text-subtle">{st.hint}</p>}
+        {['draft', 'pending_review', 'expired', 'archived'].includes(ad.status) && st.hint && <p className="text-sm text-subtle">{st.hint}</p>}
 
         {confirm === 'archive' && (
           <div role="group" aria-label={tx('espace.annonces.retirer')} className="flex flex-wrap items-center gap-2 rounded-lg bg-page p-2 text-sm text-ink">

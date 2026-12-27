@@ -7,12 +7,13 @@ import { Pagination } from '@/components/pagination';
 import { SearchBox } from '@/components/search/search-box';
 import { dict } from '@/lib/content/dictionary';
 import { ImmoFilters, SortSelect } from '@/components/immo/filters';
-import { FeaturedBlock } from '@/components/immo/featured-block';
+import { ALaUne, ALaUneSuite, dontUne } from '@/components/annonces/a-la-une';
 import { ListingCard } from '@/components/immo/listing-card';
-import { MapPanel } from '@/components/immo/map-panel';
+import { Resultats } from '@/components/immo/resultats';
 import { SyncedCard } from '@/components/immo/synced-card';
 import { MapSyncProvider } from '@/components/maps/map-sync';
 import { formatNumber } from '@/lib/format';
+import { carteDisponible } from '@/lib/maps/serveur';
 import { getImmoMeta, searchImmo, type ImmoFilters as Filters } from '@/lib/immo/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { citySearchMetadata } from '@/lib/seo/search-metadata';
@@ -63,23 +64,21 @@ export default function ImmoPage({ searchParams }: Props) {
 }
 
 async function Results({ searchParams }: Props) {
-  const { t: tf } = await dict();
   const filters = pick(await searchParams);
-  const [meta, result, { t }] = await Promise.all([getImmoMeta(), searchImmo(filters), dict()]);
+  const [meta, result, { t }, carte] = await Promise.all([getImmoMeta(), searchImmo(filters), dict(), carteDisponible()]);
+  const dont = await dontUne(result.featuredTotal);
   // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
   const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
   const page = Number(filters.page ?? 1);
   const featured = result.featured ?? [];
-  // Une seule photo prioritaire au-dessus de la ligne de flottaison mobile : la première de l'encart « À la une »
-  // s'il existe (élément LCP à 390 px), sinon les deux premières cartes de résultats (#32, LCP mobile).
-  const listPriority = featured.length > 0 ? 0 : 2;
+  const aucune = result.items.length === 0 && featured.length === 0;
   return (
     <>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('immo.recherche.titre', 'Locaux pour cabinet dentaire {lieu}', { lieu: where })}</h1>
           {!result.unavailable && <StatsSearch rubrique="immo" filtres={filters} resultats={result.total} />}
-          <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })}</p>
+          <p className="mt-1 text-subtle" data-testid="total">{result.unavailable ? null : (result.total > 1 ? t('immo.total_n', '{n} annonces', { n: formatNumber(result.total) }) : t('immo.total_1', '{n} annonce', { n: formatNumber(result.total) })) + dont}</p>
         </div>
         <div className="hidden shrink-0 lg:block">
           <SortSelect />
@@ -88,16 +87,15 @@ async function Results({ searchParams }: Props) {
       <SearchBox rubric="immo" placeholder={t('recherche.immo.exemple', 'Quartier, type de local, mot-clé…')} />
       <ImmoFilters meta={meta} />
       <MapSyncProvider>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
-        <section aria-label={tf('site.immo.resultats', 'Résultats')} className="grid min-w-0 content-start gap-x-5 gap-y-6 sm:grid-cols-2 sm:gap-y-8">
-          {/* Encart « À la une » (page 1) : séparé du tri, exclu du total et de la pagination côté API */}
-          <div className="min-w-0 sm:col-span-2 empty:hidden">
-            <FeaturedBlock items={featured} priorityFirst />
+        <Resultats carte={carte} listings={[...featured, ...result.items]}>
+          {/* Encart « À la une » (page 1) : hors du tri, compté dans le total ; sa photo est la première image visible */}
+          <div className="col-span-full min-w-0 empty:hidden">
+            <ALaUne items={featured} rendre={(l) => <ListingCard listing={{ ...l, featured: false }} ligne priority />} />
           </div>
           {result.unavailable ? (
-            <div className="sm:col-span-2"><Unavailable /></div>
-          ) : result.items.length === 0 ? (
-            <div className="sm:col-span-2">
+            <div className="col-span-full"><Unavailable /></div>
+          ) : aucune ? (
+            <div className="col-span-full">
             <EmptyState
               title={t('vide.immo.titre', 'Aucun local ne correspond à ces critères pour l’instant')}
               text={filters.q ? t('vide.recherche.texte', 'Aucune annonce ne correspond à « {q} » avec ces critères. Vérifiez l’orthographe, essayez un mot plus général ou retirez un filtre.', { q: filters.q }) : t('vide.immo.texte', 'Créez une alerte avec ces critères : vous recevez les nouvelles annonces par email dès leur publication. Vous pouvez aussi élargir la zone ou le budget.')}
@@ -108,16 +106,15 @@ async function Results({ searchParams }: Props) {
           ) : (
             result.items.map((l, i) => (
               <SyncedCard key={l.id} id={l.id}>
-                <ListingCard listing={l} priority={i < listPriority} headingLevel={2} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw" />
+                <ListingCard listing={l} priority={!featured.length && i < 2} headingLevel={2} sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 112px" />
               </SyncedCard>
             ))
           )}
-          {result.pages > 1 && <div className="sm:col-span-2"><Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} /></div>}
-        </section>
-        <aside aria-label={tf('site.immo.carte', 'Carte')} className="h-[360px] lg:sticky lg:top-24 lg:h-[calc(100dvh-8rem)]">
-          <MapPanel listings={result.items} />
-        </aside>
-      </div>
+          <div className="col-span-full min-w-0 empty:hidden">
+            <ALaUneSuite items={featured} rendre={(l) => <ListingCard listing={{ ...l, featured: false }} ligne />} />
+          </div>
+          {result.pages > 1 && <div className="col-span-full"><Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} /></div>}
+        </Resultats>
       </MapSyncProvider>
     </>
   );

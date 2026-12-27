@@ -75,7 +75,7 @@ export function NotificationPreferences() {
           <section className="overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
             <table className="w-full text-left text-sm">
               <caption className="sr-only">{tf('espace.notifications.preferences_de_notification_par_type_et', 'Préférences de notification par type et par canal')}</caption>
-              <thead className="border-b border-line bg-page text-xs uppercase tracking-wide text-subtle">
+              <thead className="border-b border-line bg-page text-sm uppercase tracking-wide text-subtle">
                 <tr>
                   <th scope="col" className="p-4 font-semibold">
                     {tf('espace.notifications.type_de_message', 'Type de message')}</th>
@@ -117,7 +117,7 @@ export function NotificationPreferences() {
                       <span className="block font-semibold text-ink">{c.label}</span>
                       <span className="block text-subtle">{c.description}</span>
                     </th>
-                    <td colSpan={2} className="p-4 text-center align-top text-xs font-semibold text-subtle">
+                    <td colSpan={2} className="p-4 text-center align-top text-sm font-semibold text-subtle">
                       {tf('espace.notifications.toujours_envoyes', 'Toujours envoyés')}</td>
                   </tr>
                 ))}

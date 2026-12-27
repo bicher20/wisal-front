@@ -149,7 +149,7 @@ export async function DesignBuildBlocks({ rubric, blocks, media, searchParams }:
     }
   };
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-10 px-4 py-6 sm:px-6 lg:px-8 lg:py-10">
       <Breadcrumb items={[{ rubric }]} />
       <Blocks blocks={blocks} rubrics={rubrics} layout="rubric" media={media} render={render} />
     </div>
@@ -202,14 +202,15 @@ async function Directory({ rubric, searchParams }: { rubric: Rubric; searchParam
 
 async function Inspirations({ rubric }: { rubric: Rubric }) {
   const [all, { t }] = await Promise.all([listInspirations(rubric), dict()]);
+  // Une galerie d'inspirations se regarde : sans vraie photo, rien à montrer
   const items = all.filter((i) => i.image);
   if (!items.length) return null;
   return (
     <section aria-labelledby="inspi" className="flex flex-col gap-4">
       <h2 id="inspi" className="text-2xl font-bold text-brand-ink">{t('designbuild.inspirations', 'Inspirations')}</h2>
-      <ul tabIndex={0} aria-labelledby="inspi" className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 focus-visible:outline-offset-[-2px] sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0">
+      <ul tabIndex={0} aria-labelledby="inspi" className="bande focus-visible:outline-offset-[-2px] sm:bande-fin sm:grid sm:grid-cols-3 sm:gap-4">
         {items.slice(0, 6).map((i) => (
-          <li key={i.id} className="w-72 shrink-0 snap-start sm:w-auto">
+          <li key={i.id} className="w-72 shrink-0 sm:w-auto">
             <figure className="overflow-hidden rounded-[var(--radius)] shadow-card bg-card">
               <div className="relative aspect-[4/3] bg-page">
                 <Image src={i.image!.large} alt={i.title} fill sizes="(min-width: 640px) 380px, 288px" className="object-cover" />

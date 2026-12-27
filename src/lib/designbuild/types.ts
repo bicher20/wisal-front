@@ -1,3 +1,4 @@
+import type { Journey, LeadStep } from '@/lib/account';
 import type { ProjectProfessional } from '@/lib/consents';
 export type Rubric = 'design' | 'build';
 
@@ -7,9 +8,13 @@ export type DesignBuildMeta = {
   timelines: Record<string, string>;
   premises: Record<string, string>;
   priceUnits: Record<string, string>;
+  /** Mesures demandées selon l'état du local : la règle de l'API. Absente : API antérieure. */
+  sizeRules?: SizeRules;
 };
+export type SizeField = 'surfaceM2' | 'chairs';
+export type SizeRules = { unknownPremises: string[]; required: Record<Rubric, SizeField[]> };
 
-export type ProPhoto = { id: string; caption: string | null; large: string; small: string; width: number; height: number };
+export type ProPhoto = { /** Rendue au professionnel et à l'équipe : voir lib/media/origine.ts. */ origine?: import('@/lib/media/origine').Origine; id: string; caption: string | null; large: string; small: string; width: number; height: number };
 
 export type ProCard = {
   /** Donnée d'exemple (démo) : badge « Exemple ». */
@@ -51,7 +56,7 @@ export type Inspiration = {
 
 export type ProjectStatus = 'received' | 'forwarded' | 'quoted' | 'in_progress' | 'completed' | 'cancelled';
 
-export type MyProjectItem = { id: string; reference: string; rubric: Rubric; city: string; status: ProjectStatus; createdAt: string; quotesCount?: number };
+export type MyProjectItem = { id: string; reference: string; rubric: Rubric; city: string; status: ProjectStatus; /** Étape de la suite commune ; absente : API antérieure. */ step?: LeadStep; createdAt: string; quotesCount?: number };
 
 export type ProjectQuote = {
   forwardId: string;
@@ -75,6 +80,8 @@ export type MyProject = {
   rubric: Rubric;
   city: string;
   status: ProjectStatus;
+  /** Où en est la demande ; absente : API antérieure. */
+  journey?: Journey;
   details: Record<string, unknown>;
   message: string | null;
   listingId: string | null;

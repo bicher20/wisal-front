@@ -71,11 +71,11 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
   ].filter((f): f is [string, string] => !!f[1]);
   const steps = [
     [tf('site.projets.deroulement_1', 'Vous décrivez votre projet'), tf('site.projets.deroulement_1_texte', 'Ville, surface, délai. Votre demande arrive à l’équipe Wisal, qui la lit.')],
-    [tf('site.projets.deroulement_2', 'Wisal la transmet à {nom}', { nom: pro.name }), tf('site.projets.deroulement_2_texte', 'Sans vos coordonnées, tant que vous n’avez pas donné votre accord.')],
+    [tf('site.projets.deroulement_2', 'Wisal la présente à {nom}', { nom: pro.name }), tf('site.projets.deroulement_2_texte', 'Sans vos coordonnées, tant que vous n’avez pas donné votre accord.')],
     [tf('site.projets.deroulement_3', 'Vous recevez sa réponse'), tf('site.projets.deroulement_3_texte', 'Montant, délai et devis arrivent au même endroit. Vous restez libre de choisir.')],
   ];
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { label: pro.name }]} />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
         <div className="flex min-w-0 flex-col gap-6">
@@ -103,7 +103,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             </dl>
             <Link href={`${copy.requestPath}?pro=${pro.slug}`} className="flex h-13 items-center justify-center gap-2 rounded-full bg-brand font-semibold text-white shadow-cta hover:bg-brand-hover">{copy.request} <ArrowRight size={18} aria-hidden /></Link>
             <AjouterAuProjet kind="professional" refId={pro.id} />
-            <p className="text-sm text-subtle">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la transmet à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
+            <p className="text-sm text-subtle">{tf('site.projets.votre_demande_passe_par_l_equipe_wisal', 'Votre demande passe par l’équipe Wisal, qui la présente à') + ' '}{pro.name}{' ' + tf('site.projets.en_priorite_vos_coordonnees_ne_sont', 'en priorité. Vos coordonnées ne sont partagées qu’avec votre accord.')}</p>
             {price && <p className="text-xs text-subtle-2">{tf('site.projets.fourchettes_donnees_par_le_professionnel', 'Fourchettes données par le professionnel, à titre indicatif. Seul un devis engage.')}</p>}
             {pro.website && (
               <a href={pro.website} target="_blank" rel="noopener nofollow" className="inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-brand-ink hover:underline">
@@ -170,9 +170,9 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
             <h2 id="voisins" className="text-xl font-bold text-brand-ink sm:text-2xl">{tf('site.projets.voisins', 'Autres professionnels à {ville}', { ville: near.city })}</h2>
             <Link href={`/${shown}?city=${encodeURIComponent(near.city)}`} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">{tf('site.projets.voisins_tous', 'Voir toute la liste')}</Link>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {near.items.map((p) => <ProCard key={p.id} pro={p} rubric={shown} meta={meta} />)}
-          </div>
+          <ul className={near.items.length > 1 ? 'bande lg:bande-fin lg:grid lg:grid-cols-3 lg:gap-4' : 'grid gap-4 lg:grid-cols-3'}>
+            {near.items.map((p) => <li key={p.id} className={near.items.length > 1 ? 'w-[82%] shrink-0 sm:w-[46%] lg:w-auto' : ''}><ProCard pro={p} rubric={shown} meta={meta} /></li>)}
+          </ul>
         </section>
       )}
     </div>

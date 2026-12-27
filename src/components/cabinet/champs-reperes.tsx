@@ -64,7 +64,7 @@ export function ChampsReperes({ value, onChange, nomRequis = false }: { value: R
       <TextField name="budgetMad" validate={borne('budgetMad')} value={value.budgetMad} onChange={(v) => set('budgetMad')(chiffres(v, 10))}>
         <Label optional>{tf('projet.repere.budget_mad', 'Budget total (MAD)')}</Label>
         <Input inputMode="numeric" autoComplete="off" />
-        {value.budgetMad.length > 3 && <Description>{tf('projet.repere.budget_lu', 'Soit {montant} MAD', { montant: formatNumber(Number(value.budgetMad)) })}</Description>}
+        {value.budgetMad.length > 3 && <Description className="text-sm">{tf('projet.repere.budget_lu', 'Soit {montant} MAD', { montant: formatNumber(Number(value.budgetMad)) })}</Description>}
         <FieldError />
       </TextField>
       <TextField name="openingDate" type="date" value={value.openingDate} onChange={set('openingDate')}>
@@ -75,7 +75,7 @@ export function ChampsReperes({ value, onChange, nomRequis = false }: { value: R
       <TextField name="name" value={value.name} onChange={set('name')} maxLength={120} isRequired={nomRequis}>
         <Label optional={!nomRequis}>{tf('projet.repere.nom', 'Nom du projet')}</Label>
         <Input autoComplete="off" />
-        {!nomRequis && <Description>{tf('projet.repere.nom_aide', 'Laissé vide, nous le composons avec le type et la ville.')}</Description>}
+        {!nomRequis && <Description className="text-sm">{tf('projet.repere.nom_aide', 'Laissé vide, nous le composons avec le type et la ville.')}</Description>}
         <FieldError />
       </TextField>
     </div>

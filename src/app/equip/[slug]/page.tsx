@@ -41,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function ProductPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1280px] animate-pulse px-4 py-6" />}>
       <ProductView params={params} />
     </Suspense>
   );
@@ -79,7 +79,7 @@ async function ProductView({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
       {/* Prix sur devis : pas de balisage Product (Google exige offers, review ou aggregateRating) ; le fil d'Ariane reste */}
       {jsonLd.offers && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Équipement', path: '/equip' }, ...p.breadcrumb.map((c) => ({ name: c.name, path: `/equip?category=${c.slug}` })), { name: p.name, path: `/equip/${p.slug}` }])} />

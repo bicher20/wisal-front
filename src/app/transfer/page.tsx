@@ -11,6 +11,8 @@ import { Suspense } from 'react';
 import { TransferCard } from '@/components/transfer/transfer-card';
 import { TransferFilters, TransferSort } from '@/components/transfer/transfer-filters';
 import { formatNumber } from '@/lib/format';
+import { ALaUne, ALaUneSuite, dontUne } from '@/components/annonces/a-la-une';
+import type { TransferCard as Card } from '@/lib/transfer/types';
 import { getTransferMeta, searchTransfer, type TransferFilters as Filters } from '@/lib/transfer/data';
 import { rubricMetadata } from '@/lib/seo/rubric';
 import { citySearchMetadata } from '@/lib/seo/search-metadata';
@@ -47,7 +49,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 
 export default function TransferPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric: 'transfer' }]} />
       <Suspense fallback={<Skeleton />}>
         <Results searchParams={searchParams} />
@@ -70,6 +72,9 @@ async function Results({ searchParams }: Props) {
   const filters = pick(await searchParams);
   const [meta, result, { t, list }] = await Promise.all([getTransferMeta(), searchTransfer(filters), dict()]);
   const page = Number(filters.page ?? 1);
+  const featured = result.featured ?? [];
+  const dont = await dontUne(result.featuredTotal);
+  const carte = (l: Card, priority = false) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={priority} />;
   // Textes modifiables dans l'admin (Libellés et listes > Pages de recherche, États vides)
   const where = filters.city ? t('commun.lieu_ville', 'à {ville}', { ville: filters.city }) : t('commun.lieu_maroc', 'au Maroc');
   const n = formatNumber(result.total);
@@ -80,7 +85,7 @@ async function Results({ searchParams }: Props) {
         <div>
           <h1 className="text-2xl font-bold text-brand-ink sm:text-3xl">{t('transfer.recherche.titre', 'Cabinets dentaires à reprendre {lieu}', { lieu: where })}</h1>
           {!result.unavailable && <StatsSearch rubrique="transfer" filtres={filters} resultats={result.total} />}
-          <p className="mt-1 text-sm text-subtle">{result.unavailable ? null : result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })}</p>
+          <p className="mt-1 text-subtle" data-testid="total">{result.unavailable ? null : (result.total > 1 ? t('transfer.total_n', '{n} annonces confidentielles', { n }) : t('transfer.total_1', '{n} annonce confidentielle', { n })) + dont}</p>
         </div>
         <div className="hidden shrink-0 lg:block">
           <TransferSort />
@@ -89,10 +94,11 @@ async function Results({ searchParams }: Props) {
       <SearchBox rubric="transfer" placeholder={t('recherche.transfer.exemple', 'Ville, activité, mot-clé…')} />
       <TransferFilters meta={meta} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <section aria-label={tf('site.cession.resultats', 'Résultats')} className="flex flex-col gap-3">
+        <section aria-label={tf('site.cession.resultats', 'Résultats')} className="flex min-w-0 flex-col gap-4">
+          <ALaUne items={featured} rendre={(l) => carte({ ...l, featured: false }, true)} />
           {result.unavailable ? (
             <Unavailable />
-          ) : result.items.length === 0 ? (
+          ) : result.items.length === 0 && featured.length === 0 ? (
             <EmptyState
               title={t('vide.transfer.titre', 'Aucun cabinet à reprendre ne correspond à ces critères pour l’instant')}
               text={filters.q ? t('vide.recherche.texte', 'Aucune annonce ne correspond à « {q} » avec ces critères. Vérifiez l’orthographe, essayez un mot plus général ou retirez un filtre.', { q: filters.q }) : t('vide.transfer.texte', 'Les cessions sont rares et partent vite : créez une alerte pour être prévenu(e) le jour de la publication.')}
@@ -100,8 +106,9 @@ async function Results({ searchParams }: Props) {
               links={broaden('/transfer', filters, [{ href: '/immo', label: t('vide.transfer.lien', 'Voir les locaux pour cabinet') }], { allCities: t('commun.toutes_villes', 'Toutes les villes'), clear: t('commun.effacer_filtres', 'Effacer les filtres'), withoutQuery: t('vide.recherche.sans_texte', 'Rechercher sans « {q} »', { q: filters.q ?? '' }) })}
             />
           ) : (
-            result.items.map((l, i) => <TransferCard key={l.id} listing={l} practiceTypes={meta.practiceTypes} revenueRanges={meta.revenueRanges} priority={i < 2} />)
+            result.items.map((l, i) => carte(l, i < 2))
           )}
+          <ALaUneSuite items={featured} colonnes="sm:grid-cols-1" rendre={(l) => carte({ ...l, featured: false })} />
           {result.pages > 1 && <Pagination page={page} pages={result.pages} prev={{ query: { ...filters, page: page - 1 } }} next={{ query: { ...filters, page: page + 1 } }} />}
         </section>
         <aside className="flex flex-col gap-3 lg:sticky lg:top-24 lg:self-start">

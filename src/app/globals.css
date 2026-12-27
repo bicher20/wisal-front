@@ -204,6 +204,61 @@ h3 {
   }
 }
 
+/* Bande défilante (UX-027) : première carte alignée sur la marge de la page (px-4, puis sm:px-6), dernière jamais coupée, barre fine. Le bord
+   droit s'estompe tant qu'il reste quelque chose à voir (navigateurs récents ; ailleurs, la carte suivante dépasse). Clavier : le focus fait
+   défiler. `bande-fin` rend la main à une grille : « bande sm:bande-fin sm:grid ». */
+@utility bande {
+  --marge: 1rem;
+  display: flex;
+  gap: 0.75rem;
+  margin-inline: calc(var(--marge) * -1);
+  padding-inline: var(--marge);
+  /* Place de l'anneau de focus et de l'ombre des cartes */
+  padding-block: 0.25rem 0.75rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--marge);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+  & > * {
+    scroll-snap-align: start;
+  }
+  @media (min-width: 40rem) {
+    --marge: 1.5rem;
+  }
+  /* Au doigt, la barre est inutile : le téléphone montre la sienne pendant le geste */
+  @media (pointer: coarse) {
+    scrollbar-width: none;
+  }
+  @supports (animation-timeline: scroll(self inline)) {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--reste)), transparent);
+    animation: bande-reste linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
+@utility bande-fin {
+  margin-inline: 0;
+  padding: 0;
+  overflow: visible;
+  mask-image: none;
+  animation: none;
+}
+@property --reste {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes bande-reste {
+  0%,
+  95% {
+    --reste: 2.5rem;
+  }
+  100% {
+    --reste: 0px;
+  }
+}
+
 /* ===================================================================================================================
  * Composants HeroUI restylés une fois pour tout le site (maquette « Composants » : formulaires après).
  * Même couche que HeroUI (« components »), déclarée après lui : ces règles remplacent ses styles de base, et les classes
@@ -467,12 +522,19 @@ h3 {
 }
 
 /*
- * Bouton WhatsApp flottant (21/12/2026) : en bas à droite, au-dessus des barres d'action fixes (contact d'une annonce,
- * candidature, comparateur, assistant de publication), repérées par l'attribut data-bottom-bar :
- * « mobile » = barre masquée à partir de lg ; « small » = masquée à partir de sm ; « always » = toujours visible.
+ * Bouton WhatsApp flottant : en bas à droite, au-dessus des barres d'action fixes (contact d'une annonce, candidature,
+ * comparateur), repérées par l'attribut data-bottom-bar : « mobile » = barre masquée à partir de lg ; « small » = masquée
+ * à partir de sm ; « always » = toujours visible. Il s'efface (data-free='false') quand il gênerait : use-free-spot.ts.
  */
 .wa-fab {
   bottom: calc(1rem + env(safe-area-inset-bottom));
+  right: calc(1rem + env(safe-area-inset-right));
+  transition: opacity 0.15s, visibility 0.15s;
+}
+/* Effacé : ni visible, ni cliquable, ni atteint au clavier */
+.wa-fab[data-free='false'] {
+  opacity: 0;
+  visibility: hidden;
 }
 body:has([data-bottom-bar='always']) .wa-fab {
   bottom: calc(5.5rem + env(safe-area-inset-bottom));
@@ -480,6 +542,10 @@ body:has([data-bottom-bar='always']) .wa-fab {
 @media (max-width: 1023.98px) {
   body:has([data-bottom-bar='mobile']) .wa-fab {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  /* Fin de page : place gardée sous la dernière ligne, pour que le bouton n'y couvre rien */
+  body:has(.wa-fab) footer {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
   }
 }
 @media (max-width: 639.98px) {
@@ -490,5 +556,18 @@ body:has([data-bottom-bar='always']) .wa-fab {
 @media print {
   .wa-fab {
     display: none;
+  }
+}
+
+/* Liste où aucune annonce n'a de vraie photo : cadre bas, le texte d'abord. Une seule photo suffit pour rendre leur hauteur à tous les cadres.
+   Cartes étroites (matériel, fournitures) : sur ordinateur seulement, pour que l'étiquette ne touche pas le repère. */
+@media (min-width: 40rem) {
+  :is(ul, ol, [data-liste-cartes]):not(:has([data-cadre] img)) [data-cadre='large'] {
+    aspect-ratio: 5 / 2;
+  }
+}
+@media (min-width: 64rem) {
+  ul:not(:has([data-cadre] img)) [data-cadre=''] {
+    aspect-ratio: 2 / 1;
   }
 }

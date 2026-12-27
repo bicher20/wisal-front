@@ -25,10 +25,10 @@ export type ListingCard = {
   lng: number | null;
 };
 
-/** Annonce de l'encart « À la une » (page 1 seulement, hors tri et hors total). */
+/** Annonce de l'encart « À la une » (page 1 seulement, hors tri, comptée dans le total). */
 export type FeaturedListingCard = ListingCard & { featuredKind: 'sponsored' | 'editorial'; promotionId: string };
 
-export type SearchResult = { items: ListingCard[]; featured?: FeaturedListingCard[]; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
+export type SearchResult = { items: ListingCard[]; featured?: FeaturedListingCard[]; /** Mises en avant comptées dans `total` et absentes de `items`, à toutes les pages. Absent : API précédente. */ featuredTotal?: number; total: number; page: number; perPage: number; pages: number; /** API injoignable : repli à annoncer « momentanément indisponible » (A05-3). */ unavailable?: boolean };
 
 export type ListingDetail = ListingCard & {
   description: string;

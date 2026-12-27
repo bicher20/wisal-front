@@ -43,7 +43,7 @@ export function DemandesEtape({ leads, lecture, onRetirer, occupe }: { lecture: 
               {lecture ? <p className="font-semibold text-ink">{titre}</p> : <Link href={l.href} className={`font-semibold text-ink ${VOILE}`}>{titre}</Link>}
               <p className="text-sm text-subtle">{l.title ? `${l.reference} · ` : ''}{leadRubricLabel(l)} · {formatDate(l.createdAt)}</p>
               <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${l.closed ? 'bg-page text-subtle' : 'bg-brand-soft text-brand-ink'}`}>{l.statusLabel}</span>
+                <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${l.closed ? 'bg-page text-subtle' : 'bg-brand-soft text-brand-ink'}`}>{l.statusLabel}</span>
                 {devis > 0 && <span className="font-semibold text-brand-ink">{l.quotes!.chosen ? tf('projet.devis.choisi', 'Devis choisi') : devis > 1 ? tf('projet.devis.recus_n', '{n} devis reçus', { n: devis }) : tf('projet.devis.recus_1', '1 devis reçu')}</span>}
               </p>
             </div>

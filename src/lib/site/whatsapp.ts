@@ -8,9 +8,19 @@ export function matchesPrefix(pathname: string, prefix: string): boolean {
   return pathname === p || pathname.startsWith(`${p}/`);
 }
 
-/** Le bouton flottant s'affiche-t-il sur cette page (réglages « pages » de l'admin) ? */
+/**
+ * Pages où la personne remplit, choisit ou paie : jamais de bouton flottant, quel que soit le réglage de l'admin (qui ne peut qu'en
+ * retirer d'autres). Le contact y reste : pied de page, aide au paiement, « Besoin d'aide ? » dans l'espace. Une page ajoutée au site
+ * doit être classée : voir lib/site/__tests__/whatsapp.test.ts.
+ */
+export const TASK_PATHS = [
+  '/espace', '/mon-projet', '/publier', '/immo/publier', '/transfer/ceder', '/transfer/estimation', '/transfer/dossier', '/finance', '/design/projet', '/build/devis',
+  '/equip/comparer', '/supply/panier', '/supply/commande', '/supply/suivi', '/paiement', '/connexion', '/inscription', '/mot-de-passe-oublie', '/conditions/accepter', '/invitation', '/accords', '/apercu',
+];
+
+/** Le bouton flottant s'affiche-t-il sur cette page (réglages « pages » de l'admin, hors parcours) ? */
 export function floatingVisible(wa: SiteInfo['whatsapp'], pathname: string): boolean {
-  if (!wa?.floating) return false;
+  if (!wa?.floating || TASK_PATHS.some((p) => matchesPrefix(pathname, p))) return false;
   return wa.include.some((p) => matchesPrefix(pathname, p)) && !wa.exclude.some((p) => matchesPrefix(pathname, p));
 }
 

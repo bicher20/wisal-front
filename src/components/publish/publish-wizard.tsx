@@ -12,7 +12,8 @@ import { focusFirstError } from '@/lib/first-error';
 import { formatPrice } from '@/lib/format';
 import type { ImmoMeta } from '@/lib/immo/types';
 import { takeState, trackState } from '@/lib/kept-input';
-import { apiFieldErrors, PUBLISHER_TYPES, type OwnListing } from '@/lib/publish/api';
+import { apiFieldErrors, avecToutesLesImages, PUBLISHER_TYPES, vraies, type OwnListing } from '@/lib/publish/api';
+import { estVraiePhoto } from '@/lib/media/origine';
 import { patchClearing } from '@/lib/publish/clear';
 import { canCreate, defaultPriceUnit, EMPTY_DRAFT, FLAGS, fromListing, onlyChanged, STATUS as STATUS_DEFAULT, STEPS, stepForField, toPayload, validateStep, type Draft, type Errors, type StepKey } from '@/lib/publish/form';
 import { readLocal, writeLocal } from '@/lib/publish/local-draft';
@@ -99,7 +100,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
   }, [mePending, unreadable, me, router, editSlug]);
 
   const refresh = useCallback(async (slug: string) => {
-    const l = await clientFetch<OwnListing>(`/api/immo/listings/${encodeURIComponent(slug)}`);
+    const l = avecToutesLesImages(await clientFetch<OwnListing>(`/api/immo/listings/${encodeURIComponent(slug)}`));
     setListing(l);
     return l;
   }, []);
@@ -247,7 +248,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
 
   async function next() {
     if (key === 'photos' && sending) return;
-    const e = validateStep(key, draft, listing?.photos.length ?? 0);
+    const e = validateStep(key, draft, vraies(listing));
     // Repère posé mais pas confirmé : rien n'est enregistré tant que l'annonceur n'a pas confirmé
     if (key === 'localisation' && pinPending) e.lat = tf('form.immo.confirmez_la_position', 'Confirmez la position sur la carte, ou retirez le repère.');
     if (orgs.length && (key === 'bien' ? !publishAs : key === 'details' && !answered)) {
@@ -302,7 +303,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     // On ne saute pas une étape non remplie ; les photos exigent que le brouillon existe
     for (let s = 0; s < i; s++) {
       const k = STEPS[s]!.key;
-      if (Object.keys(validateStep(k, draft, listing?.photos.length ?? 0)).length) return;
+      if (Object.keys(validateStep(k, draft, vraies(listing))).length) return;
     }
     if (i >= 3 && !listing) return;
     setStep(i);
@@ -314,7 +315,7 @@ export function PublishWizard({ editSlug }: { editSlug: string | null }) {
     // Deux versions d'un champ : la personne choisit avant d'envoyer
     if (conflicts.length) return void document.getElementById('versions')?.focus();
     for (const s of STEPS.slice(0, 5)) {
-      const e = validateStep(s.key, draft, listing.photos.length);
+      const e = validateStep(s.key, draft, vraies(listing));
       if (Object.keys(e).length) {
         setStep(STEPS.findIndex((x) => x.key === s.key));
         flagErrors(e);
@@ -711,14 +712,14 @@ function Recap({ draft, listing, meta, onEdit }: { draft: Draft; listing: OwnLis
     { step: 0, title: tf('form.immo.recap_bien', 'Bien'), lines: [`${meta?.transactions[draft.transaction] ?? draft.transaction} · ${meta?.categories[draft.category] ?? draft.category}`] },
     { step: 1, title: tf('form.immo.recap_localisation', 'Localisation'), lines: [[draft.district, draft.city].filter(Boolean).join(', '), draft.addressPrivate ? tf('form.immo.recap_adresse_privee', 'Adresse exacte renseignée (privée)') : tf('form.immo.recap_adresse_absente', 'Adresse exacte non renseignée'), draft.lat !== null ? tf('form.immo.recap_repere', 'Repère placé sur la carte') : tf('form.immo.recap_sans_repere', 'Pas de repère sur la carte')] },
     { step: 2, title: tf('form.immo.recap_details', 'Détails'), lines: [draft.title, `${draft.surfaceM2} m²${draft.roomsPossible ? tf('form.immo.recap_salles', ' · {nombre} salle(s) possible(s)', { nombre: draft.roomsPossible }) : ''}${draft.floor ? tf('form.immo.recap_etage', ' · étage {etage}', { etage: draft.floor }) : ''}`, flags.length ? flags.join(' · ') : tf('form.immo.recap_aucune_caracteristique', 'Aucune caractéristique cochée')] },
-    { step: 3, title: tf('form.immo.recap_photos', 'Photos'), lines: [tf('form.immo.recap_nombre_photos', '{nombre} photo(s)', { nombre: listing.photos.length })] },
+    { step: 3, title: tf('form.immo.recap_photos', 'Photos'), lines: [tf('form.immo.recap_nombre_photos', '{nombre} photo(s)', { nombre: vraies(listing) })] },
     { step: 4, title: tf('form.immo.recap_prix', 'Prix'), lines: [price, draft.availableFrom ? tf('form.immo.recap_disponible', 'Disponible à partir du {date}', { date: new Date(draft.availableFrom).toLocaleDateString('fr-FR') }) : tf('form.immo.recap_disponibilite', 'Disponibilité non précisée')] },
   ];
   return (
     <div className="flex flex-col gap-4">
-      {listing.photos[0] && (
+      {vraies(listing) > 0 && (
         <div className="flex gap-2 overflow-x-auto">
-          {listing.photos.slice(0, 5).map((p) => (
+          {listing.photos.filter(estVraiePhoto).slice(0, 5).map((p) => (
             // eslint-disable-next-line @next/next/no-img-element -- vignettes déjà optimisées par l'API (WebP 480 px)
             <img key={p.id} src={p.small} alt="" className="h-20 w-28 shrink-0 rounded-lg object-cover" />
           ))}

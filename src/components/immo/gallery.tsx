@@ -1,5 +1,5 @@
 import { dict } from '@/lib/content/dictionary';
-import { ImageSquare } from '@phosphor-icons/react/dist/ssr';
+import { SansPhoto } from '@/components/ui/sans-photo';
 import type { ListingDetail } from '@/lib/immo/types';
 import { MediaGallery } from '@/components/media/media-gallery';
 
@@ -9,9 +9,8 @@ export async function Gallery({ photos, title }: { photos: ListingDetail['photos
   // Sans photo : bandeau discret (une hauteur fixe) au lieu d'un grand cadre vide en 16:9 (Leboncoin, Airbnb)
   if (!photos.length)
     return (
-      <div className="flex h-28 items-center justify-center gap-2 rounded-[var(--radius)] border border-dashed border-line bg-card text-sm text-subtle sm:h-36" data-testid="gallery-empty">
-        <ImageSquare size={22} aria-hidden />
-        {tf('site.immo.photos_a_venir', 'Photos à venir')}
+      <div className="h-36 overflow-hidden rounded-[var(--radius)] sm:h-44" data-testid="gallery-empty">
+        <SansPhoto label={tf('site.immo.photo_a_venir', 'Photo à venir')} />
       </div>
     );
   return (

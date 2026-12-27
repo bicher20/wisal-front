@@ -104,9 +104,9 @@ export function CvTheque() {
                   {c.professionLabel} · {label(m.experienceLevels, c.experienceLevel)} · {c.city}
                   {c.isStudent ? tf('espace.emploi.etudiant_e', ' · Étudiant(e)') : ''}
                 </p>
-                {c.skills.length > 0 && <p className="text-xs text-subtle-2">{c.skills.slice(0, 5).join(' · ')}</p>}
+                {c.skills.length > 0 && <p className="text-sm text-subtle-2">{c.skills.slice(0, 5).join(' · ')}</p>}
                 <div className="mt-auto flex items-center justify-between pt-2">
-                  <span className="text-xs text-subtle-2">{tf('espace.emploi.mis_a_jour_le', 'Mis à jour le') + ' '}{formatDate(c.updatedAt)}</span>
+                  <span className="text-sm text-subtle-2">{tf('espace.emploi.mis_a_jour_le', 'Mis à jour le') + ' '}{formatDate(c.updatedAt)}</span>
                   <Button size="sm" variant={c.unlocked ? 'outline' : 'primary'} className={c.unlocked ? '' : 'bg-brand text-white'} onPress={() => setOpen(c.id)}>
                     {c.unlocked ? tf('espace.emploi.voir_le_profil', 'Voir le profil') : tf('espace.emploi.voir_et_debloquer', 'Voir et débloquer')}
                   </Button>

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ArrowLeft } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
-import { CreationProjet } from '@/components/cabinet/creation-projet';
+import { CreationAvecParcours } from '@/components/cabinet/creation-avec-parcours';
 import { dict } from '@/lib/content/dictionary';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,9 +17,7 @@ export default async function Page() {
         <ArrowLeft size={16} aria-hidden /> {t('projet.retour', 'Mes projets')}
       </Link>
       <h1 className="mb-6 mt-1 text-[1.75rem] font-bold leading-tight text-brand-ink sm:text-[2.125rem]">{t('projet.meta.nouveau', 'Nouveau projet de cabinet')}</h1>
-      <div className="max-w-3xl rounded-[var(--radius)] bg-card p-5 shadow-card sm:p-8">
-        <CreationProjet />
-      </div>
+      <CreationAvecParcours />
     </>
   );
 }

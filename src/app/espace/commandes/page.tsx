@@ -40,7 +40,7 @@ export default function MyOrdersPage() {
 
   return (
     <>
-      <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Boutique Supply')}</Link>} />
+      <PageTitle title={tf('espace.commandes.commandes', 'Commandes')} subtitle={tf('espace.commandes.vos_achats_de_fournitures_votre_liste_d', 'Vos achats de fournitures, votre liste d’envies et vos devis.')} action={<Link href="/supply" className="rounded-full bg-brand px-4 py-2.5 text-sm font-semibold text-white">{tf('espace.commandes.boutique_supply', 'Voir les fournitures')}</Link>} />
       <section aria-labelledby="cmd" className="flex flex-col gap-3">
         <h2 id="cmd" className="sr-only">{tf('espace.commandes.mes_commandes', 'Mes commandes')}</h2>
         <StaleNotice query={orders} />
@@ -55,12 +55,12 @@ export default function MyOrdersPage() {
                 <Link href={`/supply/commande/${o.code}`} className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius)] shadow-card bg-card p-4 hover:shadow-raised">
                   <div>
                     <p className="font-semibold text-ink">{o.code}</p>
-                    <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount}{' '}{o.itemsCount > 1 ? tf('espace.commandes.article_pluriel', 'articles') : tf('espace.commandes.article', 'article')} · {o.paymentMethod === 'cod' ? tf('espace.commandes.a_la_livraison', 'à la livraison') : 'carte'}</p>
+                    <p className="text-sm text-subtle">{formatDate(o.createdAt)} · {o.itemsCount}{' '}{o.itemsCount > 1 ? tf('espace.commandes.article_pluriel', 'articles') : tf('espace.commandes.article', 'article')} · {o.paymentMethod === 'cod' ? tf('espace.commandes.a_la_livraison', 'à la livraison') : tf('espace.commandes.par_carte', 'par carte')}</p>
                   </div>
                   <div className="flex items-center gap-3">
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
-                    {o.paymentMethod === 'cmi' && o.status !== 'cancelled' && o.paymentState !== 'paid' && <span className="text-xs font-semibold text-danger">{PAYMENT_STATE_LABEL[o.paymentState]}</span>}
-                    {o.status === 'cancelled' && (isRefundDue(o) || o.paymentState === 'refunded') && <span className="text-xs font-semibold text-subtle">{isRefundDue(o) ? tf('site.fournitures.remboursement_en_cours', 'Remboursement en cours') : PAYMENT_STATE_LABEL.refunded}</span>}
+                    <span className={`rounded-full px-2.5 py-1 text-sm font-semibold ${STATUS_TONE[o.status]}`}>{ORDER_STATUS_LABEL[o.status]}</span>
+                    {o.paymentMethod === 'cmi' && o.status !== 'cancelled' && o.paymentState !== 'paid' && <span className="text-sm font-semibold text-danger">{PAYMENT_STATE_LABEL[o.paymentState]}</span>}
+                    {o.status === 'cancelled' && (isRefundDue(o) || o.paymentState === 'refunded') && <span className="text-sm font-semibold text-subtle">{isRefundDue(o) ? tf('site.fournitures.remboursement_en_cours', 'Remboursement en cours') : PAYMENT_STATE_LABEL.refunded}</span>}
                     <span className="font-semibold tabular-nums text-ink">{formatMad(o.totalCents)}</span>
                   </div>
                 </Link>

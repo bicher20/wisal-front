@@ -6,11 +6,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { UUID } from '@/lib/cabinet/adresse';
-import { useCreation } from '@/lib/cabinet/api';
-import { BROUILLON_VIDE, garderBrouillon, lireBrouillon, type Brouillon } from '@/lib/cabinet/brouillon';
+import { projetsOuverts, useCreation, useEtapes, useProjets } from '@/lib/cabinet/api';
+import { adopterBrouillons, BROUILLON_VIDE, commence, effacerBrouillon, effacerSansCompte, garderBrouillon, lireBrouillons, type Brouillon, type BrouillonGarde } from '@/lib/cabinet/brouillon';
+import { CREATION as SUITE } from '@/lib/cabinet/entree';
 import { etapesAChoisir, renseignes, reperesApi } from '@/lib/cabinet/etapes';
 import { TYPE } from '@/lib/cabinet/textes';
-import { KINDS, SANS_REPERE, type ItemInput, type Kind, type RefKind } from '@/lib/cabinet/types';
+import { KINDS, SANS_REPERE, type ItemInput, type Kind, type RefKind, type Step } from '@/lib/cabinet/types';
 import { errorMessage, fieldErrors } from '@/lib/auth';
 import { Form } from '@/components/forms/form';
 import { useDictionary } from '@/lib/content/use-dictionary';
@@ -18,6 +19,7 @@ import { useSendKey } from '@/lib/send-key';
 import { loginHref, useMe } from '@/lib/session';
 import { ChampsReperes } from './champs-reperes';
 import { ChoixEtapes, ChoixType } from './creation-ecrans';
+import { RepriseBrouillons, RepriseSansCompte } from './reprise-brouillon';
 
 const AJOUTABLES: RefKind[] = ['listing', 'product', 'professional'];
 /** `?ajouter=listing:<id>` : la fiche d'où vient la personne entre dans le projet dès sa création. */
@@ -26,13 +28,12 @@ function elementDemande(v: string | null): ItemInput[] {
   const k = AJOUTABLES.find((x) => x === kind);
   return k && refId && UUID.test(refId) ? [{ kind: k, refId }] : [];
 }
-const SUITE = '/espace/projets/nouveau';
 
 /** Contenu envoyé à l'API : seulement ce que la personne a dit. */
-export const corps = (b: Brouillon & { kind: Kind }) => ({
+export const corps = (b: BrouillonGarde, etapes: readonly Step[]) => ({
   kind: b.kind,
   ...renseignes(reperesApi(b.reperes)),
-  steps: etapesAChoisir(b.kind).flatMap((step) => (b.marques[step] ? [{ step, mark: b.marques[step] }] : [])),
+  steps: etapesAChoisir(etapes).flatMap((step) => (b.marques[step] ? [{ step, mark: b.marques[step] }] : [])),
   items: b.items,
 });
 
@@ -52,20 +53,50 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
   const titre = useRef<HTMLHeadingElement>(null);
   const bouge = useRef(false);
 
-  /** Ouvre la création sur ce brouillon, complété par l'adresse (`?type=`, `?ajouter=`). */
-  const ouvrir = (garde: Brouillon) => {
-    const q = new URLSearchParams(window.location.search);
-    const type = KINDS.find((k) => k === q.get('type'));
-    const items = elementDemande(q.get('ajouter'));
-    const change = type && type !== garde.kind;
-    setB({ ...garde, ...(change ? { kind: type, marques: {} } : {}), ...(type ? { ecran: change || garde.ecran === 1 ? 2 : garde.ecran } : {}), items: items.length ? items : garde.items });
+  const etapes = useEtapes(b?.kind ?? 'creation');
+  // Projets de la personne : elle voit qu'elle en a déjà un avant d'en créer un second
+  const enCours = projetsOuverts(useProjets(!publique).data?.items)[0];
+  /** Brouillons à reprendre ou à recommencer, avant toute question ; et ceux d'un visiteur, à reconnaître d'abord. */
+  const [reprise, setReprise] = useState<BrouillonGarde[] | null>(null);
+  const [choisi, setChoisi] = useState(false);
+  const [sansCompte, setSansCompte] = useState<BrouillonGarde[] | null>(null);
+
+  const montrer = (suivant: Brouillon) => {
+    setReprise(null);
+    setB(suivant);
   };
-  // Le brouillon et l'adresse n'existent que dans le navigateur, et le brouillon dépend du compte : lus une fois celui-ci connu
-  const [sansCompte, setSansCompte] = useState<Brouillon | null>(null);
-  if (!b && !sansCompte && !isPending && typeof window !== 'undefined') {
-    const garde = lireBrouillon(compte);
-    if (compte && garde?.kind && !garde.compte) setSansCompte(garde);
-    else ouvrir(garde ?? BROUILLON_VIDE);
+  /** Après un choix de la personne : le brouillon se garde, et le focus suit le titre. À l'arrivée, rien ne bouge. */
+  const poser = (suivant: Brouillon) => {
+    bouge.current = true;
+    garderBrouillon(suivant);
+    montrer(suivant);
+  };
+  const vierge = (kind: Kind | null, items: ItemInput[] = []): Brouillon => ({ ...BROUILLON_VIDE, compte, kind, ecran: kind ? 2 : 1, items });
+  /** Brouillon commencé de ce type, avec la fiche d'où vient la personne. Rien ne vient jamais d'un autre type. */
+  const gardes = (items: ItemInput[], kind?: Kind) => lireBrouillons(compte).filter((x) => commence(x) && (!kind || x.kind === kind)).map((x) => (items.length ? { ...x, items } : x));
+  const choisirType = (kind: Kind, items: ItemInput[]) => {
+    const commences = gardes(items, kind);
+    if (!commences.length) return poser(vierge(kind, items));
+    setB(null);
+    setChoisi(true);
+    setReprise(commences);
+  };
+  /** Arrivée : le type demandé par l'adresse (`?type=`), sinon les brouillons gardés, sinon la première question. */
+  const arriver = () => {
+    const q = new URLSearchParams(window.location.search);
+    const items = elementDemande(q.get('ajouter'));
+    const type = KINDS.find((k) => k === q.get('type'));
+    const commences = gardes(items, type);
+    if (commences.length) setReprise(commences);
+    else montrer(vierge(type ?? null, items));
+  };
+  // Les brouillons et l'adresse n'existent que dans le navigateur, et dépendent du compte : lus une fois celui-ci connu
+  const [arrive, setArrive] = useState(false);
+  if (!arrive && !isPending && typeof window !== 'undefined') {
+    setArrive(true);
+    const visiteur = compte ? lireBrouillons(null) : [];
+    if (visiteur.length) setSansCompte(visiteur);
+    else arriver();
   }
   useEffect(() => {
     if (b) onBrouillon?.(b);
@@ -86,29 +117,62 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
     garderBrouillon(suivant);
   }, [b, compte]);
 
-  if (!b && sansCompte)
+  const deja = !publique && enCours && (
+    <p className="mb-6 rounded-2xl bg-brand-soft p-4 text-ink">
+      {tf('projet.creation.deja', 'Vous avez déjà un projet en cours : {nom}.', { nom: enCours.name })}{' '}
+      <Link href={`/espace/projets/${enCours.id}`} className="font-semibold text-brand-ink underline underline-offset-4">{tf('projet.creation.deja_ouvrir', 'Ouvrir ce projet')}</Link>
+    </p>
+  );
+
+  if (sansCompte)
     return (
-      <Reprise
-        type={tm(TYPE[sansCompte.kind!].nom)}
-        onReprendre={() => {
-          garderBrouillon({ ...sansCompte, compte });
-          ouvrir({ ...sansCompte, compte });
-        }}
-        onEffacer={() => {
-          garderBrouillon(null);
-          ouvrir(BROUILLON_VIDE);
-        }}
-      />
+      <div>
+        {deja}
+        <RepriseSansCompte
+          brouillons={sansCompte}
+          onReprendre={() => {
+            adopterBrouillons(compte!);
+            setSansCompte(null);
+            // Reconnu à l'instant : le plus récent s'ouvre sans reposer la question
+            const [dernier] = lireBrouillons(compte);
+            if (dernier) poser(dernier);
+            else arriver();
+          }}
+          onEffacer={() => {
+            effacerSansCompte();
+            setSansCompte(null);
+            arriver();
+          }}
+        />
+      </div>
+    );
+  if (reprise)
+    return (
+      <div>
+        {deja}
+        <RepriseBrouillons
+          brouillons={reprise}
+          suivre={choisi}
+          onContinuer={poser}
+          onRecommencer={(x) => {
+            effacerBrouillon(x);
+            poser(vierge(x.kind));
+          }}
+          onAutre={() => {
+            poser(vierge(null, elementDemande(new URLSearchParams(window.location.search).get('ajouter'))));
+          }}
+        />
+      </div>
     );
   if (!b) return <div className="h-96 animate-pulse rounded-2xl bg-page" aria-busy />;
 
   const envoyer = () => {
     if (!b.kind || creer.isPending) return;
-    const body = corps({ ...b, kind: b.kind });
+    const body = corps({ ...b, kind: b.kind }, etapes);
     creer.mutate({ body, key: keyFor(body) }, {
       onSuccess: (d) => {
         forget();
-        garderBrouillon(null);
+        effacerBrouillon({ compte, kind: b.kind });
         router.push(`/espace/projets/${d.id}`);
       },
       // Repère refusé : retour à l'écran qui le porte, chaque message sous son champ
@@ -135,6 +199,7 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
 
   return (
     <div>
+      {deja}
       <p className="text-sm font-semibold text-subtle">{tf('projet.creation.ecran', 'Question {n} sur 3', { n: b.ecran })}{b.ecran > 1 && b.kind ? ` · ${tm(TYPE[b.kind].nom)}` : ''}</p>
       <div aria-hidden className="mt-2 grid grid-cols-3 gap-1.5">{[1, 2, 3].map((n) => <span key={n} className={`h-1.5 rounded-full ${n <= b.ecran ? 'bg-brand' : 'bg-default'}`} />)}</div>
       <h2 ref={titre} tabIndex={-1} className="mt-5 text-2xl font-bold text-brand-ink outline-none!">{titres[b.ecran - 1]}</h2>
@@ -142,7 +207,7 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
 
       <div className="mt-5">
         {b.ecran === 1 || !b.kind ? (
-          <ChoixType value={b.kind} onChoisir={(k) => changer({ kind: k, ecran: 2, ...(k !== b.kind ? { marques: {} } : {}) })} />
+          <ChoixType value={b.kind} onChoisir={(k) => (k === b.kind ? changer({ ecran: 2 }) : choisirType(k, b.items))} />
         ) : (
           <Form onSubmit={suivant} validationErrors={erreurs} className="flex flex-col gap-6">
             {b.ecran === 2 ? <ChampsReperes value={b.reperes} onChange={(reperes) => changer({ reperes })} /> : <ChoixEtapes kind={b.kind} marques={b.marques} onChange={(marques) => changer({ marques })} />}
@@ -169,21 +234,6 @@ export function CreationProjet({ publique = false, onBrouillon }: { publique?: b
         </button>
       )}
     </div>
-  );
-}
-
-/** Brouillon commencé sans compte dans cet onglet, peut-être par quelqu'un d'autre : son contenu n'est pas montré avant la réponse. */
-function Reprise({ type, onReprendre, onEffacer }: { type: string; onReprendre: () => void; onEffacer: () => void }) {
-  const { t: tf } = useDictionary();
-  return (
-    <section aria-labelledby="reprise-projet">
-      <h2 id="reprise-projet" className="text-2xl font-bold text-brand-ink">{tf('projet.reprise.titre', 'Reprendre le projet commencé ?')}</h2>
-      <p className="mt-1.5 text-subtle">{tf('projet.reprise.texte', 'Un projet a été commencé sans compte dans cet onglet : « {type} ». S’il n’est pas à vous, effacez-le.', { type })}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-        <Button onPress={onReprendre} className="h-12 bg-brand px-7 font-semibold text-white">{tf('projet.reprise.reprendre', 'Reprendre')}</Button>
-        <Button variant="outline" onPress={onEffacer} className="h-12 px-6">{tf('projet.reprise.effacer', 'Effacer')}</Button>
-      </div>
-    </section>
   );
 }
 

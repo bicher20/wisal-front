@@ -43,7 +43,7 @@ export default function Overview() {
   const messages = unread.data?.unread ?? 0;
   // Déjà mise en avant au-dessus comme prochaine action : pas répétée ici
   const enTete = projetEnCours(miens);
-  const dite = enTete?.nextAction && ['comparer_devis', 'repondre_accord'].includes(enTete.nextAction.key) ? enTete.nextAction.href.split('?')[0] : null;
+  const dite = enTete?.nextAction && ['comparer_devis', 'lire_reponse', 'repondre_accord'].includes(enTete.nextAction.key) ? enTete.nextAction.href.split('?')[0] : null;
   /** Une demande attend sa réponse, qu'elle soit ou non dans un projet : devis sans choix, offre envoyée, accord demandé. */
   const attendues = demandes.flatMap((l): Attente[] => {
     if (l.status === 'closed') return [];

@@ -44,7 +44,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function SupplyProductPage({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1200px] animate-pulse px-4 py-6" />}>
+    <Suspense fallback={<div className="mx-auto h-[600px] max-w-[1280px] animate-pulse px-4 py-6" />}>
       <ProductView params={params} />
     </Suspense>
   );
@@ -83,7 +83,7 @@ async function ProductView({ params }: Props) {
   const crumbs = [...(p.category ? [{ href: `/supply?categorie=${p.category.slug}`, label: p.category.name }] : []), { label: p.name }];
 
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <JsonLd data={breadcrumbLd([{ name: 'Accueil', path: '/' }, { name: 'Fournitures', path: '/supply' }, ...(p.category ? [{ name: p.category.name, path: `/supply?categorie=${p.category.slug}` }] : []), { name: p.name, path: `/supply/${p.slug}` }])} />
       <SupplyHeader title={p.name} crumbs={crumbs} />

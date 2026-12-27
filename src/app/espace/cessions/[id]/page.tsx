@@ -13,7 +13,7 @@ import { PageTitle } from '@/components/account/account-shell';
 import { MyAdsSkeleton, useAdsTexts } from '@/components/account/my-ads';
 import { FormSelect, Toggle } from '@/components/career/espace/form-bits';
 import { NotCleared } from '@/components/publish/not-cleared';
-import { PhotoManager } from '@/components/publish/photo-manager';
+import { PhotoManager, type ServerPhoto } from '@/components/publish/photo-manager';
 import { LoadFailure } from '@/components/load-failure';
 import { clientFetch } from '@/lib/api';
 import { errorMessage, fieldErrors } from '@/lib/auth';
@@ -21,7 +21,7 @@ import { useCities } from '@/lib/content/use-dictionary';
 import { patchClearing } from '@/lib/publish/clear';
 import type { TransferDetail, TransferMeta } from '@/lib/transfer/types';
 
-type Own = TransferDetail & { status: string; rejectionReason: string | null; ownerPrice?: number | null };
+type Own = TransferDetail & { /** Toutes mes images, avec leur origine. */ photoItems?: ServerPhoto[]; status: string; rejectionReason: string | null; ownerPrice?: number | null };
 type Draft = { title: string; description: string; city: string; district: string; price: string; priceVisible: boolean; budgetMax: string; revenueRange: string; chairs: string; yearsActive: string };
 
 const toDraft = (l: Own): Draft => ({
@@ -207,7 +207,7 @@ function TransferForm({ id, slug, l }: { id: string; slug: string; l: Own }) {
               listingId={id}
               endpoint={`/api/transfer/my-listings/${id}`}
               status={l.status}
-              photos={l.photos}
+              photos={l.photoItems ?? l.photos}
               onChanged={() => qc.invalidateQueries({ queryKey: ['transfer-own', slug] })}
             />
           </section>

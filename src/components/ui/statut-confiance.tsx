@@ -69,9 +69,9 @@ export const STATUTS_ORDRE: StatutConfianceType[] = ['annonceur', 'professionnel
 
 const FOND = {
   /** Pastille sur fond blanc ou gris bleuté (fiches, cartes) : sarcelle foncé sur sarcelle doux. */
-  doux: 'bg-ok-soft px-2 py-0.5',
+  doux: 'bg-ok-soft px-2.5 py-0.5',
   /** Pastille posée sur une photo : fond blanc et ombre douce. */
-  photo: 'bg-card px-2.5 py-1 shadow-card',
+  photo: 'bg-card px-2.5 py-0.5 shadow-card',
 } as const;
 
 /** Texte lu seulement, retenu dans le badge : sans parent positionné, il sort des listes défilantes et élargit la page sur téléphone. */
@@ -115,7 +115,7 @@ export function StatutConfiance({
     return (
       <span
         title={explication}
-        className={`inline-flex items-center rounded-full border border-line-strong bg-page px-2 py-0.5 text-xs font-semibold text-subtle ${className}`}
+        className={`inline-flex items-center rounded-full border border-line-strong bg-page px-2.5 py-0.5 text-sm font-semibold text-subtle ${className}`}
         data-example-badge=""
         data-statut-confiance={statut}
       >
@@ -125,7 +125,7 @@ export function StatutConfiance({
   return (
     <span
       title={explication}
-      className={`inline-flex shrink-0 items-center gap-1 rounded-full text-xs font-semibold text-ok ${FOND[surface]} ${className}`}
+      className={`inline-flex shrink-0 items-center gap-1 rounded-full text-sm font-semibold text-ok ${FOND[surface]} ${className}`}
       data-statut-confiance={statut}
     >
       {Icone && <Icone size={14} weight={d.icone === 'sceau' ? 'fill' : 'bold'} aria-hidden />}

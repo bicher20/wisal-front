@@ -55,6 +55,15 @@ describe('choix de la carte (décidé par l’API)', () => {
     expect(styleUrl(tilesBase(cfg({ selfhosted: { tilesUrl, attribution: '' } }))!)).toBe(style);
   });
 
+  it('place réservée à une carte seulement avec une clé Google ou des tuiles (UX-004)', async () => {
+    const { carteConfiguree } = await import('../choix');
+    const sans = { tilesUrl: null, attribution: '' };
+    expect(carteConfiguree(cfg())).toBe(true);
+    expect(carteConfiguree(cfg({ map: 'google', google: { browserKey: 'cle-de-test' } as never, selfhosted: sans }))).toBe(true);
+    expect(carteConfiguree(cfg({ map: 'google', google: null, selfhosted: sans }))).toBe(false);
+    expect(carteConfiguree(cfg({ map: 'selfhosted', selfhosted: sans }))).toBe(false);
+  });
+
   it('un chargement de carte Google est signalé au compteur de quota', async () => {
     const { reportGoogleMapLoad } = await import('../provider');
     reportGoogleMapLoad();

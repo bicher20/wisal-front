@@ -29,7 +29,7 @@ async function Content({ params }: Props) {
   const { slug } = await params;
   const { category, all } = await findCategory('career', slug);
   if (!category) notFound();
-  const [result, meta] = await Promise.all([searchJobs({ category: category.code }), getCareerMeta()]);
+  const [result, meta] = await Promise.all([searchJobs({ category: category.code, featured: 'false' }), getCareerMeta()]);
   return (
     <CategoryPage category={category} all={all} total={result.total} unavailable={result.unavailable} items={result.items.map((j) => ({ name: j.title, path: `/career/${j.slug}` }))}>
       {result.items.length > 0 && (

@@ -1,3 +1,4 @@
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import type { Metadata } from 'next';
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function TagPage(props: Props) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       <Suspense fallback={<div className="h-[60vh] animate-pulse rounded-[var(--radius)] bg-card" aria-busy />}>
         <Content {...props} />
       </Suspense>
@@ -93,6 +94,7 @@ async function Content({ params }: Props) {
                         </Link>
                       </h3>
                       {p.subtitle ? <p className="line-clamp-2 text-sm text-subtle">{p.subtitle}</p> : null}
+                      <StatutConfiance statut={p.isExample && 'exemple'} className="self-start" />
                       <div className="relative z-10 mt-auto">
                         <TagChips tags={p.tags.filter((x) => x.slug !== d.tag.slug)} max={3} />
                       </div>

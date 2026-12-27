@@ -60,3 +60,15 @@ describe('Envoi sans réponse (K6)', () => {
     }
   });
 });
+
+describe('image que l’équipe n’a pas classée en photo (UX-002)', () => {
+  it('dite « pas affichée sur le site », non comptée, et jamais photo principale', () => {
+    const p = (id: string, origine: 'photo' | 'illustration') => ({ id, small: `http://localhost:4000/media/${id}-sm.webp`, large: `http://localhost:4000/media/${id}-lg.webp`, origine });
+    renderScreen(<PhotoManager listingId="l1" photos={[p('a', 'illustration'), p('b', 'photo')]} onChanged={async () => {}} />);
+    expect(screen.getByText('Illustration, pas affichée sur le site')).toBeTruthy();
+    expect(screen.getByText(/^1 photo ·/)).toBeTruthy();
+    const items = screen.getAllByRole('listitem');
+    expect(items[0]!.textContent).not.toContain('Photo principale');
+    expect(items[1]!.textContent).toContain('Photo principale');
+  });
+});

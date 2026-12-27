@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function Page({ params }: Props) {
   return (
-    <Suspense fallback={<div className="mx-auto h-[70vh] max-w-[1200px] animate-pulse px-4 py-6" aria-busy />}>
+    <Suspense fallback={<div className="mx-auto h-[70vh] max-w-[1280px] animate-pulse px-4 py-6" aria-busy />}>
       <Article params={params} />
     </Suspense>
   );

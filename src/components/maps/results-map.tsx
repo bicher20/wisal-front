@@ -40,7 +40,11 @@ export default function ResultsMap({ points }: { points: MapPoint[] }) {
   const { t: tf } = useDictionary();
   const ref = useRef<HTMLDivElement>(null);
   const { adapter, status } = useMapAdapter(ref, { ...MOROCCO_VIEW, label: tf('site.commun.carte_des_annonces_positions', 'Carte des annonces (positions approximatives)') });
-  const { hoveredId, selectedId, setSelected } = useMapSync();
+  const { hoveredId, selectedId, setSelected, signalerEchec } = useMapSync();
+  useEffect(() => {
+    if (status === 'unavailable') signalerEchec();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- seul l'état de la carte compte
+  }, [status]);
   const clusterer = useMemo(() => createClusterer(points), [points]);
   const drawn = useRef(new Map<string, Drawn>());
   const popup = useRef<MarkerHandle | null>(null);

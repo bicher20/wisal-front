@@ -119,12 +119,16 @@ export function MobileNav({ direct, needs, links: rest, actions, loginLabel }: {
         {needs.length > 0 && (
           <ul className="mt-2 divide-y divide-line">
             {needs.map((n) => (
-              <li key={n.key} className="py-3.5">
-                <p className="font-display text-[0.9375rem] font-semibold text-brand-ink">{n.label}</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
+              <li key={n.key} className="py-4">
+                <p className="font-display text-base font-semibold text-brand-ink">{n.label}</p>
+                <ul className="mt-1 grid sm:grid-cols-2 sm:gap-x-4">
                   {n.children.map((l) => (
                     <li key={l.key}>
-                      <Link href={l.href} className="inline-flex min-h-11 items-center rounded-full bg-page px-4 text-[0.9375rem] font-medium text-ink">{l.title ?? l.label}</Link>
+                      <Link href={l.href} className="grid min-h-12 grid-cols-[2.25rem_minmax(0,1fr)] items-center gap-x-3 py-1.5">
+                        <span className="col-start-2 font-medium leading-snug text-ink">{l.title ?? l.label}</span>
+                        {l.description && <span className="col-start-2 text-sm leading-snug text-subtle">{l.description}</span>}
+                        {l.rubric ? <RubricIcon rubric={l.rubric} size="sm" className="col-start-1 row-span-2 row-start-1" /> : <span aria-hidden className="col-start-1 row-span-2 row-start-1 flex size-9 items-center justify-center text-subtle-2"><ArrowRight size={16} /></span>}
+                      </Link>
                     </li>
                   ))}
                 </ul>

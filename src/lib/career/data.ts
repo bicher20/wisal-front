@@ -2,13 +2,14 @@ import { cacheLife, cacheTag } from 'next/cache';
 import { isApiUnavailable, isInvalidQuery, OUTAGE_LIFE, serverGet } from '../api';
 import type { CampusEvent, CareerMeta, CmsCard, JobDetail, JobSearch } from './types';
 
-export type JobFilters = { city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
+/** `featured: 'false'` : voir ImmoFilters. */
+export type JobFilters = { featured?: 'false'; city?: string; transaction?: string; category?: string; experienceLevel?: string; schedule?: string; q?: string; tag?: string; sort?: string; page?: string };
 
 /*
  * Même stratégie que les autres rubriques : si l'API est injoignable (build en CI), résultat vide
  * mis en cache quelques secondes seulement, recalculé dès que l'API répond.
  */
-const EMPTY: JobSearch = { items: [], total: 0, page: 1, perPage: 20, pages: 0 };
+const EMPTY: JobSearch = { items: [], total: 0, page: 1, perPage: 12, pages: 0 };
 const EMPTY_META: CareerMeta = {
   contractTypes: {},
   professions: {},
@@ -23,7 +24,8 @@ const EMPTY_META: CareerMeta = {
   cvUnlockCost: 1,
 };
 
-export async function searchJobs(filters: JobFilters, perPage = 20): Promise<JobSearch> {
+/** 12 offres par page : au-delà, la page d'un téléphone devient interminable (UX-022). */
+export async function searchJobs(filters: JobFilters, perPage = 12): Promise<JobSearch> {
   'use cache';
   cacheTag('career-jobs');
   try {

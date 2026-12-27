@@ -1,7 +1,7 @@
 import { clabel, ct, dictLabels, dictMap, dictRecord } from '@/lib/content/current';
 import type { LeadConsents } from './consents';
 import { RUBRICS } from './rubrics';
-export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null; /** L'équipe attend un accord pour un partenaire. Absent : l'API ne le dit pas dans la liste. */ consentAsked?: boolean };
+export type MyLead = { id: string; reference: string; rubric: string; rubricLabel?: string; type: string; createdAt: string; status: 'received' | 'in_progress' | 'answered' | 'transferred' | 'closed'; title?: string | null; /** Étape de la suite commune. Absente : API antérieure, `status` suffit. */ step?: LeadStep; callbackBy?: string | null; /** L'équipe attend un accord pour un partenaire. Absent : l'API ne le dit pas dans la liste. */ consentAsked?: boolean };
 
 /** Détail d'une demande (GET /api/leads/mine/:id). */
 export type MyLeadDetail = {
@@ -12,6 +12,10 @@ export type MyLeadDetail = {
   type: string;
   title: string;
   status: MyLead['status'];
+  /** Absente : API antérieure. */
+  journey?: Journey;
+  /** Demande d'aménagement ou de travaux : sa page. */
+  projectRequestId?: string | null;
   city: string | null;
   message: string | null;
   data: Record<string, unknown>;
@@ -23,14 +27,32 @@ export type MyLeadDetail = {
   /** Absents : API antérieure aux accords par partenaire. */
 } & Partial<LeadConsents>;
 
+/** Où en est une demande : mêmes clés et mêmes mots que la fiche de l'équipe (`LEAD_STEPS` de l'API). */
+export type LeadStep = MyLead['status'] | 'consent_requested' | 'cancelled';
 // @dictionnaire statut.demande
-export const LEAD_STATUS: Record<MyLead['status'], { label: string; tone: string }> = dictLabels('statut.demande', {
-  received: { label: 'Reçue', tone: 'bg-page text-subtle' },
-  in_progress: { label: 'En cours', tone: 'bg-brand-soft text-brand-ink' },
-  answered: { label: 'Offre envoyée', tone: 'bg-ok-soft text-ok' },
-  transferred: { label: 'Transmise au partenaire', tone: 'bg-ok-soft text-ok' },
-  closed: { label: 'Clôturée', tone: 'bg-page text-subtle-2' },
+export const LEAD_STEPS: Record<LeadStep, { label: string; hint: string; tone: string }> = dictLabels('statut.demande', {
+  received: { label: 'Reçue', hint: 'Votre demande est enregistrée. Seule l’équipe Wisal la lit.', tone: 'bg-page text-subtle' },
+  in_progress: { label: 'Prise en charge par Wisal', hint: 'Un conseiller lit votre demande et prend contact avec vous.', tone: 'bg-brand-soft text-brand-ink' },
+  consent_requested: { label: 'Accord demandé', hint: 'Wisal vous dit à qui vos coordonnées seraient transmises. Vous acceptez ou non, nom par nom.', tone: 'bg-warning-soft text-warning' },
+  transferred: { label: 'Transmise avec accord', hint: 'Seuls ceux que vous avez acceptés reçoivent vos coordonnées.', tone: 'bg-ok-soft text-ok' },
+  answered: { label: 'Réponse reçue', hint: 'Vous êtes prévenu dès qu’une réponse arrive.', tone: 'bg-ok-soft text-ok' },
+  closed: { label: 'Clôturée', hint: 'La demande est terminée.', tone: 'bg-page text-subtle' },
+  cancelled: { label: 'Annulée', hint: 'La demande est arrêtée : plus rien n’est transmis.', tone: 'bg-page text-subtle' },
 });
+
+/** Suite d'une demande, donnée par l'API avec ses libellés : chaque étape faite est un évènement enregistré. */
+export type Journey = {
+  step: LeadStep;
+  stepLabel?: string;
+  steps: { key: LeadStep; state: 'done' | 'waiting' | 'next'; at: string | null; names: string[]; label?: string; description?: string }[];
+  /** Professionnels à qui le projet est présenté, sans coordonnées. */
+  presentedTo: string[];
+  retained: string | null;
+  cancelledBy: 'client' | 'team' | null;
+  /** Date limite du rappel promis ; nulle après une réponse. */
+  callbackBy: string | null;
+};
+
 
 // @dictionnaire option.type_demande
 export const LEAD_TYPE: Record<string, string> = dictRecord('option.type_demande', {
