@@ -2,7 +2,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { prerender } from 'react-dom/static.edge';
 import type { ReactElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { Introuvable } from '@/components/introuvable';
 import { Editeur } from '@/components/a-propos/editeur';
 import type { Pricing } from '@/lib/site/pricing';
 import TarifsPage from './page';
@@ -64,17 +63,5 @@ describe('« Qui sommes-nous » : éditeur et parties à remplir', () => {
     expect(t).toContain('Phrase de l’équipe.');
     expect(t).toContain('L’équipe Personne Essai Conseil');
     expect(t).not.toMatch(/partenaires|en chiffres/);
-  });
-});
-
-describe('Page introuvable', () => {
-  it('texte neutre par défaut ; l’annonce n’est citée que sur une adresse d’annonce, et « plus en ligne » que si l’API l’a dit', async () => {
-    const [page, annonce, terminee] = [await texte(<Introuvable />, {}), await texte(<Introuvable cas="annonce" />, {}), await texte(<Introuvable cas="terminee" />, {})];
-    expect(page).toContain('Cette page est introuvable');
-    expect(page).not.toMatch(/louée|vendue|Cette annonce/);
-    expect(annonce).toContain('Elle a peut-être été retirée');
-    expect(annonce).not.toContain('plus en ligne');
-    expect(terminee).toContain('Cette annonce n’est plus en ligne');
-    for (const t of [page, annonce, terminee]) expect(t).toContain('Retour à l’accueil');
   });
 });

@@ -16,12 +16,12 @@ export async function Breadcrumb({ items, className = 'text-sm text-subtle-2' }:
   const text = (c: Crumb) => (c.rubric ? (rubrics.find((r) => r.key === c.rubric)?.label ?? c.rubric) : c.t ? t(c.t[0], c.t[1]) : (c.label ?? ''));
   return (
     <nav aria-label={tf('site.commun.fil_d_ariane', 'Fil d’Ariane')} className={className}>
-      <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link>
+      <Link href="/" className="-my-3 inline-block py-3 hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link>
       {items.map((c, i) => (
         <Fragment key={i}>
           {' '}
           <span aria-hidden>/</span>{' '}
-          {c.href ? <Link href={c.href} className="hover:text-ink">{text(c)}</Link> : <span className="text-subtle">{text(c)}</span>}
+          {c.href ? <Link href={c.href} className="-my-3 inline-block py-3 hover:text-ink">{text(c)}</Link> : <span className="text-subtle">{text(c)}</span>}
         </Fragment>
       ))}
     </nav>

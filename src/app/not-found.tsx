@@ -7,7 +7,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('site.commun.page_introuvable', 'Page introuvable'), robots: { index: false, follow: true } };
 }
 
-/** Adresse inconnue, quelle qu'elle soit. Les fiches d'annonce ont la leur : app/introuvable (choisie par le proxy). */
+/** Toute adresse sans page. Le proxy y envoie aussi les fiches absentes, pour un vrai statut 404. */
 export default function NotFound() {
   return <Introuvable />;
 }

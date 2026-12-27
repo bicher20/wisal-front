@@ -15,7 +15,7 @@ const url = (p: string) => `/${p.replace(/\[[^\]]+\]/g, 'x')}`;
 const LECTURE = [
   '/', '/academy', '/academy/x', '/academy/theme/x', '/ar/x', '/badges-de-confiance', '/build', '/build/pro/x', '/campus', '/campus/evenements/x', '/candidats', '/career', '/career/x', '/career/metier/x', '/career/ville/x',
   '/cgv', '/conditions', '/confidentialite', '/cookies', '/design', '/design/pro/x', '/equip', '/equip/x', '/equip/categorie/x', '/equip/occasion', '/immo', '/immo/annonce/x', '/immo/type/x', '/immo/ville/x',
-  '/introuvable/annonce', '/introuvable/annonce-terminee', '/lab', '/lab/x', '/media', '/media/x', '/media/categorie/x', '/media/guides', '/media/guides/x', '/mentions-legales', '/qui-sommes-nous', '/supply', '/supply/x',
+  '/lab', '/lab/x', '/media', '/media/x', '/media/categorie/x', '/media/guides', '/media/guides/x', '/mentions-legales', '/qui-sommes-nous', '/supply', '/supply/x',
   '/tags/x', '/tarifs', '/transfer', '/transfer/annonce/x', '/transfer/ville/x', '/villes',
 ];
 

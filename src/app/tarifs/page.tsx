@@ -133,11 +133,14 @@ export default async function TarifsPage() {
   );
 }
 
+/** « À la une » : guillemets jamais seuls en début ou en fin de ligne. */
+const insecable = (s: string) => s.replace(/« /g, '«\u00a0').replace(/ ([»:?!;])/g, '\u00a0$1');
+
 function Section({ id, titre, texte = [], children }: { id: string; titre: string; texte?: (string | null)[]; children?: ReactNode }) {
   return (
     <section aria-labelledby={id} className="mt-12">
-      <h2 id={id} className="text-2xl font-semibold text-brand-ink sm:text-[1.75rem]">{titre}</h2>
-      {texte.some(Boolean) && <p className="mt-2 max-w-3xl text-subtle">{texte.filter(Boolean).join(' ')}</p>}
+      <h2 id={id} className="text-2xl font-semibold text-brand-ink sm:text-[1.75rem]">{insecable(titre)}</h2>
+      {texte.some(Boolean) && <p className="mt-2 max-w-3xl text-subtle">{insecable(texte.filter(Boolean).join(' '))}</p>}
       {children && <div className="mt-5">{children}</div>}
     </section>
   );
