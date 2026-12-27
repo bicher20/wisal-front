@@ -84,13 +84,16 @@ export function EtapeProjet({ project: p, step, suivante, derniere, onCompleter 
                   {liens.map((l) => <li key={l.cle}><Link href={l.href} className="inline-flex min-h-11 items-center text-sm font-semibold text-brand underline-offset-4 hover:underline">{tm(l.texte)}</Link></li>)}
                 </ul>
               )}
-              {ecrit && step.key !== 'preparation' && (
+              {ecrit && (
+              <NoteEtape projet={p.id} step={step}>
+              {step.key !== 'preparation' && (
                 <div role="group" aria-label={tf('projet.marque.groupe', 'Votre avis sur l’étape {etape}', { etape: nom })} className="flex flex-wrap gap-2">
                   {marque('done', tf('projet.marque.done', 'Déjà réglé'), Check)}
                   {marque('skipped', tf('projet.marque.skipped', 'Pas concerné'), Minus)}
                 </div>
               )}
-              {ecrit && <NoteEtape projet={p.id} step={step} />}
+              </NoteEtape>
+              )}
             </div>
           </div>
         )}

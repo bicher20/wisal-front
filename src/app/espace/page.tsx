@@ -4,6 +4,7 @@ import { ArrowRight, CaretRight, ChatCircleText, CheckCircle, FileText, Handshak
 import type { Icon } from '@phosphor-icons/react';
 import { useQuery } from '@tanstack/react-query';
 import Link from 'next/link';
+import { useState } from 'react';
 import { PageTitle } from '@/components/account/account-shell';
 import { LeadRow } from '@/components/account/lead-row';
 import { ApercuProjet, projetEnCours } from '@/components/cabinet/apercu-projet';
@@ -25,6 +26,10 @@ export default function Overview() {
   const { data: me } = useMe();
   const proDuCabinet = me?.accountType === 'designbuild_pro' || !!me?.organizations?.some((o) => ['design_firm', 'contractor'].includes(o.type));
   const projets = useProjets();
+  // Six actions suffisent à démarrer ; le reste s'ouvre à la demande
+  const [plus, setPlus] = useState(false);
+  const toutes = quickActionsFor(me?.accountType);
+  const actions = plus ? toutes : toutes.slice(0, 6);
   const leads = useQuery({ queryKey: ['my-requests'], queryFn: () => clientFetch<{ items: MyLead[] }>('/api/leads/mine') });
   const unread = useQuery({ queryKey: ['chat-unread'], queryFn: () => clientFetch<{ unread: number }>('/api/chat/unread') });
   const recues = useQuery({ queryKey: ['pro-requests'], enabled: proDuCabinet, queryFn: () => clientFetch<{ items: ProRequestItem[] }>('/api/pros/me/requests') });
@@ -97,7 +102,7 @@ export default function Overview() {
           <section aria-labelledby="actions-rapides">
             <h2 id="actions-rapides" className="mb-3 text-lg font-bold text-brand-ink">{tf('espace.apercu.que_voulez_vous_faire', 'Que voulez-vous faire ?')}</h2>
             <ul className="grid gap-x-8 border-t border-line sm:grid-cols-2">
-              {quickActionsFor(me.accountType).map((a) => (
+              {actions.map((a) => (
                 <li key={a.href} className="border-b border-line">
                   <Link href={a.href} className="group flex min-h-16 items-center gap-3 py-2.5">
                     {a.rubric && <RubricIcon rubric={a.rubric} size="sm" />}
@@ -110,6 +115,11 @@ export default function Overview() {
                 </li>
               ))}
             </ul>
+            {toutes.length > actions.length && (
+              <button type="button" onClick={() => setPlus(true)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-brand hover:underline">
+                {tf('espace.apercu.autres_actions', 'Voir les {n} autres', { n: toutes.length - actions.length })}
+              </button>
+            )}
           </section>
         )}
 

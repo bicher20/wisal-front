@@ -32,6 +32,14 @@ describe('Aperçu : ce qui attend une réponse', () => {
     expect(screen.queryByText(/Demande c :/)).toBeNull();
   });
 
+  it('six actions d’abord, les autres à la demande', async () => {
+    ouvrir([]);
+    const liste = (await screen.findByRole('heading', { name: 'Que voulez-vous faire ?' })).closest('section')!;
+    expect(liste.querySelectorAll('li')).toHaveLength(6);
+    screen.getByRole('button', { name: /^Voir les \d+ autres$/ }).click();
+    await waitFor(() => expect(liste.querySelectorAll('li').length).toBeGreaterThan(6));
+  });
+
   it('devis : pas répété s’il est déjà la prochaine action, absent si une proposition est retenue', async () => {
     ouvrir([demande('a', { status: 'answered' }), demande('b', { status: 'answered' }), demande('c')], { projets: [projet('/espace/projets/demandes/x')], chantiers: [chantier('x', 'W-a', 'quoted'), chantier('y', 'W-b', 'in_progress'), chantier('z', 'W-c', 'quoted')] });
     expect((await lien('Demande c : une réponse vous attend')).getAttribute('href')).toBe('/espace/projets/demandes/z');
