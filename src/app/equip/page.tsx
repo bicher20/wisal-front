@@ -23,7 +23,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function EquipPage({ searchParams }: { searchParams: SearchParams }) {
   const { t: tf } = await dict();
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <EquipHeader current="catalogue" title={tf('site.equipement.equipement_dentaire', 'Équipement dentaire')} subtitle={tf('site.equipement.fauteuils_sterilisation_radiologie', 'Fauteuils, stérilisation, radiologie, numérique : comparez, demandez un devis ou une démonstration. Livraison, installation et formation organisées par l’équipe Wisal.')} />
       <CatalogSuspense searchParams={searchParams} base="/equip" />
     </div>

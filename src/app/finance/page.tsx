@@ -43,7 +43,7 @@ export default async function FinancePage() {
   // @dictionnaire rubriques
   const label = rubrics.find((r) => r.key === 'finance')?.label ?? 'Financement';
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
       <nav aria-label={tf('site.financement.fil_d_ariane', 'Fil d’Ariane')} className="text-sm text-subtle-2">
         <Link href="/" className="hover:text-ink">{t('menu.breadcrumb_home', 'Accueil')}</Link> <span aria-hidden>/</span> <span className="text-subtle">{label}</span>
       </nav>

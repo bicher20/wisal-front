@@ -46,10 +46,10 @@ export default async function CampusPage() {
   return (
     <>
       <section className="border-b border-line bg-card">
-        <div className="mx-auto max-w-[1200px] px-4 pt-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-[1280px] px-4 pt-6 sm:px-6 lg:px-8">
           <Breadcrumb items={[{ rubric: 'campus' }]} />
         </div>
-        <div className="mx-auto grid max-w-[1200px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:pb-14 lg:pt-10">
+        <div className="mx-auto grid max-w-[1280px] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:px-8 lg:pb-14 lg:pt-10">
           <div>
             <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-sm font-semibold text-brand-ink">
               <GraduationCap size={16} aria-hidden /> {rubrics.find((r) => r.key === 'campus')?.label ?? tf('site.campus.campus', 'Campus')}
@@ -73,7 +73,7 @@ export default async function CampusPage() {
           </ul>
         </div>
       </section>
-      <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mx-auto grid max-w-[1280px] gap-10 px-4 py-10 sm:px-6 lg:px-8">
         <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius)] bg-card" />}>
           <Jobs />
         </Suspense>

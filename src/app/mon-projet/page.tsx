@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function Page() {
   const { t } = await dict();
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8 lg:pb-16">
+    <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8 lg:pb-16">
       <Breadcrumb items={[{ t: ['projet.public.ariane', 'Mon projet'] }]} />
       <header className="mb-8 mt-4 max-w-3xl">
         <h1 className="text-[2rem] font-bold leading-tight text-brand-ink sm:text-[2.75rem]">{t('projet.public.titre', 'Un projet de cabinet, un seul endroit pour avancer')}</h1>

@@ -91,7 +91,7 @@ export async function ArticlePage({ type, slug }: { type: MediaType; slug: strin
   if (!a) notFound();
   const url = `${env.NEXT_PUBLIC_SITE_URL}${a.path}`;
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1280px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
       {structuredData(a).map((d, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(d) }} />
       ))}

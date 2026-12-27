@@ -20,7 +20,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function OccasionPage({ searchParams }: { searchParams: SearchParams }) {
   const { t: tf } = await dict();
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 py-6 sm:px-6 lg:px-8">
       <EquipHeader current="occasion" title={tf('site.equipement.occasion_verifiee', 'Occasion vérifiée')} subtitle={tf('site.equipement.du_materiel_revendu_par_des_praticiens', 'Du matériel revendu par des praticiens, contrôlé par l’équipe Wisal avant publication : photos, état et documents vérifiés.')} />
       <p className="flex items-start gap-2 rounded-[var(--radius)] shadow-card bg-card p-4 text-sm text-subtle">
         <SealCheck size={20} weight="fill" className="mt-px shrink-0 text-ok" aria-hidden />

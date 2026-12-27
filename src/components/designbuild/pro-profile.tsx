@@ -75,7 +75,7 @@ export async function ProProfile({ rubric, slug }: { rubric: Rubric; slug: strin
     [tf('site.projets.deroulement_3', 'Vous recevez sa réponse'), tf('site.projets.deroulement_3_texte', 'Montant, délai et devis arrivent au même endroit. Vous restez libre de choisir.')],
   ];
   return (
-    <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto flex max-w-[1280px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
       <Breadcrumb items={[{ rubric, href: `/${rubric}` }, { label: pro.name }]} />
       <div className="grid gap-x-10 gap-y-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr]">
         <div className="flex min-w-0 flex-col gap-6">

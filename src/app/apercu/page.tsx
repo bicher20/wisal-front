@@ -22,7 +22,7 @@ type SP = Promise<Record<string, string | string[] | undefined>>;
  */
 export default function PreviewPage({ searchParams }: { searchParams: SP }) {
   return (
-    <Suspense fallback={<div className="mx-auto h-96 max-w-[1200px] animate-pulse bg-card" aria-busy />}>
+    <Suspense fallback={<div className="mx-auto h-96 max-w-[1280px] animate-pulse bg-card" aria-busy />}>
       <Preview searchParams={searchParams} />
     </Suspense>
   );
@@ -61,7 +61,7 @@ async function Preview({ searchParams }: { searchParams: SP }) {
     return (
       <>
         {banner}
-        <p className="mx-auto max-w-[1200px] px-4 py-16 text-subtle">
+        <p className="mx-auto max-w-[1280px] px-4 py-16 text-subtle">
           {r.error} <Link href="/" className="font-semibold text-brand-ink underline">Accueil du site</Link>
         </p>
       </>
@@ -91,7 +91,7 @@ async function Preview({ searchParams }: { searchParams: SP }) {
   return (
     <>
       {banner}
-      <div className="mx-auto max-w-[1200px] px-4 py-6 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-[1280px] px-4 py-6 sm:px-6 lg:px-8">
         <Blocks blocks={before} rubrics={rubrics} layout="rubric" media={r.media} />
         {r.blocks.some((b) => b.type === 'main') && (
           <div className="mt-8 flex h-40 items-center justify-center rounded-[var(--radius)] border border-dashed border-line-strong bg-card text-sm text-subtle">
