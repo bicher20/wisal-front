@@ -1,4 +1,4 @@
-import { ExampleBadge } from '@/components/ui/example-badge';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import type { Metadata } from 'next';
@@ -94,7 +94,7 @@ async function Content({ params }: Props) {
                         </Link>
                       </h3>
                       {p.subtitle ? <p className="line-clamp-2 text-sm text-subtle">{p.subtitle}</p> : null}
-                      <ExampleBadge show={p.isExample} />
+                      <StatutConfiance statut={p.isExample && 'exemple'} className="self-start" />
                       <div className="relative z-10 mt-auto">
                         <TagChips tags={p.tags.filter((x) => x.slug !== d.tag.slug)} max={3} />
                       </div>
