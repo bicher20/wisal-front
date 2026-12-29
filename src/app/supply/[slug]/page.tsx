@@ -1,6 +1,7 @@
 import { dict } from '@/lib/content/dictionary';
 import { Star } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import type { Product, WithContext } from 'schema-dts';
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.name,
     description: description.slice(0, 160),
     alternates: { canonical: `/supply/${p.slug}` },
-    openGraph: { title: p.name, description, images: p.images[0] ? [{ url: p.images[0].large }] : undefined },
+    openGraph: { title: p.name, description, images: imagesPartage(p.images[0] && { url: p.images[0].large }) },
   });
 }
 

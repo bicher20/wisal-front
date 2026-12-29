@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const { t } = await dict();
   return {
   title: t('site.projets.decrire_mon_projet_de_cabinet_dentaire', 'Décrire mon projet de cabinet dentaire'),
-  description: t('site.projets.decrivez_votre_projet_de_cabinet', 'Décrivez votre projet de cabinet dentaire (ville, budget, délai) : l’équipe Wisal le présente aux professionnels adaptés, sans vos coordonnées. Vous choisissez qui vous contacte. Gratuit.'),
+  description: t('site.projets.decrivez_votre_projet_de_cabinet', 'Décrivez votre projet de cabinet dentaire : Wisal le présente à des professionnels, sans vos coordonnées. Vous choisissez qui vous contacte. Gratuit.'),
   alternates: { canonical: '/design/projet' },
 };
 }

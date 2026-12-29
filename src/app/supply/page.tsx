@@ -13,7 +13,7 @@ export const instant = true;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 // @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
-  title: 'Consommables dentaires : commande en ligne et livraison au Maroc',
+  title: 'Consommables dentaires au Maroc : commande en ligne',
   description: 'Consommables et petit matériel dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison.',
   alternates: { canonical: '/supply' },
 };

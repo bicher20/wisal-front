@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: p.name,
     description,
     alternates: { canonical: `/equip/${p.slug}` },
-    openGraph: { title: p.name, description, images: p.photos[0] ? [{ url: p.photos[0].large }] : undefined },
+    openGraph: { title: p.name, description, images: imagesPartage(p.photos[0] && { url: p.photos[0].large }) },
   });
 }
 

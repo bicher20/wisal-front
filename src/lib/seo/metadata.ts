@@ -1,6 +1,11 @@
 import type { Metadata } from 'next';
 import { SITE } from './site';
 
+/** Image de partage par défaut (src/app/opengraph-image.png). Une page qui écrit son propre `openGraph` perd celle de la racine : la redonner. */
+export const IMAGE_PARTAGE = { url: '/opengraph-image.png', width: 1200, height: 630 };
+/** Première photo d'une fiche, sinon l'image par défaut. */
+export const imagesPartage = (photo?: { url: string; width?: number; height?: number } | null) => [photo ?? IMAGE_PARTAGE];
+
 type PageSeo = {
   title: string;
   description: string;
@@ -27,7 +32,7 @@ export const clip = (s: string, max: number) => {
  */
 export function pageMetadata(p: PageSeo): Metadata {
   const description = clip(p.description, 160);
-  const images = p.image ? [{ url: p.image }] : undefined;
+  const images = imagesPartage(p.image ? { url: p.image } : null);
   return {
     title: p.title,
     description,
@@ -39,11 +44,11 @@ export function pageMetadata(p: PageSeo): Metadata {
       siteName: SITE.name,
       locale: SITE.locale,
       type: p.type ?? 'website',
-      ...(images ? { images } : {}),
+      images,
       ...(p.publishedTime ? { publishedTime: p.publishedTime } : {}),
       ...(p.modifiedTime ? { modifiedTime: p.modifiedTime } : {}),
     },
-    twitter: { card: 'summary_large_image', title: p.title, description, ...(p.image ? { images: [p.image] } : {}) },
+    twitter: { card: 'summary_large_image', title: p.title, description, images: images.map((i) => i.url) },
     ...(p.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cacheLife, cacheTag } from 'next/cache';
 import { serverGet } from '../api';
-import { clip } from './metadata';
+import { clip, imagesPartage } from './metadata';
 import { SITE } from './site';
 
 type Override = { title?: string; description?: string; ogImage?: string; noindex?: boolean };
@@ -29,14 +29,14 @@ export async function rubricMetadata(rubric: string, base: Metadata): Promise<Me
   const title = o.title ?? (base.title as string);
   const description = clip(o.description ?? base.description ?? '', 160);
   const canonical = (base.alternates?.canonical as string | undefined) ?? `/${rubric}`;
-  const images = o.ogImage ? [{ url: o.ogImage }] : undefined;
+  const images = imagesPartage(o.ogImage ? { url: o.ogImage } : null);
   return {
     ...base,
     title,
     description,
     alternates: { ...base.alternates, canonical },
-    openGraph: { title, description, url: canonical, siteName: SITE.name, locale: SITE.locale, type: 'website', ...(images ? { images } : {}) },
-    twitter: { card: 'summary_large_image', title, description },
+    openGraph: { title, description, url: canonical, siteName: SITE.name, locale: SITE.locale, type: 'website', images },
+    twitter: { card: 'summary_large_image', title, description, images: images.map((i) => i.url) },
     ...(o.noindex ? { robots: { index: false, follow: true } } : {}),
   };
 }

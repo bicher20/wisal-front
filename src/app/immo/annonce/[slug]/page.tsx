@@ -2,6 +2,7 @@ import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, MapPin, Ruler, ShieldCheck, X } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${l.title} — ${l.city}`,
     description,
     alternates: { canonical: `/immo/annonce/${l.slug}` },
-    openGraph: { title: l.title, description, type: 'website', images: l.photos[0] ? [{ url: l.photos[0].large, width: l.photos[0].width, height: l.photos[0].height }] : undefined },
+    openGraph: { title: l.title, description, type: 'website', images: imagesPartage(l.photos[0] && { url: l.photos[0].large, width: l.photos[0].width, height: l.photos[0].height }) },
   });
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import { dict } from '@/lib/content/dictionary';
 import { Suspense } from 'react';
 import { ProProfile } from '@/components/designbuild/pro-profile';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: tMeta('site.projets.meta_titre_pro', '{nom} — {ville}', { nom: p.name, ville: p.cities[0] ?? tMeta('site.projets.maroc', 'Maroc') }),
     description: tMeta('site.projets.meta_description_pro', '{accroche} Intervient à {villes}. Profil vérifié sur Wisal.', { accroche: p.headline, villes: p.cities.join(', ') }).slice(0, 300),
     alternates: { canonical: proCanonical(p) },
-    openGraph: { title: p.name, description: p.headline, images: p.photos[0] ? [{ url: p.photos[0].large, width: p.photos[0].width, height: p.photos[0].height }] : undefined },
+    openGraph: { title: p.name, description: p.headline, images: imagesPartage(p.photos[0] && { url: p.photos[0].large, width: p.photos[0].width, height: p.photos[0].height }) },
   });
 }
 

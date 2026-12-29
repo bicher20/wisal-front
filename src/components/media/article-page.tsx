@@ -2,6 +2,7 @@ import { msg } from '@/lib/content/shared';
 import { dict } from '@/lib/content/dictionary';
 import { Clock } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Suspense } from 'react';
@@ -42,7 +43,7 @@ export async function articleMetadata(type: MediaType, slug: string): Promise<Me
       modifiedTime: a.updatedAt,
       section: a.category?.name,
       tags: a.tags,
-      images: a.cover ? [{ url: a.cover.large }] : undefined,
+      images: imagesPartage(a.cover && { url: a.cover.large }),
     },
   });
 }

@@ -14,7 +14,7 @@ export const instant = true;
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await dict();
   return {
-  title: t('site.actualites.guides_pratiques_pour_les_dentistes_au', 'Guides pratiques pour les dentistes au Maroc — Actualités Wisal'),
+  title: t('site.actualites.guides_pratiques_pour_les_dentistes_au', 'Guides pratiques pour les dentistes au Maroc'),
   description: t('site.actualites.s_installer_reprendre_un_cabinet', 'S’installer, reprendre un cabinet, financer son matériel, gérer son équipe : les guides pas à pas de la rédaction Wisal pour les dentistes au Maroc.'),
   alternates: { canonical: '/media/guides' },
 };

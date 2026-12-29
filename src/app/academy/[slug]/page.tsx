@@ -2,6 +2,7 @@ import { ct } from '@/lib/content/current';
 import { dict } from '@/lib/content/dictionary';
 import { CheckCircle, Clock, GraduationCap, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: ct('site.formation.title_formation_v', '{title} — formation {format}', { title: c.title, format: FORMAT_SHORT[c.format]?.toLowerCase() ?? '' }),
     description: c.summary,
     alternates: { canonical: `/academy/${c.slug}` },
-    openGraph: { title: c.title, description: c.summary, type: 'website' },
+    openGraph: { title: c.title, description: c.summary, type: 'website', images: imagesPartage() },
   });
 }
 
