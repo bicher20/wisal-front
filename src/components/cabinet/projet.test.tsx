@@ -116,9 +116,9 @@ describe('Page du projet', () => {
     expect(within(bloc).getByText('Pièce d’identité')).toBeTruthy();
     expect(within(bloc).getByRole('link', { name: 'Déposer mes pièces' }).getAttribute('href')).toBe(`/espace/demandes/${AUTRE}?projet=${ID}`);
     const etapeDemarches = document.getElementById('etape-formalities')!;
-    expect(within(etapeDemarches).queryByText(/en cours de validation/)?.closest('[hidden]')).toBeTruthy();
+    expect(within(etapeDemarches).queryByText(/pas encore publiée/)?.closest('[hidden]')).toBeTruthy();
     fireEvent.click(within(bloc).getByRole('button', { name: 'Faites le point sur vos démarches' }));
-    await waitFor(() => expect(within(etapeDemarches).getByText(/La liste des démarches est en cours de validation par un professionnel/).closest('[hidden]')).toBeNull());
+    await waitFor(() => expect(within(etapeDemarches).getByText(/La liste des démarches n’est pas encore publiée/).closest('[hidden]')).toBeNull());
     // Suivable sans liste
     expect(within(etapeDemarches).getByRole('button', { name: 'En cours' })).toBeTruthy();
   });

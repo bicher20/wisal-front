@@ -62,7 +62,7 @@ type Action = { titre: Msg; raison: Msg; bouton: Msg };
 export const ACTION: Record<string, Action> = {
   comparer_devis: { titre: msg('projet.action.comparer_devis', 'Comparez vos {total} devis'), raison: msg('projet.action_raison.comparer_devis', 'Des professionnels vous ont répondu. Aucun n’est encore choisi.'), bouton: msg('projet.action_bouton.comparer_devis', 'Comparer les devis') },
   comparer_devis_un: { titre: msg('projet.action.comparer_devis_un', 'Lisez le devis reçu'), raison: msg('projet.action_raison.comparer_devis_un', 'Un professionnel vous a répondu. Vous n’avez pas encore choisi.'), bouton: msg('projet.action_bouton.comparer_devis_un', 'Lire le devis') },
-  repondre_accord: { titre: msg('projet.action.repondre_accord', 'Dites si vos coordonnées peuvent être transmises'), raison: msg('projet.action_raison.repondre_accord', 'Un partenaire attend votre accord. Sans lui, il ne reçoit rien.'), bouton: msg('projet.action_bouton.repondre_accord', 'Voir la demande') },
+  repondre_accord: { titre: msg('projet.action.repondre_accord', 'Dites si vos coordonnées peuvent être transmises'), raison: msg('projet.action_raison.repondre_accord', 'Un partenaire attend votre accord. Sans lui, il ne reçoit ni vos coordonnées, ni votre message, ni vos fichiers.'), bouton: msg('projet.action_bouton.repondre_accord', 'Voir la demande') },
   completer_projet: { titre: msg('projet.action.completer_projet', 'Complétez vos repères'), raison: msg('projet.action_raison.completer_projet', 'La ville et la surface, les fauteuils ou le budget : ils sont ensuite proposés dans vos demandes.'), bouton: msg('projet.action_bouton.completer_projet', 'Compléter') },
   chercher_local: { titre: msg('projet.action.chercher_local', 'Cherchez votre local à {ville}'), raison: msg('projet.action_raison.chercher_local', 'Aucun local gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.chercher_local', 'Voir les annonces') },
   chercher_local_reprise: { titre: msg('projet.action.chercher_local_reprise', 'Cherchez un cabinet à reprendre à {ville}'), raison: msg('projet.action_raison.chercher_local_reprise', 'Aucun cabinet gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.chercher_local_reprise', 'Voir les cessions') },
@@ -76,7 +76,7 @@ export const ACTION: Record<string, Action> = {
   choisir_equipement: { titre: msg('projet.action.choisir_equipement', 'Choisissez votre équipement'), raison: msg('projet.action_raison.choisir_equipement', 'Aucun matériel gardé dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.choisir_equipement', 'Voir le catalogue') },
   demander_devis_equipement: { titre: msg('projet.action.demander_devis_equipement', 'Demandez un devis pour votre équipement'), raison: msg('projet.action_raison.demander_devis_equipement', 'Du matériel est gardé, sans demande en cours.'), bouton: msg('projet.action_bouton.demander_devis_equipement', 'Demander un devis') },
   preparer_recrutement: { titre: msg('projet.action.preparer_recrutement', 'Préparez votre recrutement'), raison: msg('projet.action_raison.preparer_recrutement', 'Aucune offre d’emploi dans ce projet pour l’instant.'), bouton: msg('projet.action_bouton.preparer_recrutement', 'Publier une offre') },
-  lire_reponse: { titre: msg('projet.action.lire_reponse', 'Lisez la réponse reçue'), raison: msg('projet.action_raison.lire_reponse', 'L’équipe Wisal vous a répondu.'), bouton: msg('projet.action_bouton.lire_reponse', 'Lire la réponse') },
+  lire_reponse: { titre: msg('projet.action.lire_reponse', 'Faites le point sur l’offre reçue'), raison: msg('projet.action_raison.lire_reponse', 'L’équipe a noté une offre pour cette demande. Demandez-lui le détail : il n’est pas affiché ici.'), bouton: msg('projet.action_bouton.lire_reponse', 'Voir la demande') },
   deposer_pieces: { titre: msg('projet.action.deposer_pieces', 'Déposez les pièces de votre dossier'), raison: msg('projet.action_raison.deposer_pieces', 'Votre demande de financement est envoyée, sans aucune pièce pour l’instant.'), bouton: msg('projet.action_bouton.deposer_pieces', 'Déposer mes pièces') },
   suivre_demarches: { titre: msg('projet.action.suivre_demarches', 'Faites le point sur vos démarches'), raison: msg('projet.action_raison.suivre_demarches', 'Points à vérifier pour votre type de projet : {total}.'), bouton: msg('projet.action_bouton.suivre_demarches', 'Voir l’étape') },
   /** Étape que la personne mène hors de Wisal. */
@@ -97,7 +97,7 @@ const ACTION_AUTRE: Action = { titre: msg('projet.action.autre', 'Continuez l’
 const RAISON: Record<string, Msg> = {
   ...Object.fromEntries(Object.entries(ACTION).map(([k, a]) => [k, a.raison])),
   commencee: msg('projet.action_raison.commencee', 'Cette étape est commencée, sans demande en cours.'),
-  demarches_en_validation: msg('projet.action_raison.demarches_en_validation', 'Notre liste est en cours de validation par un professionnel. En attendant, renseignez-vous auprès des organismes compétents.'),
+  demarches_en_validation: msg('projet.action_raison.demarches_en_validation', 'Notre liste de démarches n’est pas encore publiée : un professionnel doit d’abord la relire. En attendant, renseignez-vous auprès des organismes compétents.'),
 };
 
 export function actionDe(a: { key: string; vars: Vars; href: string; reason?: string }): Action {

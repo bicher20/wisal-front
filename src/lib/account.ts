@@ -35,7 +35,7 @@ export const LEAD_STEPS: Record<LeadStep, { label: string; hint: string; tone: s
   in_progress: { label: 'Prise en charge par Wisal', hint: 'Un conseiller lit votre demande et prend contact avec vous.', tone: 'bg-brand-soft text-brand-ink' },
   consent_requested: { label: 'Accord demandé', hint: 'Wisal vous dit à qui vos coordonnées seraient transmises. Vous acceptez ou non, nom par nom.', tone: 'bg-warning-soft text-warning' },
   transferred: { label: 'Transmise avec accord', hint: 'Seuls ceux que vous avez acceptés reçoivent vos coordonnées.', tone: 'bg-ok-soft text-ok' },
-  answered: { label: 'Réponse reçue', hint: 'Vous êtes prévenu dès qu’une réponse arrive.', tone: 'bg-ok-soft text-ok' },
+  answered: { label: 'Réponse reçue', hint: 'Les devis reçus s’affichent ici. Pour une offre suivie par l’équipe, votre conseiller vous en donne le détail.', tone: 'bg-ok-soft text-ok' },
   closed: { label: 'Clôturée', hint: 'La demande est terminée.', tone: 'bg-page text-subtle' },
   cancelled: { label: 'Annulée', hint: 'La demande est arrêtée : plus rien n’est transmis.', tone: 'bg-page text-subtle' },
 });

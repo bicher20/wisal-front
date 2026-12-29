@@ -60,6 +60,15 @@ describe('Suivi d’une demande (UX-018)', () => {
     expect(screen.getByText('Transmise avec accord')).toBeTruthy();
   });
 
+  it('offre notée par l’équipe, sans devis ici : c’est dit, avec le moyen de demander ; un devis déposé ne l’affiche pas', () => {
+    const { unmount } = renderScreen(<SuiviDemande journey={{ ...base, step: 'answered', steps: [etape('received', 'done'), etape('answered', 'done')] }} />);
+    expect(lignes()[1]!.textContent).toContain('Son détail n’est pas affiché ici.');
+    expect(within(lignes()[1]!).getByRole('link', { name: 'Écrire à l’équipe Wisal' }).getAttribute('href')).toBe('/espace/messages');
+    unmount();
+    renderScreen(<SuiviDemande journey={{ ...base, step: 'answered', steps: [etape('received', 'done'), etape('answered', 'done', { names: ['Atelier A'] })] }} />);
+    expect(screen.queryByText(/Son détail n’est pas affiché ici/)).toBeNull();
+  });
+
   it('liste vide : la suite est montrée avec les mêmes mots', () => {
     renderScreen(<SuiteType />);
     expect(lignes().map((x) => x.textContent!.slice(1).split('.')[0])).toEqual([
@@ -67,7 +76,7 @@ describe('Suivi d’une demande (UX-018)', () => {
       'Prise en charge par WisalUn conseiller lit votre demande et prend contact avec vous',
       'Accord demandéWisal vous dit à qui vos coordonnées seraient transmises',
       'Transmise avec accordSeuls ceux que vous avez acceptés reçoivent vos coordonnées',
-      'Réponse reçueVous êtes prévenu dès qu’une réponse arrive',
+      'Réponse reçueLes devis reçus s’affichent ici',
     ]);
   });
 

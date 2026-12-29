@@ -12,7 +12,7 @@ import { formatDate } from '@/lib/format';
 export function DemarchesEtape({ liste }: { liste: { published: boolean; items: Demarche[] } }) {
   const { t: tf } = useDictionary();
   if (!liste.published)
-    return <p className="rounded-xl bg-page p-3 text-ink">{tf('projet.demarches.en_validation', 'La liste des démarches est en cours de validation par un professionnel. En attendant, renseignez-vous auprès des organismes compétents. Vous pouvez déjà suivre cette étape ici : état, date et note.')}</p>;
+    return <p className="rounded-xl bg-page p-3 text-ink">{tf('projet.demarches.en_validation', 'La liste des démarches n’est pas encore publiée : un professionnel doit d’abord la relire. En attendant, renseignez-vous auprès des organismes compétents. Vous pouvez déjà suivre cette étape ici : état, date et note.')}</p>;
   if (!liste.items.length) return <p className="rounded-xl bg-page p-3 text-ink">{tf('projet.demarches.aucune', 'Notre liste ne contient rien pour votre type de projet. Vérifiez auprès des organismes compétents.')}</p>;
   return (
     <div>
