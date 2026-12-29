@@ -152,6 +152,8 @@ export type AnonymousCandidate = {
   isStudent: boolean;
   graduationYear: number | null;
   hasCv: boolean;
+  /** Profil de démonstration : signalé, jamais débloqué contre un crédit. */
+  isExample?: boolean;
   updatedAt: string;
   unlocked?: boolean;
 };

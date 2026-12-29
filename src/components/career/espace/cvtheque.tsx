@@ -9,6 +9,7 @@ import { StaleNotice } from '@/components/stale-notice';
 import { EmptyState, PageTitle } from '@/components/account/account-shell';
 import { useMe } from '@/lib/session';
 import { FilterSelect } from '@/components/ui/filter-select';
+import { StatutConfiance } from '@/components/ui/statut-confiance';
 import { ApiError, clientFetch } from '@/lib/api';
 import { errorMessage } from '@/lib/auth';
 import { label } from '@/lib/career/format';
@@ -67,7 +68,7 @@ export function CvTheque() {
     <>
       <PageTitle
         title={tf('espace.emploi.cvtheque', 'CVthèque')}
-        subtitle={tf('espace.emploi.profils_de_candidats_disponibles', 'Profils de candidats disponibles, anonymes jusqu’au déblocage. Débloquer un profil donne accès à ses coordonnées et à son CV, définitivement.')}
+        subtitle={tf('espace.emploi.profils_de_candidats_disponibles', 'Profils de candidats disponibles, anonymes jusqu’au déblocage. Débloquer un profil donne accès à ses coordonnées, et à son CV s’il en a déposé un, définitivement.')}
         action={
           q.data && (
             <Link href="/espace/credits" className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold text-ink hover:bg-page">
@@ -105,10 +106,14 @@ export function CvTheque() {
                   {c.isStudent ? tf('espace.emploi.etudiant_e', ' · Étudiant(e)') : ''}
                 </p>
                 {c.skills.length > 0 && <p className="text-sm text-subtle-2">{c.skills.slice(0, 5).join(' · ')}</p>}
+                <div className="flex flex-wrap items-center gap-2">
+                  {c.isExample && <StatutConfiance statut="exemple" />}
+                  <span className="text-sm text-subtle">{c.hasCv ? tf('espace.emploi.cv_depose', 'CV déposé') : tf('espace.emploi.sans_cv', 'Sans CV')}</span>
+                </div>
                 <div className="mt-auto flex items-center justify-between pt-2">
                   <span className="text-sm text-subtle-2">{tf('espace.emploi.mis_a_jour_le', 'Mis à jour le') + ' '}{formatDate(c.updatedAt)}</span>
-                  <Button size="sm" variant={c.unlocked ? 'outline' : 'primary'} className={c.unlocked ? '' : 'bg-brand text-white'} onPress={() => setOpen(c.id)}>
-                    {c.unlocked ? tf('espace.emploi.voir_le_profil', 'Voir le profil') : tf('espace.emploi.voir_et_debloquer', 'Voir et débloquer')}
+                  <Button size="sm" variant={c.unlocked || c.isExample ? 'outline' : 'primary'} className={c.unlocked || c.isExample ? '' : 'bg-brand text-white'} onPress={() => setOpen(c.id)}>
+                    {c.unlocked || c.isExample ? tf('espace.emploi.voir_le_profil', 'Voir le profil') : tf('espace.emploi.voir_et_debloquer', 'Voir et débloquer')}
                   </Button>
                 </div>
               </li>
@@ -162,12 +167,18 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
                     {v.profile.professionLabel} · {label(meta.experienceLevels, v.profile.experienceLevel)} · {v.profile.yearsExperience}{' '}{v.profile.yearsExperience > 1 ? tf('espace.emploi.an_pluriel', 'ans') : tf('espace.emploi.an', 'an')}{' ' + tf('espace.emploi.d_experience', 'd’expérience ·') + ' '}{v.profile.city}
                   </p>
                   {v.profile.contractTypes.length > 0 && <p className="text-sm text-ink">{tf('espace.emploi.recherche', 'Recherche :') + ' '}{v.profile.contractTypes.map((c) => label(meta.contractTypes, c)).join(', ')}</p>}
+                  {v.profile.isExample ? (
+                    <p className="rounded-xl bg-page p-4 text-sm text-ink">{tf('espace.emploi.profil_exemple', 'Ce profil est un exemple : il ne correspond à aucun candidat. Il ne se débloque pas et ne coûte aucun crédit.')}</p>
+                  ) : (
                   <div className="rounded-xl bg-brand-soft p-4 text-sm text-brand-ink">
                     <p className="font-semibold">{tf('espace.emploi.debloquer_ce_profil', 'Débloquer ce profil :') + ' '}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}</p>
-                    <p className="mt-1">{tf('espace.emploi.vous_accedez_au_nom_a_l_email_au', 'Vous accédez au nom, à l’email, au téléphone, au parcours complet et au CV, sans limite de durée. Le candidat est informé que votre structure a consulté son profil.')}</p>
+                    <p className="mt-1">{v.profile.hasCv
+                      ? tf('espace.emploi.vous_accedez_au_nom_a_l_email_au', 'Vous accédez au nom, à l’email, au téléphone, au parcours complet et au CV, sans limite de durée. Le candidat est informé que votre structure a consulté son profil.')
+                      : tf('espace.emploi.vous_accedez_sans_cv', 'Ce candidat n’a pas déposé de CV. Vous accédez au nom, à l’email, au téléphone et au parcours saisi dans son profil, sans limite de durée. Il est informé que votre structure a consulté son profil.')}</p>
                     <p className="mt-1">{tf('espace.emploi.solde_actuel', 'Solde actuel :') + ' '}{balance}{' '}{balance > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')}.</p>
                     {balance < v.unlockCost && <p className="mt-2 font-semibold">{tf('espace.emploi.credits_epuises', 'Il vous manque des crédits pour débloquer ce profil. Prenez un pack, ou contactez l’équipe Wisal.')}</p>}
                   </div>
+                  )}
                 </div>
               ) : (
                 <div className="grid gap-4">
@@ -197,7 +208,7 @@ export function CandidateModal({ id, meta, balance, onClose, onUnlocked }: { id:
             </Modal.Body>
             <Modal.Footer>
               <Button variant="secondary" onPress={onClose}>{tf('espace.emploi.fermer', 'Fermer')}</Button>
-              {v?.access === 'anonymous' &&
+              {v?.access === 'anonymous' && !v.profile.isExample &&
                 (balance >= v.unlockCost ? (
                   <Button className="bg-brand text-white" isPending={unlock.isPending} onPress={() => unlock.mutate()}>
                     {tf('espace.emploi.debloquer', 'Débloquer (')}{v.unlockCost}{' '}{v.unlockCost > 1 ? tf('espace.emploi.credit_pluriel', 'crédits') : tf('espace.emploi.credit', 'crédit')})

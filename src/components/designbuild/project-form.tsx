@@ -55,7 +55,7 @@ function Ensuite({ avant, fin }: { avant?: string | null; fin?: string }) {
   const { t: tf } = useDictionary();
   const lignes = [
     avant ? tf('suivi.rappel_avant', 'Un conseiller vous rappelle avant le {date}.', { date: formatDeadline(avant) }) : tf('form.projet.ensuite_rappel', 'Un conseiller Wisal lit votre demande et vous rappelle {rappel}.'),
-    tf('form.projet.ensuite_sans_coordonnees', 'Wisal présente votre projet à des professionnels : ils lisent la ville et votre besoin, pas vos coordonnées.'),
+    tf('form.projet.ensuite_sans_coordonnees', 'Wisal présente votre projet à des professionnels : ils lisent la ville, la surface, les fauteuils, le budget et les prestations voulues, pas vos coordonnées.'),
     tf('form.projet.ensuite_accord', 'Vous acceptez ceux que vous voulez, un par un. Sans votre accord, vos coordonnées, votre message et vos fichiers ne partent pas.'),
     ...(fin ? [fin] : []),
   ];

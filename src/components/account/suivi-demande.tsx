@@ -76,6 +76,13 @@ export function SuiviDemande({ journey: j }: { journey: Journey }) {
             <Etape key={s.key} row={s} title={end ? tf('suivi.fin', 'Clôturée ou annulée') : w.label} state={state(s)} current={s.key === j.step} last={i === j.steps.length - 1}>
               {names(s) && <p className="text-sm text-ink">{names(s)}</p>}
               {s.key === 'in_progress' && s.state === 'done' && j.presentedTo.length > 0 && <p className="text-sm text-ink">{tf('suivi.presentee', 'Projet présenté sans vos coordonnées à : {noms}', { noms: j.presentedTo.join(', ') })}</p>}
+              {/* Offre notée par l'équipe, sans devis déposé ici : le dire, et où en demander le détail */}
+              {s.key === 'answered' && s.state === 'done' && !s.names.length && (
+                <p className="max-w-prose text-sm text-ink">
+                  {tf('suivi.offre_equipe', 'L’équipe Wisal a noté une offre. Son détail n’est pas affiché ici.')}{' '}
+                  <Link href="/espace/messages" className="inline-flex min-h-11 items-center font-semibold underline">{tf('suivi.ecrire', 'Écrire à l’équipe Wisal')}</Link>
+                </p>
+              )}
               {s.key === 'answered' && j.retained && <p className="text-sm text-ink">{tf('suivi.retenue', 'Vous avez retenu la proposition de {nom}.', { nom: j.retained })}</p>}
               {s.key === 'cancelled' && j.cancelledBy && <p className="text-sm text-ink">{j.cancelledBy === 'client' ? tf('suivi.annulee_client', 'Vous avez annulé cette demande.') : tf('suivi.annulee_equipe', 'L’équipe Wisal a arrêté cette demande.')}</p>}
               {s.state !== 'done' && <p className="mt-0.5 max-w-prose text-sm text-subtle">{end ? tf('suivi.fin_texte', 'La demande est close quand elle aboutit. Vous ne voulez plus continuer ? Dites-le à votre conseiller.') : w.hint}</p>}

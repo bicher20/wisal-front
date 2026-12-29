@@ -47,7 +47,7 @@ describe('Étapes du projet de cabinet', () => {
     expect(actionDe(a).raison.fallback).toContain('Aucune entreprise sollicitée');
     expect(actionDe({ ...a, reason: 'commencee' }).raison.fallback).toBe('Cette étape est commencée, sans demande en cours.');
     expect(actionDe({ ...a, reason: 'raison_future' }).raison).toBe(ACTION.demander_devis_travaux!.raison);
-    expect(actionDe({ key: 'suivre_demarches', vars: {}, href: '/x', reason: 'demarches_en_validation' }).raison.fallback).toContain('en cours de validation par un professionnel');
+    expect(actionDe({ key: 'suivre_demarches', vars: {}, href: '/x', reason: 'demarches_en_validation' }).raison.fallback).toContain('pas encore publiée');
     for (const key of ['marquer_etape_reglee', 'suivre_demarches', 'mettre_a_jour_etape', 'debloquer_etape']) expect(hrefAction('P', { key, step: 'build', href: '/espace/projets/P' })).toBe('/espace/projets/P#etape-build');
   });
 
