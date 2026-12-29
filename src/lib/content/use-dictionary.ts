@@ -1,10 +1,16 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { isServer, useQuery } from '@tanstack/react-query';
 import { clientFetch } from '../api';
 import { cityNames } from './cities';
 import { setCurrentDictionary } from './current';
 import { dictTools, EMPTY_DICTIONARY, type Dictionary } from './shared';
+
+/**
+ * Textes gardés 30 minutes dans le navigateur après le dernier écran qui les lit. Sur le serveur, aucune minuterie : elle
+ * retiendrait toute la requête en mémoire pendant 30 minutes, et le site tombait après un millier de pages (27/12/2026).
+ */
+const GARDE_MS = isServer ? Infinity : 30 * 60_000;
 
 /**
  * Dictionnaire dans les écrans rendus par le navigateur (espace connecté) : textes par défaut du code tout de suite,
@@ -19,7 +25,7 @@ export function useDictionary() {
       return d;
     },
     staleTime: 5 * 60_000,
-    gcTime: 30 * 60_000,
+    gcTime: GARDE_MS,
     retry: 1,
   });
   return dictTools(q.data ?? EMPTY_DICTIONARY);
