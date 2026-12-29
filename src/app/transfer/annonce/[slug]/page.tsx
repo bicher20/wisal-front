@@ -1,6 +1,7 @@
 import { dict } from '@/lib/content/dictionary';
 import { Calendar, Chair, ChartBar, Clock, LockKey, MapPin, Users } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${l.title} — ${l.city}`,
     description,
     alternates: { canonical: `/transfer/annonce/${l.slug}` },
-    openGraph: { title: l.title, description, type: 'website' },
+    openGraph: { title: l.title, description, type: 'website', images: imagesPartage() },
   });
 }
 

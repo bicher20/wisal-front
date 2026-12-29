@@ -22,7 +22,7 @@ type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 /** Valeurs par défaut ; la rédaction peut les remplacer dans l’admin (SEO des rubriques). */
 // @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
-  title: 'Formations continues pour dentistes et assistant(e)s au Maroc',
+  title: 'Formations pour dentistes et assistant(e)s au Maroc',
   description: 'Formations dentaires en implantologie, endodontie, orthodontie, prothèse et gestion du cabinet, en présentiel au Maroc ou en ligne.',
   alternates: { canonical: '/academy' },
 };

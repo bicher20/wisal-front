@@ -1,6 +1,7 @@
 import { dict } from '@/lib/content/dictionary';
 import { Briefcase, CalendarBlank, CheckCircle, Clock, Lightning, MapPin, Translate, UsersThree } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
+import { imagesPartage } from '@/lib/seo/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -45,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!j) return { title: tMeta('site.emploi.offre_introuvable', 'Offre introuvable'), robots: { index: false } };
   const salary = formatSalary(j, j.details.salaryMax);
   const description = tMeta('site.emploi.meta_description_offre', '{contrat} · {metier} à {ville}{salaire}. Postulez en ligne sur Wisal.', { contrat: label(meta.contractTypes, j.transaction), metier: label(meta.professions, j.category), ville: j.city, salaire: salary ? ` · ${salary}` : '' });
-  return withExampleRobots(j.isExample, { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website' } });
+  return withExampleRobots(j.isExample, { title: `${j.title} — ${j.city}`, description, alternates: { canonical: `/career/${j.slug}` }, openGraph: { title: j.title, description, type: 'website', images: imagesPartage() } });
 }
 
 export default function JobPage({ params }: Props) {
