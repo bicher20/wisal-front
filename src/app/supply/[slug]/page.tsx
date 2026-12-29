@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getSupplyProduct(slug);
   if (!p) return { title: tMeta('site.fournitures.produit_introuvable', 'Produit introuvable'), robots: { index: false } };
   const price = p.priceFromCents !== null ? `${p.multiplePrices ? tMeta('site.fournitures.meta_des', 'dès ') : ''}${formatMad(p.priceFromCents)}` : null;
-  const description = [`${p.name}${p.brand ? ` (${p.brand})` : ''}`, price, tMeta('site.fournitures.meta_livraison', 'livraison partout au Maroc, paiement à la livraison ou par carte')].filter(Boolean).join(' : ');
+  const description = [`${p.name}${p.brand ? ` (${p.brand})` : ''}`, price, tMeta('site.fournitures.meta_livraison', 'livraison partout au Maroc, paiement à la livraison')].filter(Boolean).join(' : ');
   return withExampleRobots(p.isExample, {
     title: p.name,
     description: description.slice(0, 160),

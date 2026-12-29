@@ -20,7 +20,7 @@ export function supplyCategorySeo(category: Cat, parent: Cat | null = null) {
   const name = category.name;
   return {
     title: ct('site.fournitures.categorie_titre_seo', '{categorie} : consommables dentaires en ligne', { categorie: name }),
-    description: ct('site.fournitures.categorie_description_seo', '{categorie} pour cabinet dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte sur Wisal.', { categorie: name }),
+    description: ct('site.fournitures.categorie_description_seo', '{categorie} pour cabinet dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison sur Wisal.', { categorie: name }),
     h1: ct('site.fournitures.categorie_titre', '{categorie} pour cabinet dentaire', { categorie: name }),
     subtitle: ct('site.fournitures.categorie_sous_titre', 'Prix dégressifs selon la quantité, livraison partout au Maroc.'),
     /** Fil d'Ariane après « Accueil / Supply » : catégorie parente éventuelle, puis la catégorie (page courante). */

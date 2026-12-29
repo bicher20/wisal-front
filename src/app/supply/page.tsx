@@ -14,7 +14,7 @@ export const instant = true;
 // @dictionnaire seo.rubrics
 const BASE_METADATA: Metadata = {
   title: 'Consommables dentaires : commande en ligne et livraison au Maroc',
-  description: 'Consommables et petit matériel dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison ou par carte.',
+  description: 'Consommables et petit matériel dentaire : prix dégressifs par quantité, livraison partout au Maroc, paiement à la livraison.',
   alternates: { canonical: '/supply' },
 };
 
